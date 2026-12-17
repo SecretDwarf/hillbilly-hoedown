@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farmer · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:800px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(360px,59vh,520px);border-radius:18px;touch-action:none;background:#a6b88c}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}small{font-size:13px;color:#675b48}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>The Farmer</h1><p>Drag to rotate. Compare the character at portrait and gameplay distance.</p><canvas id="view"></canvas><div class="row"><button id="front">Front</button><button id="side">Side</button><button id="back">Back</button><button id="game">Gameplay camera</button></div><div class="row"><button id="idle" aria-pressed="true">Idle</button><button id="walk" aria-pressed="false">Walk</button><button id="wave">Wave</button></div><small id="stats"></small></main>
+<script type="module">
+import {createScene} from '../movement/scene.js';
+import {simplifiedFarmer} from './farmer.js';
+const $=id=>document.getElementById(id);
+const c=$('view'),scene=createScene(c),farmer=simplifiedFarmer(),m=scene.mesh(farmer.data,farmer.waveSections);
+let angle=.36,game=false,gait=0,wave=0,drag=null;
+$('stats').textContent=farmer.triangles.toLocaleString()+' triangles · solid vertex colors · no textures';
+function floor(){
+ const data=[]; const t=(a,b,c,col)=>{for(const p of [a,b,c])data.push(...p,...col)};
+ for(let i=0;i<40;i++){
+  const a=i*Math.PI/20,b=(i+1)*Math.PI/20;
+  t([0,0,-.01],[Math.cos(a)*5,Math.sin(a)*5,-.01],[Math.cos(b)*5,Math.sin(b)*5,-.01],[.69,.75,.54]);
+  t([0,0,.001],[Math.cos(a)*.39,Math.sin(a)*.31,.001],[Math.cos(b)*.39,Math.sin(b)*.31,.001],[.53,.60,.42]);
+ }
+ return scene.mesh(new Float32Array(data));
+}
+const ground=floor();
+for(const [id,a] of [['front',0],['side',Math.PI/2],['back',Math.PI]])$(id).onclick=()=>{angle=a;game=false};
+$('game').onclick=()=>{angle=.40;game=true;};
+for(const [id,g] of [['idle',0],['walk',1]])$(id).onclick=()=>{gait=g;wave=0; $('idle').setAttribute('aria-pressed',String(!g));$('walk').setAttribute('aria-pressed',String(!!g));};
+$('wave').onclick=()=>{gait=0;wave=performance.now();$('idle').setAttribute('aria-pressed','true');$('walk').setAttribute('aria-pressed','false');};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dist=game?4.7:2.8, z=game?4.4:1.43;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,z],[0,0,game?.36:.68],game?1.9:3.5,t/1000);
+ scene.paint(ground);
+ const w=wave?Math.min(2.25,(t-wave)/1000):0;
+ scene.paint(m,[0,0,0],0,[2,gait,t*.009],[0,0,w===2.25?0:w,0]);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
