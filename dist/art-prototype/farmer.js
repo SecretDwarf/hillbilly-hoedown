@@ -1,8 +1,20 @@
 // Original prototype farmer, matching Movement Lab position/color and wave range conventions.
 // Coordinates: Z up, +Y forward; foot, hip, elbow and shoulder align to the existing shader.
-export function simplifiedFarmer() {
+export const TEAM_COLORS = {
+  red: {label:'Red', shirt:[.77,.24,.19]},
+  blue: {label:'Blue', shirt:[.20,.61,.82]},
+  green: {label:'Green', shirt:[.27,.58,.24]},
+  gold: {label:'Gold', shirt:[.96,.65,.16]},
+};
+// Team identity lives in the shirt and hat only. Team logos/brands belong next
+// to scores and on the winning team's trophy, not on the farmer mesh.
+export function simplifiedFarmer(team='red', hat='straw') {
+  if(!TEAM_COLORS[team])throw new Error('Unknown team color');
+  if(!['straw','cap'].includes(hat))throw new Error('Unknown hat style');
+  const teamColor=TEAM_COLORS[team].shirt;
+  const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
   const vertices=[], waveSections=[];
-  const palette={skin:[.93,.65,.44], cheek:[.96,.51,.32], shirt:[.76,.25,.20], cuff:[.95,.57,.40], denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:[.48,.20,.15], boot:[.38,.23,.15], sole:[.22,.15,.11], hair:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
+  const palette={skin:[.93,.65,.44], cheek:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
   function tri(a,b,c,color) {
     const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
@@ -12,7 +24,7 @@ export function simplifiedFarmer() {
   function ringShape(x,y,z,rings,color,segments=8,square=false) {
     const ring=rings.map(([h,rx,ry])=>Array.from({length:segments},(_,i)=>{
       const a=(i+.5)*2*Math.PI/segments;
-      const f=t=>square?Math.sign(t)*Math.pow(Math.abs(t),.50):t;
+      const f=t=>square?Math.sign(t)*Math.pow(Math.abs(t),typeof square==="number"?square:.50):t;
       return [x+rx*f(Math.cos(a)),y+ry*f(Math.sin(a)),z+h];
     }));
     for(let j=0;j<ring.length-1;j++)for(let i=0;i<segments;i++){
@@ -62,26 +74,56 @@ export function simplifiedFarmer() {
     oval(s*.234,.047,.553,.030,.034,.038,skin,8);
     if(s>0)waveSections.push([start,vertices.length/6,'hand']);
   }
-  // A broad, softly squared head gives a readable silhouette at game distance.
-  rounded(0,-.015,1.038,.197,.174,.185,skin,12,true);
-  rounded(0,-.112,1.121,.193,.090,.077,hair,12,true);
-  for(const s of [-1,1]){
-    oval(s*.200,-.004,1.021,.039,.051,.054,skin,8);
-    oval(s*.209,.036,1.019,.017,.020,.026,cheek,8);
-    // Distinct warm dark eyebrows and simple inset cartoon eyes.
-    rounded(s*.079,.151,1.105,.048,.014,.014,hair,8);
-    oval(s*.080,.158,1.067,.030,.014,.033,cream,10);
-    oval(s*.080,.173,1.066,.018,.009,.024,eye,8);
-    oval(s*.074,.181,1.075,.006,.004,.008,cream,6);
-    oval(s*.133,.149,1.010,.025,.008,.015,cheek,8);
+  // Softer cheek and jaw profile without adding tiny decorative geometry.
+  const headProfile=[
+    [-.175,.091,.091],[-.158,.133,.126],[-.115,.173,.154],
+    [-.044,.192,.173],[.044,.190,.174],[.110,.171,.154],[.156,.120,.117]
+  ];
+  ringShape(0,-.014,1.041,headProfile,skin,16,.78);
+  // Fit the hair directly over the same head surface. Avoid intersecting
+  // separate rounded volumes, which created a jagged hairline in profile.
+  function hairPoint(angle,z){
+    const h=z-1.041,i=Math.max(0,headProfile.findIndex((r,j)=>j>0&&h<=r[0])-1);
+    const a=headProfile[i],b=headProfile[i+1],t=Math.max(0,Math.min(1,(h-a[0])/(b[0]-a[0])));
+    const rx=a[1]+(b[1]-a[1])*t+.007,ry=a[2]+(b[2]-a[2])*t+.007;
+    const shape=v=>Math.sign(v)*Math.pow(Math.abs(v),.78);
+    return [rx*shape(Math.cos(angle)),-.014+ry*shape(Math.sin(angle)),z];
   }
-  oval(0,.169,1.029,.040,.045,.034,cheek,10);
-  rounded(0,.164,.967,.043,.012,.012,eye,8);
-  oval(-.038,.174,.991,.049,.022,.021,hair,10);
-  oval(.038,.174,.991,.049,.022,.021,hair,10);
-  // Original straw hat: wide hexadecagonal brim, tapered crown, single band.
-  ringShape(0,-.012,0,[[1.180,.247,.218],[1.193,.286,.255],[1.215,.286,.255],[1.224,.247,.218]],straw,16,false);
-  ringShape(0,-.020,0,[[1.208,.172,.154],[1.254,.166,.149],[1.330,.146,.130],[1.348,.112,.103]],straw,12,true);
-  ringShape(0,-.020,0,[[1.224,.176,.158],[1.256,.171,.153]],band,12,true);
+  const hairRows=Array.from({length:10},(_,k)=>{
+    const angle=(7.5+k)*Math.PI/8;
+    const side=k===0||k===9;
+    return [side?1.065:1.016+.024*Math.abs(Math.cos(angle)),1.085,1.151,1.197].map(z=>hairPoint(angle,z));
+  });
+  for(let i=0;i<hairRows.length-1;i++)for(let j=0;j<3;j++){
+    const a=hairRows[i][j],b=hairRows[i+1][j],c=hairRows[i][j+1],d=hairRows[i+1][j+1];
+    tri(a,b,c,hair);tri(b,d,c,hair);
+  }
+  for(const side of [-1,1]){
+    oval(side*.190,-.009,1.018,.037,.041,.045,skin,10);
+    oval(side*.202,.020,1.020,.014,.019,.024,cheek,8);
+    // Relaxed dark brows, slightly larger eyes, and a restrained glint.
+    oval(side*.075,.152,1.108,.043,.017,.012,hair,10);
+    oval(side*.075,.154,1.066,.034,.021,.032,cream,12);
+    oval(side*.074,.174,1.066,.019,.009,.023,eye,10);
+    oval(side*.068,.183,1.075,.006,.004,.007,cream,6);
+    oval(side*.128,.130,1.005,.022,.013,.016,mix(skin,cheek,.40),8);
+  }
+  oval(0,.166,1.026,.037,.043,.034,mix(skin,cheek,.53),12);
+  // Smiling mouth and a modest, two-lobed farmer mustache.
+  oval(0,.142,.958,.041,.012,.014,eye,10);
+  oval(0,.151,.963,.027,.005,.005,cream,8);
+  oval(-.034,.160,.989,.043,.022,.017,hair,10);
+  oval(.034,.160,.989,.043,.022,.017,hair,10);
+  if(hat==='straw'){
+    ringShape(0,-.012,0,[[1.180,.247,.218],[1.193,.286,.255],[1.215,.286,.255],[1.224,.247,.218]],straw,16,false);
+    ringShape(0,-.020,0,[[1.208,.172,.154],[1.254,.166,.149],[1.330,.146,.130],[1.348,.112,.103]],straw,12,true);
+    ringShape(0,-.020,0,[[1.224,.176,.158],[1.256,.171,.153]],band,12,true);
+  }else{
+    // Baseball cap: colored crown, curved broad visor and dark underside.
+    ringShape(0,-.013,0,[[1.151,.189,.171],[1.194,.198,.181],[1.245,.183,.173],
+      [1.291,.139,.128],[1.310,.060,.060]],teamColor,16,.88);
+    ringShape(0,.148,0,[[1.155,.161,.112],[1.170,.178,.127],[1.183,.166,.115]],mix(teamColor,[.15,.14,.11],.20),14,.8);
+    oval(0,-.013,1.313,.022,.022,.012,teamColor,8);
+  }
   return {data:new Float32Array(vertices), waveSections, triangles:vertices.length/18};
 }
