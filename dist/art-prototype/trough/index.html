@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feeding Trough · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Animal feeding trough</h1><p>Drag to rotate. Select feed or water and adjust how much is inside.</p><canvas id="view" aria-label="Interactive feeding trough"></canvas>
+<div class="row"><label>Finish</label><button data-finish="timber" aria-pressed="true">Timber</button><button data-finish="weathered" aria-pressed="false">Weathered</button><button data-finish="galvanized" aria-pressed="false">Galvanized</button></div>
+<div class="row"><label>Contents</label><button data-mode="empty" aria-pressed="true">Empty</button><button data-mode="feed" aria-pressed="false">Animal feed</button><button data-mode="water" aria-pressed="false">Water</button></div>
+<div class="row"><label for="level">Fill level</label><input id="level" type="range" min="0" max="100" step="5" value="100" disabled><output id="levelText">Empty</output></div>
+<div class="row"><button id="front">Front</button><button id="top">Top view</button><button id="game">Gameplay view</button></div><small>224 triangles empty · 318 with feed · 262 with water</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {troughBodyMesh,troughFillMesh} from './trough.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='timber',mode='empty',level=100,angle=.55,game=false,top=false,drag=null;
+const bodies=new Map();
+function body(){if(!bodies.has(finish))bodies.set(finish,scene.mesh(troughBodyMesh({finish}).data));return bodies.get(finish);}
+function contents(){if(mode==='empty'||!level)return null;const key=mode+':'+level;
+ if(!cache.has(key))cache.set(key,scene.mesh(troughFillMesh({contents:mode,level:level/100}).data));return cache.get(key);}
+for(const field of ['finish','mode'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='finish')finish=b.dataset.finish;else{mode=b.dataset.mode;$('level').disabled=mode==='empty';$('levelText').value=mode==='empty'?'Empty':level+'%';}
+ for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(o===b));
+};
+$('level').oninput=()=>{level=Number($('level').value);$('levelText').value=level+'%';};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;top=false;};$('top').onclick=()=>{angle=Math.PI/4;game=false;top=true;};$('game').onclick=()=>{angle=.52;game=true;top=false;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dist=game?5.8:top?1.8:3.4;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?5:top?4.0:dist*.75],[0,0,.29],game?1.9:2.9,t/1000);
+ scene.paint(ground);scene.paint(body());const fill=contents();if(fill)scene.paint(fill);requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
