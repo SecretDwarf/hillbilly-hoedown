@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barn · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Farm barn</h1><p>Drag to rotate. Open the double doors, hide the roof or remove the loft to inspect the interior.</p><canvas id="view" aria-label="Interactive farm barn"></canvas>
+<div class="row"><label>Finish</label><button data-finish="red" aria-pressed="true">Barn red</button><button data-finish="timber" aria-pressed="false">Timber</button><button data-finish="sage" aria-pressed="false">Sage</button></div>
+<div class="row"><button id="doors" aria-pressed="false">Open doors</button><button id="roof" aria-pressed="false">Hide roof</button><button id="loft" aria-pressed="false">Hide loft</button></div>
+<div class="row"><button id="front">Front</button><button id="back">Rear</button><button id="game">Gameplay view</button></div><small>2,646 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {barnShellMesh,barnRoofMesh,barnDoorsMesh,barnLoftMesh} from './barn.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='red',angle=.55,game=false,drag=null,showRoof=true,showLoft=true,lift=0,target=0,last=performance.now(),geometry;
+function rebuild(){
+ if(!cache.has(finish)){
+  const opts={finish};cache.set(finish,{shell:scene.mesh(barnShellMesh(opts).data),roof:scene.mesh(barnRoofMesh(opts).data),doors:Array.from({length:33},(_,i)=>scene.mesh(barnDoorsMesh({...opts,open:i/32}).data))});
+ }geometry=cache.get(finish);
+}
+const loftMesh=scene.mesh(barnLoftMesh().data);
+rebuild();for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{finish=b.dataset.finish;for(const o of document.querySelectorAll('[data-finish]'))o.setAttribute('aria-pressed',String(o===b));rebuild();};
+$('doors').onclick=()=>{target=target?0:1;$('doors').textContent=target?'Close doors':'Open doors';$('doors').setAttribute('aria-pressed',String(!!target));};
+$('roof').onclick=()=>{showRoof=!showRoof;$('roof').textContent=showRoof?'Hide roof':'Show roof';$('roof').setAttribute('aria-pressed',String(!showRoof));};
+$('loft').onclick=()=>{showLoft=!showLoft;$('loft').textContent=showLoft?'Hide loft':'Show loft';$('loft').setAttribute('aria-pressed',String(!showLoft));};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('back').onclick=()=>{angle=Math.PI;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;lift+=Math.sign(target-lift)*Math.min(Math.abs(target-lift),dt*1.6);
+ const dist=game?19:15.5;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,!showRoof?22:game?17:10],[0,0,showRoof?2.55:1.4],game?2.0:2.7,t/1000);
+ scene.paint(ground);scene.paint(geometry.shell);scene.paint(geometry.doors[Math.round(lift*32)]);if(showLoft)scene.paint(loftMesh);if(showRoof)scene.paint(geometry.roof);requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
