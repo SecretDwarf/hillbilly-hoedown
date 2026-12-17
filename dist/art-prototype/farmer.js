@@ -8,13 +8,16 @@ export const TEAM_COLORS = {
 };
 // Team identity lives in the shirt and hat only. Team logos/brands belong next
 // to scores and on the winning team's trophy, not on the farmer mesh.
-export function simplifiedFarmer(team='red', hat='straw') {
+export const FARMER_STYLES=['mustache','beard'];
+export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
+  if(!FARMER_STYLES.includes(style))throw new Error('Unknown farmer style');
+  const bearded=style==='beard';
   if(!TEAM_COLORS[team])throw new Error('Unknown team color');
   if(!['straw','cap'].includes(hat))throw new Error('Unknown hat style');
   const teamColor=TEAM_COLORS[team].shirt;
   const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
   const vertices=[], waveSections=[];
-  const palette={skin:[.93,.65,.44], cheek:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
+  const palette={skin:bearded?[.86,.59,.39]:[.93,.65,.44], cheek:bearded?[.92,.47,.29]:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:bearded?[.32,.16,.085]:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
   function tri(a,b,c,color) {
     const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
@@ -102,18 +105,48 @@ export function simplifiedFarmer(team='red', hat='straw') {
     oval(side*.190,-.009,1.018,.037,.041,.045,skin,10);
     oval(side*.202,.020,1.020,.014,.019,.024,cheek,8);
     // Relaxed dark brows, slightly larger eyes, and a restrained glint.
-    oval(side*.075,.152,1.108,.043,.017,.012,hair,10);
-    oval(side*.075,.154,1.066,.034,.021,.032,cream,12);
-    oval(side*.074,.174,1.066,.019,.009,.023,eye,10);
+    oval(side*.075,.152,1.108,bearded?.046:.043,.017,bearded?.016:.012,hair,10);
+    oval(side*.075,.154,1.066,.034,.021,bearded?.027:.032,cream,12);
+    oval(side*.074,.174,1.066,.019,.009,bearded?.019:.023,eye,10);
     oval(side*.068,.183,1.075,.006,.004,.007,cream,6);
     oval(side*.128,.130,1.005,.022,.013,.016,mix(skin,cheek,.40),8);
   }
-  oval(0,.166,1.026,.037,.043,.034,mix(skin,cheek,.53),12);
-  // Smiling mouth and a modest, two-lobed farmer mustache.
-  oval(0,.142,.958,.041,.012,.014,eye,10);
-  oval(0,.151,.963,.027,.005,.005,cream,8);
-  oval(-.034,.160,.989,.043,.022,.017,hair,10);
-  oval(.034,.160,.989,.043,.022,.017,hair,10);
+  oval(0,.166,1.026,bearded?.043:.037,.043,.034,mix(skin,cheek,.53),12);
+  if(bearded){
+    // A sculpted full beard: low-poly front shell with tapered chin, rounded
+    // cheeks and sides that meet the temple hair. Back of the neck stays clear.
+    const beardColor=hair;
+    const rings=Array.from({length:15},(_,i)=>{
+      const angle=-.12+(Math.PI+.24)*i/14;
+      const front=Math.max(0,Math.sin(angle)), side=Math.cos(angle);
+      const shape=v=>Math.sign(v)*Math.abs(v)**.79;
+      const px=shape(side),py=shape(Math.sin(angle));
+      const top=1.045-.065*front**.55;
+      const bottom=.898-.077*front;
+      return [
+        [px*.086,.018+py*.088,bottom],
+        [px*.145,.018+py*.145,bottom+.032],
+        [px*.183,.010+py*.183,top-.047],
+        [px*.192,-.008+py*.182,top]
+      ];
+    });
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<3;j++){
+      const a=rings[i][j],b=rings[i+1][j],c=rings[i][j+1],d=rings[i+1][j+1];
+      tri(a,b,c,beardColor);tri(b,d,c,beardColor);
+    }
+    for(const side of [-1,1])rounded(side*.177,.017,1.037,.029,.043,.062,beardColor,8,.9);
+    // The dark smile and upper lip are above the beard surface, not painted on.
+    oval(0,.188,.963,.041,.012,.014,eye,10);
+    oval(0,.199,.967,.027,.004,.005,cream,8);
+    oval(-.034,.182,.991,.047,.022,.018,mix(hair,[.47,.28,.15],.14),10);
+    oval(.034,.182,.991,.047,.022,.018,mix(hair,[.47,.28,.15],.14),10);
+  }else{
+    // Smiling mouth and a modest, two-lobed farmer mustache.
+    oval(0,.142,.958,.041,.012,.014,eye,10);
+    oval(0,.151,.963,.027,.005,.005,cream,8);
+    oval(-.034,.160,.989,.043,.022,.017,hair,10);
+    oval(.034,.160,.989,.043,.022,.017,hair,10);
+  }
   if(hat==='straw'){
     ringShape(0,-.012,0,[[1.180,.247,.218],[1.193,.286,.255],[1.215,.286,.255],[1.224,.247,.218]],straw,16,false);
     ringShape(0,-.020,0,[[1.208,.172,.154],[1.254,.166,.149],[1.330,.146,.130],[1.348,.112,.103]],straw,12,true);
