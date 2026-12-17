@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wooden Crate · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Wooden crate</h1><p>Drag to rotate. Open the hinged lid, remove it for a cargo crate, or inspect a stack.</p><canvas id="view" aria-label="Interactive wooden crate"></canvas>
+<div class="row"><label>Finish</label><button data-finish="pine" aria-pressed="true">Natural pine</button><button data-finish="weathered" aria-pressed="false">Weathered</button><button data-finish="red" aria-pressed="false">Red-stained</button></div>
+<div class="row"><label>Model</label><button data-mode="crate" aria-pressed="true">Shipping crate</button><button data-mode="body" aria-pressed="false">Open cargo</button><button data-mode="stack" aria-pressed="false">Stack</button></div>
+<div class="row"><button id="lid" aria-pressed="false">Open lid</button><button id="front">Front</button><button id="side">Side</button><button id="game">Gameplay view</button></div><small id="stats">732 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {crateBodyMesh,crateLidMesh,crateStackMesh} from './crate.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='pine',mode='crate',angle=.54,game=false,drag=null,lift=0,target=0,last=performance.now(),geometry;
+function rebuild(){
+ if(!cache.has(finish)){
+  const opts={finish};cache.set(finish,{body:scene.mesh(crateBodyMesh(opts).data),stack:scene.mesh(crateStackMesh(opts).data),lids:Array.from({length:33},(_,i)=>scene.mesh(crateLidMesh({...opts,open:i/32*110*Math.PI/180}).data))});
+ }geometry=cache.get(finish);
+}
+rebuild();
+for(const field of ['finish','mode'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='finish'){finish=b.dataset.finish;rebuild();}else{
+ mode=b.dataset.mode;$('lid').disabled=mode!=='crate';$('stats').textContent=({crate:732,body:612,stack:2196}[mode]).toLocaleString()+' triangles · no textures';
+ }
+ for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(o===b));
+};
+$('lid').onclick=()=>{target=target?0:1;$('lid').textContent=target?'Close lid':'Open lid';$('lid').setAttribute('aria-pressed',String(!!target));};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('side').onclick=()=>{angle=Math.PI/2;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;lift+=Math.sign(target-lift)*Math.min(Math.abs(target-lift),dt*1.6);
+ const dist=game?5.5:mode==='stack'?4:3.0;
+ const center=mode==='stack'?.69:mode==='crate'?.34+.36*lift:.33;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?5:dist*.76],[0,0,center],game?1.9:mode==='stack'?2.7:2.8,t/1000);
+ scene.paint(ground);
+ if(mode==='stack')scene.paint(geometry.stack);else{scene.paint(geometry.body);if(mode==='crate')scene.paint(geometry.lids[Math.round(lift*32)]);}
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
