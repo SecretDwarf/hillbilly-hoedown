@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Granny · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Granny &amp; her goose</h1><p>Drag to rotate. Choose her outfit and seated pose, or rock the chair gently.</p><canvas id="view" aria-label="Interactive seated Granny character"></canvas>
+<div class="row"><label>Outfit</label><button data-outfit="lilac" aria-pressed="true">Lilac</button><button data-outfit="teal" aria-pressed="false">Teal</button><button data-outfit="rose" aria-pressed="false">Rose</button></div>
+<div class="row"><label>Pose</label><button data-action="idle" aria-pressed="true">Rest</button><button data-action="wave" aria-pressed="false">Wave</button><button data-action="hold" aria-pressed="false">Hold goose</button><button data-action="feed" aria-pressed="false">Feed goose</button></div>
+<div class="row"><button id="rock" aria-pressed="false">Start rocking</button><button id="front">Front</button><button id="side">Side</button><button id="game">Gameplay view</button></div><small>Granny 4,440 triangles · reusable existing chair and goose</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {grannySceneMesh} from './granny-scene.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),gl=c.getContext('webgl');
+let outfit='lilac',action='idle',angle=.48,game=false,drag=null,rock=false,clock=performance.now(),geometry=[];
+function rebuild(){
+ for(const m of geometry)gl.deleteBuffer(m.buffer);
+ geometry=Array.from({length:16},(_,i)=>scene.mesh(grannySceneMesh({outfit,action,rock,phase:i*Math.PI/8}).data));clock=performance.now();
+}
+rebuild();for(const field of ['outfit','action'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='outfit')outfit=b.dataset.outfit;else action=b.dataset.action;rebuild();
+ for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(o===b));
+};
+$('rock').onclick=()=>{rock=!rock;$('rock').textContent=rock?'Stop rocking':'Start rocking';$('rock').setAttribute('aria-pressed',String(rock));rebuild();};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.015],[8*Math.cos(a),8*Math.sin(a),-.015],[8*Math.cos(b),8*Math.sin(b),-.015]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('side').onclick=()=>{angle=Math.PI/2;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dist=game?5.7:3.3;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?5.4:2.05],[.05,.04,.66],game?1.9:3.0,t/1000);
+ const duration=action==='wave'?1400:3000;
+ scene.paint(ground);scene.paint(geometry[Math.floor(Math.max(0,t-clock)/duration*16)%16]);requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
