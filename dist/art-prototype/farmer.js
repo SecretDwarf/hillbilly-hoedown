@@ -8,16 +8,16 @@ export const TEAM_COLORS = {
 };
 // Team identity lives in the shirt and hat only. Team logos/brands belong next
 // to scores and on the winning team's trophy, not on the farmer mesh.
-export const FARMER_STYLES=['mustache','beard','ponytail'];
+export const FARMER_STYLES=['mustache','beard','ponytail','braids'];
 export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
   if(!FARMER_STYLES.includes(style))throw new Error('Unknown farmer style');
-  const bearded=style==='beard', female=style==='ponytail';
+  const bearded=style==='beard', braided=style==='braids', female=style==='ponytail'||braided;
   if(!TEAM_COLORS[team])throw new Error('Unknown team color');
   if(!['straw','cap'].includes(hat))throw new Error('Unknown hat style');
   const teamColor=TEAM_COLORS[team].shirt;
   const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
   const vertices=[], waveSections=[];
-  const palette={skin:female?[.95,.69,.49]:bearded?[.86,.59,.39]:[.93,.65,.44], cheek:female?[.93,.49,.36]:bearded?[.92,.47,.29]:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:female?[.55,.27,.12]:bearded?[.32,.16,.085]:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
+  const palette={skin:female?[.95,.69,.49]:bearded?[.86,.59,.39]:[.93,.65,.44], cheek:female?[.93,.49,.36]:bearded?[.92,.47,.29]:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:braided?[.77,.53,.22]:female?[.55,.27,.12]:bearded?[.32,.16,.085]:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
   function tri(a,b,c,color) {
     const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
@@ -151,6 +151,36 @@ export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
     }
     oval(0,.135,.955,.043,.011,.012,[.59,.21,.19],12);
     oval(0,.145,.960,.027,.005,.005,cream,8);
+    if(braided){
+      // Twin braids with three interwoven, tapered strands each. The lower
+      // ends stay inside the arm's animated x zone and clear the shirt.
+      for(const side of [-1,1]){
+        const sections=12, strands=3;
+        for(let strand=0;strand<strands;strand++){
+          const rows=Array.from({length:sections+1},(_,i)=>{
+            const t=i/sections, theta=2*Math.PI*(strand/strands+2.0*t);
+            const cx=side*(.160+.050*Math.sin(Math.PI*t*.85));
+            const cy=.045+.075*t+.026*Math.sin(Math.PI*t);
+            const cz=1.043-.246*t;
+            const radius=.017*(1-.48*t);
+            const offset=.019*(1-.45*t);
+            return Array.from({length:6},(_,k)=>{
+              const a=Math.PI*k/3;
+              return [cx+Math.cos(theta)*offset+Math.cos(a)*radius,
+                cy+Math.sin(theta)*offset+Math.sin(a)*radius,cz];
+            });
+          });
+          const tint=mix(hair,[.48,.30,.12],strand*.09);
+          for(let i=0;i<rows.length-1;i++)for(let j=0;j<6;j++){
+            const k=(j+1)%6,a=rows[i][j],b=rows[i+1][j],c=rows[i][k],d=rows[i+1][k];
+            tri(a,b,c,tint);tri(c,b,d,tint);
+          }
+        }
+        const x=side*(.160+.050*Math.sin(Math.PI*.85)),y=.120;
+        ringShape(x,y,.796,[[-.009,.025,.025],[.009,.025,.025]],teamColor,8,false);
+        oval(x,y,.779,.021,.022,.025,hair,8);
+      }
+    }else{
     // Continuous low-poly ponytail with centers following a gentle bend.
     const tail=[
       [0,-.151,1.107,.041,.041],
@@ -169,6 +199,7 @@ export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
     }
     for(let i=0;i<10;i++)tri(rows.at(-1)[i],rows.at(-1)[(i+1)%10],[.068,-.204,.831],hair);
     oval(0,-.166,1.100,.052,.043,.032,teamColor,10);
+    }
   }else{
     // Smiling mouth and a modest, two-lobed farmer mustache.
     oval(0,.142,.958,.041,.012,.014,eye,10);
