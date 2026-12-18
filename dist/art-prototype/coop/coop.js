@@ -1,4 +1,5 @@
 // Original low-poly raised chicken coop. +Y forward, Z up, solid-colored geometry.
+import {produceMesh} from "../produce/produce.js";
 export const COOP_FINISHES={
  red:{wall:[.66,.25,.20],trim:[.94,.87,.70],roof:[.32,.35,.35]},
  timber:{wall:[.63,.43,.26],trim:[.82,.67,.43],roof:[.33,.37,.33]},
@@ -113,4 +114,47 @@ export function coopMesh({finish='red',open=0,roof=true}={}){
  const parts=[coopShellMesh({finish}),coopHatchMesh({finish,open})];if(roof)parts.push(coopRoofMesh({finish}));
  const data=new Float32Array(parts.reduce((s,m)=>s+m.data.length,0));let off=0;for(const m of parts){data.set(m.data,off);off+=m.data.length;}
  return {data,triangles:data.length/18};
+}
+
+// Egg-collecting scenery alongside the Hen Roundup approach.
+export const HEN_STATION_POSITION=Object.freeze([2.65,-3.15,0]);
+export const HEN_PLAQUE_POSITION=Object.freeze([3.70,-3.593,0]);
+export const HEN_STATION_COLLIDER=Object.freeze({kind:'box',x:HEN_STATION_POSITION[0],y:HEN_STATION_POSITION[1],w:.66,h:.48});
+export const HEN_STATION_STATES=Object.freeze(['full','collected']);
+export function henStationMesh(state='full'){
+ if(!HEN_STATION_STATES.includes(state))throw new RangeError('Unknown egg tray preview state');
+ const b=builder(),{box,quad,tri}=b,straw=[.83,.65,.33],cream=palette('red').trim;
+ for(const x of [-.24,.24])for(const y of [-.16,.16])box(x-.032,x+.032,y-.032,y+.032,0,.43,dark);
+ box(-.29,.29,-.20,.20,.27,.306,wood);
+ for(let i=0;i<4;i++){const x=-.33+i*.165;box(x,x+.16,-.24,.24,.436,.48,varied(wood,i));}
+ // Shallow divided tray on the table, with a visible straw bed in each pocket.
+ box(-.296,.296,-.18,.18,.48,.513,dark);
+ for(const x of [-.27,-.096,.096,.27])box(x-.013,x+.013,-.16,.16,.51,.589,wood);
+ for(const y of [-.157,0,.157])box(-.28,.28,y-.012,y+.012,.51,.578,wood);
+ const egg=produceMesh({type:'egg',state:'whole'}).data;
+ for(const x of [-.18,0,.18])for(const y of [-.077,.077]){
+  box(x-.067,x+.067,y-.057,y+.057,.512,.536,straw);
+  for(let i=0;i<4;i++){
+   const a=x-.057+i*.036;
+   quad([a,y-.042,.538],[a+.014,y-.047,.539],[a+.03,y+.043,.541],[a+.017,y+.043,.540],i%2?cream:straw);
+  }
+  if(state==='full')for(let i=0;i<egg.length;i+=18){
+   const p=k=>[egg[i+k]*.57+x,egg[i+k+1]*.57+y,egg[i+k+2]*.57+.536];
+   tri(p(0),p(6),p(12),[egg[i+3],egg[i+4],egg[i+5]]);
+  }
+ }
+ return b.finish();
+}
+export function henHousePlaqueMesh(){
+ const b=builder(),ivory=palette('red').trim,accent=palette('red').wall;
+ b.box(-.45,.45,-.012,.062,1.21,1.418,dark);
+ b.box(-.402,.402,.062,.078,1.23,1.397,accent);
+ for(const x of [-.23,0,.23]){
+  const contour=[[-.041,-.033],[-.056,.005],[-.047,.037],[-.025,.062],[0,.077],[.025,.062],[.047,.037],[.056,.005],[.041,-.033],[0,-.044]];
+  for(let i=0;i<contour.length;i++){
+   const a=contour[i],c=contour[(i+1)%contour.length];
+   b.tri([x,.080,1.30],[x+a[0],.080,1.30+a[1]],[x+c[0],.080,1.30+c[1]],ivory);
+  }
+ }
+ return b.finish();
 }

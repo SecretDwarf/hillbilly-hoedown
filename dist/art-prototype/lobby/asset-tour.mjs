@@ -6,6 +6,7 @@ export const TOUR_STOPS=Object.freeze([
  {id:'bake',label:'Bake shed',button:'visitBake',description:'See the service window and its two cooling pies. USE opens Pie Cookin’ practice.'},
  {id:'garden',label:'Garden beds',button:'find-garden',condition:'garden-condition',description:'Compare sprouts, ripe crops, clean harvest and trampled rows.'},
  {id:'pond',label:'Pond landing',button:'find-pond',description:'See the moored watermelon raft and rescue gear.'},
+ {id:'hen',label:'Hen house',button:'visit',condition:'hen-condition',description:'See the egg tray by the coop. USE opens Hen Roundup.'},
  {id:'feed',label:'Feed store',button:'find-feed',condition:'feed-condition',description:'Move the marked sacks from the counter to the handcart.'},
  {id:'paint',label:'Barn painting',button:'find-paint',condition:'paint-condition',description:'See the bare boards, primer and finished barn pattern.'},
  {id:'wagon',label:'Hay wagon',button:'find-wagon',condition:'wagon-condition',description:'Compare an empty deck with the cross-laid bale stack.'},

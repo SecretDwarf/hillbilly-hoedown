@@ -8,6 +8,7 @@ import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
+import {HEN_STATION_COLLIDER} from '../coop/coop.js';
 import {BARN_PAINT_COLLIDERS} from '../barn/barn.js';
 import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
@@ -40,6 +41,7 @@ export const LOBBY_COLLIDERS=[
  {kind:'box',x:-8,y:-8.3,w:6.25,h:6.1}, // house, porch and exterior rail (no interiors yet)
  {kind:'box',x:8,y:-9,w:6.35,h:6.9},
  {kind:'box',x:3.7,y:-4.4,w:2.3,h:1.9},
+ HEN_STATION_COLLIDER,
  {kind:'box',x:10.25,y:-2.8,w:4.75,h:3.8}, // animal pen
  {kind:'circle',x:-4.8,y:-3.35,r:.69},
  BAKE_STAND_COLLIDER,
