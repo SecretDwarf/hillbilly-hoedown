@@ -18,7 +18,22 @@ export function effectDemo(type){
  if(type==='sparkle'){add(trophyMesh({identity:teamIdentity('gold')}),0,0,0,.68);origin=[0,.10,.82];target=.61;viewSize=1.80;age=.32;}
  if(type==='confetti'){add(simplifiedFarmer('blue','cap','beard'),.35,-.15);add(trophyMesh({identity:teamIdentity('blue')}),-.38,.12,0,.65);origin=[0,0,1.15];target=.94;viewSize=2.6;age=.40;}
  if(type==='impact'){add(simplifiedFarmer('gold','straw','mustache'));origin=[0,.12,1.40];floor=.9;target=.89;viewSize=2.35;age=.22;}
+ if(type==='wood'){add(repairMesh({type:'fence',state:'damaged',team:'neutral'}));origin=[0,.22,.49];target=.48;viewSize=2.35;}
+ if(type==='leaf'){add(gardenBedMesh({crop:'corn',state:'harvested',rows:2,columns:2}));origin=[.29,.29,.28];floor=.05;target=.45;viewSize=2.5;}
  if(type==='heart'){add(grannySceneMesh({action:'hold'}),0,-.08);origin=[0,.13,1.38];floor=.95;target=.91;viewSize=2.35;age=.45;}
  const data=new Float32Array(parts.reduce((s,v)=>s+v.length,0));let k=0;for(const d of parts){data.set(d,k);k+=d.length;}
  return {data,origin,floor,target,viewSize,age,teamColor};
+}
+
+// Use the same source geometry as the ranch, not a second implementation of its props.
+import {repairMesh} from '../repair/repair.js';
+import {gardenBedMesh} from '../garden-beds/beds.js';
+import {RANCH_REACTIONS} from './ranch-reactions.mjs';
+export function reactionDemo(id,after=false){
+ if(!Object.hasOwn(RANCH_REACTIONS,id))throw RangeError('Unknown ranch reaction sample');
+ const simple={footstep:'dust',dig:'soil',baleCatch:'straw',waterImpact:'splash'};
+ if(Object.hasOwn(simple,id))return {...effectDemo(simple[id]),stateful:false};
+ if(id==='harvest')return {data:gardenBedMesh({crop:'corn',state:after?'harvested':'ripe',rows:2,columns:2}).data,origin:[.29,.29,.28],floor:.05,target:.51,viewSize:2.5,stateful:true,state:after?'Harvested':'Ripe'};
+ const repaired=id==='repairComplete',state=after?(repaired?'repaired':'damaged'):(repaired?'damaged':'intact');
+ return {data:repairMesh({type:'fence',state,team:'neutral',debris:state==='damaged'}).data,origin:[0,.22,.49],floor:0,target:.48,viewSize:2.35,stateful:true,state:state[0].toUpperCase()+state.slice(1)};
 }
