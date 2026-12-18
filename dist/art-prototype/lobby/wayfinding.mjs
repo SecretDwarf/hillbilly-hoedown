@@ -5,6 +5,7 @@ export const STOP_INFO=Object.freeze({
  granny:{name:'Granny’s porch',icon:'🏡',detail:'Gift pie and a visit',playable:false,mapOffset:[-1,-3]},
  pond:{name:'Pond',icon:'🐟',detail:'See the landing and moored melon raft',playable:false},
  field:{name:'Crop beds',icon:'🌱',detail:'Explore the garden',playable:false,mapOffset:[0,2]},
+ feed:{name:'Feed store',icon:'🌾',detail:'Pickup counter and cart',playable:false,mapOffset:[3.2,-2.8]},
  awards:{name:'Awards stage',icon:'🏆',detail:'Visit the trophy stage',playable:false}
 });
 export function pinPosition([x,y]){

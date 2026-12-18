@@ -1,7 +1,7 @@
 // Composed from original shared prototype meshes. World is a 7×7 terrain tile farm.
 import {terrainTileMesh} from '../terrain/terrain.js';
 import {stationMesh,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
-import {fairMesh} from '../fair/fair.js';
+import {fairMesh,feedStoreProps} from '../fair/fair.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
 import {coopMesh} from '../coop/coop.js';
@@ -31,7 +31,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -72,6 +72,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(gardenBedMesh({crop:'corn',state:gardenCondition,seed:17}),-8.04,7.96);
  place(gardenBedMesh({crop:'wheat',state:gardenCondition,seed:31}),-12.04,7.96);
  for(const prop of harvestProps(gardenCondition))place(prop,...prop.position);
+ for(const prop of feedStoreProps(feedStoreCondition))place(prop,...prop.position);
  // Neutral awards stage; all four brands have their own rally pennant.
  place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
  for(let i=0;i<TEAM_IDS.length;i++){

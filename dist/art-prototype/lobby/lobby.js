@@ -5,6 +5,7 @@ import {cloudCowEvent} from '../weather/weather.js';
 import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
+import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
@@ -19,6 +20,7 @@ export const LOBBY_POINTS=[
  {id:'coop',label:'Hen house',position:[3.7,-2.70],range:1.30,action:'Visit hen house',description:'Hen house and chicken games'},
  {id:'pond',label:'Fishing pond',position:[-6.3,4],range:1.15,action:'Visit pond',description:'Fishing and water games'},
  {id:'field',label:'Crop fields',position:[-5.0,7.0],range:1.35,action:'Visit field',description:'Planting and harvesting games'},
+ {id:'feed',label:'Feed store',position:FEED_STORE_LOOKOUT,range:1.05,action:'Look at pickup counter',description:'Feed store pickup counter'},
  {id:'awards',label:'Awards stage',position:[8,5.55],range:1.5,action:'Visit awards',description:'Champion trophy and celebration'},
  {id:'gather',label:'Team gathering',position:[0,4.25],range:1.4,action:'Visit gathering',description:'Meet up before the next game'}
 ];
@@ -27,6 +29,7 @@ export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
+ ...FEED_STORE_COLLIDERS,
  {kind:'circle',x:-4.4,y:-6.24,r:.15},
  ...HARVEST_COLLIDERS,
  ...['bake','coop'].map(id=>({kind:'circle',x:STOP_INFO[id].post[0],y:STOP_INFO[id].post[1],r:.17})),
@@ -71,6 +74,7 @@ export function interactLobby(state){
   else if(s.hasPie){s.gifted=true;s.hasPie=false;s.message='Granny: “A pie for me? Bless your heart!”';s.event={type:'heart',position:[-9.5,-5.0,1.55]};}
   else{s.message=s.gifted?'Granny: “That goose sure loves company!”':'Granny: “There’s a pie by the porch if you’d fetch it for me.”';}
  }
+ else if(q.id==='feed')s.message='The feed store is a landmark for now. Compare its order displays in Asset preview.';
  else s.message=q.description+' — activity entry reserved for the minigame integration.';
  return s;
 }

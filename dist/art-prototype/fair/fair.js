@@ -1,5 +1,6 @@
 // Original reusable low-poly fair props; +Z up, +Y front.
 // All anchors are local and intended for future gameplay integration.
+import {vehicleMesh} from '../vehicles/vehicles.js';
 export const FAIR_TEAMS={neutral:[.49,.43,.34],red:[.74,.21,.18],blue:[.24,.48,.75],green:[.31,.56,.29],gold:[.93,.68,.19]};
 export const FAIR_CATALOG={
  booth:{label:'Open game booth',states:['open','closed'],use:'Ring toss, shooting gallery, can knockdown'},
@@ -83,4 +84,46 @@ export function fairMesh({type='booth',state,team='red'}={}){
   legs(b,.63,.23,.43,.045);planks(b,.78,.32,.43,.07,5);for(const x of [-.65,.65])rod([x,-.25,.43],[x,-.32,.91],.045,wood);box(-.78,.78,-.33,-.25,.73,.89,light);display=[[-.46,0,.50],[0,0,.50],[.46,0,.50]];approach=[[0,.75,0]];
  }
  const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}return {type,state,team,data,triangles:data.length/18,bounds:{min,max},grip,support,sockets,approach,display};
+}
+
+// A farm landmark assembled from the booth and handcart used elsewhere.
+export const FEED_STORE_POSITION=Object.freeze([8.1,1.85,0]);
+export const FEED_STORE_LOOKOUT=Object.freeze([8.1,3.3]);
+export const FEED_STORE_CART=Object.freeze([9.86,1.72,0]);
+export const FEED_STORE_STATES=Object.freeze(['stocked','collected']);
+export const FEED_STORE_COLLIDERS=Object.freeze([
+ {kind:'box',x:FEED_STORE_POSITION[0],y:FEED_STORE_POSITION[1],w:2.28,h:1.62},
+ {kind:'box',x:FEED_STORE_CART[0],y:FEED_STORE_CART[1]+.20,w:.96,h:1.65},
+].map(Object.freeze));
+
+function feedSack(b,x,y,z,scale,band){
+ const burlap=[.78,.63,.40],fold=[.63,.48,.29],o=[x,y,z],rings=[[0,0],[.12,.005],[.18,.045],[.20,.19],[.18,.32],[.096,.39],[.055,.41],[.069,.44],[0,.452]];
+ b.lathe(rings.map(([r,h])=>[r*scale,h*scale]),burlap,12,o);
+ b.lathe([[.055,.401],[.065,.409],[.061,.429],[.053,.432]].map(([r,h])=>[r*scale,h*scale]),fold,12,o);
+ b.box(x-.084*scale,x+.084*scale,y+.173*scale,y+.197*scale,z+.136*scale,z+.239*scale,band);
+ for(const k of [-1,0,1])b.rod([x+k*.037*scale,y+.198*scale,z+.153*scale],[x+(k*.037+.012)*scale,y+.198*scale,z+.22*scale],.008*scale,cream,5);
+}
+function feedSign(b){
+ b.box(-.62,.62,.698,.732,.630,.905,dark);
+ b.box(-.58,.58,.73,.743,.660,.880,FAIR_TEAMS.green);
+ const glyphs={F:['111','100','110','100','100'],E:['111','100','110','100','111'],D:['110','101','101','101','110']};
+ const p=.032;
+ // The counter faces +Y, so local X increases from right to left in front view.
+ for(const [i,l] of [...'FEED'].entries())for(const [row,line] of glyphs[l].entries())for(const [j,v] of [...line].entries()){
+  if(v==='1'){const x=(7-i*4-j)*p,z=.691+(4-row)*p;b.box(x,x+p,.743,.75,z,z+p,cream);}
+ }
+ for(const x of [-.405,.405])for(let k=0;k<3;k++)b.rod([x,.753,.70+k*.04],[x+(k%2?.037:-.037),.754,.74+k*.04],.009,gold,5);
+}
+export function feedStoreProps(status='stocked'){
+ if(!FEED_STORE_STATES.includes(status))throw new RangeError('Unknown feed store art state');
+ const counter=builder(),cart=builder();
+ const paint=[[.36,.50,.26],[.62,.27,.16],[.27,.42,.53]];
+ counter.append(fairMesh({type:'booth',state:'open',team:'green'}).data);
+ feedSign(counter);
+ // Small stock sacks stay on the rear shelf; only the front order changes.
+ for(let i=0;i<3;i++)feedSack(counter,-.51+i*.49,-.24,.875,.82,paint[i]);
+ cart.append(vehicleMesh({type:'handcart',team:'green'}).data);
+ const target=status==='stocked'?counter:cart,z=status==='stocked'?1.011:.42,y=status==='stocked'?.58:0;
+ for(const [i,x] of [-.18,.18].entries())feedSack(target,x,y,z,.75,paint[i+1]);
+ return [{id:'feed-counter',position:FEED_STORE_POSITION,data:counter.finish()},{id:'feed-cart',position:FEED_STORE_CART,data:cart.finish()}];
 }
