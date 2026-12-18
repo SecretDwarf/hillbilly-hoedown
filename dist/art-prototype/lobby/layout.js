@@ -1,6 +1,6 @@
 // Composed from original shared prototype meshes. World is a 7×7 terrain tile farm.
 import {terrainTileMesh} from '../terrain/terrain.js';
-import {stationMesh,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
+import {stationMesh,bakeStandMesh,BAKE_STAND_POSITION,BAKE_STAND_LAMP,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
 import {fairMesh,feedStoreProps} from '../fair/fair.js';
 import {paperRouteProps} from '../vehicles/vehicles.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
@@ -49,7 +49,9 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  // Granny's homestead and the little gift/wash stations.
  place(farmhouseMesh(),-8,-8.3);
  place(grannySceneMesh({outfit:'lilac',action:'hold'}),-9.65,-5.78,.35);
- place(crateMesh(),-6,-2.85);place(pieMesh({flavor:'cherry'}),-6,-2.85,.69);
+ const bake=bakeStandMesh();
+ place(bake,...BAKE_STAND_POSITION);place({data:bake.emissive},...BAKE_STAND_POSITION,0,1,'emissive');
+ lamps.push(BAKE_STAND_LAMP);
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
  place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
  for(const prop of grannyGateProps(gateCondition))place(prop,...prop.position);

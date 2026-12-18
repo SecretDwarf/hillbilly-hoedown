@@ -156,3 +156,48 @@ export function supperSpreadMesh(state='served'){
  }
  return {data:b.finish()};
 }
+
+// Open-front Pie Cookin’ landmark. This is a scenery mesh; the game doorway
+// remains the existing walk-up point in farm-route.mjs.
+export const BAKE_STAND_POSITION=Object.freeze([-6.13,-2.99,0]);
+export const BAKE_STAND_COLLIDER=Object.freeze({kind:'box',x:BAKE_STAND_POSITION[0],y:-2.96,w:1.12,h:.98});
+export const BAKE_STAND_LAMP=Object.freeze({position:Object.freeze([-6.591,-2.48,1.37]),radius:2.4,color:Object.freeze([1,.72,.39]),intensity:1.35});
+
+export function bakeStandMesh(){
+ const b=builder(),lamp=builder(),p=STATION_FINISHES.blue;
+ const trim=[.90,.82,.63], siding=[.32,.48,.50],roof=[.42,.23,.21],edge=[.55,.29,.24];
+ // Narrow timber shell with an open service window and a real overhang.
+ b.box(-.59,.59,-.50,.44,.015,.075,p.wood);
+ for(const x of [-.545,.545]){
+  b.box(x-.031,x+.031,-.47,.41,.077,1.55,siding);
+  b.box(x-.046,x+.046,.36,.447,.076,1.56,p.wood);
+ }
+ for(let j=0;j<10;j++)b.box(-.52,.52,-.49,-.442,.08+j*.14,.211+j*.14,siding.map(v=>v*(j%2?.92:1)));
+ for(let i=0;i<6;i++)b.box(-.53+i*.177,-.36+i*.177,.329,.424,.08,.81,p.paint);
+ b.box(-.59,.59,.21,.51,.79,.87,p.light);
+ b.box(-.57,.57,.466,.519,.791,.815,p.wood);
+ b.box(-.56,.56,.38,.44,1.41,1.56,p.wood);
+ const half=.64;
+ for(const sign of [-1,1])for(let i=0;i<7;i++){
+  const y=-.57+i*.164,far=y+.160;
+  b.quad([0,y,1.88],[sign*half,y,1.51],[sign*half,far,1.51],[0,far,1.88],i%2?edge:roof);
+  b.quad([sign*half,y,1.51],[sign*half,far,1.51],[sign*half,far,1.474],[sign*half,y,1.474],edge);
+ }
+ for(const y of [-.505,.463])b.tri([-.55,y,1.55],[.55,y,1.55],[0,y,1.865],p.paint);
+ b.box(-.039,.039,-.577,.589,1.865,1.899,edge);
+ // Two little pies on the service ledge, distinct from Granny’s gift pie.
+ for(const [flavor,x] of [['apple',-.27],['cherry',.27]]){
+  b.append(pieMesh({flavor}).data.map((v,i)=>i%6<3?v*.70:v),[x,.331,.87]);
+ }
+ // Pie pictogram on the front gable, with lattice bands rather than tiny text.
+ b.box(-.245,.245,.459,.487,1.427,1.645,p.wood);
+ b.quad([-.139,.488,1.488],[.139,.488,1.488],[.183,.488,1.566],[-.183,.488,1.566],trim);
+ b.quad([-.165,.489,1.566],[.165,.489,1.566],[.139,.489,1.61],[-.139,.489,1.61],[.74,.51,.28]);
+ for(const x of [-.081,-.016,.049])b.quad([x,.492,1.568],[x+.017,.492,1.568],[x+.053,.492,1.61],[x+.036,.492,1.61],trim);
+ const lampX=-.461;
+ b.box(lampX-.067,lampX+.067,.438,.545,1.286,1.310,iron);
+ b.box(lampX-.077,lampX+.077,.425,.563,1.425,1.46,iron);
+ for(const dx of [-.053,.053])for(const y of [.451,.534])b.box(lampX+dx-.01,lampX+dx+.01,y-.01,y+.01,1.296,1.435,iron);
+ lamp.box(lampX-.048,lampX+.048,.45,.536,1.308,1.422,[.97,.70,.26]);
+ return {data:b.finish(),emissive:lamp.finish()};
+}

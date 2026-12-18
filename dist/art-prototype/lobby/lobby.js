@@ -6,7 +6,7 @@ import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
-import {SUPPER_COLLIDERS} from '../stations/stations.js';
+import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {BARN_PAINT_COLLIDERS} from '../barn/barn.js';
 import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
@@ -42,7 +42,7 @@ export const LOBBY_COLLIDERS=[
  {kind:'box',x:3.7,y:-4.4,w:2.3,h:1.9},
  {kind:'box',x:10.25,y:-2.8,w:4.75,h:3.8}, // animal pen
  {kind:'circle',x:-4.8,y:-3.35,r:.69},
- {kind:'box',x:-6,y:-2.85,w:.72,h:.72},
+ BAKE_STAND_COLLIDER,
  {kind:'box',x:-11,y:-3.25,w:.9,h:.8},
  {kind:'box',x:8,y:8,w:5.15,h:2.15},
  {kind:'circle',x:-12,y:4,r:.75},
