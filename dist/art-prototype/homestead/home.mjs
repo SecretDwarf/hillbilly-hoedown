@@ -7,7 +7,7 @@ import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
-import {claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
+import {armCreekTrip,claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -68,16 +68,23 @@ const connected=['hen-house','hay-yard'];
 if(planVenueTrip('hen-house','noticeboard',connected))byId('travel-hen').href='../showcase/?trip=hen';
 if(planVenueTrip('hay-yard','noticeboard',connected))byId('travel-hay').href='../showcase/?trip=hay';
 let progress=homeProgress(),saveIssue='';
+byId('travel-creek').onclick=()=>{
+ const roundId=globalThis.crypto?.randomUUID?.()??('creek-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ if(armCreekTrip(roundId))location.href='../creek-venue/play.html?trip=home';
+ else{saveIssue='This browser could not start a saved Creek trip. Creek practice is still available.';showProgress();}
+};
 const westCount=()=>progress.claims.filter(side=>side==='west').length;
 const eastCount=()=>progress.claims.length-westCount();
 const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
+const melonReward=rewardProps('melon',Number(progress.creekMelons>0)).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[2.6,-1.35,.02][i])]);
 function showProgress(){
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
  if(progress.henRound)terms.push('1 egg at the porch');
  if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+' by the barn');
+ if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
- else if(!progress.henRound&&!progress.hayBales)terms.push('Finish an off-property job to bring something home.');
+ else if(!progress.henRound&&!progress.hayBales&&!progress.creekMelons)terms.push('Finish an off-property job to bring something home.');
  byId('home-progress').textContent=saveIssue||terms.join(' · ');
  byId('land-claims').hidden=pending<1;
 }
@@ -101,6 +108,7 @@ function draw() {
   for (const prop of props) scene.paint(...prop);
   for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);
+  for(const part of melonReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
   for (const [id,worldX] of [['granny',4],['barn',-4]]) {
