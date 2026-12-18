@@ -1,0 +1,34 @@
+HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
+
+1. Extract the entire ZIP. Don't open the launcher from inside the ZIP.
+2. Install Node.js 24 LTS (Node 22 also works) from https://nodejs.org/
+   if you don't already have it. No npm install or game account is needed.
+3. Double-click Start Hoedown Wi-Fi.cmd. Keep its window open. If Windows
+   Firewall asks, allow Node.js on Private networks only.
+4. Open the Ranch and games link printed in the window. Choose Start a
+   local party. Use Go to hen house for a shortcut, then press E or USE.
+   Play both teams' turns on that device, return to the ranch, and choose
+   Go to Granny's supper to see the actual result. Try cancelling before
+   the end as well; it should not record a round. Pie Cookin' is practice.
+5. Put your phone and laptop on the same trusted Wi-Fi. Open the printed
+   Goose Cam host and TV links in separate laptop tabs (keep host private).
+   Open the printed Phone join link on the phone, choose Spectator, and
+   join. Request Highlights on the phone. Open the break and close the TV
+   vote from the host tab. Confirm that the TV flips to Highlights.
+6. Open the printed Phone ranch link if you also want to try the ranch
+   controls on your phone. Turn it sideways to play.
+
+CAN'T CONNECT? Choose the phone address for your laptop's actual Wi-Fi
+adapter if several print. Check Windows Firewall's Private network access
+and avoid guest Wi-Fi, which may prevent devices from talking. If 8080 is
+already occupied, open Command Prompt in the extracted folder and run:
+    set PORT=8081
+    "Start Hoedown Wi-Fi.cmd"
+
+WHAT IS CONNECTED: phones can join the same Goose Cam room and vote.
+Its broadcast uses sample material. Ranch gameplay and scores are local
+to each device and are NOT synchronized between laptop and phones.
+This is not public matchmaking, remote play, or a production build.
+
+Use trusted Wi-Fi only. Do not enable public firewall access, forward the
+port, or tunnel it online. Ctrl+C closes the server and its room.

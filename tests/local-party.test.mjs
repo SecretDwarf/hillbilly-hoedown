@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newParty,startPartyRound,acceptPartyTerminal,roundupTerminal,loadParty,saveParty} from '../dist/art-prototype/lobby/local-party.mjs';
+import {createRoundup,beginRoundup,catchHen,stepRoundup} from '../dist/art-prototype/lobby/roundup.js';
+const ready=()=>startPartyRound(newParty('party'), 'round');
+test('real Hen Roundup result is accepted once without recalculation',()=>{
+ let round=beginRoundup(createRoundup('red','blue'));
+ round=catchHen(round,[1.6,-.4]);
+ round=stepRoundup(round,25,[3.7,-1.5]);
+ round=stepRoundup(beginRoundup(round),25,[3.7,-1.5]);
+ const party=ready(),e=roundupTerminal(party.active,round);
+ assert.deepEqual(e.scores,{red:1,blue:0});
+ assert.equal(e.result.winners[0].id,'red');
+ assert.equal(acceptPartyTerminal(party,{...e,roundId:'stale'}),party);
+ const done=acceptPartyTerminal(party,e);
+ assert.equal(done.completed.result,round.result);
+ assert.equal(acceptPartyTerminal(done,e),done);
+ assert.equal(startPartyRound(done,'second'),done);
+});
+test('cancel does not score and reload never revives a running round',()=>{
+ const party=ready(),e=roundupTerminal(party.active,createRoundup());
+ assert.deepEqual(e,{partyId:'party',roundId:'round',status:'cancelled'});
+ const after=acceptPartyTerminal(party,e);
+ assert.equal(after.completed,null);
+ assert.equal(startPartyRound(after,'retry').active.roundId,'retry');
+ let raw;
+ const storage={setItem:(_k,v)=>raw=v,getItem:()=>raw};
+ saveParty(storage,party);
+ assert.equal(loadParty(storage).active,null);
+});
