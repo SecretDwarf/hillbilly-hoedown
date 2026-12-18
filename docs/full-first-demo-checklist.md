@@ -2,7 +2,7 @@
 
 Baseline `afbc356`: My Ranch → Hen House or Hay Yard → accepted solo result → home trace and land claim. The Hay Yard browser test filled both wagons and saved twelve displayed bales and one claim. 207 checks passed.
 
-**Demo goal:** A new player can start at Granny’s, travel to three games, bring real results home, earn and claim land, prove mastery, build one thing, test-drive one custom course, and watch their own supper flyover. The full 44-game roster is a later production queue, not a reason to mark unfinished venues playable.
+**Demo goal:** A new player can start at Granny’s, travel to three games, bring real results home, earn and claim land, prove mastery, build one thing, test-drive one custom course, and watch their own supper flyover. In addition to this shared systems checklist, the [per-game board for all 44 games](first-demo-44-game-production-board.md) is a first-demo release requirement. No incomplete game is marked playable.
 
 ## A. The loop we already have
 
