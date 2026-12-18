@@ -37,7 +37,7 @@ Guided relay uses two stationary wagons in pass-and-play or solo practice. Toss,
 `node --test tests/*.test.mjs tools/goose-cam-lan/room.test.mjs`
 checks local round completion/cancellation, the launcher, view selection,
 host-only receipt, duplicates, score validation and private-phase omission.
-Still test actual Windows + phone Wi-Fi together. Gameplay is not a shared
+Use the [physical phone playtest checklist](phone-playtest-checklist.md) to test Windows and phone together on Wi-Fi. Gameplay is not a shared
 network simulation; live player camera views, remote internet rooms, and
 the full ranch flyover remain out of scope. Do not expose this local server
 outside a trusted network.
