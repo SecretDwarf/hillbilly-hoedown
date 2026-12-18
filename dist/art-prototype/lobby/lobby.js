@@ -5,6 +5,7 @@ import {cloudCowEvent} from '../weather/weather.js';
 import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
+import {SUPPER_COLLIDERS} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
 export const LOBBY_BOUNDS=13.55;
@@ -25,6 +26,8 @@ export const LOBBY_POINTS=[
 export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
  ...WAGON_COLLIDERS,
+ ...SUPPER_COLLIDERS,
+ {kind:'circle',x:-4.4,y:-6.24,r:.15},
  ...HARVEST_COLLIDERS,
  ...['bake','coop'].map(id=>({kind:'circle',x:STOP_INFO[id].post[0],y:STOP_INFO[id].post[1],r:.17})),
  {kind:'box',x:-8,y:-8.3,w:6.25,h:6.1}, // house, porch and exterior rail (no interiors yet)

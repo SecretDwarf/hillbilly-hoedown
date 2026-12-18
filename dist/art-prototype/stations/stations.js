@@ -2,6 +2,7 @@
 // Interaction anchors, floor footprints and prop sockets are local coordinates.
 import {kitchenMesh} from '../kitchen/kitchen.js';
 import {produceMesh} from '../produce/produce.js';
+import {pieMesh} from '../pie/pie.js';
 export const STATION_FINISHES={
  oak:{wood:[.59,.40,.24],light:[.77,.57,.35],paint:[.44,.54,.35],trim:[.88,.81,.62]},
  cream:{wood:[.58,.39,.23],light:[.76,.57,.35],paint:[.86,.81,.65],trim:[.96,.90,.75]},
@@ -111,4 +112,47 @@ export function stationMesh({type='range',state,finish='oak',props=false}={}){
  if(visible)for(const slot of spec.sockets){const m=slot.kind==='produce'?produceMesh({type:slot.type,state:slot.state}):kitchenMesh({type:slot.type,state:slot.state});b.append(m.data,slot.position,slot.angle||0);}
  const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}
  return {data,triangles:data.length/18,type,state,finish,access:[...spec.access],sockets:spec.sockets.map(s=>({...s,position:[...s.position]})),footprint:{width:spec.size[0],depth:spec.size[1]},bounds:{min,max}};
+}
+
+// Scenic supper spot for the walkable ranch. This does not ring or score.
+export const SUPPER_TABLE=Object.freeze([-3.1,-5,0]);
+export const SUPPER_BELL=Object.freeze([-4.31,-5.08,0]);
+export const SUPPER_BENCHES=Object.freeze([-1.04,1.04].map(y=>Object.freeze([SUPPER_TABLE[0],SUPPER_TABLE[1]+y,0])));
+export const SUPPER_LOOKOUT=Object.freeze([-2.0,-3.65]);
+export const SUPPER_COLLIDERS=Object.freeze([
+ {kind:'box',x:SUPPER_TABLE[0],y:SUPPER_TABLE[1],w:1.68,h:1.04},
+ ...SUPPER_BENCHES.map(([x,y])=>({kind:'box',x,y,w:1.56,h:.66})),
+ {kind:'circle',x:SUPPER_BELL[0],y:SUPPER_BELL[1],r:.19},
+].map(Object.freeze));
+export const SUPPER_STATES=Object.freeze(['waiting','served']);
+
+export function supperBellMesh(){
+ const b=builder(),gold=[.71,.49,.20],lip=[.87,.65,.28],p=STATION_FINISHES.oak;
+ b.box(-.085,.085,-.085,.085,0,1.67,p.wood);
+ b.box(-.107,.107,-.108,.108,1.63,1.72,p.light);
+ b.rod([0,0,1.28],[.36,0,1.51],.031,iron);
+ b.rod([0,0,1.54],[.36,0,1.54],.038,iron);
+ b.lathe([[.031,1.51],[.059,1.48],[.105,1.44],[.12,1.33],[.152,1.26],[.197,1.22],[.19,1.18],[.163,1.19],[.12,1.27],[.087,1.40],[.051,1.44]],gold,20,[.36,0,0]);
+ b.lathe([[.193,1.182],[.20,1.20],[.197,1.22]],lip,20,[.36,0,0]);
+ b.rod([.36,0,1.47],[.36,0,1.15],.028,iron);
+ b.lathe([[.02,1.11],[.05,1.139],[.05,1.175],[.02,1.19]],iron,10,[.36,0,0]);
+ b.path([[.36,0,1.125],[.38,.01,.92],[.37,.028,.63]],.012,[.76,.66,.44]);
+ b.path([[.37,.028,.63],[.42,.03,.57],[.38,.04,.53],[.33,.04,.56],[.37,.028,.63]],.011,[.76,.66,.44]);
+ return {data:b.finish()};
+}
+export function supperSpreadMesh(state='served'){
+ if(!SUPPER_STATES.includes(state))throw new RangeError('Invalid supper art condition');
+ const b=builder(),linen=[.70,.23,.20],stripe=[.95,.79,.61],plate=[.95,.87,.68],blue=[.27,.49,.56];
+ b.box(-.86,.86,-.118,.118,.882,.889,linen);
+ for(const y of [-.089,-.065,.061,.085])b.box(-.862,.862,y,y+.012,.889,.891,stripe);
+ for(const x of [-.874,.862])b.box(x,x+.012,-.118,.118,.755,.891,linen);
+ for(const x of [-.52,.52])for(const y of [-.30,.30]){
+  b.lathe([[0,.883],[.082,.883],[.104,.893],[.123,.917],[.109,.923],[.08,.902],[0,.902]],plate,16,[x,y,0]);
+  b.lathe([[.115,.918],[.120,.921],[.124,.917]],blue,16,[x,y,0]);
+ }
+ if(state==='served'){
+  b.append(pieMesh({flavor:'cherry'}).data.map((v,i)=>i%6<3?v*.63:v),[0,0,.891],.51);
+  for(const x of [-.42,.42])b.append(produceMesh({type:'apple',state:'whole'}).data.map((v,i)=>i%6<3?v*.74:v),[x,0,.889]);
+ }
+ return {data:b.finish()};
 }

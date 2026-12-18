@@ -1,5 +1,7 @@
 // Composed from original shared prototype meshes. World is a 7×7 terrain tile farm.
 import {terrainTileMesh} from '../terrain/terrain.js';
+import {stationMesh,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
+import {fairMesh} from '../fair/fair.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
 import {coopMesh} from '../coop/coop.js';
@@ -29,7 +31,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -50,6 +52,10 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
  place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
  for(const prop of grannyGateProps(gateCondition))place(prop,...prop.position);
+ place(stationMesh({type:'diningTable'}),...SUPPER_TABLE);
+ place(supperSpreadMesh(supperCondition),...SUPPER_TABLE);
+ place(supperBellMesh(),...SUPPER_BELL);
+ for(const [i,position] of SUPPER_BENCHES.entries())place(fairMesh({type:'bench',team:'neutral'}),...position,i===0?0:Math.PI);
  // Barn, coop, fenced animals and supplies.
  place(barnMesh(),8,-9);place(coopMesh(),3.7,-4.4);place(troughMesh({contents:'water',level:.75}),10.6,-3.7);
  place(cowMesh('holstein','graze'),9.0,-3.5,0,-.65);place(sheepMesh('cream','graze'),11.5,-2,0,.75);place(pigMesh('pink','idle'),10.15,-1.9,0,-.4);
@@ -77,7 +83,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  for(const [x,y] of [[-12,-1.8],[5,10.8],[12.25,0.95]])place(landscapeMesh({type:'stones'}),x,y);
  // Visible lantern poles plus matching warm points, using simple cuboids.
  function cube(cx,cy,z,w,h,color,group='objects'){const a=[cx-w/2,cy-w/2,z],b=[cx+w/2,cy-w/2,z],c=[cx+w/2,cy+w/2,z],d=[cx-w/2,cy+w/2,z],e=[a[0],a[1],z+h],f=[b[0],b[1],z+h],g=[c[0],c[1],z+h],k=[d[0],d[1],z+h],out=[];for(const q of [[a,b,f,e],[b,c,g,f],[c,d,k,g],[d,a,e,k],[e,f,g,k]])for(const p of [q[0],q[1],q[2],q[0],q[2],q[3]])out.push(...p,...color);chunks[group].push(new Float32Array(out));}
- for(const [x,y] of [[-6.2,-4.5],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
+ for(const [x,y] of [[-6.2,-4.5],[-4.4,-6.24],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
  casters.push({x:-8,y:-8.3,radius:2.6,height:3.5},{x:8,y:-9,radius:3,height:4});
  function merge(list){const a=new Float32Array(list.reduce((s,d)=>s+d.length,0));let i=0;for(const d of list){a.set(d,i);i+=d.length;}return a;}
  return {meshes:Object.entries(chunks).map(([id,v])=>({id,data:merge(v)})).map(m=>({...m,prepared:prepareLightingMesh(m.data,{ground:m.id==='ground',emissive:m.id==='emissive'})})),lamps,casters};
