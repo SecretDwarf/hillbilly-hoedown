@@ -6,7 +6,7 @@ const palette={sprouts:[.52,.70,.28],ripe:[.90,.71,.26],harvested:[.78,.53,.27],
 const random=(a,b)=>{const n=Math.sin(a*39.02+b*17.13)*14598.7;return n-Math.floor(n);};
 export function gardenBedMesh({crop='corn',state='ripe',seed=17,rows=5,columns=5}={}){
  if(!BED_CROPS.includes(crop)||!BED_STATES.includes(state)||!Number.isFinite(seed)||![rows,columns].every(v=>Number.isInteger(v)&&v>=2&&v<=6))throw RangeError('Invalid garden bed options');
- const d=[],spacing=.58;
+ const d=[],plantRanges=[],spacing=.58;
  const tri=(a,b,c,t)=>d.push(...a,...t,...b,...t,...c,...t);
  const quad=(a,b,c,e,t)=>{tri(a,b,c,t);tri(a,c,e,t);};
  function box(x,y,z,w,l,h,t){
@@ -15,12 +15,13 @@ export function gardenBedMesh({crop='corn',state='ripe',seed=17,rows=5,columns=5
  }
  function plant(x,y,i,j,style){
   const n=i*11+j,ripe=style==='ripe',sprout=style==='sprouts';
-  const source=vegetationMesh({type:crop,seed:seed+n,growth:sprout?.34:style==='trampled'?.82:1,produce:ripe}).data;
+  const start=d.length,source=vegetationMesh({type:crop,seed:seed+n,growth:sprout?.34:style==='trampled'?.82:1,produce:ripe}).data;
   for(let k=0;k<source.length;k+=6){
    const [px,py,pz]=[source[k],source[k+1],source[k+2]],flat=style==='trampled';
    const sx=flat?pz*.39*(i%2?1:-1):0,sy=flat?pz*.19:0;
    d.push(x+px*.79+sx,y+py*.79+sy,.055+pz*(flat?.17:.79),source[k+3]*(flat?.70:1),source[k+4]*(flat?.75:1),source[k+5]);
   }
+  if(style!=='trampled')plantRanges.push([start,d.length]);
  }
  for(let j=0;j<rows;j++){
   const y=(j-(rows-1)/2)*spacing;
@@ -47,5 +48,10 @@ export function gardenBedMesh({crop='corn',state='ripe',seed=17,rows=5,columns=5
   box(right-.30,front-.10,.02,.38,.28,.14,edge);
   for(let i=0;i<3;i++)box(right-.40+i*.09,front-.10,.16,.067,.15,.039,palette.ripe);
  }
- return {data:new Float32Array(d),crop,state};
+ const data=new Float32Array(d),fixed=[],plants=[];let cursor=0;
+ for(const [start,end] of plantRanges){fixed.push(data.subarray(cursor,start));plants.push(data.subarray(start,end));cursor=end;}
+ fixed.push(data.subarray(cursor));
+ const merge=parts=>{const out=new Float32Array(parts.reduce((n,p)=>n+p.length,0));let i=0;for(const p of parts){out.set(p,i);i+=p.length;}return out;};
+ return {data,crop,state,staticData:merge(fixed),plantData:merge(plants)};
 }
+
