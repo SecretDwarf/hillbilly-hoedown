@@ -11,7 +11,7 @@ import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {AWARDS_LOOKOUT,AWARDS_BENCH_COLLIDERS} from '../trophy/trophy.js';
 import {HEN_STATION_COLLIDER} from '../coop/coop.js';
 import {BARN_PAINT_COLLIDERS} from '../barn/barn.js';
-import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
+import {PAPER_COLLIDERS,PULL_COLLIDERS} from '../vehicles/vehicles.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
 export const LOBBY_BOUNDS=13.55;
 export const LOBBY_POINTS=[
@@ -33,6 +33,7 @@ export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
  ...CROSSROADS_COLLIDERS,
  ...PAPER_COLLIDERS,
+ ...PULL_COLLIDERS,
  ...BARN_PAINT_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,

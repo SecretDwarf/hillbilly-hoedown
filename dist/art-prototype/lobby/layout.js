@@ -2,7 +2,7 @@
 import {terrainTileMesh} from '../terrain/terrain.js';
 import {stationMesh,bakeStandMesh,BAKE_STAND_POSITION,BAKE_STAND_LAMP,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
 import {fairMesh,feedStoreProps} from '../fair/fair.js';
-import {paperRouteProps} from '../vehicles/vehicles.js';
+import {paperRouteProps,PULL_LANE,tractorPullLaneMeshes} from '../vehicles/vehicles.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh,barnPaintCornerMesh,BARN_PAINT_POSITION} from '../barn/barn.js';
 import {coopMesh,henStationMesh,henHousePlaqueMesh,HEN_STATION_POSITION,HEN_PLAQUE_POSITION} from '../coop/coop.js';
@@ -79,6 +79,9 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(gardenBedMesh({crop:'wheat',state:gardenCondition,seed:31}),-12.04,7.96);
  for(const prop of harvestProps(gardenCondition))place(prop,...prop.position);
  for(const prop of feedStoreProps(feedStoreCondition))place(prop,...prop.position);
+ const pull=tractorPullLaneMeshes();
+ place({data:pull.ground},...PULL_LANE,0,1,'ground');
+ place({data:pull.objects},...PULL_LANE);
  // Neutral awards stage; all four brands have their own rally pennant.
  place(podiumMesh(),...AWARDS_STAGE);place(awardsBackdropMesh(awardsCondition),...AWARDS_STAGE);
  for(const pos of AWARDS_BENCHES)place(fairMesh({type:'bench',team:'neutral'}),...pos,Math.PI);

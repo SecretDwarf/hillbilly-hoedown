@@ -172,3 +172,64 @@ export function paperRouteProps(state='bundled'){
   {id:'paper-drop',position:PAPER_DROP,angle:0,data:drop.finish()},
  ];
 }
+
+// Scenery for the Full Pull lane. +Y points from the starting rig to the finish.
+export const PULL_LANE=Object.freeze([-2.96,-9.82,0]);
+export const PULL_LOOKOUT=Object.freeze([-1.35,-7.29]);
+export const PULL_MARKERS=Object.freeze([-1.42,-.36,.70,1.76]);
+const tractorOffset=-.45,sledOffset=-2.08;
+export const PULL_COLLIDERS=Object.freeze([
+ {kind:'box',x:PULL_LANE[0],y:PULL_LANE[1]+tractorOffset,w:1.31,h:1.98},
+ {kind:'box',x:PULL_LANE[0],y:PULL_LANE[1]+sledOffset,w:.94,h:1.14},
+ ...[-1.18,1.18].map(x=>({kind:'circle',x:PULL_LANE[0]+x,y:PULL_LANE[1]+2.25,r:.13})),
+ ...PULL_MARKERS.map(y=>({kind:'circle',x:PULL_LANE[0]-1.11,y:PULL_LANE[1]+y,r:.09})),
+].map(Object.freeze));
+
+export function tractorPullLaneMeshes(){
+ const b=builder(),surface=builder(),runners=[.30,.34,.33],ochre=[.69,.48,.28],dirt=[.43,.29,.16],darkSoil=[.35,.22,.12];
+ const {box,rod,tri,tapered}=b;
+ // Compact art lane with ruts and distance ticks; stays below the vehicle wheels.
+ for(let i=0;i<12;i++){
+  const y=-2.80+i*.443,edge=1.02+Math.sin(i*2.72)*.035;
+  const at=(x,v,z)=>[x,v,z];
+  surface.quad(at(-edge,y,.016),at(edge,y,.016),at(edge,y+.443,.016),at(-edge,y+.443,.016),dirt.map(v=>v*(.94+.06*Math.cos(i))));
+  for(const x of [-.48,.48])
+   surface.quad(at(x-.10,y,.019),at(x+.10,y,.019),at(x+.11,y+.443,.019),at(x-.09,y+.443,.019),darkSoil);
+ }
+ for(const y of [-1.44,...PULL_MARKERS.slice(1),2.25])for(const x of [-.90,.90]){
+  surface.box(x-.16,x+.16,y-.025,y+.025,.020,.025,cream);
+ }
+ b.append(vehicleMesh({type:'tractor',team:'red'}).data.map((v,i)=>i%6<3?v*.75:v),[0,tractorOffset,.022]);
+ // Sled with dark runners, steel ballast plates and a short visible drawbar.
+ for(const x of [-.31,.31]){
+  box(x-.085,x+.085,sledOffset-.54,sledOffset+.49,.029,.128,runners);
+  rod([x,sledOffset+.38,.077],[x,sledOffset+.60,.159],.054,runners,6);
+ }
+ box(-.416,.416,sledOffset-.48,sledOffset+.40,.14,.238,steel);
+ for(let j=0;j<3;j++){
+  const z=.246+j*.066;
+  tapered(-.33,.33,sledOffset-.37,sledOffset+.03,z,z+.054,.016,[.40+j*.04,.43+j*.035,.42+j*.03]);
+ }
+ for(const x of [-.26,.26])for(const y of [sledOffset-.29,sledOffset-.04])rod([x,y,.245],[x,y,.449],.024,rim,6);
+ rod([0,sledOffset+.40,.191],[0,tractorOffset-.938,.322],.036,steel,8);
+ // Painted distance posts have increasing stripe counts: cues aren't color only.
+ for(const [i,y] of PULL_MARKERS.entries()){
+  box(-1.17,-1.05,y-.036,y+.036,0,.47,wood);
+  box(-1.195,-1.025,y-.061,y+.059,.465,.56,ochre);
+  for(let j=0;j<=i;j++)box(-1.197,-1.023,y+.061,y+.071,.25+j*.044,.271+j*.044,cream);
+ }
+ // Tall finish posts and an alternating pennant line, clear of the lane itself.
+ for(const x of [-1.18,1.18]){
+  box(x-.075,x+.075,2.20,2.30,0,1.51,wood);
+  box(x-.102,x+.102,2.184,2.32,1.45,1.56,ochre);
+ }
+ const height=x=>1.50-.16*(1-(x/1.18)**2);
+ const line=Array.from({length:9},(_,i)=>{const x=-1.18+i*.295;return [x,2.25,height(x)];});
+ for(let i=1;i<line.length;i++)rod(line[i-1],line[i],.014,cream,6);
+ for(let i=0;i<7;i++){
+  const x=-.90+i*.30,a=[x-.10,2.266,height(x-.10)],d=[x+.10,2.266,height(x+.10)],tip=[x,2.275,height(x)-.20];
+  const color=i%2?cream:red;
+  tri(a,d,tip,color);tri(tip,d,a,color);
+ }
+ return {ground:surface.finish(),objects:b.finish()};
+}
