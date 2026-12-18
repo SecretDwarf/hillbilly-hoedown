@@ -6,15 +6,18 @@ export const isHayReturn=search=>new URLSearchParams(search).get('return')==='pa
 const load=storage=>{try{return JSON.parse(storage?.getItem(KEY));}catch{return null;}};
 const write=(storage,visit)=>{try{if(!storage)return false;storage.setItem(KEY,JSON.stringify(visit));return true;}catch{return false;}};
 const ready=(visit,party)=>visit&&party?.completed&&!party.hayCompleted&&visit.partyId===party.partyId&&visit.afterRoundId===party.completed.roundId;
+const launchHref=roundId=>'../../field-games/?party-hay='+encodeURIComponent(roundId)+'#hay';
 export function startHayVisit(storage,party,state,roundId=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')){
  if(!party?.completed||party.hayCompleted||party.active)return null;
+ const pending=load(storage);
+ if(ready(pending,party)&&pending.result)return launchHref(pending.roundId);
  const visit={partyId:party.partyId,afterRoundId:party.completed.roundId,roundId,angle:state.angle,result:null};
  saveFarmVisit(storage,state);
- return write(storage,visit)?'../../field-games/?party-hay='+encodeURIComponent(roundId)+'#hay':null;
+ return write(storage,visit)?launchHref(roundId):null;
 }
 export function activeHayVisit(storage,search,party){
  const visit=load(storage);
- return ready(visit,party)&&visit.roundId===new URLSearchParams(search).get('party-hay')&&!visit.result?visit:null;
+ return ready(visit,party)&&visit.roundId===new URLSearchParams(search).get('party-hay')?visit:null;
 }
 export function finishHayVisit(storage,visit,match){
  const current=load(storage);

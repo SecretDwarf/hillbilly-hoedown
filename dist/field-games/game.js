@@ -521,6 +521,11 @@ function recordRanchReturn(){
 }
 get('farm-return').addEventListener('click',recordRanchReturn);
 screenRanch.addEventListener('click',recordRanchReturn);
+function captureFinishedHay(){
+ if(state?.variant!=='scored'||state.match.phase!=='finished'||state.done)return;
+ state.done=true;
+ if(partyHay)finishHayVisit(storage,partyHay,state.match);
+}
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
@@ -552,7 +557,10 @@ function loadMode(){
  get('pie-controls').hidden=game!=='pie';
  get('hay-controls').hidden=game!=='hay';
  get('hay-mode').querySelector('option[value="scored"]').disabled=!!ranchPractice;
- if(partyHay)get('hay-mode').value='scored';
+ if(partyHay){
+  get('hay-mode').value='scored';
+  if(partyHay.result)state={variant:'scored',done:true,match:{phase:'finished',result:partyHay.result,turns:partyHay.turns}};
+ }
  else if(ranchPractice?.game==='hay')get('hay-mode').value='relay';
  get('ferry-controls').hidden=game!=='ferry';
  get('sack-controls').hidden=game!=='sack';
@@ -610,7 +618,7 @@ function aimAtCup(){
  get('power').value=70;
 }
 get('start').onclick=()=>{
- if(!models)return;
+ if(!models||(partyHay&&state?.done))return;
  aimInput=null;state=createRound[game]();
  accumulator=0;
  if(game==='golf')aimAtCup();
@@ -637,7 +645,7 @@ get('action').onclick=event=>{
  if(game==='hay'&&state.variant==='scored'){
   const match=state.match;
   if(match.phase==='break')beginHayTurn(match);else actHayMatch(match);
-  state.done=match.phase==='finished';return;
+  captureFinishedHay();return;
  }
  if(game==='feed'||game==='hay'){(state.variant==='relay'?hayRelayAction:deliveryAction)(state);return;}
  if(game==='barn'){paintBoards(state);return;}
@@ -931,7 +939,7 @@ function frame(now){
   }else if(game==='hay'&&(state?.variant==='scored'||(!state&&get('hay-mode').value==='scored'))){
    const match=state?.match;
    if(match?.phase==='running'&&!document.hidden&&!document.body.classList.contains('drawer'))tickHayMatch(match,elapsed);
-   if(state)state.done=match.phase==='finished';
+   captureFinishedHay();
    const relay=match?.relay??hayRelayPreview;
    drawHayRelay(relay);
    stick.hidden=true;
@@ -952,7 +960,7 @@ function frame(now){
    }else{
     const stacked=(relay.wagon-1)*BALES_PER_WAGON+relay.loaded.length;
     setText('score',(match?.turns.length?'Blue':'Red')+' | '+stacked+'/12 stacked | '+Math.max(0,Math.ceil(HAY_TURN_SECONDS-relay.elapsed))+' s');
-    setText('status',match?relay.note:partyHay?'Red goes first. Return to the wagon after both turns to record the result.':'Red goes first. This is a separate local match.');
+    setText('status',match?relay.note:partyHay?'Red goes first. Return to the wagon after both turns to see the result in Granny’s recap.':'Red goes first. This is a separate local match.');
     setText('action',relayView(relay).action);
    }
   }else if(game==='feed'||game==='hay'){

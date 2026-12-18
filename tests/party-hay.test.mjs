@@ -20,6 +20,10 @@ test('a finished Hay match belongs to the active ranch party and records once wi
  beginHayTurn(m);tickHayMatch(m,HAY_TURN_SECONDS);
  assert.equal(finishHayVisit(storage,visit,m),true);
  assert.equal(finishHayVisit(storage,visit,m),false);
+ const afterReload=activeHayVisit(storage,query,party);
+ assert.deepEqual(afterReload.result,m.result);
+ assert.equal(afterReload.turns.length,2);
+ assert.match(startHayVisit(storage,party,state,'should-not-replace'),/party-hay=hay1/);
  const restored=restoreHayVisit(storage,party,createLobby());
  assert.equal(restored.party.completed,party.completed);
  assert.equal(restored.party.hayCompleted.roundId,'hay1');
@@ -28,6 +32,7 @@ test('a finished Hay match belongs to the active ranch party and records once wi
  assert.equal(restored.state.weather,'rain');assert.equal(restored.state.team,'green');assert.equal(restored.state.gifted,true);
  assert.deepEqual(practiceCard(storage),[]);
  assert.equal(restoreHayVisit(storage,party,createLobby()),null);
+ assert.equal(activeHayVisit(storage,query,restored.party),null);
  assert.equal(startHayVisit(storage,restored.party,state,'hay2'),null);
 });
 test('returning early preserves the Hen result and permits a fresh Hay match',()=>{

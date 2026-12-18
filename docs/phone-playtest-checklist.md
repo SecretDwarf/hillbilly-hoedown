@@ -9,6 +9,7 @@ Use two actual devices on the same trusted Wi-Fi: the Windows laptop running the
 | Reveal | Close the vote from the Host tab. | The TV shows separate totals and a winner or tie for each shared round. |
 | Reconnect | Refresh the phone after voting, or briefly disconnect and reconnect to the same Wi-Fi. | The phone can rejoin its seat without creating a second vote. |
 | Landscape controls | Open Phone ranch, rotate the phone sideways, and try Pie Cookin', Buck the Hay, and Feed Store Run. | Controls remain reachable; Ranch returns to the proper station. Feed Store's Order & controls shows the full order and pauses the local timer. |
+| Hay score recovery | Finish both scored Hay turns on the host, then refresh that same game tab before returning. | The result is unchanged, and Granny lists it once after you return to the wagon. |
 | Progress | Leave Pie before serving, then return and serve a pie. Reload the ranch in that same tab. | Early exit does not mark the card. Serving adds one checkmark, preserved across reload; no party points are awarded. |
 
 Record the build revision, phone model/browser, and pass/fail per row. For a failure, capture which step failed and what the phone actually displayed. If the phone cannot connect, first check that it is on the same non-guest Wi-Fi and uses the address for the laptop's Wi-Fi adapter. Stop the launcher with Ctrl+C when done.

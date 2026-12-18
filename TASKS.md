@@ -24,3 +24,5 @@ Done means readable goals, usable keyboard/touch controls as supported, an hones
 - [x] Expose a separate Two-team scored relay in the Buck the Hay game browser. Verified Red-to-Blue handoff, a 1-2 finish, replay cancellation, and the 667 x 375 on-screen controls in the Windows browser. Guided practice and Moving wagon remain separate.
 - [x] Added a same-device scored Hay round after Hen Roundup. Verified early return without scoring, completed Hay return, both results at Granny's supper, and one saved result after reload. Goose Cam can share both scores after the vote closes. Verified host share, spectator vote and the separate TV reveal in Windows browser tabs. API regression also checks duplicate and conflicting receipts.
 - [x] Added a ranch guide to scored Buck the Hay. On Windows, selecting it set the wagon destination without moving the player; USE at the wagon opened scored mode. The separate practice shortcut still opened Guided relay.
+
+- [x] Save the final Hay receipt as soon as both turns finish. Verified same-tab reload on the final score page, then Ranch return with one recorded result. Incomplete attempts remain unscored.
