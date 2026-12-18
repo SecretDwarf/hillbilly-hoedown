@@ -23,6 +23,7 @@ import {podiumMesh,trophyMesh} from '../trophy/trophy.js';
 import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
 import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
+import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 export function createLobbyScene(){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
@@ -50,6 +51,7 @@ export function createLobbyScene(){
  place(gateMesh({width:1.2}),10.2,-.9);place(fencePanelMesh({width:1.2}),10.2,-4.7);
  for(const [x,y,a] of [[3.1,-2.9,.2],[4.6,-3.0,-.8],[4.8,-5.0,.9]])place(chickenMesh('white','peck'),x,y,0,a);
  place(rectangularBaleMesh(),5.0,-7.1);place(roundBaleMesh(),11.5,-6.0);
+ for(const id of ['bake','coop'])place(farmSignMesh(id),...STOP_INFO[id].post,0,.16);
  // Pond and crop fields.
  place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
  for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]])place(vegetationMesh({type:'reeds'}),x,y);
