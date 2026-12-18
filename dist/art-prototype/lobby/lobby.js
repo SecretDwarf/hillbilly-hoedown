@@ -8,6 +8,7 @@ import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
+import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
 export const LOBBY_BOUNDS=13.55;
 export const LOBBY_POINTS=[
@@ -27,6 +28,7 @@ export const LOBBY_POINTS=[
 // Conservative building and prop footprints; the paths and interaction points stay open.
 export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
+ ...PAPER_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
  ...FEED_STORE_COLLIDERS,

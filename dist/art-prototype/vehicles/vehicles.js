@@ -126,3 +126,49 @@ export function vehicleMesh({type='tractor',team='red',spin=0,steer=0,tailgateOp
  const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}
  return {type,team,data,triangles:data.length/18,wheels:body.wheels,seat:body.seat,hitch:body.hitch,bounds:{min,max}};
 }
+
+// Paper Route art reuses the same bicycle as races and cutscenes.
+export const PAPER_ROUTE_STATES=Object.freeze(['bundled','delivered']);
+export const PAPER_BICYCLE=Object.freeze([-12.15,-.24,0]);
+export const PAPER_DROP=Object.freeze([-10.97,-.92,0]);
+export const PAPER_LOOKOUT=Object.freeze([-10.75,.75]);
+export const PAPER_COLLIDERS=Object.freeze([
+ {kind:'box',x:PAPER_BICYCLE[0],y:PAPER_BICYCLE[1],w:2.42,h:.50},
+ {kind:'box',x:PAPER_DROP[0],y:PAPER_DROP[1],w:.42,h:.34},
+].map(Object.freeze));
+
+function foldedPaper(b,x,y,z){
+ const leaf=[.92,.89,.77],shadow=[.67,.63,.52],ink=[.23,.33,.35],band=[.60,.23,.16];
+ b.box(x-.132,x+.132,y-.087,y+.087,z,z+.038,shadow);
+ for(const i of [0,1,2])b.box(x-.135,x+.135,y-.09,y+.09,z+.009+i*.011,z+.015+i*.011,leaf);
+ b.box(x-.137,x+.137,y-.017,y+.017,z+.036,z+.046,band);
+ b.box(x-.093,x+.076,y+.036,y+.046,z+.038,z+.041,ink);
+ for(const width of [.064,.096,.084]){const off=(width-.08)*.65;b.box(x-.092,x-.092+width,y-.063+off,y-.059+off,z+.038,z+.040,ink);}
+}
+export function paperRouteProps(state='bundled'){
+ if(!PAPER_ROUTE_STATES.includes(state))throw new RangeError('Invalid Paper Route preview state');
+ const bike=builder(),drop=builder(),tan=[.65,.41,.23],canvas=[.55,.37,.22];
+ bike.append(vehicleMesh({type:'bicycle',team:'blue'}).data);
+ bike.box(-.19,.19,-1.07,-.56,.89,.926,steel);
+ for(const x of [-.145,.145]){
+  bike.rod([0,-.77,.43],[x,-.93,.90],.019,steel);
+  bike.rod([x,-.99,.906],[x,-.60,.906],.021,steel);
+ }
+ bike.rod([0,-.32,.93],[0,-.57,.91],.021,steel);
+ bike.rod([.06,-.11,.37],[.19,-.24,.034],.019,dark);
+ for(const s of [-1,1]){
+  const x=s*.15;
+  bike.box(x-.057,x+.057,-.99,-.59,.66,.93,canvas);
+  bike.box(x-.059,x+.059,-.99,-.60,.877,.937,tan);
+  bike.box(x-.038,x+.038,-1.001,-.988,.834,.861,cream);
+ }
+ drop.box(-.21,.21,-.17,.17,.026,.078,wood);
+ for(const x of [-.18,.18])drop.box(x-.027,x+.027,-.17,.17,.079,.16,woodLight);
+ for(const y of [-.145,.145])drop.box(-.21,.21,y-.027,y+.027,.079,.16,tan);
+ if(state==='bundled')foldedPaper(bike,0,-.83,.936);
+ else foldedPaper(drop,0,0,.078);
+ return [
+  {id:'paper-bicycle',position:PAPER_BICYCLE,angle:Math.PI/2,data:bike.finish()},
+  {id:'paper-drop',position:PAPER_DROP,angle:0,data:drop.finish()},
+ ];
+}

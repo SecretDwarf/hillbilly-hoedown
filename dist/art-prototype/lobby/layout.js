@@ -2,6 +2,7 @@
 import {terrainTileMesh} from '../terrain/terrain.js';
 import {stationMesh,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
 import {fairMesh,feedStoreProps} from '../fair/fair.js';
+import {paperRouteProps} from '../vehicles/vehicles.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
 import {coopMesh} from '../coop/coop.js';
@@ -31,7 +32,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -52,6 +53,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
  place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
  for(const prop of grannyGateProps(gateCondition))place(prop,...prop.position);
+ for(const prop of paperRouteProps(paperCondition))place(prop,...prop.position,prop.angle);
  place(stationMesh({type:'diningTable'}),...SUPPER_TABLE);
  place(supperSpreadMesh(supperCondition),...SUPPER_TABLE);
  place(supperBellMesh(),...SUPPER_BELL);
