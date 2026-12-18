@@ -2,9 +2,17 @@
 // All anchors are local and intended for future gameplay integration.
 import {vehicleMesh} from '../vehicles/vehicles.js';
 import {sportsMesh} from '../sports/sports.js';
+import {toolMesh} from '../tools/tools.js';
 export const FAIR_TEAMS={neutral:[.49,.43,.34],red:[.74,.21,.18],blue:[.24,.48,.75],green:[.31,.56,.29],gold:[.93,.68,.19]};
+// Color-independent navigation shapes, NOT cattle-brand identities.
+export const FAIR_LANE_SHAPES=Object.freeze({neutral:'bar',red:'circle',blue:'square',green:'triangle',gold:'diamond'});
 export const FAIR_CATALOG={
  booth:{label:'Open game booth',states:['open','closed'],use:'Ring toss, shooting gallery, can knockdown'},
+ teamBooth:{label:'Team-lane booth',states:['open','closed'],use:'Shared booth shell with removable color and shape badge'},
+ laneBadge:{label:'Team lane badge',states:['ready'],use:'Removable color and shape identification plate; not a cattle brand'},
+ laneMarker:{label:'Team lane marker',states:['ready'],use:'Queue entrance with a color-independent wayfinding shape'},
+ toolRack:{label:'Team tool rack',states:['stocked','empty'],use:'Standardized rack for shared farm tools'},
+ teamRow:{label:'Four-team fair row',states:['open','closed'],use:'Four equal booth footprints and offset entrance markers'},
  tent:{label:'Festival tent',states:['open','sidewalls'],use:'Gathering and judging shelter'},
  concession:{label:'Concession cart',states:['open','closed'],use:'Food and refreshments'},
  judging:{label:'Judging table',states:['empty','display'],use:'Pie, produce and craft competitions'},
@@ -37,6 +45,26 @@ function canopy(b,w,d,eave,peak,col,n=8){for(let i=0;i<n;i++){const a=-w+2*w*i/n
 function flag(b,x,y,z,col,s=.22){b.tri([x-s/2,y,z],[x+s/2,y,z],[x,y,z-s*1.35],col);}
 function rosette(b,rank,col){const metal=rank==='first'?gold:rank==='second'?[.73,.76,.76]:[.72,.42,.22];const p=(r,a,y)=>[r*Math.cos(a),y,.31+r*Math.sin(a)];for(let i=0;i<20;i++){let a=i*TAU/20,c=(i+1)*TAU/20;const r=i%2?.146:.17;b.quad(p(.087,a,.025),p(r,a,0),p(i%2?.17:.146,c,0),p(.087,c,.025),col);b.tri([0,.045,.31],p(.087,a,.045),p(.087,c,.045),metal);}for(const s of [-1,1]){b.quad([s*.035,.007,.23],[s*.10,.007,.01],[s*.045,.007,.055],[s*.005,.007,.21],col);b.tri([s*.10,.007,.01],[s*.02,.007,.012],[s*.045,.007,.055],col);}}
 function basket(b,x,y,z,w,d,h){for(const s of [-1,1]){b.quad([x+s*w*.76,y-d*.76,z],[x+s*w*.76,y+d*.76,z],[x+s*w,y+d,z+h],[x+s*w,y-d,z+h],wood);b.quad([x-w*.76,y+s*d*.76,z],[x+w*.76,y+s*d*.76,z],[x+w,y+s*d,z+h],[x-w,y+s*d,z+h],light);b.box(x-w,x+w,y+s*d-.025,y+s*d+.025,z+h-.025,z+h+.02,dark);}b.box(x-w*.76,x+w*.76,y-d*.76,y+d*.76,z,z+.035,dark);}
+// The same badge appears at booth Fascia, lane post and storage rack.
+// Each side has a readable simple shape; existing brand surfaces stay untouched.
+export function fairLaneBadgeMesh(team='neutral'){
+ if(!Object.hasOwn(FAIR_LANE_SHAPES,team))throw new RangeError('Unknown lane team');
+ const b=builder(),accent=FAIR_TEAMS[team],ink=team==='gold'?[.20,.15,.09]:cream;
+ b.box(-.34,.34,-.045,.045,0,.40,dark);
+ b.box(-.31,.31,-.05,.05,.035,.365,accent);
+ const kind=FAIR_LANE_SHAPES[team];
+ for(const side of [-1,1]){
+  const y=.052*side,pt=(x,z)=>[x,y,z+.20];
+  const polygon=kind==='circle'?Array.from({length:16},(_,i)=>[.115*Math.cos(i*TAU/16),.115*Math.sin(i*TAU/16)]):
+   kind==='square'?[[-.103,-.103],[.103,-.103],[.103,.103],[-.103,.103]]:
+   kind==='triangle'?[[-.123,-.102],[.123,-.102],[0,.13]]:
+   kind==='diamond'?[[0,-.132],[.132,0],[0,.132],[-.132,0]]:
+   [[-.13,-.05],[.13,-.05],[.13,.05],[-.13,.05]];
+  const points=polygon.map(([x,z])=>pt(x,z));
+  for(let i=1;i<points.length-1;i++)b.tri(points[0],points[i],points[i+1],ink);
+ }
+ return {data:b.finish(),shape:kind};
+}
 export function fairMesh({type='booth',state,team='red'}={}){
  const spec=FAIR_CATALOG[type],accent=FAIR_TEAMS[team];if(!spec||!accent)throw Error('Unknown fair type or team');state=state??spec.states[0];if(!spec.states.includes(state))throw Error('Unknown fair state');
  const b=builder(),{box,rod,quad,tri,path,lathe}=b;let grip=null,support=null,sockets=[],approach=[],display=[];
@@ -47,6 +75,42 @@ export function fairMesh({type='booth',state,team='red'}={}){
   if(state==='closed'){for(let i=0;i<8;i++)box(-1.04+i*.26,-1.04+(i+1)*.26-.006,.57,.64,1.01,1.88,i%2?wood:light);}
   else{box(-.86,.86,-.48,.28,.80,.87,wood);display=[[-.57,-.1,.87],[0,-.1,.87],[.57,-.1,.87]];}
   sockets=[[-.96,.63,2.11],[.96,.63,2.11]];approach=[[0,1.3,0]];
+ }else if(type==='laneBadge'){
+  b.append(fairLaneBadgeMesh(team).data);sockets=[[0,-.05,.20]];
+ }else if(type==='laneMarker'){
+  box(-.23,.23,-.23,.23,0,.08,dark);
+  box(-.065,.065,-.065,.065,.08,1.15,wood);
+  box(-.09,.09,-.09,.09,1.10,1.17,light);
+  b.append(fairLaneBadgeMesh(team).data,[0,.09,.78]);sockets=[[0,.09,.98]];
+ }else if(type==='teamBooth'){
+  const shell=fairMesh({type:'booth',state,team});
+  b.append(shell.data);b.append(fairLaneBadgeMesh(team).data,[0,.94,1.78]);
+  display=shell.display;sockets=shell.sockets.concat([[0,.89,1.98]]);approach=shell.approach;
+ }else if(type==='toolRack'){
+  for(const x of [-.95,.95]){
+   box(x-.06,x+.06,-.09,.09,.10,1.85,wood);
+   box(x-.19,x+.19,-.29,.30,0,.10,dark);
+  }
+  box(-1.01,1.01,-.10,.10,.11,.24,light);
+  box(-1.01,1.01,-.10,.07,1.12,1.23,wood);
+  box(-1.01,1.01,-.10,.08,1.72,1.85,wood);
+  b.append(fairLaneBadgeMesh(team).data,[0,.12,1.68]);
+  for(const [i,id] of ['shovel','rake','pitchfork'].entries()){
+   const x=(i-1)*.65,origin=[x,.18,.22];
+   box(x-.085,x+.085,.07,.22,1.08,1.15,iron);
+   const tool=toolMesh({type:id,team});
+   if(state==='stocked')b.append(tool.data,origin);
+   display.push(tool.grip.map((v,j)=>v+origin[j]));
+  }
+  approach=[[0,.85,0]];sockets=[[0,.07,1.88]];
+ }else if(type==='teamRow'){
+  for(const [i,lane] of ['red','blue','green','gold'].entries()){
+   const x=(i-1.5)*3.10,shell=fairMesh({type:'teamBooth',state,team:lane});
+   b.append(shell.data,[x,0,0]);b.append(fairMesh({type:'laneMarker',team:lane}).data,[x+.92,2.10,0]);
+   for(const p of shell.display)display.push([p[0]+x,p[1],p[2]]);
+   for(const p of shell.sockets)sockets.push([p[0]+x,p[1],p[2]]);
+   approach.push([x,1.30,0]);
+  }
  }else if(type==='tent'){
   legs(b,1.4,1.15,2.1,.045);canopy(b,1.54,1.29,2.16,2.81,accent,10);
   if(state==='sidewalls'){box(-1.40,1.40,-1.17,-1.13,.1,2.08,canvas);for(const s of [-1,1])box(s*1.4-.025,s*1.4+.025,-1.15,1.15,.1,2.08,canvas);}
@@ -164,3 +228,4 @@ export function midwayBoothMeshes(state='rings'){
  }
  return {objects:b.finish(),ground:floor.finish()};
 }
+
