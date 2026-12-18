@@ -12,7 +12,13 @@ My Ranch can send one human to Hen House and Hay Yard. A personal Hen catch can 
 an egg and an earned land claim. A complete Hay relay can return twelve bales and its
 own claim, with partial results shown honestly. These are browser-verified slices, not
 sign-off on the full roster. Hen Roundup is a pilot, not G01 Fox’n da Hen House. Creek
-Dock has a 3D venue preview. The real delivery slice is currently being built.
+Dock has a 3D venue preview and a verified guided Solo delivery. The official
+home reward is not yet connected.
+
+FULL ONE-PASS BREAKDOWN
+Every outcome below now has individual child tickets in:
+https://github.com/SecretDwarf/hillbilly-hoedown/blob/dot/joinable-ranch-map/docs/hillbilly-hoedown-full-demo-one-pass.txt
+Use that book to assign individual work; retain this file as the parent scope.
 
 HOW TO USE THIS FILE
 [ ] Open or not yet accepted. [x] Use only after recording the build SHA, test and result.
@@ -1142,6 +1148,6 @@ G44 Sprinkler Scramble
     reach a valve, and open a safe route through. Confirm true finish, result, retry, exit and
     same-station return; capture the build SHA.
 
-NEXT WORK: make a real two-melon Creek delivery complete at the far basket, then wire a
-confirmed reward to My Ranch. Next add the reusable station travel/effect pattern and keep
+NEXT WORK: wire the verified two-melon far-bank unload to a confirmed reward
+in My Ranch. Next add the reusable station travel/effect pattern and keep
 filling the 44 game rows by venue family. This checklist is not a completion claim.
