@@ -2,7 +2,7 @@
 
 **World rule:** Your ranch is a personal, expandable home. A minigame may take place there, at a neighbor’s farm, or in a separate fairground, creek, or track map. Playing it can change what is visible at home without placing the arena on your property. Show players the authored fully built ranch in Showcase; show them *their* actual land in My Ranch and the supper flyover.
 
-**Scope distinction:** The first complete, end-to-end demo below is a proposed playable slice. The 44-concept map queue is still the full showcase commitment, not a claim those maps already work. The approved starting build is the current private playtest: Hen Roundup and Buck the Hay have 3D Watch/Solo views. Granny’s starter home, earned squares, saved building and custom courses are not yet shipped.
+**Release scope:** The first full demo requires [all 44 distinct games](first-demo-44-game-production-board.md), with real 3D Watch and Solo proofs. The home-to-Hen/Hay/Creek route below is the first integration checkpoint, not the full demo. The map queue is not a claim the venues already work. The approved starting build is the current private playtest: Hen Roundup and Buck the Hay have 3D Watch/Solo views. Granny’s starter home, earned squares, saved building and custom courses are not yet shipped.
 
 ## 1. The full demo someone should be able to play
 
@@ -13,7 +13,7 @@
 5. **Mastery opens the tools.** Keep the authored default available. After actual human base-game skill proofs, unlock Build Mode and Course Workshop. On earned land, preview, place, rotate, undo, and save one structure. Separately, clone and test-drive one custom Shopping Cart Slalom course on a workshop practice map. Custom courses do not award official mastery or land in this prototype.
 6. **Ring supper.** Fly from the original porch past the actual newly claimed land and visible results to Granny’s table. Show only changes in this save. Keep a reduced-motion cut option, readable captions and a skip. Return to My Ranch, not Showcase. Restore Default, My Ranch, and the custom course independently after reload.
 
-The first full demo can use three actual off-property game venues plus one workshop test course. If only the first two venues are connected, call it a preview, not the finished demo. A second human building or playing over LAN, public matchmaking, economy, and other course families are later gates.
+The first integration checkpoint uses three actual off-property game venues plus one workshop test course. Call any smaller build a preview; the first full demo is not complete until all 44 game rows pass. A second human building or playing over LAN, public matchmaking, economy, and other course families are later gates.
 
 ## 2. Delegation board, ordered by dependency
 
