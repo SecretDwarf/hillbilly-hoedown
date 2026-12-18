@@ -14,7 +14,7 @@ test('Full Pull can finish using only the throttle band and one hold/release con
 });
 test('easing off a brief wheelspin restores grip before the round fails',()=>{
  const s=pullStart();pullPower(s,true);
- for(let i=0;i<150;i++)pullTick(s,1/60);
+ for(let i=0;i<400&&s.spin<.12;i++)pullTick(s,1/60);
  assert.ok(s.spin>0&&!s.done);
  pullPower(s,false);for(let i=0;i<55;i++)pullTick(s,1/60);
  assert.equal(s.spin,0);assert.ok(!s.done);

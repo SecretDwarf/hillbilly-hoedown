@@ -520,7 +520,7 @@ function loadMode(){
   gopher:'Peek to see the next hole. Bait a hole to lure the next gopher or Cover a hole to send it elsewhere. Catch eight in 30 seconds.',
   feed:'Follow the truck ticket and deliver four sacks in order. Brace before lifting the heavy sack. Return a sack if you need to set it back.',
   hay:'The bot drives. Move left or right to the side with the next bale. Grab when it is beside you, then tap Load. Stack on either side. Balance the load or brace for a rut. Signal the driver to slow down.',
-  pull:'Use Throttle + and − to stay in the traction zone. Tap Clutch, then Shift to change gears. High gear pulls faster but narrows the zone. Reach the line before the tires dig in.',
+  pull:'Hold Power or Space. Release to ease off. Keep power in the grip range.',
   bog:'Drive to the checkered line. Use low gear for grip, boost for speed, brake for control, or winch once toward the bank. Finish in 18 seconds.',
   wind:'Walk up and tap Inspect to reveal a repair card. Tap the Wrench, Oil, and Belt buttons in the shown order. Repair all three in 30 seconds.',
   mail:'Inspect each mailbox for its job card. Use Sand, Paint, and Fit in the order shown. Paint uses the color from the card. Craftsmanship rewards first-try work orders.',
@@ -737,9 +737,11 @@ function frame(now){
   drawTractor(now);
   const distance=Math.max(0,(state?.y??-5.6)+5.6);
   const {low,high}=traction(state??pullPreview);
-  const advanced=(state?.mode??get('pull-mode').value)==='advanced';
+  const advanced=(state&&!state.done?state.mode:get('pull-mode').value)==='advanced';
   get('pull-advanced').hidden=!advanced;
   get('pull-mode').disabled=!!state&&!state.done;
+   setText('instructions',advanced?'Use Throttle + and - to stay in the grip range. Tap Clutch before shifting.':'Hold Power or Space, then release to ease off. Keep power in the grip range.');
+   if(advanced)get('action').removeAttribute('aria-pressed');else get('action').setAttribute('aria-pressed',String(!!state?.held&&!state.done));
   const gear=advanced?' | Gear '+(state?.gear??1):'';
   setText('score',String(distance.toFixed(1))+'/13.2 m | Power '+Math.round(state?.throttle??0)+'% | Grip '+Math.ceil(low)+'-'+Math.floor(high)+'%'+gear);
   setText('status',state?.note??(advanced?'Ready for the advanced pull':'Hold Power or Space, then release to ease off. Stay in the grip range.'));

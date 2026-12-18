@@ -22,14 +22,18 @@ export function pullPower(s,held){if(s?.mode==='standard'&&!s.done)s.held=held==
 export function pullTick(s,dt){
  if(s.done)return;
  s.elapsed+=dt;
- if(s.mode==='standard')throttle(s,dt*(s.held?31:-34));
+ if(s.mode==='standard'){
+  const grip=traction(s);
+  const rate=s.held?(s.throttle<grip.low?32:12):-24;
+  throttle(s,dt*rate);
+ }
  s.hint=Math.max(0,(s.hint??0)-dt);
  s.clutch=Math.max(0,s.clutch-dt);
  const {low,high}=traction(s);
  const cap=high;
  const slipping=!s.clutch&&s.throttle>cap;
  const good=!s.clutch&&s.throttle>=low&&!slipping;
- s.spin=clamp(s.spin+dt*(slipping?.49:-.72),0,1);
+ s.spin=clamp(s.spin+dt*(slipping?(s.mode==='standard'?.31:.49):-.72),0,1);
  s.y=Math.min(courseEnd,s.y+dt*(good?(s.gear===2?1.59:1.23):slipping?.18:0));
  if(!s.hint)s.note=s.clutch?'Clutch in. Shift now.':good?'Good traction':slipping?(s.mode==='standard'?'Wheelspin! Release Power.':'Wheelspin! Ease off or shift low'):(s.mode==='standard'?'Hold Power to build grip.':'Raise the throttle');
  if(s.y>=courseEnd){s.done=true;s.note='Full pull!';}
