@@ -17,6 +17,7 @@ import {dogMesh} from '../dog/dog.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {pieMesh} from '../pie/pie.js';
 import {crateMesh} from '../crate/crate.js';
+import {pondLandingProps} from '../fishing/fishing.js';
 import {vegetationMesh} from '../vegetation/vegetation.js';
 import {landscapeMesh} from '../landscape/landscape.js';
 import {podiumMesh,trophyMesh} from '../trophy/trophy.js';
@@ -59,6 +60,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe'}
  // Pond and crop fields.
  place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
  for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]])place(vegetationMesh({type:'reeds'}),x,y);
+ for(const prop of pondLandingProps())place(prop,...prop.position);
  place(gardenBedMesh({crop:'corn',state:gardenCondition,seed:17}),-8.04,7.96);
  place(gardenBedMesh({crop:'wheat',state:gardenCondition,seed:31}),-12.04,7.96);
  for(const prop of harvestProps(gardenCondition))place(prop,...prop.position);

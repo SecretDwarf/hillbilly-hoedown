@@ -3,7 +3,7 @@ export const STOP_INFO=Object.freeze({
  bake:{name:'Bake shed',icon:'🥧',detail:'Pie Cookin’ practice',playable:true,post:[-6.9,-2.75]},
  coop:{name:'Hen house',icon:'🐔',detail:'Hen Roundup',playable:true,post:[5.2,-3.35]},
  granny:{name:'Granny’s porch',icon:'🏡',detail:'Gift pie and a visit',playable:false,mapOffset:[-1,-3]},
- pond:{name:'Pond',icon:'🐟',detail:'Explore the pond',playable:false},
+ pond:{name:'Pond',icon:'🐟',detail:'See the landing and moored melon raft',playable:false},
  field:{name:'Crop beds',icon:'🌱',detail:'Explore the garden',playable:false,mapOffset:[0,2]},
  awards:{name:'Awards stage',icon:'🏆',detail:'Visit the trophy stage',playable:false}
 });

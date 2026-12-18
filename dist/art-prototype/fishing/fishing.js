@@ -1,6 +1,7 @@
 // Original low-poly fishing equipment. +Y forward, +Z up.
 // Attachment anchors and buoyancy references are local coordinates, not simulated physics.
 import {fishMesh} from '../fish/fish.js';
+import {produceMesh} from '../produce/produce.js';
 export const FISHING_TEAMS={neutral:[.43,.39,.29],red:[.74,.21,.18],blue:[.24,.48,.75],green:[.31,.56,.29],gold:[.93,.68,.19]};
 export const FISHING_CATALOG={
  rod:{label:'Fishing rod',states:['ready','bent'],use:'Casting, reeling and bites',carry:'one-hand',grip:[0,0,.19]},
@@ -95,4 +96,42 @@ export function fishingMesh({type='rod',state,team='red',bend}={}){
  }
  const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}
  return {type,state,team,data,triangles:data.length/18,bounds:{min,max},grip,support,tip,lineAnchor,waterline,catchAnchor,seats,oarlocks,carry:spec.carry};
+}
+
+// Small static landing for the ranch pond. The raft is a display asset, not a
+// vehicle or walkable surface. Transforms are relative to the actual pond center.
+export const POND_PREVIEW_POSITION=Object.freeze([-6.02,3.31]);
+export function pondLandingProps(){
+ const d=builder(),boat=builder(),twist=builder();
+ const site=[-8,4,0];
+ d.append(fishingMesh({type:'dock',team:'neutral'}).data,[1.46,-.28,-.042],Math.PI/2,0,.22);
+ const center=[.65,-.27,0];
+ // Rounded-over cedar floats, plank deck, two canvas-lined melon rests.
+ for(const x of [-.23,-.08,.08,.23])boat.rod([x,-.34,.047],[x,.34,.047],.078,.078,wood,10);
+ for(let i=0;i<6;i++){
+  const y=-.33+i*.112;
+  boat.box(-.315,.315,y,y+.102,.100,.135,i%2?wood:light);
+ }
+ for(const x of [-.23,.23]){
+  boat.box(x-.025,x+.025,-.33,.33,.136,.157,darkwood);
+  for(const y of [-.28,.27])boat.box(x-.021,x+.021,y-.019,y+.019,.156,.170,steel);
+ }
+ for(const y of [-.15,.15]){
+  boat.box(-.17,.17,y-.12,y+.12,.135,.160,darkwood);
+  boat.box(-.145,.145,y-.106,y+.106,.16,.193,[.85,.66,.36]);
+  for(const x of [-.146,.112])boat.box(x,x+.034,y-.106,y+.106,.193,.239,[.76,.45,.24]);
+ }
+ boat.append(produceMesh({type:'watermelon',state:'whole'}).data,[0,-.15,.193],.7,0,.38);
+ boat.append(fishingMesh({type:'oar',team:'neutral'}).data,[.267,.28,.172],0,Math.PI/2,.37);
+ twist.path([[.94,-.15,.18],[1.040,-.14,.10],[1.127,-.13,.12],[1.25,-.128,.105]],.012,twine,6);
+ // Rescue props sit off the clear approach rather than inside the raft.
+ const gear=builder();
+ gear.append(fishingMesh({type:'net',team:'gold'}).data,[1.36,.68,.048],.38,-Math.PI/2,.45);
+ gear.append(fishingMesh({type:'creel',team:'gold'}).data,[1.64,.53,0],.4,0,.42);
+ return [
+  {id:'dock',position:site,data:d.finish()},
+  {id:'melon-raft',position:site.map((v,i)=>v+center[i]),data:boat.finish()},
+  {id:'mooring',position:site,data:twist.finish()},
+  {id:'rescue-gear',position:site,data:gear.finish()},
+ ];
 }
