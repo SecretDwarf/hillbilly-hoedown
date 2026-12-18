@@ -2,6 +2,7 @@
 export const TOUR_STOPS=Object.freeze([
  {id:'gate',label:'Granny’s gate',button:'find-gate',condition:'gate-condition',description:'Compare the intact, broken, and repaired gate and mailbox.'},
  {id:'paper',label:'Paper Route',button:'find-paper',condition:'paper-condition',description:'Look for the newspaper bundle on the bike or in the drop tray.'},
+ {id:'butter',label:'Butter station',button:'find-butter',condition:'butter-condition',description:'See the wooden cream churn, then set out a pat of butter.'},
  {id:'supper',label:'Supper spot',button:'find-supper',condition:'supper-condition',description:'See the supper bell and set the table or bring out the pie.'},
  {id:'bake',label:'Bake shed',button:'visitBake',description:'See the service window and its two cooling pies. USE opens Pie Cookin’ practice.'},
  {id:'garden',label:'Garden beds',button:'find-garden',condition:'garden-condition',description:'Compare sprouts, ripe crops, clean harvest and trampled rows.'},

@@ -251,3 +251,46 @@ export function chiliCookOffProps(state='covered'){
  return [...entries,{id:'chili-tasting-table',position:CHILI_TABLE,data:table.finish()}];
 }
 const woodLightForSpoon=[.72,.49,.28];
+
+// The dairy table is a visual comparison, separate from the churning minigame.
+export const BUTTER_STATES=Object.freeze(['cream','butter']);
+export const BUTTER_TABLE=Object.freeze([-3.26,-2.02,0]);
+export const BUTTER_CHURN=Object.freeze([-4.52,-1.70,0]);
+export const BUTTER_LOOKOUT=Object.freeze([-2.18,-.96]);
+export const BUTTER_COLLIDERS=Object.freeze([
+ {kind:'box',x:BUTTER_TABLE[0],y:BUTTER_TABLE[1],w:1.68,h:1.04},
+ {kind:'box',x:BUTTER_CHURN[0],y:BUTTER_CHURN[1],w:.54,h:.54},
+].map(Object.freeze));
+export function butterStationProps(state='cream'){
+ if(!BUTTER_STATES.includes(state))throw new RangeError('Unknown butter station display state');
+ const finished=state==='butter',table=builder(),churn=builder(),p=STATION_FINISHES.blue;
+ const butter=[.96,.78,.32],pale=[.98,.86,.47],cream=[.94,.89,.72];
+ table.append(stationMesh({type:'diningTable',finish:'blue'}).data);
+ table.append(produceMesh({type:'milk',state:finished?'sealed':'open'}).data,[-.59,.20,.881],.13);
+ table.append(resizeMesh(produceMesh({type:'milk',state:'sealed'}).data,.67),[-.37,-.14,.881],-.12);
+ // Blue and white cloth, folded across the front of the tabletop.
+ for(let i=0;i<8;i++)for(let j=0;j<5;j++){
+  const x=-.22+i*.12,y=-.46+j*.12;
+  table.box(x,x+.12,y,y+.12,.882,.891,(i+j)%2?cream:p.paint);
+ }
+ table.box(-.22,.74,-.527,-.515,.786,.891,p.paint);
+ for(let i=0;i<8;i+=2)table.box(-.22+i*.12,-.10+i*.12,-.531,-.527,.786,.838,cream);
+ // Oak mold and scraper, with the pat lifted out onto the plate after churning.
+ table.box(-.146,.214,-.07,.20,.893,.931,p.wood);
+ for(const x of [-.138,.206])table.box(x-.025,x+.025,-.071,.20,.931,.992,p.light);
+ for(const y of [-.061,.191])table.box(-.154,.221,y-.019,y+.019,.931,.992,p.light);
+ table.box(-.135,.197,-.211,-.169,.906,.953,p.light);
+ table.box(.19,.293,-.214,-.165,.913,.938,p.wood);
+ table.lathe([[0,.893],[.122,.893],[.153,.905],[.160,.926],[.148,.936],[.128,.918],[0,.918]],cream,20,[.49,-.16,0]);
+ if(finished){
+  table.box(.393,.591,-.226,-.091,.918,1.011,butter);
+  table.box(.398,.586,-.221,-.096,1.011,1.029,pale);
+  for(let j=0;j<3;j++)table.box(.429+j*.044,.450+j*.044,-.197,-.121,1.028,1.033,butter);
+ }else{
+  table.lathe([[0,.895],[.065,.895],[.079,.915],[.08,.98],[.073,.994],[.065,.994],[.064,.932],[0,.93]],p.paint,16,[.59,.23,0]);
+  table.lathe([[0,.965],[.066,.965]],cream,16,[.59,.23,0]);
+ }
+ churn.append(stationMesh({type:'stool',finish:'oak'}).data);
+ churn.append(kitchenMesh({type:'churn',state:finished?'rest':'raised',team:'blue'}).data,[0,0,.62]);
+ return [{id:'butter-table',position:BUTTER_TABLE,data:table.finish()},{id:'butter-churn',position:BUTTER_CHURN,data:churn.finish()}];
+}
