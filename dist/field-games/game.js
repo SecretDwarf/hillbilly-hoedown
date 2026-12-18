@@ -14,7 +14,7 @@ import {heads,forks,nearFork,waterOn,wateredTargets,forkStatus,baskets,gardenDur
 import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,catchGoal,barnStart,barnTick,paintBoards,changeRow,refill,gopherStart,gopherTick,gopherMove,catchGopher} from './yard-games.js';
 
 import {hayRelayStart,hayRelayTick,hayRelayAction,relayView,CATCH_OPEN} from './hay-relay.js';
-import {loads,bays,feedNames,feedColors,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
+import {loads,bays,feedNames,feedColors,feedOrder,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
 
 import {mudBounds,muddy,pullStart,pullPower,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
 
@@ -242,7 +242,22 @@ function drawYard(){
  }
  scene.paint(models.farmer,[s.x,s.y,0],s.angle,[2,s.gait,s.phase]);
 }
+let feedCardKey=null;
 const feedPreview=feedStart(),hayPreview=hayStart(),hayRelayPreview=hayRelayStart();
+function renderFeedCard(s){
+ const entries=s?feedOrder(s):[];
+ const key=JSON.stringify(entries);
+ if(key===feedCardKey)return;
+ feedCardKey=key;
+ get('feed-checklist').replaceChildren(...entries.map(row=>{
+  const li=document.createElement('li');
+  li.dataset.status=row.status;
+  li.textContent=row.name+' → '+row.bay+(row.heavy?' (heavy)':'')+' · '+row.status;
+  return li;
+ }));
+ setText('feed-receipt',!s?'Start a round to get the four-sack order.':s.done?
+  'Receipt: '+s.delivered.length+'/4 delivered'+(s.delivered.length===4?'. Order complete.':'. Still missing: '+entries.filter(r=>r.status==='Missing').map(r=>r.name).join(', ')+'.'):'');
+}
 function drawDelivery(){
  const s=state??(game==='hay'?(get('hay-mode').value==='relay'?hayRelayPreview:hayPreview):feedPreview);
  if(s.variant==='relay'){drawHayRelay(s);return;}
@@ -519,6 +534,8 @@ function loadMode(){
  get('plant-controls').hidden=game!=='plant';
  get('spray-controls').hidden=game!=='sprinkler';
  get('feed-controls').hidden=game!=='feed';
+ get('feed-order').hidden=game!=='feed';
+ feedCardKey=null;
  get('garage-controls').hidden=game!=='junk';
  get('gopher-controls').hidden=game!=='gopher';
  get('goat-controls').hidden=game!=='goat';
@@ -891,6 +908,10 @@ function frame(now){
    setText('hay-helper',hay&&state&&rutAhead(state)?'Brace':'Slow driver');
    setText('score',hay?`${state?.loaded.length??0}/6 loaded · ${lean===0?'Balanced':lean<0?'Left '+Math.abs(lean):'Right '+lean} · ${state?.signals??3} signals`:`${state?.delivered.length??0}/4 sacks · ${Math.max(0,Math.ceil(35-(state?.elapsed??0)))} s`);
    setText('status',(state?.note??(hay?'Ready on the wagon':'Ready at the feed store'))+(hay&&state&&!state.done&&rutAhead(state)?' · Rut ahead!':''));
+   if(!hay)renderFeedCard(state);
+   if(!hay&&state?.done&&state.delivered.length<4){
+    setText('status',state.note+' Missing: '+feedOrder(state).filter(r=>r.status==='Missing').map(r=>r.name).join(', ')+'.');
+   }
    if(!hay&&state&&!state.done){
     const i=state.order[state.delivered.length];
     setText('status',`${state.note} · Ticket: ${feedNames[i]} → ${feedColors[state.dest[i]]}${i===state.heavy?' · Heavy':''}`);

@@ -14,6 +14,10 @@ export function feedStart(random=Math.random){
  return {game:'feed',x:0,y:-1.3,angle:0,gait:0,phase:0,elapsed:0,carrying:null,delivered:[],done:false,
   order,dest:order.map((_,i)=>(i+first)%2),heavy:order[1],braceUntil:0,note:'Read the order, then bring sacks to the truck'};
 }
+export function feedOrder(s){
+ return s.order.map((id,i)=>({name:feedNames[id],bay:feedColors[s.dest[id]],heavy:id===s.heavy,
+  status:s.delivered.includes(id)?'Delivered':s.carrying===id?'Carrying':s.done?'Missing':i===s.delivered.length?'Next':'Waiting'}));
+}
 export function feedTicket(s){
  if(!s||s.done)return;
  const i=s.order[s.delivered.length];
@@ -88,12 +92,12 @@ export function deliveryAction(s){
  if(s.carrying===null){
   const i=loads.findIndex(([x,y],i)=>!s.delivered.includes(i)&&Math.hypot(x-s.x,y-s.y)<.64);
   if(i<0){s.note='Get closer to a feed sack';return;}
-  if(i!==s.order[s.delivered.length]){feedTicket(s);return;}
+  if(i!==s.order[s.delivered.length]){s.note='That is '+feedNames[i]+'. Pick up '+feedNames[s.order[s.delivered.length]]+' first.';return;}
   if(i===s.heavy&&s.elapsed>=s.braceUntil){s.note='Heavy sack. Brace, then pick up.';return;}
   s.carrying=i;s.note='Deliver '+feedNames[i]+' to the '+feedColors[s.dest[i]]+' bay';return;
  }
  const [bx,by]=bays[s.dest[s.carrying]];
- if(Math.hypot(bx-s.x,by-s.y)>.75){s.note='Find the matching color bay';return;}
+ if(Math.hypot(bx-s.x,by-s.y)>.75){s.note='Take '+feedNames[s.carrying]+' to the '+feedColors[s.dest[s.carrying]]+' bay. Your sack is still safe.';return;}
  s.delivered.push(s.carrying);s.carrying=null;
  if(s.delivered.length===loads.length){s.done=true;s.note='All four sacks delivered!';}
  else feedTicket(s);
