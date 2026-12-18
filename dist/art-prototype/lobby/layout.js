@@ -13,12 +13,6 @@ import {troughMesh} from '../trough/trough.js';
 import {hayWagonProps} from '../hay/wagon-loading.js';
 import {rectangularBaleMesh,roundBaleMesh} from '../hay/hay.js';
 import {fencePanelMesh,gateMesh} from '../fence/fence.js';
-import {cowMesh} from '../cow/cow.js';
-import {pigMesh} from '../pig/pig.js';
-import {sheepMesh} from '../sheep/sheep.js';
-import {chickenMesh} from '../chicken/chicken.js';
-import {duckMesh} from '../duck/duck.js';
-import {dogMesh} from '../dog/dog.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {pieMesh} from '../pie/pie.js';
 import {crateMesh} from '../crate/crate.js';
@@ -33,8 +27,9 @@ import {STOP_INFO,farmSignMesh,CROSSROADS_SIGN,crossroadsSignMesh} from './wayfi
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings',chiliCondition='covered',butterCondition='cream',ambient=false}={}){
- const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[],ambientParts=[];
+import {RANCH_ANIMALS,animalIdleRest} from '../ambient/animal-idle.mjs';
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings',chiliCondition='covered',butterCondition='cream',ambient=false,animalMotion=false}={}){
+ const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[],ambientParts=[],animalParts=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
   for(let i=0;i<d.length;i+=6){let a=d[i]*scale,b=d[i+1]*scale;d[i]=a*c-b*s+x;d[i+1]=a*s+b*c+y;d[i+2]=d[i+2]*scale+z;}chunks[group].push(d);
@@ -43,6 +38,13 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
   if(!model.data.length)return;
   const data=new Float32Array(model.data);for(let i=0;i<data.length;i+=6){data[i]+=x;data[i+1]+=y;data[i+2]+=z;}
   ambientParts.push({id:'ambient-'+type+'-'+ambientParts.length,type,origin:[x,y,z],data,prepared:prepareLightingMesh(data,{ground})});
+ }
+ function animal(id){
+  const instance=RANCH_ANIMALS[id],model=animalIdleRest(instance.profile),[x,y,z]=instance.origin;
+  if(!animalMotion){place(model,x,y,z,instance.angle);return;}
+  const data=new Float32Array(model.data),c=Math.cos(instance.angle),s=Math.sin(instance.angle);
+  for(let i=0;i<data.length;i+=6){const a=data[i],b=data[i+1];data[i]=a*c-b*s+x;data[i+1]=a*s+b*c+y;data[i+2]+=z;}
+  animalParts.push({instance,data,prepared:prepareLightingMesh(data)});
  }
  // Central crossroad with a route to each district. Paths terminate at outer map edges.
  for(let x=-12;x<=12;x+=4)for(let y=-12;y<=12;y+=4){
@@ -62,7 +64,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  lamps.push(BAKE_STAND_LAMP);
  for(const prop of butterStationProps(butterCondition))place(prop,...prop.position);
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
- place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
+ animal('dog');
  for(const prop of grannyGateProps(gateCondition))place(prop,...prop.position);
  for(const prop of paperRouteProps(paperCondition))place(prop,...prop.position,prop.angle);
  place(stationMesh({type:'diningTable'}),...SUPPER_TABLE);
@@ -72,15 +74,15 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  // Barn, coop, fenced animals and supplies.
  place(barnPaintCornerMesh(paintCondition),...BARN_PAINT_POSITION);
  place(barnMesh(),8,-9);place(coopMesh(),3.7,-4.4);place(henStationMesh(henCondition),...HEN_STATION_POSITION);place(henHousePlaqueMesh(),...HEN_PLAQUE_POSITION);place(troughMesh({contents:'water',level:.75}),10.6,-3.7);
- place(cowMesh('holstein','graze'),9.0,-3.5,0,-.65);place(sheepMesh('cream','graze'),11.5,-2,0,.75);place(pigMesh('pink','idle'),10.15,-1.9,0,-.4);
+ animal('cow');animal('sheep');animal('pig');
  for(const [x,y,a] of [[8.65,-4.7,0],[11.75,-4.7,0],[8.65,-.9,0],[11.75,-.9,0],[7.85,-3.75,Math.PI/2],[7.85,-1.85,Math.PI/2],[12.65,-3.75,Math.PI/2],[12.65,-1.85,Math.PI/2]])place(fencePanelMesh({width:1.9}),x,y,0,a);
  place(gateMesh({width:1.2}),10.2,-.9);place(fencePanelMesh({width:1.2}),10.2,-4.7);
- for(const [x,y,a] of [[3.1,-2.9,.2],[4.6,-3.0,-.8],[4.8,-5.0,.9]])place(chickenMesh('white','peck'),x,y,0,a);
+ for(const id of ['hen-a','hen-b','hen-c'])animal(id);
  place(rectangularBaleMesh(),5.0,-7.1);place(roundBaleMesh(),11.5,-6.0);
  for(const prop of hayWagonProps(wagonCondition))place(prop,...prop.position,prop.angle);
  for(const id of ['bake','coop'])place(farmSignMesh(id),...STOP_INFO[id].post,0,.16);
  // Pond and crop fields.
- if(ambient){place(windmillTowerMesh(),-12,4);place(windmillHeadMesh(),-12,4);animated(windmillRotorMesh(),'rotor',-12,4);}else place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
+ if(ambient){place(windmillTowerMesh(),-12,4);place(windmillHeadMesh(),-12,4);animated(windmillRotorMesh(),'rotor',-12,4);}else place(windmillMesh(),-12,4);animal('mallard');animal('white-duck');
  for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]]){const reeds=vegetationMesh({type:'reeds'});if(ambient)animated(reeds,'reeds',x,y);else place(reeds,x,y);}
  for(const prop of pondLandingProps())place(prop,...prop.position);
  for(const [crop,seed,x] of [['corn',17,-8.04],['wheat',31,-12.04]]){const bed=gardenBedMesh({crop,state:gardenCondition,seed});if(ambient){place({data:bed.staticData},x,7.96);animated({data:bed.plantData},'crops',x,7.96);}else place(bed,x,7.96);}
@@ -112,6 +114,6 @@ place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
  for(const [x,y] of [[-6.2,-4.5],[-4.4,-6.24],[5.1,9.55],[10.9,9.55],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
  casters.push({x:-8,y:-8.3,radius:2.6,height:3.5},{x:8,y:-9,radius:3,height:4});
  function merge(list){const a=new Float32Array(list.reduce((s,d)=>s+d.length,0));let i=0;for(const d of list){a.set(d,i);i+=d.length;}return a;}
- return {meshes:Object.entries(chunks).map(([id,v])=>({id,data:merge(v)})).map(m=>({...m,prepared:prepareLightingMesh(m.data,{ground:m.id==='ground',emissive:m.id==='emissive'})})),ambientParts,lamps,casters};
+ return {meshes:Object.entries(chunks).map(([id,v])=>({id,data:merge(v)})).map(m=>({...m,prepared:prepareLightingMesh(m.data,{ground:m.id==='ground',emissive:m.id==='emissive'})})),ambientParts,animalParts,lamps,casters};
 }
 
