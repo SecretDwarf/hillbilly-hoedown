@@ -9,7 +9,7 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 - [x] Feed Store Run: persistent order and missing-sack receipt, recoverable wrong pickup/bay feedback. Verified order and timeout receipt in the Windows browser; partial and full deliveries pass automated tests.
 - [x] Barn Painting: ranch practice defaults to a guided, untimed red/teal/gold pattern. Painted a panel and verified early return in-browser; all 18 panels and correction tested in code. Timed and Craftsmanship stay available.
 - [x] Watermelon Ferry: the ranch launches Solo Practice by default, leaves race presets selectable, and distinguishes aboard from delivered. Browser verified 4/5 delivered and a return to the pond.
-- [ ] Pie Cookin': make the first recipe, throw and bake timing readable; verify a served pie and an early exit.
+- [x] Pie Cookin': the bake shed starts with one guided peach pie, no overall deadline, and a stable Serve cue. Verified early exit, full bake and ranch return on the Windows browser. Timed presets remain selectable.
 - [ ] End-to-end: recheck Hen Roundup, return, and Goose Cam; package only if justified. Physical phone and real Wi-Fi remain separate from emulation.
 
 Done means readable goals, usable keyboard/touch controls as supported, an honest result, and return without losing party progress. Run the Windows Node suite and diff/syntax checks before committing. Record skipped issues in BLOCKERS.md after three targeted attempts; never discard unrelated changes.

@@ -28,7 +28,7 @@ import {canSpot,canRack,kitchen,jobs,kickTime,henTime,canStart,henStart,guard,ca
 
 import {nest,exit,cowSpots,butcherStations,cuts,darePoint,foxStart,cowStart,cowSetup,nearCow,butcherStart,butcherStep,cutCount,truthStart,cutAt,cowSway,patrol,foxAbility,finaleTick,finaleAction,choosePrompt,passPrompt} from './farm-finale.js';
 
-import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pieAction,swapIngredient,beginAim,releaseAim,tossPower,pieTick} from './pie-relay.js';
+import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pieOvenCue,pieAction,swapIngredient,beginAim,releaseAim,tossPower,pieTick} from './pie-relay.js';
 
 const get=id=>document.getElementById(id);
 import {FARM_RETURN_HREF,isPieLaunch,markPieFinished,tabStorage} from '../art-prototype/lobby/farm-route.mjs';
@@ -485,7 +485,7 @@ function drawPieRelay(s){
  if(s.dropped)scene.paint(models['pie-ingredient-'+s.dropped.kind],[s.dropped.x,s.dropped.y,.018]);
  if(s.oven!==null&&!s.done){
   scene.paint(models['pie-prop'],[0,2.02,.70]);
-  if(s.elapsed-s.oven>=1.35&&s.elapsed-s.oven<=2.35)scene.paint(models.marker,[0,1.94,.95]);
+  if(pieOvenCue(s)==='ready')scene.paint(models.marker,[0,1.94,.95]);
  }
  if(s.splat>0)scene.paint(models['pie-splat'],[0,1.43,.045]);
 }
@@ -495,8 +495,8 @@ const createRound={
  ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:()=>get('hay-mode').value==='rolling'?hayStart():hayRelayStart(),pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
 get('farm-return').href=ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
-if(ranchPractice){
- get('farm-return').textContent='Return to '+ranchPractice.place;
+if(ranchPractice)get('farm-return').textContent='Return to '+ranchPractice.place;
+if(ranchPractice||launchedFromBakeShed){
  document.querySelector('nav[aria-label="Choose a game"]').hidden=true;
  get('game-tests').hidden=true;
 }
@@ -507,7 +507,8 @@ get('farm-return').addEventListener('click',()=>{
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
- game=ranchPractice?.game||(Object.hasOwn(names,hash)?hash:'golf');state=null;
+ game=ranchPractice?.game||(launchedFromBakeShed?'pie':(Object.hasOwn(names,hash)?hash:'golf'));state=null;
+ if(launchedFromBakeShed)get('pie-preset').value='guided';
  get('farm-return').hidden=!launchedFromBakeShed&&!ranchPractice;
  get('title').textContent=names[game];
  for(const id of Object.keys(names)){
@@ -809,10 +810,17 @@ function frame(now){
    const charge=s.aim?tossPower(s):null;
    const ready=charge&&Math.abs(charge.charge-charge.target)<=.12;
    get('pie-aim').disabled=!state||s.done||s.holding===null||!!s.flight;
-   const clue=s.done?'':bake!==null?(bake<1.35?' · Baking':bake<=2.35?' · Serve now!':' · Past gold'):` · ${s.recipe.name} · Next: ${pieIngredients[nextIngredient(s)]??'Oven'}`;
-   setText('score',state?`${presets[s.preset].name} · ${s.served} pies · ${s.quality} pts · ${Math.max(0,Math.ceil(presets[s.preset].time-s.elapsed))} s`:'Choose a preset or leave it on Random');
+   const ovenCue=pieOvenCue(s);
+   const guided=(state?.preset??get('pie-preset').value)==='guided';
+   const phase=bake!==null?(ovenCue==='baking'?'Baking':ovenCue==='ready'?'Serve now!':'Past gold'):
+    s.aim?'Aim for the window':s.holding!==null?'Toss at the center window':'Pick up '+(pieIngredients[nextIngredient(s)]??'the next ingredient');
+   const clue=s.done?'':' | '+phase;
+   const clock=guided?'No timer':Math.max(0,Math.ceil(presets[s.preset].time-s.elapsed))+' s';
+   setText('score',state?presets[s.preset].name+' | '+s.served+' served'+(guided?'':' | '+s.quality+' pts')+' | '+clock:
+    guided?'Peach pie | Crust, peaches, topping | No timer':'Choose a pie preset');
+   setText('instructions',guided?'Bring crust, peaches, and topping to the center window one at a time. Tap Toss close to the counter. When the oven says Serve now, return to the window and tap Serve.':'Pick up the next ingredient on the recipe. Toss near the window, or use Aim toss at a distance. Serve in the gold timing window.');
    const power=charge?` · Power ${Math.round(charge.charge*100)}% / ${Math.round(charge.target*100)}% target${ready?' · Release!':''}`:'';
-   setText('status',state?s.note+clue+power:'Ready at the bake shed');
+   setText('status',state?s.note+clue+power:guided?'Bake one peach pie at your own pace.':'Ready at the bake shed');
    setText('action',bake!==null?'Serve':s.holding===null?'Pick up':'Toss');
   }else if(finaleGames.has(game)){
    const s=state??finalePreviews[game];
