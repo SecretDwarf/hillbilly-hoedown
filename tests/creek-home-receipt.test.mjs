@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openCreekPilot,creekGuide} from '../dist/art-prototype/creek-venue/ferry-pilot.mjs';
+import {openCreekPilot,creekGuide,installCreekPageExit} from '../dist/art-prototype/creek-venue/ferry-pilot.mjs';
 import {armCreekTrip,takeCreekTrip,acceptCreekUnload,homeProgress,pendingHomeSquares} from '../dist/art-prototype/homestead/progress.mjs';
 
 function storage(){
@@ -52,4 +52,24 @@ test('saving a Creek receipt migrates a V2 save without changing its other rewar
  assert.equal(acceptCreekUnload(active,dock(active).unload(),local),'recorded');
  assert.deepEqual(homeProgress(local),{version:3,henRound:'hen',hayRound:'hay',hayBales:12,
   creekRound:'new',creekMelons:2,claims:['west','east']});
+});
+
+test('pagehide cancels the active docked round before clearing the trip; returning cannot unload',()=>{
+ const page=new EventTarget(),local=storage();
+ let active={mode:'solo',activity:'pond',roundId:'exited'};
+ let current=dock(active);
+ installCreekPageExit(page,()=>current,()=>{
+  assert.notEqual(current.view().phase,'docked');
+  active=null;
+ });
+ page.dispatchEvent(new Event('pagehide'));
+ assert.equal(active,null);
+ assert.equal(current.view().phase,'cancelled');
+ assert.equal(current.unload(),undefined);
+ assert.equal(homeProgress(local).creekMelons,0);
+ current=dock({mode:'solo',activity:'pond',roundId:'completed'});
+ assert.equal(current.unload().delivered,2);
+ page.dispatchEvent(new Event('pagehide'));
+ assert.equal(current.view().phase,'result');
+ assert.equal(current.view().delivered,2);
 });

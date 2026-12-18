@@ -2,7 +2,7 @@ import {createScene} from '../../movement/scene.js';
 import {anchors,catchOffsets,venueMeshes} from './venue.mjs';
 import {produceMesh} from '../produce/produce.js';
 import {landings,rocks} from '../../field-games/ferry.js';
-import {openCreekPilot,creekGuide} from './ferry-pilot.mjs';
+import {openCreekPilot,creekGuide,installCreekPageExit} from './ferry-pilot.mjs';
 import {acceptCreekUnload,takeCreekTrip} from '../homestead/progress.mjs';
 
 const by=id=>document.getElementById(id),canvas=document.querySelector('canvas');
@@ -25,6 +25,7 @@ const stones=rocks.map(r=>[stone(r),world(r.x,r.y)]);
 const show=(id,v)=>{if(by(id).hidden===v)by(id).hidden=!v;};
 const say=(id,txt)=>{if(by(id).textContent!==txt)by(id).textContent=txt;};
 function clear(){held.clear();touch.clear();}
+installCreekPageExit(window,()=>pilot,()=>{active=null;guide=false;clear();});
 by('load').onclick=()=>pilot.load();
 by('launch').onclick=()=>pilot.launch();
 by('net').onclick=()=>pilot.recover();
@@ -56,11 +57,11 @@ function frame(now){
  const v=pilot.view(),moving=v.phase==='crossing',loaded=v.phase==='loading',finished=v.phase==='result';
  for(const id of ['load','launch'])show(id,loaded);
  for(const id of ['left','right','assist'])show(id,moving);
- show('net',v.canRecover);show('unload',v.phase==='docked');show('retry',finished);
+ show('net',v.canRecover);show('unload',v.phase==='docked');show('retry',finished||v.phase==='cancelled');
  by('load').disabled=v.loaded===2;by('launch').disabled=v.loaded!==2;
  const pressed=String(guide);if(by('assist').getAttribute('aria-pressed')!==pressed)by('assist').setAttribute('aria-pressed',pressed);
  say('tally','On raft '+v.cargo+' / 2 · Delivered '+v.delivered+' / 2');
- say('cue',loaded?(v.loaded===2?'Both melons are loaded. Cast off.':'Load two melons onto the raft.'):moving?(v.canRecover?'A melon fell out. Use the rescue net once if you need it.':'Steer around rocks or follow the channel.'):v.phase==='docked'?'At the far dock. Unload into the basket to count the melons.':v.delivered?({recorded:'Delivery complete. Saved to My Ranch.','already-recorded':'Delivery complete. No change to your best delivery.',unavailable:'Delivery complete. This browser could not save it to My Ranch.'}[receiptStatus]??'Delivery complete.'):'No melons delivered. Try the crossing again.');
+ say('cue',loaded?(v.loaded===2?'Both melons are loaded. Cast off.':'Load two melons onto the raft.'):moving?(v.canRecover?'A melon fell out. Use the rescue net once if you need it.':'Steer around rocks or follow the channel.'):v.phase==='docked'?'At the far dock. Unload into the basket to count the melons.':v.phase==='cancelled'?'Trip ended. Try again for practice or start a new saved trip from My Ranch.':v.delivered?({recorded:'Delivery complete. Saved to My Ranch.','already-recorded':'Delivery complete. No change to your best delivery.',unavailable:'Delivery complete. This browser could not save it to My Ranch.'}[receiptStatus]??'Delivery complete.'):'No melons delivered. Try the crossing again.');
  const wide=canvas.clientWidth>=canvas.clientHeight;
  scene.begin([0,8,11],[0,0,0],wide?3.12:2.45,now/1000);
  for(const part of base)scene.paint(...part);

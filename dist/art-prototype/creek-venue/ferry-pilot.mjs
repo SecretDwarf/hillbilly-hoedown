@@ -39,3 +39,13 @@ export function creekGuide(s){
  const line=upcoming?-Math.sign(upcoming.x)*.4:0;
  return clamp((line-s.x)*1.6-ferryCurrent(s.y).force*.65,-1,1);
 }
+
+
+// A cached document can resume after Back, so close the live pilot before it
+// is frozen. An already completed pilot keeps its result for display.
+export function installCreekPageExit(target,currentPilot,clearTrip){
+ target.addEventListener('pagehide',()=>{
+  currentPilot().cancel();
+  clearTrip();
+ });
+}
