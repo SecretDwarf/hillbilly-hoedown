@@ -108,3 +108,44 @@ export function sportsMesh({type='board',team='red',state,boardColor,ringTeam}={
  const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}
  return {type,state,team,boardColor:boardColor??team,data,triangles:data.length/18,bounds:{min,max},carry:spec.carry,grip,support,hitPoint,goal,targetZones,spawnPoints};
 }
+
+// Two opposing boards plus chalk pitcher's marks. This is scenery, not a toss simulator.
+export const CORNHOLE_YARD=Object.freeze([-3.15,3.05,0]);
+export const CORNHOLE_LOOKOUT=Object.freeze([-1.62,3.53]);
+export const CORNHOLE_STATES=Object.freeze(['ready','scattered']);
+const boardSpacing=1.40;
+export const CORNHOLE_COLLIDERS=Object.freeze([-1,1].flatMap(side=>[
+ {kind:'box',x:CORNHOLE_YARD[0],y:CORNHOLE_YARD[1]+side*boardSpacing,w:.61,h:1.21},
+ {kind:'box',x:CORNHOLE_YARD[0]+side*.70,y:CORNHOLE_YARD[1]+side*boardSpacing,w:.34,h:.32},
+]).map(Object.freeze));
+
+export function cornholeYardMeshes(state='ready'){
+ if(!CORNHOLE_STATES.includes(state))throw new RangeError('Unknown cornhole art state');
+ const props=builder(),field=builder();
+ const chalk=[.90,.86,.67],grass=[.37,.46,.24];
+ for(let i=0;i<10;i++){
+  const y=-2.26+i*.451,w=1.06+Math.sin(i*2.2)*.038;
+  field.quad([-w,y,.016],[w,y,.016],[w,y+.451,.016],[-w,y+.451,.016],grass.map(v=>v*(.95+i%2*.047)));
+ }
+ for(const side of [-1,1]){
+  const y=side*boardSpacing,angle=side===1?0:Math.PI,team=side===1?'blue':'red',other=side===1?'gold':'green';
+  props.append(sportsMesh({type:'board',team,state:side===1?'sunburst':'split',ringTeam:other}).data,[0,y,.025],angle);
+  const line=y-side*.48;
+  for(const x of [-.71,.71])field.box(x-.30,x+.30,line-.027,line+.027,.019,.024,chalk);
+  const cx=side*.70;
+  props.box(cx-.17,cx+.17,y-.16,y+.16,.025,.076,darkwood);
+  for(const x of [cx-.151,cx+.151])props.box(x-.019,x+.019,y-.16,y+.16,.075,.153,wood);
+  for(const dy of [-.143,.143])props.box(cx-.168,cx+.168,y+dy-.015,y+dy+.015,.075,.153,light);
+  for(let i=0;i<4;i++){
+   const bag=sportsMesh({type:'beanbag',team:i%2?other:team,state:'landed'}).data;
+   if(state==='ready'||i<2){
+    props.append(bag,[cx+(i%2?.064:-.064),y+(i<2?-.056:.056),.077],i%2?.14:-.12,0,.62);
+   }else if(i===2){
+    // Deck height from the board's own slope; the bag sits below the hole.
+    const v=-.28,slope=Math.atan2(.30,1.21);
+    props.append(bag,[-side*.087,y+side*v,.025+.09+(v+.605)*.30/1.21],angle,slope,.86);
+   }else props.append(bag,[-side*.52,y-side*.78,.025],angle+.35,0,.89);
+  }
+ }
+ return {ground:field.finish(),objects:props.finish()};
+}

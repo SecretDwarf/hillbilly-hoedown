@@ -1,4 +1,5 @@
 // Walkable lobby layout and interaction sandbox.
+import {CORNHOLE_COLLIDERS} from '../sports/sports.js';
 import {terrainWalkable} from '../terrain/terrain.js';
 import {roundLighting} from '../lighting/lighting.js';
 import {cloudCowEvent} from '../weather/weather.js';
@@ -34,6 +35,7 @@ export const LOBBY_COLLIDERS=[
  ...CROSSROADS_COLLIDERS,
  ...PAPER_COLLIDERS,
  ...PULL_COLLIDERS,
+ ...CORNHOLE_COLLIDERS,
  ...BARN_PAINT_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
