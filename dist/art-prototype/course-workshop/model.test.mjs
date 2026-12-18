@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gates, makeRace, stepRace} from '../../slalom.js';
+import {sample, openWorkshop, validate} from './model.mjs';
+
+function fixture() {
+  const flags = {mastered: true, sampleCompleted: true};
+  const data = new Map();
+  const storage = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value)
+  };
+  const open = forbidden => openWorkshop({access: () => flags, storage, forbidden});
+  return {open, flags, data, storage};
+}
+
+test('reference matches the unmodified engine', () => {
+  const race = makeRace();
+  assert.deepEqual(sample.start, {x: race.x, y: race.y});
+  assert.deepEqual(sample.gates.map(({number, ...geometry}) => geometry), gates);
+  for (let i = 0; i < 600 && !race.finished; i++) stepRace(race, 1/60, 0, false);
+  assert.ok(race.finished);
+  assert.equal(race.y, sample.finish.y);
+  assert.equal(race.next, sample.gates.length);
+  assert.throws(() => { sample.gates[0].x = 0; }, TypeError);
+});
+
+test('edit, renumber, replace one slot, restore and reload independent copies', () => {
+  const {open, data} = fixture();
+  const editor = open();
+  assert.equal(editor.load(), null);
+  editor.save('First');
+  editor.move(2, 350, 390);
+  const changed = editor.reorder(2, 1);
+  assert.deepEqual(changed.gates[0], {number: 1, x: 350, y: 495, width: 120});
+  assert.equal(changed.gates[1].y, 390);
+  changed.gates.length = 0;
+  const saved = editor.save('Creek Run');
+  assert.equal(saved.gates.length, 5);
+  assert.equal(data.size, 1);
+  assert.deepEqual(editor.restore(), sample);
+  assert.deepEqual(open().load(), saved);
+  assert.equal(sample.gates[0].x, 238);
+});
+
+test('preview only until both flags are true, checked on each action', () => {
+  const {open, flags, data} = fixture();
+  const editor = open();
+  flags.mastered = 'true';
+  assert.deepEqual(editor.read(), sample);
+  assert.throws(() => editor.move(1, 240, 490), /Master/);
+  flags.mastered = true;
+  flags.sampleCompleted = false;
+  assert.throws(() => editor.reorder(1, 2), /official/);
+  assert.throws(() => editor.save('Locked'), /official/);
+  assert.throws(() => editor.load(), /official/);
+  assert.equal(data.size, 0);
+});
+
+test('reject invalid geometry, ordering, limits and extra data', () => {
+  for (const breakCourse of [
+    c => delete c.start, c => c.finish.y++, c => c.gates.length = 0,
+    c => c.gates.length = 13, c => c.gates[0].number++, c => c.gates.reverse(),
+    c => c.gates[1].y = 492, c => c.gates[0].width = 500,
+    c => c.gates[0].x = 100, c => c.gates[0].y = NaN,
+    c => c.script = 'run', c => c.gates[1].url = 'https://example.org',
+    c => c.name = '<script>', c => c.name = 'x'.repeat(33)
+  ]) {
+    const course = structuredClone(sample);
+    breakCourse(course);
+    assert.throws(() => validate(course));
+  }
+  const editor = fixture().open();
+  assert.throws(() => editor.reorder(1, 6), /number/);
+  assert.throws(() => editor.move(2, 320, 510), /order/);
+  assert.deepEqual(editor.read(), sample);
+});
+
+test('terrain checks include gate edges, connecting segments and reload', () => {
+  const {open} = fixture();
+  open().save('Valley');
+  for (const [x,y] of [[302,497], [319,446], [50,40]]) {
+    const editor = open([{x,y,width:2,height:2}]);
+    assert.throws(() => editor.load(), /terrain/);
+    assert.throws(() => editor.save('Blocked'), /terrain/);
+    assert.deepEqual(editor.read(), sample);
+  }
+  assert.equal(open([{x:50,y:450,width:2,height:2}]).load().name, 'Valley');
+});
+
+test('blocked writes and corrupt local data leave draft intact', () => {
+  const {open, storage} = fixture();
+  const editor = open();
+  storage.setItem = () => { throw new Error('Quota'); };
+  assert.throws(() => editor.save('Broken'), /Quota/);
+  for (const raw of ['{', 'x'.repeat(2049), JSON.stringify({...sample, command:'go'})]) {
+    storage.getItem = () => raw;
+    assert.throws(() => editor.load());
+  }
+  assert.deepEqual(editor.read(), sample);
+});
