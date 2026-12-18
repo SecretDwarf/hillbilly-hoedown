@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field and pond · Farmer study</title>
+<style>
+ body{margin:0;background:#213b32;color:ivory;font:16px system-ui}
+ canvas{display:block;width:100vw;height:100dvh}
+ header,footer{position:fixed;left:50%;transform:translateX(-50%);width:max-content;
+ background:#213b32;padding:.6em 1em;border-radius:.6em}
+ header{top:4vh}footer{bottom:4vh}b{color:#ffda80}
+ button{font:inherit;background:#ffda80;color:#213b32;border:none;border-radius:.4em;padding:.3em .7em;cursor:pointer}
+</style>
+<canvas aria-label="Same red team farmer in field clothes on the left and pond clothes on the right"></canvas>
+<header><b>Field</b> &nbsp; / &nbsp; <b>Pond</b> &nbsp; · &nbsp; Red team</header>
+<footer><span>Ranch camera</span> &nbsp; <button>Close up</button> <button>Turn around</button></footer>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {farmerLook} from './farmer-look.mjs';
+
+const canvas = document.querySelector('canvas');
+const [zoom, turn] = document.querySelectorAll('button');
+let close = false, back = false;
+let scene;
+try {
+  scene = createScene(canvas);
+} catch (error) {
+  document.querySelector('footer').textContent = error.message;
+  throw error;
+}
+const models = ['field','pond'].map(id => {
+  const {data, waveSections} = farmerLook('red', id);
+  return scene.mesh(data, waveSections);
+});
+
+function draw() {
+  // Walking camera from art-prototype/lobby, yaw zero.
+  const narrow = canvas.clientWidth < canvas.clientHeight;
+  const distance = narrow ? 10.8 : 9.5;
+  if (close) scene.begin([0,3,1.55], [0,0,.7], 3, 0);
+  else scene.begin([0,distance,distance*.98], [0,0,.55], narrow ? 2.55 : 2.65, 0);
+  const gap = close ? .56 : 1.2;
+  models.forEach((mesh,i) => scene.paint(mesh, [i ? -gap : gap,0,0], back ? Math.PI : 0, [2,0,0]));
+}
+zoom.onclick = () => {
+  close = !close;
+  zoom.textContent = close ? 'Ranch camera' : 'Close up';
+  document.querySelector('span').textContent = close ? 'Close up' : 'Ranch camera';
+  draw();
+};
+turn.onclick = () => { back = !back; draw(); };
+window.addEventListener('resize', draw);
+draw();
+</script>
+</html>
