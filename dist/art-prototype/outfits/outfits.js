@@ -3,7 +3,7 @@
 // Team identity stays on shirt and hat (and existing hair ties), no logos.
 import {simplifiedFarmer,TEAM_COLORS,FARMER_STYLES} from '../farmer.js';
 export const OUTFIT_SLOTS={
- hat:{straw:'Straw hat',cap:'Baseball cap',chef:'Chef toque',helmet:'Bike helmet',rain:'Rain hat',beanie:'Knit beanie',hardhat:'Work hardhat'},
+ hat:{straw:'Straw hat',cap:'Baseball cap',chef:'Chef toque',helmet:'Bike helmet',rain:'Rain hat',beanie:'Knit beanie',hardhat:'Work hardhat',fairhat:'Fair sun hat'},
  body:{none:'None',apron:'Kitchen apron',workApron:'Work apron',lifevest:'Fishing vest',poncho:'Rain cape',toolbelt:'Tool belt',scarf:'Winter scarf'},
  face:{none:'None',glasses:'Round glasses',goggles:'Safety goggles'},
  hands:{none:'None',gloves:'Work gloves',mittens:'Winter mittens'},
@@ -19,6 +19,7 @@ export const OUTFIT_PRESETS={
  fishing:{label:'Fishing',hat:'cap',body:'lifevest',face:'none',hands:'none',feet:'rubber',back:'creel'},
  rainy:{label:'Rainy day',hat:'rain',body:'poncho',face:'none',hands:'none',feet:'rubber',back:'none'},
  winter:{label:'Cold weather',hat:'beanie',body:'scarf',face:'none',hands:'mittens',feet:'work',back:'none'},
+ fairVolunteer:{label:'Fair volunteer',hat:'fairhat',body:'none',face:'none',hands:'none',feet:'none',back:'none'},
  explorer:{label:'Farm explorer',hat:'straw',body:'toolbelt',face:'glasses',hands:'none',feet:'work',back:'pack'}
 };
 const light=[.83,.64,.39],ink=[.20,.22,.20],leather=[.40,.25,.13],canvas=[.87,.82,.65],cream=[.97,.93,.81],iron=[.43,.47,.45],gold=[.94,.70,.24],rain=[.91,.72,.24],olive=[.44,.52,.31],wool=[.78,.70,.55],denim=[.27,.47,.66];
@@ -46,6 +47,12 @@ function accessory(slot,id,team){const b=builder(),col=TEAM_COLORS[team].shirt,{
   else if(id==='helmet'){shape(b,0,-.014,0,[[1.151,.195,.180],[1.185,.225,.198],[1.247,.216,.196],[1.303,.172,.16],[1.336,.10,.11]],col,14,.84);band(b,1.153,1.177,.224,.197,ink);for(const x of [-.09,0,.09])box(x-.018,x+.018,-.045,.038,1.305,1.338,ink);for(const s of [-1,1])straps(b,[[s*.19,.005,1.175],[s*.205,.025,1.06],[s*.16,.075,.99]],ink,.008);}
   else if(id==='rain'){shape(b,0,-.014,0,[[1.165,.25,.235],[1.178,.283,.258],[1.194,.25,.235],[1.211,.20,.184]],rain,16);shape(b,0,-.014,0,[[1.188,.184,.169],[1.25,.19,.177],[1.30,.16,.145],[1.315,.11,.105]],rain,12,.88);band(b,1.205,1.243,.196,.181,col);}
   else if(id==='beanie'){shape(b,0,-.014,0,[[1.16,.193,.175],[1.22,.202,.183],[1.29,.180,.162],[1.343,.122,.117],[1.365,.065,.065]],wool,14,.9);band(b,1.153,1.213,.209,.188,col);oval(b,0,-.014,1.39,.068,.063,.06,wool,10);}
+  else if(id==='fairhat'){
+   // Natural woven brim/crown, colored team band only. No brand on clothing.
+   shape(b,0,-.014,0,[[1.180,.245,.224],[1.195,.306,.276],[1.215,.306,.276],[1.229,.25,.226]],canvas,16,.95);
+   shape(b,0,-.014,0,[[1.210,.174,.159],[1.273,.173,.155],[1.325,.146,.127],[1.345,.115,.105]],light,12,.88);
+   band(b,1.227,1.273,.181,.164,col);
+  }
   else if(id==='hardhat'){shape(b,0,-.014,0,[[1.155,.221,.204],[1.17,.249,.228],[1.190,.219,.199]],col,14,.85);shape(b,0,-.014,0,[[1.18,.199,.184],[1.23,.209,.19],[1.30,.177,.163],[1.346,.096,.098]],gold,14,.85);box(-.031,.031,-.092,.085,1.328,1.357,gold);}
  }else if(slot==='body'){
   if(id==='apron'||id==='workApron'){
@@ -86,3 +93,4 @@ export function outfitMesh({team='red',style='mustache',preset='everyday',overri
  return {team,style,preset,choices,data,baseData:original.data,parts:pieces,baseWaveSections:original.waveSections,waveSections,triangles:data.length/18};
 }
 export function standaloneAccessory({slot,id,team='red'}={}){if(!TEAM_COLORS[team]||!OUTFIT_SLOTS[slot]||!Object.prototype.hasOwnProperty.call(OUTFIT_SLOTS[slot],id)||id==='none'||(slot==='hat'&&['straw','cap'].includes(id)))throw Error('Invalid standalone accessory');return {data:accessory(slot,id,team),attachment:slot==='hat'||slot==='face'?'head':slot==='hands'?'hands':slot==='feet'?'feet':'torso'};}
+
