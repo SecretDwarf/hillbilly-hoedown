@@ -1,5 +1,7 @@
 # Storybook Ranch · Sandbox progression proposal
 
+The [mastery-gated prototype checklist](storybook-ranch-prototype-checklist.md) defines when players may save personal layouts or custom courses. Finish the authored base-game mastery first; the design below describes the unlocked experience.
+
 Keep the polished, fully built ranch for the **Showcase**. **My Ranch** is a different starting experience and a personal save: a first-time player walks into Granny’s porch, one barn, a few paths and open land. The barn has the wardrobe, a locker for settings, and chests for **Blueprints**, **Materials** and **Decorations**. Keep accessibility, sound and input settings one menu action away even if the barn also has their physical counterpart.
 
 ## A day on the ranch
