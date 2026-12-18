@@ -11,7 +11,7 @@ export const TOUR_STOPS=Object.freeze([
  {id:'hen',label:'Hen house',button:'visit',condition:'hen-condition',description:'See the egg tray by the coop. USE opens Hen Roundup.'},
  {id:'feed',label:'Feed store',button:'find-feed',condition:'feed-condition',description:'Move the marked sacks from the counter to the handcart.'},
  {id:'paint',label:'Barn painting',button:'find-paint',condition:'paint-condition',description:'See the bare boards, primer and finished barn pattern.'},
- {id:'wagon',label:'Hay wagon',button:'find-wagon',condition:'wagon-condition',description:'Compare an empty deck with the cross-laid bale stack.'},
+ {id:'wagon',label:'Hay wagon',button:'find-wagon',condition:'wagon-condition',description:'Relay cues: chevrons incoming, ring catch, brackets slot, arrows swap.'},
  {id:'pull',label:'Tractor Pull lane',button:'find-pull',description:'See the parked pulling rig, distance markers, and finish pennants.'},
  {id:'chili',label:'Chili cook-off',button:'find-chili',condition:'chili-condition',description:'See the two covered pots or the shared tasting table laid out for judging.'},
  {id:'midway',label:'Midway booth',button:'find-midway',condition:'midway-condition',description:'Swap the ring rack for a can pyramid, or see the cans scattered.'},
@@ -79,3 +79,4 @@ export function attachAssetTour({get,canVisit,readOrigin,visit,restore}){
  render();
  return {clear,update};
 }
+
