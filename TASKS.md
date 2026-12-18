@@ -12,4 +12,6 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 - [x] Pie Cookin': the bake shed starts with one guided peach pie, no overall deadline, and a stable Serve cue. Verified early exit, full bake and ranch return on the Windows browser. Timed presets remain selectable.
 - [x] End-to-end: verified cancellation, both Hen Roundup turns, Granny recap, host share, separate-tab spectator vote, and score held back until the break. Windows ZIP and launcher verified; physical phone / real Wi-Fi remain pending.
 
+- [ ] Landscape usability sweep: verify ranch-launched Pie, Hay and Feed Store at 667 x 375 and 844 x 390. Check that the next action, status and a return/exit path stay visible. Fix the strongest reproducible issue; clearly separate browser emulation from real phone testing.
+
 Done means readable goals, usable keyboard/touch controls as supported, an honest result, and return without losing party progress. Run the Windows Node suite and diff/syntax checks before committing. Record skipped issues in BLOCKERS.md after three targeted attempts; never discard unrelated changes.
