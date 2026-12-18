@@ -7,11 +7,11 @@ import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
-import {claimHomeSquare,homeProgress} from './progress.mjs';
+import {claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
-const proof = 'In Solo, catch a hen and finish Hen Roundup. In Buck the Hay, toss a bale and catch and stack one after swapping roles. This first trip records an egg and one land claim; the wider mastery unlocks are not connected.';
+const proof = 'In Solo, catch a hen and finish Hen Roundup. In Buck the Hay, toss a bale and catch and stack one after swapping roles. The hen and hay trips record home rewards and land claims; the wider mastery unlocks are not connected.';
 const cards = {
   granny: ['Granny’s porch', '“First job, sugar — catch one hen and finish the round. Then try both sides of Buck the Hay.”',
     '<h3>Learn the base games</h3>Take the road to Hen House, catch a hen yourself, then finish the round. No building required.'],
@@ -64,12 +64,22 @@ const farmer = scene.mesh(simplifiedFarmer().data);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
 const porchRewards=[0,1].map(count=>rewardProps('egg',count).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[5.3,-.25,.01][i])]));
-if(planVenueTrip('hen-house','noticeboard',['hen-house']))byId('travel-hen').href='../showcase/?trip=hen';
+const connected=['hen-house','hay-yard'];
+if(planVenueTrip('hen-house','noticeboard',connected))byId('travel-hen').href='../showcase/?trip=hen';
+if(planVenueTrip('hay-yard','noticeboard',connected))byId('travel-hay').href='../showcase/?trip=hay';
 let progress=homeProgress(),saveIssue='';
+const westCount=()=>progress.claims.filter(side=>side==='west').length;
+const eastCount=()=>progress.claims.length-westCount();
+const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
 function showProgress(){
- const claim=progress.claimed==='west'?'barn-side':progress.claimed==='east'?'porch-side':'';
- byId('home-progress').textContent=saveIssue||(claim?`2 land squares · ${claim} square claimed · 1 egg at the porch`:progress.henRound?'1 egg at the porch · Choose one neighboring square.':'1 starter square · Finish Hen Roundup with a personal catch to bring an egg home.');
- byId('land-claims').hidden=!progress.henRound||!!claim;
+ const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
+ const terms=[tiles===1?'1 starter square':tiles+' land squares'];
+ if(progress.henRound)terms.push('1 egg at the porch');
+ if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+' by the barn');
+ if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
+ else if(!progress.henRound&&!progress.hayBales)terms.push('Finish an off-property job to bring something home.');
+ byId('home-progress').textContent=saveIssue||terms.join(' · ');
+ byId('land-claims').hidden=pending<1;
 }
 for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
  const result=claimHomeSquare(side);saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
@@ -81,20 +91,22 @@ const use = byId('use');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
-  const zoom = Math.min(progress.claimed?1.62:2.58, (progress.claimed?1.58:2.38)*aspect);
-  scene.begin([0,16,14],[0,-1,0],zoom/Math.min(1,aspect));
-  const left=progress.claimed==='west'?-19.5:-6.5,right=progress.claimed==='east'?19.5:6.5;
-  if(progress.claimed)scene.paint(tileMesh,[progress.claimed==='west'?-19.5:6.5,-7,.005]);
+  const zoom = Math.min(2.58/(1+progress.claims.length*.5), 2.38*aspect/(1+progress.claims.length*.5));
+  const center=(eastCount()-westCount())*6.5;
+  scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
+  const left=-6.5-13*westCount(),right=6.5+13*eastCount();
+  for(let x0=left;x0<right;x0+=13)if(x0!==-6.5)scene.paint(tileMesh,[x0,-7,.005]);
   for(let x0=left;x0<right;x0+=13){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
   scene.paint(borderMesh,[left,-7,.017],Math.PI/2);scene.paint(borderMesh,[right,-7,.017],Math.PI/2);
   for (const prop of props) scene.paint(...prop);
   for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
+  for(const part of hayReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
   for (const [id,worldX] of [['granny',4],['barn',-4]]) {
     const label = byId(id);
     const depth = distance - 17*5.6/distance;
-    label.style.left = (50-50*worldX*zoom/aspect/depth)+'%';
+    label.style.left = (50-50*(worldX-center)*zoom/aspect/depth)+'%';
     label.style.top = (50+50*14*5.6/distance*zoom/depth)+'%';
   }
   use.hidden = y > 1.55 || Math.abs(Math.abs(x)-4)>1.8;
@@ -141,7 +153,7 @@ function frame(now) {
   if (!dialog.open && Math.hypot(...move)>.03) {
     // Take one displacement from the clear lobby origin, then apply local yard limits.
     const step = stepLobby({position:[0,0],angle},{move,dt});
-    x = Math.max(progress.claimed==='west'?-18.7:-6,Math.min(progress.claimed==='east'?18.7:6,x+step.position[0]));
+    x = Math.max(-6-13*westCount(),Math.min(6+13*eastCount(),x+step.position[0]));
     y = Math.max(.05,Math.min(3.0,y+step.position[1]));
     angle = step.angle;
     draw();

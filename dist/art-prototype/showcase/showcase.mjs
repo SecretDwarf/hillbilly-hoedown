@@ -18,9 +18,10 @@ import {createShowcaseSession} from './session.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
-const henTrip=new URLSearchParams(location.search).get('trip')==='hen';
+const requestedTrip=new URLSearchParams(location.search).get('trip');
+const tripActivity=requestedTrip==='hen'?'coop':requestedTrip==='hay'?'hay':null;
 let tripResult=null,approachHen=false;
-const session=createShowcaseSession({onSoloComplete:proof=>{if(henTrip&&proof.activity==='coop')tripResult=acceptHomeTrip(proof);}});
+const session=createShowcaseSession({onSoloComplete:proof=>{if(tripActivity&&proof.activity===tripActivity)tripResult=acceptHomeTrip(proof);}});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 let farm=createLobby(),guide=[],flyTime=0,last=null,gl,scene,selected='coop',watchTarget='coop',routeError='';
 const sampleGoose=createGoosePresence();
@@ -126,14 +127,14 @@ function update(s){
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-hud',phase==='playing');
  show('approach-hen',canAct&&!hay);label('approach-hen',approachHen?'Stop approaching':'Approach a hen');
- show('trip-return',henTrip&&phase==='result');show('trip-note',henTrip&&phase==='result'&&activity==='coop');
+ show('trip-return',!!tripActivity&&phase==='result');show('trip-note',tripActivity===activity&&phase==='result');
  if(phase==='ranch'){
   for(const b of $('stops').children){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
   label('route-hint',stop(selected).hint);
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
  label('flyover','Watch '+stop(watchTarget).label);
- label('action',canAct?(hay?round.action:(closestHen(round,round.actor.position)?'Catch now':'Catch')):'Enter station');
+ label('action',canAct?(hay?(round.canCatch?'Catch now':round.action):(closestHen(round,round.actor.position)?'Catch now':'Catch')):'Enter station');
  $('action').disabled=!canAct&&!at;
  if(phase==='menu')label('status','This pilot runs on one device. No room code needed.');
  if(phase==='flyover')label('status',flyTime<0?'Back over the ranch. Pick a round when you’re ready.':'Crossroads → '+stop(watchTarget).label+' · Watch the farmhands.');
@@ -151,7 +152,10 @@ function update(s){
  }
  if(phase==='result'){
   label('result-title',name+' results');
-  if(henTrip)label('trip-note',tripResult==='earned'?'One egg is waiting at home. Claim your first neighboring square there.':tripResult==='already-earned'?'Your first egg and land reward are already recorded.':tripResult==='unavailable'?'This browser could not save the home reward.':'Catch at least one hen yourself to earn the home reward.');
+  if(tripActivity===activity){
+   const messages=hay?{earned:'Both wagons are in. See your hay at home and claim another neighboring square.',partial:'The barn will show the bales you actually stacked. Finish both wagons across the role swap to earn a square.','no-change':'Your barn already shows a result this good. Finish both wagons to earn the square.','already-earned':'The hay and its land reward are already recorded.'}:{earned:'One egg is waiting at home. Claim your first neighboring square there.','already-earned':'Your first egg and land reward are already recorded.'};
+   label('trip-note',tripResult==='unavailable'?'This browser could not save the home reward.':messages[tripResult]??(hay?'Take a turn yourself and stack bales to leave a hay trace at home.':'Catch at least one hen yourself to earn the home reward.'));
+  }
   label('tally',hay?terminal.stacked+' of 12 bales stacked':'Red: '+terminal.scores.red+' · Blue: '+terminal.scores.blue);
   label('outcome',hay?(terminal.status==='timeout'?'Time’s up. Only stacked bales count.':'Both wagons loaded!'):terminal.result.tie?'Tie round.':terminal.result.winners[0].label+' wins.');
   label('result-back',mode==='watch'?'Back to flyover':'Back to ranch');
@@ -246,5 +250,5 @@ function frame(t){
  paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
 }
-if(henTrip){enter('solo');farm={...farm,position:stop('coop').arrival.slice(0,2)};session.ready('coop');}
+if(tripActivity){enter('solo');selected=tripActivity;farm={...farm,position:stop(tripActivity).arrival.slice(0,2)};session.ready(tripActivity);}
 requestAnimationFrame(frame);

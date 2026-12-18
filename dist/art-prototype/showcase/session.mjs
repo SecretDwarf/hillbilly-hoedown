@@ -4,7 +4,7 @@ import {createHayRound} from '../bots/hay-relay.mjs';
 
 export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{}}={}){
  const partyId=id();
- let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0;
+ let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
  const records=new Map();
  const enter=next=>{
   if(!['watch','solo'].includes(next)||active)return false;
@@ -25,7 +25,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    terminal=event;active=null;paused=false;
    phase=event.status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;humanHay={tossed:false,stacked:false};return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -33,10 +33,15 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   while(phase==='playing'&&lag+1e-9>=HEN_TICK_SECONDS){
    lag-=HEN_TICK_SECONDS;
    const action=press;press=false;
-   const humanAction=action&&driver.view().owner==='human';
+   const before=action?driver.view():null;
+   const humanAction=before?.owner==='human';
    const after=driver.tick({move,action});
    if(humanAction&&activity==='coop'&&after.attempt==='catch')humanCatches++;
-   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,event:terminal,humanCatches});
+   if(humanAction&&activity==='hay'){
+    if(before.wagon===1&&before.phase==='ready'&&after.phase==='flight')humanHay.tossed=true;
+    if(before.wagon===2&&before.phase==='carrying'&&after.stacked>before.stacked)humanHay.stacked=true;
+   }
+   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,event:terminal,humanCatches,humanHay:{...humanHay}});
   }
  };
  const action=()=>{if(phase==='playing'&&!paused&&driver.view().owner==='human')press=true;};
