@@ -522,6 +522,7 @@ function loadMode(){
  get('chase-roles').hidden=game!=='chase';
  get('paint-controls').hidden=game!=='barn';
  if(ranchPractice?.game==='barn')get('barn-preset').value='guided';
+ if(ranchPractice?.game==='ferry')get('ferry-preset').value='practice';
  get('tractor-controls').hidden=game!=='pull';
  get('bog-controls').hidden=game!=='bog';
  get('workshop-controls').hidden=game!=='mail';
@@ -958,8 +959,10 @@ function frame(now){
    }
    drawFerry(now);
    get('ferry-preset').disabled=!!state&&!state.done;
-   const cargo=state?.rivals.length?`Teal ${state.cargo} · ${state.rivals.map(r=>r.name+' '+r.cargo).join(' · ')}`:`${state?.cargo??5}/5 melons`;
-   setText('score',state?`${ferryModes[state.mode]} · ${cargo} · ${state.elapsed.toFixed(1)} s${Math.abs(state.offset)>.48?' · Cargo sliding':''}`:'Choose a mode or leave it on Random');
+   const solo=(state?.mode??get('ferry-preset').value)==='practice';
+   setText('instructions',solo?'Bring the melons to the far dock. Steer around rocks, tap Brace if cargo slides, and use Steady to slow down. No rival boats.':'Steer around rocks and use Brace / Steady for rough water. Most melons delivered wins; docking time breaks ties.');
+   const cargo=state?.rivals.length?`Teal ${state.cargo} · ${state.rivals.map(r=>r.name+' '+r.cargo).join(' · ')}`:`${state?.cargo??5}/5 ${state?.done?'delivered':'aboard'}`;
+   setText('score',state?`${ferryModes[state.mode]} · ${cargo} · ${state.elapsed.toFixed(1)} s${Math.abs(state.offset)>.48?' · Cargo sliding':''}`:solo?'Solo Practice | 5 melons aboard':'Choose a ferry mode');
    setText('status',state?.finished&&!state.done?'Waiting for other crews to finish':state?.note??'Ready at the dock');
    setText('action',state?.brake?'Resume speed':'Steady');
    get('action').setAttribute('aria-pressed',String(!!state?.brake));
