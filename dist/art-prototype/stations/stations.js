@@ -1,0 +1,114 @@
+// Original low-poly farmhouse furniture. Z up, +Y is the access/front side.
+// Interaction anchors, floor footprints and prop sockets are local coordinates.
+import {kitchenMesh} from '../kitchen/kitchen.js';
+import {produceMesh} from '../produce/produce.js';
+export const STATION_FINISHES={
+ oak:{wood:[.59,.40,.24],light:[.77,.57,.35],paint:[.44,.54,.35],trim:[.88,.81,.62]},
+ cream:{wood:[.58,.39,.23],light:[.76,.57,.35],paint:[.86,.81,.65],trim:[.96,.90,.75]},
+ blue:{wood:[.54,.37,.23],light:[.73,.55,.34],paint:[.35,.54,.63],trim:[.80,.87,.85]}
+};
+export const STATION_CATALOG={
+ range:{label:'Farmhouse range',states:['closed','open','hot'],use:'Frying and stove-top cooking',size:[1.40,.88,1.22],access:[0,.91,0],sockets:[{type:'fryingPan',state:'eggs',position:[-.34,-.14,.97],angle:Math.PI/2},{type:'cookingPot',state:'covered',position:[.34,.10,.97]}]},
+ breadOven:{label:'Brick bread oven',states:['closed','open','hot'],use:'Bread and pie baking',size:[1.55,1.00,2.22],access:[0,.98,0],sockets:[{type:'bakingTray',state:'cookies',position:[0,.07,.69]}]},
+ sink:{label:'Wash station',states:['empty','filled'],use:'Washing ingredients and tools',size:[1.35,.80,1.30],access:[0,.82,0],sockets:[]},
+ prepTable:{label:'Preparation table',states:['ready'],use:'Cutting, mixing and assembly',size:[1.95,1.04,.94],access:[0,.92,0],sockets:[{type:'cuttingBoard',state:'ingredients',position:[-.49,.06,.92]},{type:'bowl',state:'batter',position:[.51,-.12,.92]},{type:'rollingPin',state:'ready',position:[.45,.33,.92]}]},
+ shelf:{label:'Open pantry shelf',states:['ready'],use:'Ingredient storage',size:[1.32,.55,1.94],access:[0,.71,0],sockets:[{type:'milk',kind:'produce',state:'sealed',position:[-.30,0,.46]},{type:'apple',kind:'produce',state:'whole',position:[.26,0,.46]},{type:'potato',kind:'produce',state:'whole',position:[-.28,0,1.00]},{type:'bowl',state:'empty',position:[.27,0,1.00]},{type:'egg',kind:'produce',state:'whole',position:[0,0,1.54]}]},
+ cupboard:{label:'Pantry cupboard',states:['closed','open'],use:'Store recipes and supplies',size:[1.25,.62,1.91],access:[0,.78,0],sockets:[{type:'bowl',state:'empty',position:[-.25,0,.58]},{type:'milk',kind:'produce',state:'sealed',position:[.29,0,1.10]}]},
+ diningTable:{label:'Supper table',states:['ready'],use:'Serving and shared meals',size:[1.68,1.04,.88],access:[0,.94,0],sockets:[{type:'bakingTray',state:'cookies',position:[-.18,0,.88]},{type:'milk',kind:'produce',state:'sealed',position:[.57,-.19,.88]}]},
+ stool:{label:'Wooden stool',states:['ready'],use:'Seating and farmhouse decor',size:[.54,.54,.62],access:[0,.63,0],sockets:[]}
+};
+const iron=[.23,.25,.24],metal=[.53,.57,.56],cream=[.92,.89,.78],brick=[.66,.35,.23],mortar=[.65,.59,.47],black=[.15,.16,.15],heat=[.99,.42,.12];
+function builder(){
+ const out=[];
+ function tri(a,b,c,col){const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);if(l<1e-10)return;const shade=.76+.24*Math.max(0,(-.43*n[0]+.52*n[1]+.74*n[2])/l);for(const p of [a,b,c])out.push(...p,...col.map(x=>x*shade));}
+ function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col);}
+ function box(x0,x1,y0,y1,z0,z1,col){const p=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(const f of [[0,3,2,1],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])quad(...f.map(i=>p[i]),col);}
+ function lathe(rings,col,n=14,o=[0,0,0]){const p=(j,i)=>[o[0]+rings[j][0]*Math.cos(i*2*Math.PI/n),o[1]+rings[j][0]*Math.sin(i*2*Math.PI/n),o[2]+rings[j][1]];for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++)quad(p(j,i),p(j,i+1),p(j+1,i+1),p(j+1,i),col);}
+ function rod(a,b,r,col,n=8){const unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],w=unit(b.map((v,i)=>v-a[i])),u=unit(cross(w,Math.abs(w[2])>.9?[0,1,0]:[0,0,1])),v=cross(w,u),p=(q,i)=>q.map((x,k)=>x+r*(u[k]*Math.cos(i*2*Math.PI/n)+v[k]*Math.sin(i*2*Math.PI/n)));for(let i=0;i<n;i++){quad(p(a,i),p(a,i+1),p(b,i+1),p(b,i),col);tri(a,p(a,i+1),p(a,i),col);tri(b,p(b,i),p(b,i+1),col);}}
+ function path(points,r,col){for(let i=1;i<points.length;i++)rod(points[i-1],points[i],r,col,6);}
+ function append(data,pos=[0,0,0],angle=0){const c=Math.cos(angle),s=Math.sin(angle);for(let i=0;i<data.length;i+=6)out.push(data[i]*c-data[i+1]*s+pos[0],data[i]*s+data[i+1]*c+pos[1],data[i+2]+pos[2],data[i+3],data[i+4],data[i+5]);}
+ return {tri,quad,box,lathe,rod,path,append,finish:()=>new Float32Array(out)};
+}
+function planks(b,x,y,z,w,d,col,n=5){for(let i=0;i<n;i++){const a=x-w/2+i*w/n;b.box(a+.003,a+w/n-.003,y-d/2,y+d/2,z-.055,z,col.map(v=>v*(.96+.04*Math.cos(i*2.4))));}}
+function legs(b,w,d,h,p){for(const x of [-w/2+.09,w/2-.09])for(const y of [-d/2+.09,d/2-.09])b.box(x-.05,x+.05,y-.05,y+.05,0,h,p.wood);}
+function panelDoor(b,{x0,x1,y,z0,z1,open,p,side=1}){const sub=builder();sub.box(x0,x1,y,y+.055,z0,z1,p.paint);sub.box(x0+.06,x1-.06,y+.055,y+.065,z0+.07,z1-.07,p.wood);sub.box(x0+.09,x1-.09,y+.065,y+.08,z0+.10,z1-.10,p.paint);const k=side===1?x1-.09:x0+.09;sub.rod([k,y+.08,(z0+z1)/2],[k,y+.13,(z0+z1)/2],.029,metal);let a=open?side*Math.PI/2:0;const pivot=side===1?[x0,y,0]:[x1,y,0],d=sub.finish();for(let i=0;i<d.length;i+=6){d[i]-=pivot[0];d[i+1]-=pivot[1]}b.append(d,pivot,a);}
+function ovenDoor(b,x0,x1,y,z0,z1,open){const d=builder();d.box(x0,x1,y,y+.055,z0,z1,iron);d.box(x0+.09,x1-.09,y+.055,y+.067,z0+.11,z1-.12,black);d.rod([x0+.11,y+.105,z1-.075],[x1-.11,y+.105,z1-.075],.028,metal);
+ const data=d.finish();if(open){for(let i=0;i<data.length;i+=6){const t=data[i+1]-y,h=data[i+2]-z0;data[i+1]=y+h;data[i+2]=z0-t;}}b.append(data);}
+export function stationMesh({type='range',state,finish='oak',props=false}={}){
+ const spec=STATION_CATALOG[type],p=STATION_FINISHES[finish];if(!spec||!p)throw Error('Unknown station/finish');state??=spec.states[0];if(!spec.states.includes(state))throw Error('Unknown station state');
+ const b=builder(),{box,lathe,path,rod}=b;
+ if(type==='range'){
+  legs(b,1.35,.81,.13,p);
+  // Real oven cavity with interior floor, rear and side walls.
+  box(-.69,.69,-.42,.40,.12,.28,p.paint);
+  box(-.69,-.54,-.42,.40,.28,.73,p.paint);box(.54,.69,-.42,.40,.28,.73,p.paint);
+  box(-.54,.54,-.42,-.33,.28,.73,iron);box(-.54,.54,-.33,.40,.68,.92,p.paint);
+  box(-.54,.54,-.33,.40,.28,.30,iron);box(-.54,.54,-.33,-.32,.30,.68,black);
+  box(-.57,-.52,.40,.45,.28,.70,iron);box(.52,.57,.40,.45,.28,.70,iron);
+  box(-.57,.57,.40,.45,.66,.73,iron);
+  box(-.69,.69,-.45,.45,.92,.97,iron);
+  for(const x of [-.34,.34])for(const y of [-.18,.17]){
+   lathe([[.03,0],[.16,0],[.17,.012],[.15,.025],[0,.025]],metal,16,[x,y,.972]);
+   lathe([[.04,0],[.11,0],[.115,.014],[.08,.02]],state==='hot'?heat:iron,14,[x,y,.997]);
+  }
+  box(-.69,.69,-.43,-.35,.97,1.20,p.paint);box(-.63,.63,-.352,-.342,1.06,1.15,iron);
+  for(let i=0;i<4;i++){let x=-.45+i*.30;rod([x,.405,.805],[x,.477,.805],.055,iron);}
+  ovenDoor(b,-.57,.57,.46,.28,.68,state==='open');
+  box(-.60,.60,.40,.44,.14,.21,p.trim);
+ }else if(type==='breadOven'){
+  // Masonry pedestal and genuinely open chamber.
+  box(-.75,.75,-.49,.49,.0,.13,mortar);
+  for(const x of [-.57,.57])box(x-.15,x+.15,-.43,.43,.13,.61,brick);
+  box(-.75,.75,-.48,.48,.61,.69,mortar);
+  box(-.72,-.52,-.46,.47,.69,1.35,brick);box(.52,.72,-.46,.47,.69,1.35,brick);
+  box(-.52,.52,-.46,-.30,.69,1.35,brick);
+  // Segmented barrel vault; broad polygon arch with visible masonry joints.
+  const N=12;
+  for(let i=0;i<N;i++){const a=i*Math.PI/N+.008,c=(i+1)*Math.PI/N-.008,P=(r,t,y)=>[r*Math.cos(t),y,1.34+r*Math.sin(t)];
+   for(const y of [-.46,.47])b.quad(P(.52,a,y),P(.52,c,y),P(.72,c,y),P(.72,a,y),brick);
+   b.quad(P(.52,a,-.46),P(.52,c,-.46),P(.52,c,.47),P(.52,a,.47),brick);
+   b.quad(P(.72,c,-.46),P(.72,a,-.46),P(.72,a,.47),P(.72,c,.47),brick.map(v=>v*(.94+.06*Math.cos(i))));
+  }
+  // Rear arch infill and compact flue.
+  for(let i=0;i<N;i++){let a=i*Math.PI/N,c=(i+1)*Math.PI/N;b.tri([0,-.31,1.34],[.52*Math.cos(a),-.31,1.34+.52*Math.sin(a)],[.52*Math.cos(c),-.31,1.34+.52*Math.sin(c)],brick);}
+  box(-.16,.16,-.35,-.09,1.92,2.16,brick);box(-.19,.19,-.38,-.06,2.16,2.22,mortar);
+  if(state==='closed'){// flat iron lower door and shaped arch cap
+   box(-.51,.51,.48,.525,.69,1.34,iron);for(let i=0;i<N;i++){let a=i*Math.PI/N,c=(i+1)*Math.PI/N;b.tri([0,.527,1.34],[.51*Math.cos(a),.527,1.34+.51*Math.sin(a)],[.51*Math.cos(c),.527,1.34+.51*Math.sin(c)],iron);}
+   rod([-.18,.55,1.13],[.18,.55,1.13],.029,metal);
+  }else if(state==='hot'){for(let i=0;i<5;i++){let x=-.34+i*.15;box(x-.05,x+.05,-.25,-.10,.69,.73,heat);b.tri([x-.048,-.16,.73],[x+.045,-.16,.73],[x,-.16,.89+(i%2)*.05],heat);}}
+ }else if(type==='sink'){
+  legs(b,1.30,.76,.86,p);box(-.63,.63,-.36,.36,.12,.79,p.paint);
+  panelDoor(b,{x0:-.56,x1:-.015,y:.36,z0:.20,z1:.72,p,open:false,side:1});panelDoor(b,{x0:.015,x1:.56,y:.36,z0:.20,z1:.72,p,open:false,side:-1});
+  // Actual rectangular hollow basin (wall pieces and bottom, not a solid cap).
+  box(-.68,.68,-.40,.40,.78,.82,cream);box(-.68,-.49,-.40,.40,.82,.98,cream);box(.49,.68,-.40,.40,.82,.98,cream);
+  box(-.49,.49,-.40,-.29,.82,.98,cream);box(-.49,.49,.29,.40,.82,.98,cream);box(-.48,.48,-.28,.28,.82,.84,metal);
+  lathe([[0,.842],[.055,.842],[.058,.85]],iron,12);
+  path([[0,-.34,.98],[0,-.34,1.22],[0,-.24,1.30],[0,-.08,1.30],[0,.025,1.22]],.037,metal);
+  rod([-.15,-.33,1.01],[-.15,-.33,1.09],.035,iron);rod([.15,-.33,1.01],[.15,-.33,1.09],.035,iron);
+  if(state==='filled')box(-.485,.485,-.285,.285,.89,.90,[.37,.68,.78]);
+ }else if(type==='prepTable'||type==='diningTable'){
+  const w=type==='prepTable'?1.95:1.68,d=1.04,h=type==='prepTable'?.92:.88;
+  legs(b,w,d,h-.055,p);planks(b,0,0,h,w,d,p.light,6);
+  box(-w/2+.05,w/2-.05,-d/2+.06,-d/2+.13,h-.20,h-.05,p.paint);box(-w/2+.05,w/2-.05,d/2-.13,d/2-.06,h-.20,h-.05,p.paint);
+  for(const x of [-w/2+.06,w/2-.13])box(x,x+.07,-d/2+.08,d/2-.08,h-.20,h-.05,p.paint);
+  if(type==='prepTable'){planks(b,0,0,.28,w-.22,d-.18,p.light,5);box(-.40,.40,.415,.47,h-.21,h-.065,p.wood);rod([-.15,.49,h-.14],[.15,.49,h-.14],.023,metal);}
+  else{box(-w/2+.12,w/2-.12,-.035,.035,.19,.26,p.wood);for(const x of [-w/2+.12,w/2-.12])box(x-.04,x+.04,-d/2+.12,d/2-.12,.19,.26,p.wood);}
+ }else if(type==='shelf'||type==='cupboard'){
+  const w=type==='shelf'?1.32:1.25,d=type==='shelf'?.55:.62,h=1.91;
+  for(const x of [-w/2+.035,w/2-.035])box(x-.035,x+.035,-d/2,d/2,.06,h,p.paint);
+  box(-w/2,w/2,-d/2,-d/2+.055,.06,h,p.wood);
+  for(const z of type==='shelf'?[.14,.46,1.00,1.54,1.91]:[.14,.58,1.10,1.60,1.91])planks(b,0,0,z,w,d,p.light,4);
+  box(-w/2-.025,w/2+.025,-d/2-.02,d/2+.04,h,h+.055,p.trim);
+  box(-w/2,w/2,-d/2,d/2,.04,.08,p.paint);
+  if(type==='cupboard'){panelDoor(b,{x0:-w/2+.035,x1:-.012,y:d/2,z0:.17,z1:1.85,p,open:state==='open',side:1});panelDoor(b,{x0:.012,x1:w/2-.035,y:d/2,z0:.17,z1:1.85,p,open:state==='open',side:-1});}
+ }else if(type==='stool'){
+  for(const x of [-1,1])for(const y of [-1,1])rod([x*.22,y*.22,.035],[x*.16,y*.16,.55],.045,p.wood);
+  for(const a of [-1,1]){rod([-.18,a*.18,.22],[.18,a*.18,.22],.025,p.wood);rod([a*.18,-.18,.22],[a*.18,.18,.22],.025,p.wood);}
+  lathe([[0,.53],[.24,.53],[.27,.555],[.27,.60],[.24,.62],[0,.62]],p.light,16);lathe([[.26,.55],[.273,.56],[.273,.58],[.26,.59]],p.paint,16);
+ }
+ // Decor uses actual previously built mesh functions, not new placeholder models.
+ const visible=props&&!(type==='cupboard'&&state==='closed')&&!(type==='breadOven'&&state==='closed');
+ if(visible)for(const slot of spec.sockets){const m=slot.kind==='produce'?produceMesh({type:slot.type,state:slot.state}):kitchenMesh({type:slot.type,state:slot.state});b.append(m.data,slot.position,slot.angle||0);}
+ const data=b.finish(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=6)for(let j=0;j<3;j++){min[j]=Math.min(min[j],data[i+j]);max[j]=Math.max(max[j],data[i+j]);}
+ return {data,triangles:data.length/18,type,state,finish,access:[...spec.access],sockets:spec.sockets.map(s=>({...s,position:[...s.position]})),footprint:{width:spec.size[0],depth:spec.size[1]},bounds:{min,max}};
+}
