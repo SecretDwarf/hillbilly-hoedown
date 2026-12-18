@@ -28,7 +28,7 @@ import {podiumMesh,trophyMesh,AWARDS_STAGE,AWARDS_BENCHES,awardsBackdropMesh} fr
 import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
 import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
-import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
+import {STOP_INFO,farmSignMesh,CROSSROADS_SIGN,crossroadsSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
@@ -46,6 +46,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
   else if((x===8&&y===8)||(x===8&&y===-4)||(x===-8&&y===-4))type='yard';
   place(terrainTileMesh({type,ports,seed:x*9+y*3,detail:true}),x,y,0,0,1,'ground');
  }
+ place(crossroadsSignMesh(),...CROSSROADS_SIGN);
  // Granny's homestead and the little gift/wash stations.
  place(farmhouseMesh(),-8,-8.3);
  place(grannySceneMesh({outfit:'lilac',action:'hold'}),-9.65,-5.78,.35);

@@ -3,7 +3,7 @@ import {terrainWalkable} from '../terrain/terrain.js';
 import {roundLighting} from '../lighting/lighting.js';
 import {cloudCowEvent} from '../weather/weather.js';
 import {BAKE_SHED} from './farm-route.mjs';
-import {STOP_INFO} from './wayfinding.mjs';
+import {STOP_INFO,CROSSROADS_COLLIDERS} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
@@ -31,6 +31,7 @@ export const LOBBY_POINTS=[
 // Conservative building and prop footprints; the paths and interaction points stay open.
 export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
+ ...CROSSROADS_COLLIDERS,
  ...PAPER_COLLIDERS,
  ...BARN_PAINT_COLLIDERS,
  ...WAGON_COLLIDERS,
