@@ -21,5 +21,5 @@ Done means readable goals, usable keyboard/touch controls as supported, an hones
 ## Next integration: scored Buck the Hay
 
 - [x] Build and test an isolated two-team relay scoring engine. Both teams get the same two wagons and 45-second turns. Only stacked bales count; faster time breaks a tie only when both teams fill both wagons. Cancelled matches award nothing. The 45-second limit needs playtest tuning.
-- [ ] Wire the engine into a separate selectable mode and test the team handoff, countdown, finish, touch controls, and early exit in the browser. Keep the existing guided practice and moving wagon modes unchanged.
+- [x] Expose a separate Two-team scored relay in the Buck the Hay game browser. Verified Red-to-Blue handoff, a 1-2 finish, replay cancellation, and the 667 x 375 on-screen controls in the Windows browser. Guided practice and Moving wagon remain separate.
 - [ ] Connect the finished result to the ranch party only after that browser pass. Preserve Hen Roundup, use the active party/round IDs, and ensure Granny shows each completed result once. Leave the current playtest ZIP on the verified build until the full loop passes.

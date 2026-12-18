@@ -31,7 +31,7 @@ tournament points or change the Hen Roundup result. The original Pie Cookin’
 practice route is retained.
 
 ## Buck the Hay modes
-Guided relay uses two stationary wagons in pass-and-play or solo practice. Toss, catch on the cue, and stack in the marked slot. A miss is recoverable, and the thrower and catcher swap after wagon 1. Moving wagon keeps the original challenge. Neither mode synchronizes players over Wi-Fi.
+Guided relay uses two stationary wagons in pass-and-play or solo practice. Toss, catch on the cue, and stack in the marked slot. A miss is recoverable, and the thrower and catcher swap after wagon 1. Moving wagon keeps the original challenge. The standalone game browser also offers Two-team scored relay. Red and Blue take turns on the same screen, with 45 seconds each. This mode does not add ranch party points. No Hay mode synchronizes players over Wi-Fi.
 
 ## Verification
 `node --test tests/*.test.mjs tools/goose-cam-lan/room.test.mjs`
