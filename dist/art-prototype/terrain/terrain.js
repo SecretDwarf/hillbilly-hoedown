@@ -22,7 +22,7 @@ export function terrainWalkable(type,x,y){return type!=='pond'||pondDist(x,y)>=0
 export function terrainTileMesh({type='grass',ports=0,palette='summer',seed=1,detail=true}={}){
  if(!TERRAIN_TYPES.includes(type)||!TERRAIN_PALETTES[palette]||!Number.isInteger(ports)||ports<0||ports>15||!Number.isFinite(seed))throw Error('Invalid terrain options');
  if(type==='path'&&ports===0)throw Error('Path requires at least one port');
- const p=TERRAIN_PALETTES[palette],data=[];
+ const p=TERRAIN_PALETTES[palette],data=[];let rippleStart=0,rippleEnd=0;
  function tri(a,b,c,col){for(const v of [a,b,c])data.push(...v,...col);}
  function poly(v,c){for(let i=1;i<v.length-1;i++)tri(v[0],v[i],v[i+1],c);}
  // Clip a triangle to either side of a signed distance field. Neighbouring path ports meet at the same width.
@@ -58,10 +58,12 @@ export function terrainTileMesh({type='grass',ports=0,palette='summer',seed=1,de
     poly([a,b,c,d],tone(p.ridge,.91+.17*hash(i,j,seed)));
    }
   }
+  rippleStart=data.length;
   if(type==='pond')for(let i=0;i<6;i++){
    const x=-.75+hash(i,9,seed)*1.13,y=-.55+hash(i,12,seed)*1.1,l=.18+.23*hash(i,14,seed);
    if(pondDist(x,y)<-.25&&pondDist(x+l,y)<-.15)poly([[x,y,.007],[x+l,y+.025,.007],[x+l*.72,y+.066,.007],[x-.06,y+.04,.007]],tone(p.water,1.27));
   }
+  rippleEnd=data.length;
   // Sparse low-poly grass clumps, kept away from edges and play surfaces.
   for(let i=0;i<17;i++){
    const x=-1.77+hash(i,1,seed)*3.54,y=-1.77+hash(i,2,seed)*3.54;
@@ -72,7 +74,7 @@ export function terrainTileMesh({type='grass',ports=0,palette='summer',seed=1,de
    }
   }
  }
- return {data:new Float32Array(data),triangles:data.length/18,ports:type==='path'?ports:0,tileSize:TILE_SIZE};
+ return {data:new Float32Array(data),...(type==='pond'?{staticData:new Float32Array([...data.slice(0,rippleStart),...data.slice(rippleEnd)]),rippleData:new Float32Array(data.slice(rippleStart,rippleEnd))}:{}),triangles:data.length/18,ports:type==='path'?ports:0,tileSize:TILE_SIZE};
 }
 // Example connected loop with central shortcut and different gameplay surfaces.
 export const TERRAIN_DEMO=[
@@ -81,3 +83,4 @@ export const TERRAIN_DEMO=[
  ['path',3,-1,-1],['path',11,0,-1],['path',9,1,-1],['pond',0,2,-1],
  ['grass',0,-1,-2],['grass',0,0,-2],['grass',0,1,-2],['grass',0,2,-2]
 ];
+
