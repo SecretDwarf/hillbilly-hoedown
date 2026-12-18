@@ -24,7 +24,7 @@ import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
 import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
 export function createLobbyScene(){
- const chunks={ground:[],objects:[],emissive:[],gift:[]},lamps=[],casters=[];
+ const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
   for(let i=0;i<d.length;i+=6){let a=d[i]*scale,b=d[i+1]*scale;d[i]=a*c-b*s+x;d[i+1]=a*s+b*c+y;d[i+2]=d[i+2]*scale+z;}chunks[group].push(d);
@@ -54,7 +54,7 @@ export function createLobbyScene(){
  for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]])place(vegetationMesh({type:'reeds'}),x,y);
  for(let i=0;i<5;i++)for(let j=0;j<5;j++){place(vegetationMesh({type:'corn',seed:17+i+j*7}),-9.2+i*.58,6.8+j*.58,0,0,.78);place(vegetationMesh({type:'wheat',seed:31+i+j*7}),-13.2+i*.58,6.8+j*.58,0,0,.8);}
  // Neutral awards stage; all four brands have their own rally pennant.
- place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8);
+ place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
  for(let i=0;i<TEAM_IDS.length;i++){
   const id=TEAM_IDS[i],x=[-3.0,-1.5,1.5,3.0][i];place(teamItemMesh({type:'flag',identity:teamIdentity(id)}),x,5.2);place(teamItemMesh({type:'crate',identity:teamIdentity(id)}),x,6.15);
  }
