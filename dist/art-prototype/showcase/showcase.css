@@ -1,0 +1,14 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{font:16px system-ui;color:#fff3d2;background:#223227}
+body{margin:0} .show{max-width:1080px;margin:auto;padding:12px}
+.ranch-head,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2{font-family:Georgia,serif;margin:.15em 0} h1{font-size:clamp(1.5rem,4vw,2.5rem)} h2{font-size:clamp(1.3rem,3vw,2rem)}
+p{margin:.4rem 0}.kicker{font-size:.73rem;font-weight:800;letter-spacing:.12em;color:#eacc8c}
+.stage{position:relative;margin:.5rem 0;min-height:400px;height:66dvh;max-height:680px;overflow:hidden;border:1px solid #9f9368;border-radius:14px;isolation:isolate;background:#829363}
+canvas{width:100%;height:100%;display:block}
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,460px);max-height:95%;overflow:auto;padding:1rem 1.15rem;background:#282a1df5;border:1px solid #f1d999;border-radius:12px;box-shadow:0 10px 34px #263822a0}
+.buttons{display:flex;gap:.45rem;flex-wrap:wrap}.panel .buttons{margin:.8rem 0}details{margin-top:.65rem} summary{cursor:pointer}.motion{display:block;margin-top:.45rem}
+button,select{font:650 .94rem system-ui;min-height:44px;border-radius:7px;padding:.4rem .75rem;border:1px solid #977746;background:#f4e4bc;color:#2b2719;cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{background:#efc978;border-color:#f6d988}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #c7e8a7;outline-offset:3px}
+.badge{position:absolute;top:.35rem;left:.5rem;background:#282a1dee;padding:.4rem .65rem;border:1px solid #eacc8c;border-radius:6px}
+.walk{position:absolute;inset:auto .65rem .65rem;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.walk button{pointer-events:auto;touch-action:none}.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:3px}.dpad button{padding:.2rem}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}
+@media (orientation:landscape) and (max-height:550px){.show{padding:5px 8px}.stage{min-height:200px;height:calc(100dvh - 106px);margin:.2rem 0}.ranch-head>.kicker{display:none}.panel{padding:.6rem .8rem}footer{font-size:.83rem}.ranch-head h1{font-size:1.3rem}}
