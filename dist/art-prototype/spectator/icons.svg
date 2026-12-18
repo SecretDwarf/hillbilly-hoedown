@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="goose" viewBox="0 0 24 24"><path d="M3 14h5V8h2V5h5v2h4v3h-5v6h4v5H7v-2H4v-2H2v-3z"/><path d="M10 20v2m5-2v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="7" width="1" height="1" fill="#fff7dc"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><path d="M3 4h18v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8h5v2H6zm0 5h5v2H6zm8-5h4v2h-4zm0 5h4v2h-4zM6 18h2v4H6zm10 0h2v4h-2z"/></symbol>
+<symbol id="reel" viewBox="0 0 24 24"><path d="M3 7h18v14H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l16-4 1 4-16 4zM9 10l7 4-7 4z"/></symbol>
+<symbol id="ballot" viewBox="0 0 24 24"><path d="M4 9h16v12H4zM8 2h8v9H8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 14h10v2H7z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="1" fill="#fff7dc"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 3h2v19H4zm3 1h13l-4 5 4 5H7z"/></symbol>
+<symbol id="reconnect" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zm4 11h2v5h4v2H7v-2h4z"/><path d="M7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>

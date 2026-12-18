@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hillbilly Hoedown · Spectator art</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ece0bd;color:#352819;font:16px/1.5 system-ui,sans-serif}main{max-width:1140px;padding:clamp(14px,4vw,38px);margin:auto}h1,h2,h3,p{margin:0 0 .5em}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(2.1rem,6vw,3.6rem);line-height:1}.kicker{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem}.muted{color:#5b4935}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.card{background:#fff4d8;border:2px solid #b89b62;border-radius:12px;padding:14px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin:15px 0}.tv{background:#252d22;color:#fff4cf;border-color:#45543d}
+.screen{min-height:300px;isolation:isolate;position:relative;overflow:hidden;border:3px solid #171a13;border-radius:7px;background:#314830;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;justify-content:space-between}
+.screen::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.22;background:repeating-linear-gradient(#fff2 0 1px,transparent 2px 5px)}
+.screen[data-view=goose]{background:linear-gradient(#537c59 0 53%,#465b31 53%)}
+.screen[data-view=reel]{background:linear-gradient(135deg,#653e26,#37251e)}.screen[data-view=trophy]{background:linear-gradient(145deg,#563e24,#77541c)}
+.tv-title{font-size:clamp(1.8rem,5vw,3.2rem);line-height:.95}.screen svg{height:68px;width:68px;color:#ffe88d;fill:currentColor}
+.screen[data-view=goose] svg{color:#fff4cf;animation:amble 6s ease-in-out infinite alternate;align-self:center}@keyframes amble{from{transform:translateX(-32px)}to{transform:translateX(32px)}}@media(prefers-reduced-motion:reduce){.screen[data-view=goose] svg{animation:none}}
+button{font:inherit;cursor:pointer;min-height:44px;padding:7px 11px;border:1px solid #ae9055;border-radius:7px;background:#fff5d9;color:#352819}button[aria-pressed=true]{background:#315743;color:#fff7e5}button:focus-visible{outline:3px solid #bd613a;outline-offset:2px}button:disabled{opacity:.52;cursor:default}
+.icon{height:23px;width:23px;flex:none;fill:currentColor}.pill{display:inline-flex;align-items:center;gap:6px;font-weight:750;border-radius:7px;padding:4px 8px;background:#dccc9c;color:#312416;font-size:.83rem}
+.chips,.icons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.score{border:1px solid #e4d4a2;background:#dccc9c;color:#312416;border-radius:7px;padding:8px;font-weight:700}.score canvas{width:29px;height:29px;vertical-align:middle;margin-right:4px;border-radius:4px}.score b{float:right;font-size:1.2rem}
+.card h3{margin-top:.7em}.actions button{display:inline-flex;align-items:center;gap:5px}.sep{margin-top:12px;border-top:1px solid #ba9f6f;padding-top:10px}.phone[data-mode=portrait] .phone-watch,.phone[data-mode=landscape] .phone-upright{display:none}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.screen{min-height:235px}}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="goose" viewBox="0 0 24 24"><path d="M3 14h5V8h2V5h5v2h4v3h-5v6h4v5H7v-2H4v-2H2v-3z"/><path d="M10 20v2m5-2v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="7" width="1" height="1" fill="#fff7dc"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><path d="M3 4h18v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8h5v2H6zm0 5h5v2H6zm8-5h4v2h-4zm0 5h4v2h-4zM6 18h2v4H6zm10 0h2v4h-2z"/></symbol>
+<symbol id="reel" viewBox="0 0 24 24"><path d="M3 7h18v14H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 5l16-4 1 4-16 4zM9 10l7 4-7 4z"/></symbol>
+<symbol id="ballot" viewBox="0 0 24 24"><path d="M4 9h16v12H4zM8 2h8v9H8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 14h10v2H7z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="1" fill="#fff7dc"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 3h2v19H4zm3 1h13l-4 5 4 5H7z"/></symbol>
+<symbol id="reconnect" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zm4 11h2v5h4v2H7v-2h4z"/><path d="M7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></symbol></svg>
+<main><p class="kicker">Hillbilly Hoedown · Art Pack 12</p><h1>The barn screen</h1><p class="muted">Spectator presentation review · sample artwork, not a live room.</p>
+<div class="controls" aria-label="Preview round phase"><button type="button" data-phase="vote" aria-pressed="true">Private vote</button><button type="button" data-phase="break" aria-pressed="false">Round break</button><button type="button" data-phase="finale" aria-pressed="false">Supper bell</button></div>
+<div class="layout"><section class="card tv"><p class="kicker">Shared TV</p><div class="screen" id="screen" aria-live="polite" data-view="goose">
+<p class="kicker" id="badge">PRIVATE BALLOT</p><svg aria-hidden="true" viewBox="0 0 24 24"><use id="feed-glyph" href="#goose"/></svg><div><h2 class="tv-title" id="feed-title">Goose Cam</h2><p id="subtitle">Out in the yard while the players vote.</p>
+<div id="scores" class="scores" hidden style="display:none" aria-label="Sample standings"><div class="score"><canvas data-team="red" width="52" height="52" aria-hidden="true"></canvas>Red Barn <b>2</b></div><div class="score"><canvas data-team="blue" width="52" height="52" aria-hidden="true"></canvas>Blue Barn <b>1</b></div></div></div></div>
+<div class="controls actions" aria-label="Safe TV feeds"><button type="button" data-feed="goose" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#goose"/></svg>Goose Cam</button><button type="button" data-feed="board" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#board"/></svg>Scores</button><button type="button" data-feed="reel" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reel"/></svg>Highlights</button><button type="button" data-feed="trophy" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#trophy"/></svg>Supper Bell</button></div></section>
+<section class="card phone" id="phone" data-mode="portrait"><p class="kicker">Phone · sample views</p><h2>In your hand</h2><div class="controls" aria-label="Phone layout"><button type="button" data-phone="portrait" aria-pressed="true">Portrait</button><button type="button" data-phone="landscape" aria-pressed="false">Landscape</button></div>
+<div class="phone-upright"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#ballot"/></svg> VOTE</span><h3>Pick a view for the next break</h3><p>Watch-only guests get first say. Players vote if no spectators do.</p></div>
+<div class="phone-watch"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#eye"/></svg> WATCH</span><h3>Landscape viewing</h3><p>Goose Cam or a public feed. No hidden choices.</p></div>
+<div class="sep"><p class="kicker">Reusable status marks</p><div class="chips"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#flag"/></svg>Ready</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#clock"/></svg>Waiting</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#eye"/></svg>Watching</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reconnect"/></svg>Rejoining</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#lock"/></svg>Private</span></div></div>
+</section></div>
+<section class="card"><p class="kicker">10 reusable pictograms</p><div class="icons"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#goose"/></svg>Goose Cam</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#board"/></svg>Scores</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reel"/></svg>Highlights</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#ballot"/></svg>Vote</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#clock"/></svg>Timer</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#lock"/></svg>Private</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#flag"/></svg>Ready</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reconnect"/></svg>Rejoin</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#trophy"/></svg>Supper Bell</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#eye"/></svg>Watch</span></div></section></main>
+<script type="module">
+import {teamIdentity,drawBrand} from '../scoreboard/scoreboard.js';
+const phaseViews=Object.freeze({vote:['goose'],break:['board','goose','reel'],finale:['trophy','board','reel']});
+function safeView(phase,desired){const allowed=phaseViews[phase]||phaseViews.vote;return allowed.includes(desired)?desired:allowed[0];}
+const viewLabels={goose:'Goose Cam',board:'Scoreboard',reel:'Highlights',trophy:'Supper Bell'};
+const phaseLabel={vote:'PRIVATE BALLOT',break:'ROUND BREAK',finale:'FINALE'};
+let phase='vote',view='goose';
+const $=id=>document.getElementById(id), subs={goose:'Out in the yard while the players vote.',board:'Completed rounds only.',reel:'A sample replay title card. No live footage.',trophy:'A finale title card for Granny’s supper bell.'};
+for(const c of document.querySelectorAll('[data-team]')){const t=teamIdentity(c.dataset.team);c.style.background=t.color;drawBrand(c.getContext('2d'),t.brand,6,6,40,t.ink);}
+function paint(){
+ view=safeView(phase,view);
+ $('screen').dataset.view=view;$('badge').textContent=phaseLabel[phase];$('feed-title').textContent=viewLabels[view];$('subtitle').textContent=phase!=='vote'&&view==='goose'?'A peek at the farm between rounds.':subs[view];
+ $('feed-glyph').setAttribute('href','#'+view);
+ const showScores=view==='board'||view==='trophy';$('scores').hidden=!showScores;$('scores').style.display=showScores?'grid':'none';
+ for(const b of document.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(b.dataset.phase===phase));
+ for(const b of document.querySelectorAll('[data-feed]')){b.disabled=!phaseViews[phase].includes(b.dataset.feed);b.setAttribute('aria-pressed',String(b.dataset.feed===view));}
+}
+for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>{phase=b.dataset.phase;view=phaseViews[phase][0];paint();};
+for(const b of document.querySelectorAll('[data-feed]'))b.onclick=()=>{view=b.dataset.feed;paint();};
+for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>{$('phone').dataset.mode=b.dataset.phone;for(const q of document.querySelectorAll('[data-phone]'))q.setAttribute('aria-pressed',String(q===b));};
+paint();
+</script></html>
