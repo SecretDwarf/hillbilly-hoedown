@@ -3,8 +3,10 @@ import {readFile} from 'node:fs/promises';
 import {randomBytes,randomInt} from 'node:crypto';
 import {networkInterfaces} from 'node:os';
 import {pathToFileURL} from 'node:url';
+import {createSharedHen} from './shared-hen.mjs';
 
 const key=()=>randomBytes(18).toString('base64url');
+const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 const FEEDS=['goose','scores','highlights'];
 const TEAMS={red:'Red',blue:'Blue',green:'Green',gold:'Gold'};
 const roundKeyPart=/^[0-9a-f]{32}$/;
@@ -31,6 +33,7 @@ function publishedRound(data){
 }
 const page=await readFile(new URL('./index.html',import.meta.url));
 const client=await readFile(new URL('./client.js',import.meta.url));
+const henClient=await readFile(new URL('./shared-hen-client.js',import.meta.url));
 const send=(res,status,json)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(json));};
 async function body(req){
  if(!req.headers['content-type']?.startsWith('application/json'))throw Error('Expected JSON');
@@ -43,21 +46,49 @@ async function body(req){
 export function createRoom({servePlaytest}={}){
  const hostKey=key(),tvKey=key(),invite=String(randomInt(100000,1000000));
  const seats=new Map(),votes=new Map(),ballots=new Map();
+ const shared=servePlaytest?createSharedHen():null;
+ let last=performance.now();
+ const henTimer=shared?setInterval(()=>{const time=performance.now();shared.tick((time-last)/1000);last=time;},40):null;
+ henTimer?.unref();
  let phase='private',feed='goose',open=true,ties=[],result='',version=0;
  let ranchResult=null;
  const published=new Map();
- const publicView=()=>({phase,feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break',...(phase==='break'&&!open&&feed==='scores'&&ranchResult?{roundResult:ranchResult.summary,...(ranchResult.hay?{hayResult:ranchResult.hay}:{})}:{})});
- const seatView=seat=>({phase,role:seat.role,seat:seat.label,requested:votes.get(seat.token)||null,voteOpen:open&&!ties.length,privateBallot:seat.role==='player'&&phase==='private'?ballots.get(seat.token)||null:null});
+ const publicView=()=>({phase,...(shared?{roomPlaytest:true}:{}),feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break',...(phase==='break'&&!open&&feed==='scores'&&ranchResult?{roundResult:ranchResult.summary,...(ranchResult.hay?{hayResult:ranchResult.hay}:{})}:{})});
+ const seatView=seat=>({phase,...(shared?{roomPlaytest:true}:{}),role:seat.role,seat:seat.label,requested:votes.get(seat.token)||null,voteOpen:open&&!ties.length,privateBallot:seat.role==='player'&&phase==='private'?ballots.get(seat.token)||null:null});
  const apply=(choice,why)=>{feed=choice;result=why;open=false;ties=[];version++;};
  let badJoinCount=0,badJoinSince=Date.now();
  const server=http.createServer(async(req,res)=>{
   try{
    const path=new URL(req.url,'http://localhost').pathname;
-   if(req.method==='GET'&&(path==='/'||path==='/client.js')){
-    res.writeHead(200,{'content-type':path==='/'?'text/html; charset=utf-8':'text/javascript; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"});return res.end(path==='/'?page:client);
+   if(req.method==='GET'&&(path==='/'||path==='/client.js'||path==='/shared-hen-client.js')){
+    res.writeHead(200,{'content-type':path==='/'?'text/html; charset=utf-8':'text/javascript; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"});return res.end(path==='/'?page:path==='/client.js'?client:henClient);
    }
    const auth=req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]+)$/)?.[1];
    const seat=seats.get(auth);
+   if(shared&&path==='/api/shared-hen'){
+    if(req.method==='GET'){
+     if(!seat&&auth!==tvKey&&auth!==hostKey)return send(res,403,{error:'Join the room first'});
+     if(seat)shared.touch(seat.token,seat.role);
+     return send(res,200,shared.view(auth));
+    }
+    if(req.method==='POST'){
+     if(auth!==hostKey||!loopback(req))return send(res,403,{error:'Start this round from the laptop host panel'});
+     const {action}=await body(req);
+     if(action==='start'&&!shared.start())return send(res,409,{error:'Two connected players are required and no round can be running'});
+     if(action==='reset')shared.reset();
+     if(!['start','reset'].includes(action))return send(res,400,{error:'Unknown round action'});
+     return send(res,200,shared.view(auth));
+    }
+    if(req.method==='PUT'){
+     if(seat?.role!=='player')return send(res,403,{error:'An active player seat is required'});
+     const result=shared.input(auth,await body(req));
+     if(result==='seat')return send(res,403,{error:'This seat is observing'});
+     if(result==='closed')return send(res,409,{error:'This round is no longer live'});
+     if(result==='invalid')return send(res,400,{error:'Invalid player input'});
+     shared.touch(seat.token,seat.role);
+     return send(res,200,shared.view(auth));
+    }
+   }
    if(req.method==='POST'&&path==='/api/join'){
     const data=await body(req),now=Date.now();
     if(now-badJoinSince>=60000){badJoinSince=now;badJoinCount=0;}
@@ -119,6 +150,7 @@ export function createRoom({servePlaytest}={}){
    return send(res,404,{error:'Not found'});
   }catch{return send(res,400,{error:'Invalid request'});}
  });
+ server.on('close',()=>clearInterval(henTimer));
  return {server,hostKey,tvKey,invite};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

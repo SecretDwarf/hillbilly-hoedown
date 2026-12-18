@@ -1,3 +1,5 @@
+import {connectSharedHen} from '/shared-hen-client.js';
+let sharedEnabled=false;
 const $=id=>document.getElementById(id);
 const all=s=>[...document.querySelectorAll(s)];
 const fragment=new URLSearchParams(location.hash.slice(1));
@@ -19,6 +21,7 @@ function prepare(){
  $('television').classList.toggle('follow-orientation',mode==='tv');
 }
 function draw(v){
+ sharedEnabled=v.roomPlaytest===true;
  if(mode!=='seat'){
   $('screen').dataset.feed=v.feed;$('feed-name').textContent=labels[v.feed];$('glyph').textContent={goose:'🪿',scores:'🏅',highlights:'🎬'}[v.feed];$('tv-note').textContent=v.notice;
   const live=v.feed==='scores'&&v.roundResult;
@@ -62,3 +65,4 @@ for(const b of all('[data-ballot]'))b.onclick=()=>action('ballot','PUT',{choice:
 for(const b of all('[data-tie]'))b.onclick=()=>action('host','POST',{action:'tie',choice:b.dataset.tie});
 for(const id of ['private','break','close'])$(id).onclick=()=>action('host','POST',{action:id});
 prepare();if(!token)setStatus('Enter the room code from the host.');async function loop(){await refresh();setTimeout(loop,1000);}loop();
+connectSharedHen({api,mode,token:()=>token,enabled:()=>sharedEnabled});

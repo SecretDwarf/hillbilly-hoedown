@@ -47,7 +47,7 @@ room.server.listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
   try{adapters=networkInterfaces();}catch{}
   const addresses=[...new Set(Object.values(adapters).flat().filter(n=>n?.family==='IPv4'&&!n.internal).map(n=>n.address))];
   for(const ip of addresses){
-   console.log('Phone join: http://'+ip+':'+p+'/#join='+room.invite);
+   console.log('Phone join (pick Player for shared Hen Roundup): http://'+ip+':'+p+'/#join='+room.invite);
    console.log('Phone ranch (separate local game): http://'+ip+':'+p+'/playtest/');
   }
   if(!addresses.length)console.log('No Wi-Fi address detected. Run ipconfig, then use http://YOUR-WIFI-IP:'+p+'/#join='+room.invite+' on the phone.');

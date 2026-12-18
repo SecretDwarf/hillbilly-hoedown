@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSharedHen} from '../tools/goose-cam-lan/shared-hen.mjs';
+
+test('two seats see the same pen; movement expires and a reconnect retains the same seat',()=>{
+ let time=0;
+ const room=createSharedHen({now:()=>time,id:()=> 'round'});
+ room.touch('a','player');room.touch('viewer','spectator');assert.equal(room.start(),false);
+ room.touch('b','player');assert.equal(room.start(),true);
+ const a=room.view('a'),b=room.view('b');assert.equal(a.you,0);assert.equal(b.you,1);
+ assert.deepEqual(a.hens,b.hens);
+ assert.equal(room.input('viewer',{roundId:a.id,seq:1,x:1,y:0,catch:false}),'seat');
+ assert.equal(room.input('a',{roundId:'stale',seq:1,x:1,y:0,catch:false}),'closed');
+ assert.equal(room.input('a',{roundId:a.id,seq:1,x:1,y:0,catch:false}),'ok');
+ room.tick(.1);assert.ok(room.view('b').players[0].p[0]>a.players[0].p[0]);
+ assert.deepEqual(room.view('b').players,room.view('a').players);
+ const moved=room.view('a').players[0].p;time=5000;room.tick(.1);
+ assert.deepEqual(room.view('a').players[0].p,moved);
+ assert.equal(room.view('a').players[0].online,false);
+ room.touch('a','player');assert.equal(room.view('a').you,0);assert.equal(room.view('a').seq,1);
+ assert.equal(room.view('a').players[0].online,true);
+});
+
+test('catches are proximity checked, duplicate presses do not score, and finish is shared',()=>{
+ const room=createSharedHen({now:()=>0,id:()=> 'round'});
+ room.touch('a','player');room.touch('b','player');room.start();
+ const send=(token,seq,x,y,catchHen)=>room.input(token,{roundId:'round',seq,x,y,catch:catchHen});
+ send('a',1,0,0,true);assert.equal(room.view('a').total,0);
+ send('a',2,.3,1,false);for(let i=0;i<6;i++)room.tick(.1);
+ send('a',3,0,0,true);assert.equal(room.view('b').total,1);
+ send('a',3,0,0,true);assert.equal(room.view('b').total,1);
+ for(let i=0;i<260;i++)room.tick(.1);
+ assert.equal(room.view('b').phase,'finished');assert.equal(room.view('tv').total,1);
+ assert.equal(send('a',4,0,0,true),'closed');
+});
+test('shared room HTTP exposes one pen to two live seats and a read-only TV',async t=>{
+ const {createRoom}=await import('../tools/goose-cam-lan/server.mjs');
+ const room=createRoom({servePlaytest:async()=>false});
+ await new Promise(resolve=>room.server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>room.server.close(resolve)));
+ const base='http://127.0.0.1:'+room.server.address().port+'/api/';
+ const req=(url,token,method='GET',payload)=>fetch(base+url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
+ const join=async role=>(await (await req('join',null,'POST',{invite:room.invite,role})).json()).token;
+ const start=()=>req('shared-hen',room.hostKey,'POST',{action:'start'});
+ const first=await join('player'),second=await join('player'),viewer=await join('spectator');
+ assert.equal((await start()).status,409);
+ await req('shared-hen',first);await req('shared-hen',viewer);assert.equal((await start()).status,409);
+ await req('shared-hen',second);const begun=await start();assert.equal(begun.status,200);
+ const game=await begun.json();const read=async token=>(await (await req('shared-hen',token)).json());
+ assert.equal((await read(first)).you,0);assert.equal((await read(second)).you,1);assert.equal((await read(room.tvKey)).you,-1);
+ assert.equal((await req('shared-hen',first,'POST',{action:'reset'})).status,403);
+ const input={roundId:game.id,seq:1,x:.1,y:1,catch:false};
+ assert.equal((await req('shared-hen',viewer,'PUT',input)).status,403);
+ assert.equal((await req('shared-hen',room.tvKey,'PUT',input)).status,403);
+ assert.equal((await req('shared-hen',first,'PUT',input)).status,200);
+ await new Promise(resolve=>setTimeout(resolve,100));
+ assert.ok((await read(second)).players[0].p[1]>game.players[0].p[1]);
+ assert.equal((await read(first)).seq,1);
+ assert.equal((await req('shared-hen',room.hostKey,'POST',{action:'reset'})).status,200);
+ assert.equal((await read(room.tvKey)).phase,'waiting');
+ assert.equal((await req('shared-hen',first,'PUT',input)).status,403);
+});
