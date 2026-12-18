@@ -500,16 +500,23 @@ if(ranchPractice||launchedFromBakeShed){
  document.querySelector('nav[aria-label="Choose a game"]').hidden=true;
  get('game-tests').hidden=true;
 }
-get('farm-return').addEventListener('click',()=>{
+const screenRanch=get('screen-farm-return');
+screenRanch.href=get('farm-return').href;
+screenRanch.setAttribute('aria-label',get('farm-return').textContent);
+function recordRanchReturn(){
  if(ranchPractice)finishPracticeVisit(tabStorage(window),ranchPractice,game,state);
  else if(launchedFromBakeShed)markPieFinished(tabStorage(window),game==='pie'&&state?.done===true);
-});
+}
+get('farm-return').addEventListener('click',recordRanchReturn);
+screenRanch.addEventListener('click',recordRanchReturn);
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
  game=ranchPractice?.game||(launchedFromBakeShed?'pie':(Object.hasOwn(names,hash)?hash:'golf'));state=null;
  if(launchedFromBakeShed)get('pie-preset').value='guided';
  get('farm-return').hidden=!launchedFromBakeShed&&!ranchPractice;
+ screenRanch.hidden=get('farm-return').hidden;
+ setText('open-controls',game==='feed'?'Order & controls':'Controls');
  get('title').textContent=names[game];
  for(const id of Object.keys(names)){
   if(id===game)get(id).setAttribute('aria-current','page');else get(id).removeAttribute('aria-current');
@@ -899,7 +906,7 @@ function frame(now){
    setText('status',state?.note??'Ready at the bog');
    setText('action','Boost');
   }else if(game==='feed'||game==='hay'){
-   if(state)(state.variant==='relay'?hayRelayTick(state,elapsed):deliveryTick(state,x,y,elapsed));
+   if(state&&!(game==='feed'&&document.body.classList.contains('drawer')))(state.variant==='relay'?hayRelayTick(state,elapsed):deliveryTick(state,x,y,elapsed));
    drawDelivery();
    const hay=game==='hay';
    const relay=hay&&((state&&!state.done?state.variant==='relay':get('hay-mode').value==='relay'));
@@ -1066,7 +1073,13 @@ function readPad(){
 }
 async function boot(){
  loadMode();get('start').disabled=true;
- setupScreen(()=>{clearStick();keys.clear();endPieAim(aimInput,true);});
+ setupScreen(()=>{
+ clearStick();keys.clear();endPieAim(aimInput,true);pullPower(state,false);
+ const order=get('feed-order');
+ if(document.body.classList.contains('immersive')){
+  if(order.parentElement!==get('settings'))get('close-controls').after(order);
+ }else if(order.parentElement!==get('feed-order-home'))get('feed-order-home').append(order);
+});
  scene=createScene(get('field'));
  async function model(name){
   const response=await fetch('../movement/'+name+'.bin');

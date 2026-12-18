@@ -28,7 +28,9 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    same totals and winner or tie. The Scores view stays hidden during
    the private sample ballot. Try Highlights as a separate sample view.
 6. Open the printed Phone ranch link if you also want to try the ranch
-   controls on your phone. Turn it sideways to play.
+   controls on your phone. Turn it sideways to play. In full screen,
+   use Ranch to return. In Feed Store, Order & controls opens the full
+   order and pauses the local delivery clock while you read it.
 
 CAN'T CONNECT? Choose the phone address for your laptop's actual Wi-Fi
 adapter if several print. Check Windows Firewall's Private network access
