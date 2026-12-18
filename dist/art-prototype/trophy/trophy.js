@@ -80,3 +80,36 @@ export function podiumMesh(){
  }
  return {data:new Float32Array(b.data),triangles:b.data.length/18,slots:PODIUM_SLOTS.map(v=>({...v}))};
 }
+
+// Scenery for the awards stage. No ranking or champion is created here.
+export const AWARDS_STAGE=Object.freeze([8,8,0]);
+export const AWARDS_LOOKOUT=Object.freeze([8,9.82]);
+export const AWARDS_BENCHES=Object.freeze([5.86,10.14].map(x=>Object.freeze([x,10.37,0])));
+export const AWARDS_STATES=Object.freeze(['open','fair']);
+export const AWARDS_BENCH_COLLIDERS=Object.freeze(AWARDS_BENCHES.map(([x,y])=>Object.freeze({kind:'box',x,y,w:1.56,h:.66})));
+export function awardsBackdropMesh(style='fair'){
+ if(!AWARDS_STATES.includes(style))throw new RangeError('Unknown awards dressing');
+ const b=trophyBuilder(),y=-1.10,gold=[.74,.50,.22],cream=[.95,.86,.68];
+ for(const x of [-2.45,2.45]){
+  b.box(x-.095,x+.095,y-.10,y+.10,0,2.46,wood);
+  b.box(x-.15,x+.15,y-.14,y+.14,.075,.23,woodLight);
+  b.box(x-.125,x+.125,y-.125,y+.125,2.43,2.54,gold);
+  const sign=Math.sign(x);
+  b.tube([[x,y,1.91],[x-sign*.31,y,2.37]],.046,woodLight,6);
+ }
+ if(style==='fair'){
+  // Two rows in the four team colors, with no winner branded onto the decor.
+  const colors=[[.77,.27,.21],[.25,.48,.66],[.40,.57,.29],[.91,.65,.22]];
+  for(const [row,height,sag] of [[0,2.43,.32],[1,2.03,.22]]){
+   const z=x=>height-sag*(1-(x/2.45)**2);
+   const line=Array.from({length:25},(_,i)=>{const x=-2.45+i*4.9/24;return [x,y+.04,z(x)];});
+   b.tube(line,.017,cream,6);
+   for(let i=0;i<12;i++){
+    const x=-2.24+i*.406;
+    const a=[x-.148,y+.058,z(x-.148)-.011],c=[x+.148,y+.058,z(x+.148)-.011],d=[x+.022,y+.085,z(x)-.263];
+    b.tri(a,c,d,colors[(i+row*2)%colors.length]);b.tri(d,c,a,colors[(i+row*2)%colors.length]);
+   }
+  }
+ }
+ return {data:new Float32Array(b.data)};
+}

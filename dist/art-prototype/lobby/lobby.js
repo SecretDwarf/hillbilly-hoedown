@@ -8,6 +8,7 @@ import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
+import {AWARDS_LOOKOUT,AWARDS_BENCH_COLLIDERS} from '../trophy/trophy.js';
 import {HEN_STATION_COLLIDER} from '../coop/coop.js';
 import {BARN_PAINT_COLLIDERS} from '../barn/barn.js';
 import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
@@ -24,7 +25,7 @@ export const LOBBY_POINTS=[
  {id:'pond',label:'Fishing pond',position:[-6.3,4],range:1.15,action:'Visit pond',description:'Fishing and water games'},
  {id:'field',label:'Crop fields',position:[-5.0,7.0],range:1.35,action:'Visit field',description:'Planting and harvesting games'},
  {id:'feed',label:'Feed store',position:FEED_STORE_LOOKOUT,range:1.05,action:'Look at pickup counter',description:'Feed store pickup counter'},
- {id:'awards',label:'Awards stage',position:[8,5.55],range:1.5,action:'Visit awards',description:'Champion trophy and celebration'},
+ {id:'awards',label:'Awards stage',position:AWARDS_LOOKOUT,range:1.3,action:'Visit awards',description:'Champion trophy and celebration'},
  {id:'gather',label:'Team gathering',position:[0,4.25],range:1.4,action:'Visit gathering',description:'Meet up before the next game'}
 ];
 // Conservative building and prop footprints; the paths and interaction points stay open.
@@ -47,6 +48,8 @@ export const LOBBY_COLLIDERS=[
  BAKE_STAND_COLLIDER,
  {kind:'box',x:-11,y:-3.25,w:.9,h:.8},
  {kind:'box',x:8,y:8,w:5.15,h:2.15},
+ ...AWARDS_BENCH_COLLIDERS,
+ ...[5.1,10.9].map(x=>({kind:'circle',x,y:9.55,r:.13})),
  {kind:'circle',x:-12,y:4,r:.75},
  ...[[-12.5,-11.5],[-4.3,-11.7],[12,-11.5],[12,11.5],[-12,11.4],[-4.5,11.6],[4.5,11.7],[12,5.3]].map(([x,y])=>({kind:'circle',x,y,r:.28}))
 ];

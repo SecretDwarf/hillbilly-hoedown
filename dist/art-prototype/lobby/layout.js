@@ -24,7 +24,7 @@ import {crateMesh} from '../crate/crate.js';
 import {pondLandingProps} from '../fishing/fishing.js';
 import {vegetationMesh} from '../vegetation/vegetation.js';
 import {landscapeMesh} from '../landscape/landscape.js';
-import {podiumMesh,trophyMesh} from '../trophy/trophy.js';
+import {podiumMesh,trophyMesh,AWARDS_STAGE,AWARDS_BENCHES,awardsBackdropMesh} from '../trophy/trophy.js';
 import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
 import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
@@ -32,7 +32,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -79,7 +79,9 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  for(const prop of harvestProps(gardenCondition))place(prop,...prop.position);
  for(const prop of feedStoreProps(feedStoreCondition))place(prop,...prop.position);
  // Neutral awards stage; all four brands have their own rally pennant.
- place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
+ place(podiumMesh(),...AWARDS_STAGE);place(awardsBackdropMesh(awardsCondition),...AWARDS_STAGE);
+ for(const pos of AWARDS_BENCHES)place(fairMesh({type:'bench',team:'neutral'}),...pos,Math.PI);
+place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
  for(let i=0;i<TEAM_IDS.length;i++){
   const id=TEAM_IDS[i],x=[-3.0,-1.5,1.5,3.0][i];place(teamItemMesh({type:'flag',identity:teamIdentity(id)}),x,5.2);place(teamItemMesh({type:'crate',identity:teamIdentity(id)}),x,6.15);
  }
@@ -89,7 +91,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  for(const [x,y] of [[-12,-1.8],[5,10.8],[12.25,0.95]])place(landscapeMesh({type:'stones'}),x,y);
  // Visible lantern poles plus matching warm points, using simple cuboids.
  function cube(cx,cy,z,w,h,color,group='objects'){const a=[cx-w/2,cy-w/2,z],b=[cx+w/2,cy-w/2,z],c=[cx+w/2,cy+w/2,z],d=[cx-w/2,cy+w/2,z],e=[a[0],a[1],z+h],f=[b[0],b[1],z+h],g=[c[0],c[1],z+h],k=[d[0],d[1],z+h],out=[];for(const q of [[a,b,f,e],[b,c,g,f],[c,d,k,g],[d,a,e,k],[e,f,g,k]])for(const p of [q[0],q[1],q[2],q[0],q[2],q[3]])out.push(...p,...color);chunks[group].push(new Float32Array(out));}
- for(const [x,y] of [[-6.2,-4.5],[-4.4,-6.24],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
+ for(const [x,y] of [[-6.2,-4.5],[-4.4,-6.24],[5.1,9.55],[10.9,9.55],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
  casters.push({x:-8,y:-8.3,radius:2.6,height:3.5},{x:8,y:-9,radius:3,height:4});
  function merge(list){const a=new Float32Array(list.reduce((s,d)=>s+d.length,0));let i=0;for(const d of list){a.set(d,i);i+=d.length;}return a;}
  return {meshes:Object.entries(chunks).map(([id,v])=>({id,data:merge(v)})).map(m=>({...m,prepared:prepareLightingMesh(m.data,{ground:m.id==='ground',emissive:m.id==='emissive'})})),lamps,casters};
