@@ -505,7 +505,7 @@ screenRanch.href=get('farm-return').href;
 screenRanch.setAttribute('aria-label',get('farm-return').textContent);
 function recordRanchReturn(){
  if(ranchPractice)finishPracticeVisit(tabStorage(window),ranchPractice,game,state);
- else if(launchedFromBakeShed)markPieFinished(tabStorage(window),game==='pie'&&state?.done===true);
+ else if(launchedFromBakeShed)markPieFinished(tabStorage(window),game==='pie'&&state?.served>0);
 }
 get('farm-return').addEventListener('click',recordRanchReturn);
 screenRanch.addEventListener('click',recordRanchReturn);

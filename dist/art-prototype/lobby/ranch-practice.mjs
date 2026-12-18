@@ -1,4 +1,4 @@
-import {saveFarmVisit,restoreFarmVisit} from './farm-route.mjs';
+import {BAKE_SHED,saveFarmVisit,restoreFarmVisit} from './farm-route.mjs';
 
 const stops=[
  ['barn','barn','Barn Painting','barn paint station',[6.78,-4.23],'🎨'],
@@ -11,6 +11,10 @@ export const RANCH_PRACTICE=Object.freeze(stops.map(([id,game,title,place,positi
  id,game,title,place,position:Object.freeze(position),icon,
  href:'../../field-games/?ranch-practice='+id+'#'+game,
 })));
+export const PRACTICE_CARD_STOPS=Object.freeze([
+ Object.freeze({id:BAKE_SHED.id,title:'Pie Cookin\u2019',position:BAKE_SHED.position,icon:'\u{1f967}'}),
+ ...RANCH_PRACTICE,
+]);
 export const practiceStop=id=>RANCH_PRACTICE.find(stop=>stop.id===id)??null;
 export const practiceLaunch=search=>practiceStop(new URLSearchParams(search).get('ranch-practice'));
 export const practiceReturn=(search)=>new URLSearchParams(search).get('return')==='practice';
@@ -31,7 +35,16 @@ export function finishPracticeVisit(storage,stop,game,state){
 }
 export function practiceCard(storage){
  const card=saved(storage,CARD);
- return Array.isArray(card)?RANCH_PRACTICE.filter(s=>card.includes(s.id)).map(s=>s.id):[];
+ return Array.isArray(card)?PRACTICE_CARD_STOPS.filter(s=>card.includes(s.id)).map(s=>s.id):[];
+}
+function checkOff(storage,id){
+ const checked=practiceCard(storage);
+ if(!checked.includes(id)&&PRACTICE_CARD_STOPS.some(stop=>stop.id===id))write(storage,CARD,[...checked,id]);
+}
+export function restoreBakeShedPractice(storage,defaults){
+ const visit=restoreFarmVisit(storage,defaults);
+ if(visit.finished)checkOff(storage,BAKE_SHED.id);
+ return visit;
 }
 export function restorePracticeVisit(storage,defaults){
  const visit=saved(storage,VISIT),stop=practiceStop(visit?.id);
@@ -39,6 +52,6 @@ export function restorePracticeVisit(storage,defaults){
  try{storage?.removeItem(VISIT);}catch{}
  const {finished:_,...state}=restoreFarmVisit(storage,defaults);
  const finished=visit.finished===true;
- if(finished)write(storage,CARD,[...new Set([...practiceCard(storage),stop.id])]);
+ if(finished)checkOff(storage,stop.id);
  return {stop,finished,state:{...state,position:[...stop.position],angle:Number.isFinite(visit.angle)?visit.angle:state.angle}};
 }

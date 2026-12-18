@@ -14,4 +14,6 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 
 - [x] Landscape usability sweep: verified Pie, Hay and Feed Store at 667 x 375 and 844 x 390 in the Windows browser. Full-screen practice offers Ranch; Feed Store shows the full order via Order & controls and pauses its clock there. Physical phone/Wi-Fi follow-up remains separate.
 
+- [x] Unify all six ranch practice checkmarks. A served pie counts, an early exit does not, and the card survives a same-tab reload without altering the party score. Browser-verified on Windows.
+
 Done means readable goals, usable keyboard/touch controls as supported, an honest result, and return without losing party progress. Run the Windows Node suite and diff/syntax checks before committing. Record skipped issues in BLOCKERS.md after three targeted attempts; never discard unrelated changes.
