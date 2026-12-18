@@ -73,10 +73,12 @@ export function createRoom({servePlaytest}={}){
     }
     if(req.method==='POST'){
      if(auth!==hostKey||!loopback(req))return send(res,403,{error:'Start this round from the laptop host panel'});
-     const {action}=await body(req);
-     if(action==='start'&&!shared.start())return send(res,409,{error:'Two connected players are required and no round can be running'});
+     const {action,activity}=await body(req);
+     if(action==='start'&&activity!==undefined&&!['coop','hay'].includes(activity))return send(res,400,{error:'This activity is not available in the shared room'});
+     if(action==='start'&&!shared.start(activity))return send(res,409,{error:'Two connected players are required and no round can be running'});
      if(action==='reset')shared.reset();
-     if(!['start','reset'].includes(action))return send(res,400,{error:'Unknown round action'});
+     if(action==='release'&&!shared.releaseSeats())return send(res,409,{error:'Finish or return from the round first'});
+     if(!['start','reset','release'].includes(action))return send(res,400,{error:'Unknown round action'});
      return send(res,200,shared.view(auth));
     }
     if(req.method==='PUT'){

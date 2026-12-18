@@ -40,6 +40,7 @@ room.server.listen(port,lan?'0.0.0.0':'127.0.0.1',()=>{
  console.log('\nHILLBILLY HOEDOWN / PRIVATE PLAYTEST');
  console.log('Ranch and games: http://localhost:'+p+'/playtest/');
  console.log('Goose Cam host (keep private): http://localhost:'+p+'/#host='+room.hostKey);
+ console.log('Shared ranch host (keep private): http://localhost:'+p+'/art-prototype/lobby/?party=local&shared=ranch#broadcast='+room.hostKey);
  console.log('Goose Cam TV: http://localhost:'+p+'/#tv='+room.tvKey);
  console.log('Room code: '+room.invite+'\n');
  if(lan){

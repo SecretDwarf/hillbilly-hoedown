@@ -28,3 +28,7 @@ Done means readable goals, usable keyboard/touch controls as supported, an hones
 - [x] Save the final Hay receipt as soon as both turns finish. Verified same-tab reload on the final score page, then Ranch return with one recorded result. Incomplete attempts remain unscored.
 
 - [x] Fixed the silent standalone preview: a first movement key or thumbstick gesture now starts a movement game, rather than doing nothing. Windows browser verified standalone Feed Store keyboard, Barn Painting thumbstick, Greased Pig keyboard, and explicit Start for stationary Guided Hay. Ranch launch timing stays unchanged.
+
+## Shared ranch integration
+- [x] Same player seats launch Hen Roundup and Buck the Hay from the host ranch. Verified browser flow across both stations, role swap after wagon one, all 12 bales stacked, and both scores at Granny's supper.
+- [ ] Verify updated ranch flow on two physical devices. Then connect Watermelon Ferry, Feed Store Run, Barn Painting, Tractor Pull and Pie Cookin' one at a time.

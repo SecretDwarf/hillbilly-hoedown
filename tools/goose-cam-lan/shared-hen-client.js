@@ -9,6 +9,7 @@ export function connectSharedHen({api,mode,token,enabled}){
  const landscape=()=>innerWidth>=innerHeight;
  const active=()=>state?.phase==='playing'&&state.you>=0&&landscape()&&!document.hidden;
  const hasControls=()=>mode==='seat'&&active();
+ const canAction=()=>hasControls()&&(state.activity!=='hay'||((state.hay.owner===-1||state.hay.owner===state.you)&&(state.hay.phase!=='flight'||state.hay.canCatch)));
  function clear(){keys.clear();pointers.clear();queuedCatch=false;}
  function sync(next){
   if(state?.id!==next.id){clear();seq=0;wasMoving=false;}
@@ -17,20 +18,28 @@ export function connectSharedHen({api,mode,token,enabled}){
   document.body.classList.toggle('shared-active',state.phase==='playing'&&((mode==='seat'&&state.you>=0&&landscape())||(mode==='tv'&&landscape())));
   by('shared-tools').hidden=mode!=='host';
   by('shared-start').disabled=state.ready<2||state.phase==='playing';
+  by('shared-start-hay').disabled=by('shared-start').disabled;
   by('shared-reset').disabled=state.phase==='waiting';
-  by('shared-supper').hidden=mode!=='host'||state.phase!=='finished';
-  const supper='/art-prototype/lobby/?party=local&shared=hen#broadcast=';
-  if(mode==='host'&&state.phase==='finished')by('shared-supper').href=supper+encodeURIComponent(token());
+  by('shared-supper').hidden=mode!=='host'||!Object.keys(state.results||{}).length;
+  const supper='/art-prototype/lobby/?party=local&shared=ranch&view=supper#broadcast=';
+  if(mode==='host'&&!by('shared-supper').hidden)by('shared-supper').href=supper+encodeURIComponent(token());
   by('shared-touch').hidden=!hasControls();
+  const hay=state.activity==='hay';
+  by('shared-dpad').hidden=hay;
+  by('shared-keys').textContent=hay?'Space performs your role action.':'Move with arrows or WASD. Space to catch.';
+  by('shared-catch').disabled=!canAction();
+  by('shared-catch').textContent=hay?state.hay.action:'Catch';
+  by('shared-title').textContent=hay?'Shared Buck the Hay':state.phase==='waiting'?'Shared ranch lobby':'Shared Hen Roundup';
   by('shared-rotate').hidden=mode!=='seat'||state.you<0||landscape();
   const seated=state.you>=0?'You are '+names[state.you]+'. ':'';
   const tally=(state.players??[]).map(p=>p.label+' '+p.caught+(p.online?'':' (reconnecting)')).join(' | ');
   const message=state.phase==='waiting'?'Join as Player on two devices. '+Math.min(2,state.ready)+'/2 seats ready.':
    state.phase==='finished'?'Round complete. '+state.total+'/6 hens caught together. '+tally:
    seated+Math.ceil(state.remaining)+' s | '+state.total+'/6 hens | '+tally;
-  if(by('shared-status').textContent!==message)by('shared-status').textContent=message;
+  const line=hay?(state.phase==='finished'?'Round complete. '+state.total+'/12 bales stacked.':seated+Math.ceil(state.remaining)+' s | Wagon '+state.hay.wagon+'/2 | '+state.total+'/12 stacked. '+(state.hay.phase==='swap'?'Swap roles for wagon two.':names[state.hay.thrower]+' tosses; '+names[state.hay.catcher]+' catches.')+(state.hay.canCatch?' Catch now!':'')):message;
+  if(by('shared-status').textContent!==line)by('shared-status').textContent=line;
   canvas.hidden=state.phase==='waiting'||(mode==='seat'&&state.you>=0&&!landscape());
-  if(!canvas.hidden&&ctx)draw();
+  if(!canvas.hidden&&ctx)(hay?drawHay:draw)();
  }
  function draw(){
   const {width:w,height:h}=canvas;
@@ -50,17 +59,30 @@ export function connectSharedHen({api,mode,token,enabled}){
    ctx.fillStyle='#fff';ctx.fillText(p.label,px,py-21);
   }
  }
- async function host(action){
+ function drawHay(){
+  const {width:w,height:h}=canvas,r=state.hay;
+  ctx.fillStyle='#577b46';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#765439';ctx.fillRect(w*.45,h*.48,w*.43,h*.27);
+  ctx.fillStyle='#251c15';for(const u of [.52,.82]){ctx.beginPath();ctx.arc(w*u,h*.76,20,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#f1c75b';for(let i=0;i<r.stacked;i++)ctx.fillRect(w*.48+(i%3)*55,h*.59-Math.floor(i/3)*33,45,27);
+  if(r.phase==='flight'){const a=Math.min(1,r.flight/.72);ctx.fillRect(w*(.23+.26*a),h*(.57-.36*Math.sin(Math.PI*a)),39,26);}
+  if(r.phase==='carrying'||r.phase==='dropped')ctx.fillRect(w*.41,h*(r.phase==='dropped'?.77:.53),39,26);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 22px system-ui';ctx.fillStyle='#fff';
+  ctx.fillText(names[r.thrower]+' tosses',w*.22,h*.26);ctx.fillText(names[r.catcher]+' catches',w*.67,h*.26);
+  ctx.fillText(r.canCatch?'CATCH NOW':r.action,w*.5,h*.88);
+ }
+ async function host(action,activity){
   by('shared-message').textContent='';
-  try{sync(await api('shared-hen','POST',{action}));}
+  try{sync(await api('shared-hen','POST',{action,...(activity?{activity}:{})}));}
   catch(e){by('shared-message').textContent=e.message;}
  }
- by('shared-start').onclick=()=>host('start');
+ by('shared-start').onclick=()=>host('start','coop');
+ by('shared-start-hay').onclick=()=>host('start','hay');
  by('shared-reset').onclick=()=>host('reset');
  addEventListener('keydown',e=>{
   if(!hasControls()||e.target?.matches?.('input,select,textarea,a'))return;
-  if(controls[e.code]){e.preventDefault();keys.add(e.code);}
-  if(e.code==='Space'&&!e.repeat&&!e.target?.matches?.('button')){e.preventDefault();queuedCatch=true;}
+  if(state.activity!=='hay'&&controls[e.code]){e.preventDefault();keys.add(e.code);}
+  if(e.code==='Space'&&canAction()&&!e.repeat&&!e.target?.matches?.('button')){e.preventDefault();queuedCatch=true;}
  });
  addEventListener('keyup',e=>keys.delete(e.code));
  addEventListener('blur',clear);
@@ -70,7 +92,7 @@ export function connectSharedHen({api,mode,token,enabled}){
   b.addEventListener('pointerdown',e=>{if(!hasControls()||e.button!==0)return;b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,controls[b.dataset.sharedMove]);});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>pointers.delete(e.pointerId));
  }
- by('shared-catch').onclick=()=>{if(hasControls())queuedCatch=true;};
+ by('shared-catch').onclick=()=>{if(canAction())queuedCatch=true;};
  async function loop(){
   const current=token();
   try{
@@ -82,7 +104,7 @@ export function connectSharedHen({api,mode,token,enabled}){
     if(x||y||queuedCatch||wasMoving){
      wasMoving=!!(x||y);
      const target=state.id;const shouldCatch=queuedCatch;queuedCatch=false;
-     next=await api('shared-hen','PUT',{roundId:target,seq:++seq,x:Math.sign(x),y:Math.sign(y),catch:shouldCatch});
+     next=await api('shared-hen','PUT',{roundId:target,seq:++seq,x:Math.sign(x),y:Math.sign(y),catch:shouldCatch,...(state.activity==='hay'?{stage:state.hay.phase}:{})});
     }
    }
    next??=await api('shared-hen');

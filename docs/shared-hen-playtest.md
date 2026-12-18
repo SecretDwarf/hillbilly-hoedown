@@ -1,13 +1,13 @@
-# Shared Hen Roundup: two-device playtest
+# Shared ranch: two-device playtest
 
-This preview is separate from the original Windows demo and its draft PR. It uses a simple top-down view and the existing Hen Roundup pen, hens, catch distance, and 25-second clock. Two players work together to catch six hens; the result shows each player's contribution. It does not change scores in the existing offline party.
+This build is separate from the offline demo. Hen Roundup and Buck the Hay use one laptop-owned game at a time. Your two player seats carry over between games.
 
-1. Extract the whole ZIP. On the Windows laptop, double-click **Start Shared Hen Roundup.cmd**. It defaults to port **8090** so the old demo on 8080 need not stop.
-2. On the laptop, open the printed **Goose Cam host** link; keep that link private. If testing only on one computer, open two separate browser tabs at `http://localhost:8090/` and enter the room code in each.
-3. On each phone, open the printed **Phone join** link with the laptop's actual Wi-Fi address. Select **Player**, tap **Join**, and turn the phone sideways. On a third display, open the printed **Goose Cam TV** link if desired.
-4. When the laptop shows two seats ready, click **Start shared round**. Move with the directions or WASD/arrows; tap **Catch** or press Space near a hen. The pen, clock and catches come from the laptop. The phones are not running separate games.
-5. Refresh one player's page in the same tab before the clock ends. It should return to the same Red or Blue seat and retain the score. Let the round end; compare both phones and TV. On the host, select **See the result at Granny’s supper**.
+1. Extract the ZIP and double-click **Start Shared Hen Roundup.cmd**. The launcher defaults to port **8090**. Stop any older shared-play launcher already using that port before starting this build.
+2. On the laptop, open the printed **Shared ranch host** link and keep it private. On each phone, use the new **Phone join** link, select **Player**, tap Join, and rotate sideways. For a separate display, use the printed **Goose Cam TV** link.
+3. At **2/2 seats ready**, use **Go to the hen house** and press **E / USE**. Both players see the same Hen Roundup pen. Move with the directional controls and catch a hen when nearby.
+4. After the round, choose **Return players to lobby**, or go straight to the hay wagon. Select **Go to the shared hay wagon**, then press **E / USE**. Red tosses; Blue catches and stacks. They switch for wagon two.
+5. When done, choose **Go to shared supper**. Granny shows both results. Returning players to the lobby does not erase a finished result.
 
-If neither phone can open the page, first load the laptop's printed Wi-Fi address including `http://` and `:8090` in the phone browser without the fragment. If this fails, resolve the network before testing gameplay: use a trusted, non-guest network with device-to-device traffic; allow the launcher on Private networks only if Windows asks. Don't disable the firewall, forward the port, or use a public tunnel. The existing home Wi-Fi failure is not assumed fixed by this build.
+Only the host walks the 3D ranch in this build. The phones play shared games after the host uses a station. Pie Cookin’, Barn Painting, Feed Store Run, Tractor Pull, and Watermelon Ferry still use solo practice. Watermelon Ferry is next (pass, catch and steer), followed by Feed Store Run.
 
-The two active seats are set when the host starts. Extra seats can watch. A refresh in the same tab keeps the original session; leaving the seat or closing the launcher does not. The clock continues if a device disconnects. No public matchmaking or internet deployment.
+If the phones cannot reach the laptop, use the two player join pages in separate browser tabs at `http://localhost:8090/` to narrow down the issue. For a device test, use trusted Wi-Fi that allows communication between devices; do not disable the firewall or forward the port. An in-progress round resumes on a same-tab refresh, but closing the laptop server resets the room.

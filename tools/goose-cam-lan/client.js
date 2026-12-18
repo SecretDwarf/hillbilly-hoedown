@@ -34,7 +34,7 @@ function draw(v){
   if(v.feed==='scores'&&!live)$('tv-note').textContent='No completed ranch result has been shared yet.';
   if(mode==='host'){
    if(v.roomPlaytest===true&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-    $('host-ranch').href='/art-prototype/lobby/?party=local#broadcast='+encodeURIComponent(token);
+    $('host-ranch').href='/art-prototype/lobby/?party=local&shared=ranch#broadcast='+encodeURIComponent(token);
     $('host-ranch').hidden=false;$('host-ranch-note').hidden=false;
    }
    $('host-state').textContent=v.votes+' TV requests · '+(v.phase==='break'?'break':'private ballot');

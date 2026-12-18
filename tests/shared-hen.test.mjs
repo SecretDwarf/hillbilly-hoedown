@@ -60,3 +60,32 @@ test('shared room HTTP exposes one pen to two live seats and a read-only TV',asy
  assert.equal((await read(room.tvKey)).phase,'waiting');
  assert.equal((await req('shared-hen',first,'PUT',input)).status,403);
 });
+
+test('the same two seats play Hay after Hens and only the assigned player can toss or catch',()=>{
+ let serial=0;const room=createSharedHen({now:()=>0,id:()=>String(++serial)});
+ for(const k of ['a','b','late'])room.touch(k,'player');
+ assert.equal(room.start('coop'),true);
+ for(let i=0;i<251;i++)room.tick(.1);
+ assert.equal(room.view('a').results.coop.total,0);
+ room.reset();assert.equal(room.start('hay'),true);
+ assert.equal(room.view('a').you,0);assert.equal(room.view('b').you,1);assert.equal(room.view('late').you,-1);
+ let seq=0;
+ const act=(seat,stage)=>room.input(seat,{roundId:'2',seq:++seq,x:0,y:0,catch:true,stage});
+ act('b','ready');assert.equal(room.view('b').hay.phase,'ready');
+ act('a','flight');assert.equal(room.view('a').hay.phase,'ready');
+ const load=(thrower,catcher)=>{
+  act(thrower,'ready');
+  for(let i=0;i<9;i++)room.tick(.1);
+  assert.equal(room.view(catcher).hay.canCatch,true);
+  act(thrower,'flight');assert.equal(room.view(catcher).hay.phase,'flight');
+  act(catcher,'flight');act(catcher,'carrying');
+ };
+ for(let i=0;i<6;i++)load('a','b');
+ assert.equal(room.view('a').hay.phase,'swap');assert.equal(room.view('b').total,6);
+ act('b','swap');
+ assert.equal(room.view('b').hay.thrower,1);assert.equal(room.view('a').hay.catcher,0);
+ for(let i=0;i<6;i++)load('b','a');
+ const finished=room.view('late');
+ assert.equal(finished.phase,'finished');assert.equal(finished.results.hay.total,12);
+ room.reset();assert.deepEqual(room.view('a').results,finished.results);
+});
