@@ -4,6 +4,7 @@ import {randomBytes,randomInt} from 'node:crypto';
 import {networkInterfaces} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {createSharedHen} from './shared-hen.mjs';
+import {createSharedMap} from './shared-map.mjs';
 
 const key=()=>randomBytes(18).toString('base64url');
 const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
@@ -47,8 +48,15 @@ export function createRoom({servePlaytest}={}){
  const hostKey=key(),tvKey=key(),invite=String(randomInt(100000,1000000));
  const seats=new Map(),votes=new Map(),ballots=new Map();
  const shared=servePlaytest?createSharedHen():null;
+ const ranchMap=shared?createSharedMap():null;
+ const sharedView=(auth,seat)=>{
+  const round=shared.view(auth);
+  if(round.phase!=='waiting'||seat?.role!=='player')return round;
+  ranchMap.touch(seat.token,seat.label);
+  return {...round,ranch:ranchMap.view(auth)};
+ };
  let last=performance.now();
- const henTimer=shared?setInterval(()=>{const time=performance.now();shared.tick((time-last)/1000);last=time;},40):null;
+ const henTimer=shared?setInterval(()=>{const time=performance.now();const elapsed=(time-last)/1000;shared.tick(elapsed);ranchMap.tick(elapsed);last=time;},40):null;
  henTimer?.unref();
  let phase='private',feed='goose',open=true,ties=[],result='',version=0;
  let ranchResult=null;
@@ -69,26 +77,37 @@ export function createRoom({servePlaytest}={}){
     if(req.method==='GET'){
      if(!seat&&auth!==tvKey&&auth!==hostKey)return send(res,403,{error:'Join the room first'});
      if(seat)shared.touch(seat.token,seat.role);
-     return send(res,200,shared.view(auth));
+     return send(res,200,sharedView(auth,seat));
     }
     if(req.method==='POST'){
      if(auth!==hostKey||!loopback(req))return send(res,403,{error:'Start this round from the laptop host panel'});
      const {action,activity}=await body(req);
      if(action==='start'&&activity!==undefined&&!['coop','hay'].includes(activity))return send(res,400,{error:'This activity is not available in the shared room'});
      if(action==='start'&&!shared.start(activity))return send(res,409,{error:'Two connected players are required and no round can be running'});
+     if(action==='start')ranchMap.stop();
      if(action==='reset')shared.reset();
      if(action==='release'&&!shared.releaseSeats())return send(res,409,{error:'Finish or return from the round first'});
      if(!['start','reset','release'].includes(action))return send(res,400,{error:'Unknown round action'});
-     return send(res,200,shared.view(auth));
+     return send(res,200,sharedView(auth,seat));
     }
     if(req.method==='PUT'){
      if(seat?.role!=='player')return send(res,403,{error:'An active player seat is required'});
-     const result=shared.input(auth,await body(req));
+     const data=await body(req);
+     if(Object.hasOwn(data,'mapId')){
+      if(shared.view(auth).phase!=='waiting')return send(res,409,{error:'The ranch is paused during a round'});
+      ranchMap.touch(seat.token,seat.label);
+      const result=ranchMap.input(auth,data);
+      if(result==='invalid')return send(res,400,{error:'Invalid ranch input'});
+      if(result==='closed')return send(res,409,{error:'That ranch map is not active'});
+      shared.touch(seat.token,seat.role);
+      return send(res,200,sharedView(auth,seat));
+     }
+     const result=shared.input(auth,data);
      if(result==='seat')return send(res,403,{error:'This seat is observing'});
      if(result==='closed')return send(res,409,{error:'This round is no longer live'});
      if(result==='invalid')return send(res,400,{error:'Invalid player input'});
      shared.touch(seat.token,seat.role);
-     return send(res,200,shared.view(auth));
+     return send(res,200,sharedView(auth,seat));
     }
    }
    if(req.method==='POST'&&path==='/api/join'){

@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSharedMap,RANCH_MAP} from '../tools/goose-cam-lan/shared-map.mjs';
+import {createRoom} from '../tools/goose-cam-lan/server.mjs';
+
+test('map movement is shared, bounded, sequenced and stops on lease expiry',()=>{
+ let now=10;
+ const room=createSharedMap({map:{...RANCH_MAP,stops:[{x:365,y:148,w:20,h:40}]},now:()=>now});
+ room.touch('red','Player 1');room.touch('blue','Player 2');
+ const send=(seq,x,y,mapId=RANCH_MAP.id)=>room.input('red',{mapId,seq,x,y});
+ assert.equal(send(1,1,1,'wrong-map'),'closed');
+ assert.equal(send(1,2,0),'invalid');
+ assert.equal(send(2,1,0),'ok');
+ assert.equal(send(1,-1,0),'ok');
+ for(let i=0;i<24;i++)room.tick(.04);
+ const red=room.view('red');
+ assert.ok(red.players[0].x>294&&red.players[0].x<358);
+ assert.equal(red.players[0].y,164);
+ assert.notEqual(red.you,room.view('blue').you);
+ assert.deepEqual(red.players,room.view('blue').players);
+ now+=351;room.tick(.06);
+ assert.deepEqual(room.view('red').players,red.players);
+ for(let i=3;i<105;i++){send(i,-1,0);room.tick(.08);}
+ assert.ok(room.view('red').players[0].x>=12);
+ now+=4600;
+ assert.equal(room.view('blue').players.length,0);
+ room.touch('red','Player 1');
+ assert.equal(room.view('red').players[0].id,red.you);
+ assert.equal(room.view('red').seq,104);
+});
+test('two distinct HTTP player seats share the ranch and return to it after a round',async t=>{
+ const {server,hostKey,tvKey,invite}=createRoom({servePlaytest:async()=>false});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const root='http://127.0.0.1:'+server.address().port;
+ const req=async (path,token,method='GET',body)=>{const res=await fetch(root+'/api/'+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});return [res.status,await res.json()];};
+ const join=async role=>(await req('join',null,'POST',{role,invite}))[1].token;
+ const red=await join('player'),blue=await join('player'),spectator=await join('spectator');
+ const map=(...[token,verb,body])=>req('shared-hen',token,verb,body);
+ const get=async token=>(await map(token))[1];
+ assert.equal((await fetch(root+'/')).status,200);
+ assert.match(await (await fetch(root+'/shared-hen-client.js')).text(),/drawRanch/);
+ const a=await get(red),b=await get(blue);
+ assert.equal(a.ranch.map.id,'grannys-ranch');assert.equal(b.ranch.players.length,2);
+ assert.notEqual(a.ranch.you,b.ranch.you);
+ assert.ok(!JSON.stringify(b).includes(red));
+ assert.equal((await get(tvKey)).ranch,undefined);
+ assert.equal((await get(spectator)).ranch,undefined);
+ const input={mapId:RANCH_MAP.id,seq:1,x:1,y:0};
+ assert.equal((await map(spectator,'PUT',input))[0],403);
+ assert.equal((await map(red,'PUT',input))[0],200);
+ const oldX=a.ranch.players[0].x;
+ let both;
+ for(let i=0;i<10;i++){
+  both=(await get(blue)).ranch;
+  if(both.players[0].x>oldX)break;
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
+ assert.ok(both.players[0].x>oldX);
+ assert.equal((await map(hostKey,'POST',{action:'start',activity:'coop'}))[0],200);
+ assert.equal((await get(red)).phase,'playing');
+ assert.equal((await map(red,'PUT',input))[0],409);
+ assert.equal((await map(hostKey,'POST',{action:'reset'}))[0],200);
+ const back=await get(red);
+ await new Promise(resolve=>setTimeout(resolve,80));
+ assert.deepEqual((await get(red)).ranch.players,back.ranch.players);
+ assert.equal(back.ranch.you,a.ranch.you);
+ assert.equal(back.ranch.seq,1);
+ assert.equal((await map(hostKey,'POST',{action:'start',activity:'hay'}))[0],200);
+ assert.equal((await get(blue)).activity,'hay');
+});
