@@ -6,7 +6,7 @@ import {cloudCowEvent} from '../weather/weather.js';
 import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO,CROSSROADS_COLLIDERS} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
-import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
+import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS,MIDWAY_COLLIDER} from '../fair/fair.js';
 import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {AWARDS_LOOKOUT,AWARDS_BENCH_COLLIDERS} from '../trophy/trophy.js';
@@ -40,6 +40,7 @@ export const LOBBY_COLLIDERS=[
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
  ...FEED_STORE_COLLIDERS,
+ MIDWAY_COLLIDER,
  {kind:'circle',x:-4.4,y:-6.24,r:.15},
  ...HARVEST_COLLIDERS,
  ...['bake','coop'].map(id=>({kind:'circle',x:STOP_INFO[id].post[0],y:STOP_INFO[id].post[1],r:.17})),

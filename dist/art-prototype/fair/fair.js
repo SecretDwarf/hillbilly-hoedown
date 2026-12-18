@@ -1,6 +1,7 @@
 // Original reusable low-poly fair props; +Z up, +Y front.
 // All anchors are local and intended for future gameplay integration.
 import {vehicleMesh} from '../vehicles/vehicles.js';
+import {sportsMesh} from '../sports/sports.js';
 export const FAIR_TEAMS={neutral:[.49,.43,.34],red:[.74,.21,.18],blue:[.24,.48,.75],green:[.31,.56,.29],gold:[.93,.68,.19]};
 export const FAIR_CATALOG={
  booth:{label:'Open game booth',states:['open','closed'],use:'Ring toss, shooting gallery, can knockdown'},
@@ -126,4 +127,40 @@ export function feedStoreProps(status='stocked'){
  const target=status==='stocked'?counter:cart,z=status==='stocked'?1.011:.42,y=status==='stocked'?.58:0;
  for(const [i,x] of [-.18,.18].entries())feedSack(target,x,y,z,.75,paint[i+1]);
  return [{id:'feed-counter',position:FEED_STORE_POSITION,data:counter.finish()},{id:'feed-cart',position:FEED_STORE_CART,data:cart.finish()}];
+}
+
+// Shared fair booth used by two display setups. No toss physics or prizes awarded.
+export const MIDWAY_POSITION=Object.freeze([11.83,7.67,0]);
+export const MIDWAY_LOOKOUT=Object.freeze([11.87,9.29]);
+export const MIDWAY_COLLIDER=Object.freeze({kind:'box',x:MIDWAY_POSITION[0],y:MIDWAY_POSITION[1],w:2.26,h:1.57});
+export const MIDWAY_STATES=Object.freeze(['rings','stacked','scattered']);
+export function midwayBoothMeshes(state='rings'){
+ if(!MIDWAY_STATES.includes(state))throw new RangeError('Unknown midway booth setup');
+ const b=builder(),floor=builder();
+ const rings=state==='rings',panel=[.31,.23,.15],line=[.88,.82,.58];
+ // One permanent striped shell and two swappable arrangements on its back shelf.
+ b.append(fairMesh({type:'booth',state:'open',team:'red'}).data);
+ b.append(sportsMesh(rings?{type:'ringToss',state:'rings',team:'gold',ringTeam:'blue'}:{type:'cans',state,team:'blue'}).data,[0,-.10,.871]);
+ b.append(fairMesh({type:'prize',state:'filled',team:'gold'}).data,[-.75,.59,1.011],.3,0,.50);
+ if(rings){
+  for(let i=0;i<3;i++)b.append(sportsMesh({type:'ring',team:['blue','gold','green'][i]}).data,[.59+i*.012,.60,1.016+i*.037],i*.19,0,.91);
+ }else{
+  for(let i=0;i<3;i++)b.append(sportsMesh({type:'beanbag',team:['green','gold','red'][i]}).data,[.42+i*.176,.59,1.016],i*.21,0,.82);
+ }
+ // A raised symbol visible from the approach, even if the color isn't legible.
+ b.box(-.44,.44,.70,.744,.52,.83,panel);
+ b.box(-.40,.40,.744,.755,.553,.796,[.69,.51,.29]);
+ if(rings){
+  const a=Array.from({length:21},(_,i)=>[.101*Math.cos(i*TAU/20),.767,.675+.092*Math.sin(i*TAU/20)]);
+  b.path(a,.015,cream,6);
+  for(const x of [-.235,.235])b.box(x-.012,x+.012,.762,.778,.599,.747,cream);
+ }else for(const [x,z] of [[-.139,.576],[0,.576],[.139,.576],[-.069,.658],[.069,.658],[0,.739]]){
+  b.box(x-.050,x+.050,.76,.776,z,z+.047,cream);
+ }
+ // Chalk throw mark as a shallow dashed stripe, not a physical barrier.
+ for(let i=0;i<7;i++){
+  const x=-.72+i*.24;
+  floor.box(x-.088,x+.088,1.43,1.472,.016,.020,line);
+ }
+ return {objects:b.finish(),ground:floor.finish()};
 }
