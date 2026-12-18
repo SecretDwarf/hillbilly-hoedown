@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ranchDirectory, ranchGuide} from '../dist/art-prototype/lobby/ranch-directory.mjs';
+import {RANCH_STATION_ROUTE} from '../dist/art-prototype/lobby/ranch-station-route.mjs';
+import {SUPPER_LOOKOUT, SUPPER_BELL} from '../dist/art-prototype/stations/stations.js';
+import {createLobby, stepLobby, lobbyBlocked} from '../dist/art-prototype/lobby/lobby.js';
+
+const rows = ranchDirectory();
+test('directory uses the scene landmarks and only Hen is enabled by default', () => {
+  assert.deepEqual(rows.map(r=>r.label), ['Crossroads','Hen House','Hay Wagon','Pond',"Granny's Supper"]);
+  assert.deepEqual(rows.map(r=>r.badge), ['Scenery','Play','Scenery','Scenery','Scenery']);
+  assert.deepEqual(rows.filter(r=>r.watch).map(r=>r.id), ['coop']);
+  for (const [i,s] of RANCH_STATION_ROUTE.entries()) {
+    assert.equal(rows[i].arrival,s.arrival);
+    assert.equal(rows[i].landmark,s.landmark);
+  }
+  assert.deepEqual(rows[4].arrival,[...SUPPER_LOOKOUT,0]);
+  assert.equal(rows[4].landmark,SUPPER_BELL);
+  assert.ok(rows.every(row=>row.hint && !lobbyBlocked(...row.arrival)));
+});
+
+test('explicit readiness replaces defaults and Play takes priority over Watch', () => {
+  const ready = {hay:{watch:true}, pond:{play:true,watch:true}, supper:{play:'false'}};
+  assert.deepEqual(ranchDirectory(ready).map(r=>r.badge), ['Scenery','Scenery','Watch','Play','Scenery']);
+  assert.equal(ranchDirectory()[1].badge,'Play');
+});
+
+test('unknown destination and blocked origin cannot start a walk', () => {
+  assert.equal(ranchGuide([0,0],'missing'),null);
+  assert.equal(ranchGuide([-8,4],'coop'),null);
+  assert.deepEqual(ranchGuide([0,0],'crossroads'),[]);
+  assert.ok(ranchGuide(rows[3].arrival,'crossroads').length <= 2);
+});
+
+test('showcase stepping reaches every destination from each stop', () => {
+  for (const from of rows) for (const to of rows) for (const dt of [1/60,1/30]) {
+    let farm = {...createLobby(),position:from.arrival.slice(0,2)};
+    const guide = ranchGuide(farm.position,to.id);
+    assert.ok(guide);
+    for (let frame=0; guide.length && frame<1200; frame++) {
+      const delta = guide[0].map((p,i)=>p-farm.position[i]);
+      const distance = Math.hypot(...delta);
+      if (distance < .045) guide.shift();
+      else farm = stepLobby(farm,{dt,move:delta.map(v=>v/Math.max(3*dt,distance))});
+      assert.ok(!lobbyBlocked(...farm.position));
+    }
+    assert.equal(guide.length,0,from.id+' to '+to.id);
+    assert.ok(Math.hypot(...farm.position.map((v,i)=>v-to.arrival[i])) < .045);
+  }
+});
