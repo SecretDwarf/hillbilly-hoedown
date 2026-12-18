@@ -1,0 +1,95 @@
+// The authored homestead is supplied as geometry. Only its editable overlay is saved.
+export const DEFAULT_LAYOUT = Object.freeze({version: 1, coop: null});
+
+// Centered lobby boxes in world units. Hen house dimensions from lobby/lobby.js.
+function footprint({x, y, degrees}) {
+  return degrees % 180 ? {x, y, w: 1.9, h: 2.3} : {x, y, w: 2.3, h: 1.9};
+}
+
+function box({x, y, w, h, label}) {
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0)
+    throw new TypeError('Expected a centered rectangle with positive dimensions');
+  return {x, y, w, h, label};
+}
+
+// Supply protected zones including paths, entrance clearances, terrain and fixed props.
+// canEdit reads current mastery externally, including when saving an existing draft.
+export function createBuilder({profileId, storage, canEdit, bounds, zones, step = 0.5}) {
+  if (typeof profileId !== 'string' || !profileId.trim() || typeof canEdit !== 'function'
+      || !Number.isFinite(step) || step <= 0) throw new TypeError('Invalid builder options');
+  const key = 'storybook.ranch.v1.' + profileId;
+  const area = box(bounds);
+  const protectedBoxes = zones.map(box);
+  const history = [];
+  let layout = {...DEFAULT_LAYOUT};
+
+  function validate(coop) {
+    if (![0, 90, 180, 270].includes(coop?.degrees) ||
+        ![coop.x, coop.y].every(n => Number.isSafeInteger(Math.round(n / step)) &&
+          n === Math.round(n / step) * step)) return 'Invalid grid position or rotation';
+    const {x, y, w, h} = footprint(coop);
+    if (2 * Math.abs(x - area.x) + w > area.w || 2 * Math.abs(y - area.y) + h > area.h)
+      return 'Outside build area';
+    const hit = protectedBoxes.find(b => 2 * Math.abs(x - b.x) < w + b.w &&
+                                         2 * Math.abs(y - b.y) < h + b.h);
+    return hit ? 'Blocked by ' + (hit.label || 'protected area') : null;
+  }
+
+  function commit(coop) {
+    if (coop) {
+      const reason = validate(coop);
+      if (reason) return reason;
+      Object.freeze(coop);
+    }
+    const old = layout.coop;
+    if (old?.x === coop?.x && old?.y === coop?.y && old?.degrees === coop?.degrees)
+      return null;
+    history.push(layout);
+    layout = {version: 1, coop};
+    return null;
+  }
+
+  // Actions return null on success or a feedback string. Reload discards draft history.
+  const edit = action => (...args) => canEdit() === true ? action(...args) : 'Builder locked';
+  return {
+    get layout() { return Object.freeze(layout); },
+    place: edit((x, y) => {
+      if (![x, y].every(Number.isFinite)) return 'Invalid position';
+      const snap = n => Math.round(n / step) * step + 0;
+      return commit({x: snap(x), y: snap(y), degrees: layout.coop?.degrees ?? 0});
+    }),
+    rotate: edit(() => layout.coop
+      ? commit({...layout.coop, degrees: (layout.coop.degrees + 90) % 360})
+      : 'Place the hen house first'),
+    undo: edit(() => {
+      if (!history.length) return 'Nothing to undo';
+      layout = history.pop();
+      return null;
+    }),
+    reset: edit(confirmed => confirmed === true ? commit(null) : 'Confirm reset'),
+    save: edit(() => {
+      try { storage.setItem(key, JSON.stringify(layout)); }
+      catch { return 'Layout could not be saved'; }
+      return null;
+    }),
+    reload() {
+      let raw;
+      try { raw = storage.getItem(key); }
+      catch { return 'Layout could not be read'; }
+      let saved;
+      try { saved = raw === null ? DEFAULT_LAYOUT : JSON.parse(raw); }
+      catch { return 'Invalid layout'; }
+      if (saved?.version !== 1) return 'Unsupported layout';
+      const piece = saved.coop;
+      if (piece !== null) {
+        const reason = validate(piece);
+        if (reason) return reason;
+      }
+      layout = {version: 1, coop: piece && Object.freeze({
+        x: piece.x, y: piece.y, degrees: piece.degrees
+      })};
+      history.length = 0;
+      return null;
+    }
+  };
+}
