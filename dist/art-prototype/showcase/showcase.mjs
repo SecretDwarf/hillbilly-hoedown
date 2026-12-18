@@ -9,7 +9,7 @@ import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
 import {rectangularBaleMesh,RECT_BALE_SIZE} from '../hay/hay.js';
-import {roundupBoundaryMesh} from '../lobby/roundup.js';
+import {closestHen,roundupBoundaryMesh} from '../lobby/roundup.js';
 import {chickenMesh} from '../chicken/chicken.js';
 import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
@@ -133,7 +133,7 @@ function update(s){
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
  label('flyover','Watch '+stop(watchTarget).label);
- label('action',canAct?(hay?round.action:'Catch'):'Enter station');
+ label('action',canAct?(hay?round.action:(closestHen(round,round.actor.position)?'Catch now':'Catch')):'Enter station');
  $('action').disabled=!canAct&&!at;
  if(phase==='menu')label('status','This pilot runs on one device. No room code needed.');
  if(phase==='flyover')label('status',flyTime<0?'Back over the ranch. Pick a round when you’re ready.':'Crossroads → '+stop(watchTarget).label+' · Watch the farmhands.');
@@ -220,10 +220,11 @@ function frame(t){
     const distance=h=>Math.hypot(h.x-x,h.y-y);
     const h=s.round.hens.filter(h=>!h.caught).sort((a,b)=>distance(a)-distance(b))[0];
     const d=h?distance(h):0;
-    if(d<.92)approachHen=false;else move=[(h.x-x)/d,(h.y-y)/d];
+    if(!h)approachHen=false;else if(d>.72)move=[(h.x-x)/d,(h.y-y)/d];
    }
   }
-  session.tick(dt,move);s=session.view();
+  const caughtBefore=s.round.caught;session.tick(dt,move);s=session.view();
+  if(s.activity==='coop'&&s.round?.caught>caughtBefore)approachHen=false;
  }
  update(s);
  const live=s.phase==='playing'||s.phase==='result',hay=live&&s.activity==='hay';
