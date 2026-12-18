@@ -15,3 +15,16 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | P02.01 | accepted | Harvey | 46af8f86 | Node check found 44 ordered canonical IDs and 44 unique names in the parent book. Alias and directory checks are separate. |
 | G24-LINK.03 | staged | Harvey | 371a078 | Candidate branch dot/creek-receipt-candidate: active trip receipt and real unload; 212 automated checks passed, browser and integration pending. |
 | R09.03 | staged | Harvey | 371a078 | Same candidate: persisted melon trace; browser and integration pending. Do not duplicate candidate work. |
+| P02.02 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
+| P02.03 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
+| P05.01 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
+| P05.02 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
+| P05.03 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
+| P03.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
+| P03.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
+| P03.03 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
+| P04.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
+| P04.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
+| P07.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
+| P07.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
+| P07.03 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
