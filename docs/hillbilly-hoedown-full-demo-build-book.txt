@@ -1,0 +1,1147 @@
+HILLBILLY HOEDOWN — FIRST FULL DEMO BUILD BOOK
+Plain-text checklist | 44 required games | 510 checkable steps
+
+RELEASE RULE
+All 44 games must have one real, showable 3D standard mode, a bot Watch round, a Solo seat,
+and a verified path back to the ranch. The home loop, land claims, mastery, one building
+and custom course, and the actual supper flyover are also part of this demo.
+Alternate modes, a large economy, ranked/public multiplayer and elaborate expansions can wait.
+
+WHAT ALREADY WORKS
+My Ranch can send one human to Hen House and Hay Yard. A personal Hen catch can return
+an egg and an earned land claim. A complete Hay relay can return twelve bales and its
+own claim, with partial results shown honestly. These are browser-verified slices, not
+sign-off on the full roster. Hen Roundup is a pilot, not G01 Fox’n da Hen House. Creek
+Dock has a 3D venue preview. The real delivery slice is currently being built.
+
+HOW TO USE THIS FILE
+[ ] Open or not yet accepted. [x] Use only after recording the build SHA, test and result.
+Each ticket should be runnable on one branch and have one owner. Keep shared files with
+Harvey; hand off narrowly scoped map, asset, tool/rule or camera changes. Open this file
+next to the production board, not as another competing plan:
+https://github.com/SecretDwarf/hillbilly-hoedown/blob/dot/joinable-ranch-map/docs/first-demo-44-game-production-board.md
+
+WORKING ORDER
+1. Prove the first linked route (existing Hen/Hay, then Creek) so maps, results and
+   home returns have a repeatable pattern. Keep expanding the complete 44-game roster.
+2. Build in venue families to reuse assets. Where two games share a venue, give them
+   different starts, actions, score checks and bot behavior.
+3. Connect mastery, the land/build/course tools and supper sequence without gating
+   ordinary practice behind the editor. A smaller build is a preview, not the release.
+4. Close every open gate with real checks. Do not copy fake scores or mark a scene
+   preview as a game.
+
+SECTION 1 — 70 SHARED BUILD STEPS
+
+PRODUCTION AND HANDOFFS
+[ ] P01 Pin a clean private playtest baseline before shared files change.
+[ ] P02 Give each named game a stable G01–G44 ID; aliases are not extra games.
+[ ] P03 Assign one owner per file seam: map, inputs/rules, assets, camera, or integration.
+[ ] P04 Record each handoff’s base SHA, exact branch and allowed paths.
+[ ] P05 Track Ready, In progress, Needs integration, Tested, or Blocked by game ID.
+[ ] P06 Keep scenery and fixtures behind Preview labels. They do not count as games.
+[ ] P07 Finish one repeatable Creek delivery pattern before starting another venue style.
+[ ] P08 Batch by reusable venue districts without cutting the release roster.
+[ ] P09 Apply passing handoffs in a candidate branch; keep main and public hosting untouched.
+[ ] P10 Record test command, build SHA, what passed and what is still unverified.
+
+HOME, TRAVEL AND LAND CLAIMS
+[ ] H01 Load the protected default with one land square, porch, barn and clear path.
+[ ] H02 Give Granny one opening instruction that routes to a playable official job.
+[ ] H03 Give named chests, wardrobe and settings separate barn targets.
+[ ] H04 Keep settings and accessibility reachable from the menu too.
+[ ] H05 Render a directory with Play, Watch or Preview against each venue.
+[ ] H06 Store allowed venue IDs and fixed arrival/return anchors; reject unknown venues.
+[ ] H07 Capture the home approach before travel; restore it after finish or cancel.
+[ ] H08 Persist owned tiles separately from layouts, props, blueprints and mastery.
+[ ] H09 On the first eligible personal completion add a pending claim; don’t place a square
+    automatically.
+[ ] H10 Preview adjacent eligible land, confirm one choice, and update the visible boundary.
+[ ] H11 Reject disconnected plots and prevent loss of protected paths between squares.
+[ ] H12 Test duplicate receipts, reload, blocked storage, cancellation and old saves.
+
+RESULTS, MASTERY AND HOME EFFECTS
+[ ] R01 Generate a new round identity on Start; validate the active activity and actor.
+[ ] R02 Distinguish completed, timed out and cancelled; process the terminal result exactly
+    once.
+[ ] R03 Attach actual human skill evidence, official/custom source, and confirmed counts.
+[ ] R04 Keep Watch runs, idle bots and cancelled games from awarding official progress.
+[ ] R05 Prove one personal Hen catch on a completed official round.
+[ ] R06 Prove one human toss and catch/stack across a role swap in an official Hay relay.
+[ ] R07 Allow assisted human play; don’t require beating a bot.
+[ ] R08 Show the next missing proof and unlock both editors once mastery qualifies.
+[ ] R09 Send actual eggs, stacked bales and unloaded melons to reserved home anchors.
+[ ] R10 Do not move personal furniture when a trace is earned; use a reserved spot or placement
+    suggestion.
+[ ] R11 Do not award a duplicate plot or turn a partial score into a full visual result.
+[ ] R12 Use a simple ledger entry for games without a bespoke home prop.
+
+INTERACTIONS, ART AND ACCESSIBILITY
+[ ] T01 Define context states: in range, ready, busy, blocked, success and miss.
+[ ] T02 Use the same action names and outcome cues on keyboard and touch.
+[ ] T03 Reuse Carry/Drop/Transfer for feed, hay, melons, papers and supplies.
+[ ] T04 Share timer and pause presentation without creating a second simulation clock.
+[ ] T05 Release held controls on tab-hide, cancel, lost pointer and phone rotation.
+[ ] T06 Use text or shape as well as color/audio to signal important cues.
+[ ] T07 Keep action controls, key props, objective and timer in frame on landscape displays.
+[ ] T08 Reuse existing farmer, animal, vegetation and prop assets before making a new pack.
+[ ] T09 Keep Field/Pond outfits cosmetic and visible on the same actor in home and game.
+[ ] T10 Keep Goose visible near Granny without blocking entrance or changing results.
+[ ] T11 Give short audio for catch, dock, role swap and supper; include visual equivalents.
+[ ] T12 Test one wrong input and one recovery per game instead of only the happy path.
+
+BUILDER AND COURSE WORKSHOP
+[ ] E01 After mastery, create a personal layout copy without editing Default.
+[ ] E02 Preview the whole snapped build footprint before committing.
+[ ] E03 Place, move and rotate one genuine structure on owned land.
+[ ] E04 Reject protected path, porch, barn, entrances, water and other building footprints.
+[ ] E05 Undo the last valid edit; rejected moves and Cancel must not alter the save.
+[ ] E06 Reload the saved layout and switch Default ↔ My Ranch without losing it.
+[ ] E07 Require an official Slalom sample finish before editing that course type.
+[ ] E08 Clone course data and display ordered start, gates and finish without arbitrary code.
+[ ] E09 Move/reorder gates and validate geometry, bounds, protected land and driving clearance.
+[ ] E10 Test-drive with the existing cart simulation and genuine checkpoint results.
+[ ] E11 Save and reload one named local course without mutating the official copy.
+[ ] E12 Keep custom practice results separate from official scores, land and mastery.
+
+CUTSCENES AND FULL-DEMO QA
+[ ] F01 Define a wide, action and result shot for every minigame.
+[ ] F02 Make camera presentation read-only; a shot never advances scoring.
+[ ] F03 Offer still cuts and a skip that preserves the player's actual spawn/return.
+[ ] F04 Storyboard a short porch welcome, venue transitions, and supper flyover.
+[ ] F05 Use actual saved plots and result traces in the ending; omit unearned changes.
+[ ] F06 Run new ranch → Hen → egg/claim → Hay → bales/claim → Creek → unloaded melon.
+[ ] F07 Continue that save through mastery, one building, one custom drive, supper, and reload.
+[ ] F08 Verify return after completion and cancellation, and no reward on Watch for every game.
+[ ] F09 Run automated tests plus desktop/landscape browser checks.
+[ ] F10 Check existing Ranch Day, Showcase, and private LAN practice remain intact.
+[ ] F11 Do not mark an unfinished G01–G44 game as passed. All 44 are required.
+[ ] F12 Record rollout and remaining physical phone limitations. No main merge or public
+    deployment in this pass.
+
+SECTION 2 — 440 GAME STEPS (TEN PER GAME)
+
+1. BARNYARD AND ANIMAL GAMES
+
+G01 Fox’n da Hen House
+[ ] G01-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Coop, fox approach, escape gaps.
+[ ] G01-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the chase from fence height and tally saved versus stolen. Hen Roundup does not count
+    for this.
+[ ] G01-INPUT Build this primary action sequence as ordinary inputs: Fence breach, fox grab,
+    farmer shoo and safe-pen release.
+[ ] G01-FAIL Test one genuine failure and recovery: Drop the carried hen when the farmer tags;
+    let either side recover it.
+[ ] G01-RULE Define the accepted result from simulation, not animation: Count unique hens
+    saved/stolen; one farmhand guards while a fox seeks a gap.
+[ ] G01-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G01-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G01-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G01-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G01-QA Play the standard scenario in Windows and narrow landscape: Fox attempts a snatch;
+    defender herds hens to safety. Recover one loose hen. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+G02 Greased Pig
+[ ] G02-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Mud pen, puddles, gate.
+[ ] G02-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Keep the pig and grip cue in frame; show the confirmed catch.
+[ ] G02-INPUT Build this primary action sequence as ordinary inputs: Move, grab when in reach,
+    hold through an escape cue.
+[ ] G02-FAIL Test one genuine failure and recovery: An early grab slips; let the player close
+    distance and try again.
+[ ] G02-RULE Define the accepted result from simulation, not animation: Count a catch only after
+    hold succeeds; the pig bot flees via open gaps.
+[ ] G02-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G02-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G02-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G02-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G02-QA Play the standard scenario in Windows and narrow landscape: Chase, grab and hold; pig
+    escapes early grabs. Recover and try again. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G03 Rabbit Hunt / Carrot Heist
+[ ] G03-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Garden rows, rabbit burrow, stash.
+[ ] G03-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Track the carried carrot; count only carrots banked.
+[ ] G03-INPUT Build this primary action sequence as ordinary inputs: Take one carrot, carry it
+    through the rows, drop it at the burrow.
+[ ] G03-FAIL Test one genuine failure and recovery: Farmer tag drops the carrot without
+    destroying it; recover the loose carrot.
+[ ] G03-RULE Define the accepted result from simulation, not animation: Count stashed carrots
+    only; bot plays the opposite role.
+[ ] G03-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G03-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G03-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G03-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G03-QA Play the standard scenario in Windows and narrow landscape: Steal and carry a carrot
+    to cover; the farmer can recover it before stash. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G04 Sheep Herdin’
+[ ] G04-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Pasture, two gates, two marked pens.
+[ ] G04-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Use an overhead flock shot; count animals in the correct pen.
+[ ] G04-INPUT Build this primary action sequence as ordinary inputs: Move behind sheep, guide
+    through the open gate, settle into the marked pen.
+[ ] G04-FAIL Test one genuine failure and recovery: A wrong pen remains recoverable; reopen its
+    gate without awarding credit.
+[ ] G04-RULE Define the accepted result from simulation, not animation: Count each sheep only in
+    its assigned pen; bot follows flock without teleporting.
+[ ] G04-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G04-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G04-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G04-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G04-QA Play the standard scenario in Windows and narrow landscape: Steer the flock with
+    positioning; back off and recover stragglers. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G05 Goat Getaway
+[ ] G05-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Barn alley, ramps, low fence.
+[ ] G05-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Frame the landing and show a clean finish versus a missed marker.
+[ ] G05-INPUT Build this primary action sequence as ordinary inputs: Run, jump, and clear marked
+    obstacles in order.
+[ ] G05-FAIL Test one genuine failure and recovery: A clipped hurdle slows the goat; rejoin the
+    route at the missed marker.
+[ ] G05-RULE Define the accepted result from simulation, not animation: Count valid checkpoints
+    and finish; a rival bot runs the same track.
+[ ] G05-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G05-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G05-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G05-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G05-QA Play the standard scenario in Windows and narrow landscape: Run and jump as a goat
+    through one route with a recoverable missed gate. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G06 Cow Tippin’
+[ ] G06-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Soft straw paddock, cartoon balance mat.
+[ ] G06-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show wind-up and meter together; use a soft comic finish.
+[ ] G06-INPUT Build this primary action sequence as ordinary inputs: Read a timing cue and tap
+    once in a cartoon balance challenge.
+[ ] G06-FAIL Test one genuine failure and recovery: Early or late tap resets the balance cue on
+    a soft mat.
+[ ] G06-RULE Define the accepted result from simulation, not animation: Count successful cue
+    windows; competitor bot uses the same timing.
+[ ] G06-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G06-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G06-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G06-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G06-QA Play the standard scenario in Windows and narrow landscape: Time a push in a clearly
+    fictional balance challenge; a mistimed push resets the attempt. Confirm true finish,
+    result, retry, exit and same-station return; capture the build SHA.
+
+G07 Chargin’ Cow
+[ ] G07-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Open paddock, safe zones, dust cue.
+[ ] G07-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Keep the approaching cow and escape lanes on screen; tally safe dodges.
+[ ] G07-INPUT Build this primary action sequence as ordinary inputs: Read the cow’s warning,
+    dodge into an open lane, return before the next warning.
+[ ] G07-FAIL Test one genuine failure and recovery: A bump breaks the streak, not the round;
+    allow a recovery route.
+[ ] G07-RULE Define the accepted result from simulation, not animation: Count safe dodges; cow
+    bot telegraphs each charge before moving.
+[ ] G07-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G07-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G07-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G07-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G07-QA Play the standard scenario in Windows and narrow landscape: Read the warning, dodge,
+    recover from a near miss, survive one round. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G08 Farmer’s Dog
+[ ] G08-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Yard, picture sign, dropped bale or basket.
+[ ] G08-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show owner, dog and pickup together; confirm the real delivery.
+[ ] G08-INPUT Build this primary action sequence as ordinary inputs: Select one picture command;
+    dog follows it to fetch and return an item.
+[ ] G08-FAIL Test one genuine failure and recovery: Blocked gate makes dog stop and re-route; do
+    not teleport the fetch item.
+[ ] G08-RULE Define the accepted result from simulation, not animation: Count a delivered item
+    only at the handler; dog AI performs the same command.
+[ ] G08-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G08-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G08-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G08-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G08-QA Play the standard scenario in Windows and narrow landscape: Issue one picture
+    command; dog finds and returns an item around an obstacle. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G09 Farmers vs. Coyotes
+[ ] G09-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Fence lane, gap, protected hen pen.
+[ ] G09-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show changing fence state and count protected hens.
+[ ] G09-INPUT Build this primary action sequence as ordinary inputs: Inspect the fence gap,
+    close it or shoo coyotes, protect the pen.
+[ ] G09-FAIL Test one genuine failure and recovery: If a hen exits, guide it back; a missing hen
+    is not scored as safe.
+[ ] G09-RULE Define the accepted result from simulation, not animation: Count livestock actually
+    inside at finish; coyote bot reacts to the fence.
+[ ] G09-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G09-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G09-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G09-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G09-QA Play the standard scenario in Windows and narrow landscape: Close a gap or shoo a
+    coyote; recover a hen that escapes through it. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G10 Gopher Catchin’
+[ ] G10-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Garden mound grid, signs, pop-ups.
+[ ] G10-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    One angle covers the entire grid; show good catches and misses.
+[ ] G10-INPUT Build this primary action sequence as ordinary inputs: Tap or swing at a genuine
+    pop-up during its window.
+[ ] G10-FAIL Test one genuine failure and recovery: A decoy or late strike yields no point; show
+    a distinct miss cue.
+[ ] G10-RULE Define the accepted result from simulation, not animation: Count valid hits once
+    per pop-up; bot takes the same targets.
+[ ] G10-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G10-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G10-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G10-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G10-QA Play the standard scenario in Windows and narrow landscape: React to a genuine
+    pop-up; a decoy or late catch should not count. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G11 Chew the Can
+[ ] G11-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Goat stall, can props, cue board.
+[ ] G11-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Close-up on the goat and cue; count correct bites only.
+[ ] G11-INPUT Build this primary action sequence as ordinary inputs: Use a timed cartoon chew
+    near the prompted can.
+[ ] G11-FAIL Test one genuine failure and recovery: Early or late input wastes the beat, not the
+    whole round.
+[ ] G11-RULE Define the accepted result from simulation, not animation: Count confirmed chew
+    cues; bot uses the same windows.
+[ ] G11-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G11-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G11-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G11-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G11-QA Play the standard scenario in Windows and narrow landscape: Use a timing window to
+    land a cartoon chew; misses cost time. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G12 Redneck Fishing
+[ ] G12-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Fishing pier, water marker, landing basket.
+[ ] G12-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the line and basket; only landed fish count.
+[ ] G12-INPUT Build this primary action sequence as ordinary inputs: Cast, read the bite cue,
+    set the hook, and reel without losing it.
+[ ] G12-FAIL Test one genuine failure and recovery: A missed bite returns control to casting; a
+    lost fish is not in the basket.
+[ ] G12-RULE Define the accepted result from simulation, not animation: Count landed fish only;
+    bot reacts to the same bite cues.
+[ ] G12-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G12-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G12-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G12-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G12-QA Play the standard scenario in Windows and narrow landscape: Read a bite, reel/deftly
+    land the fish or lose it on bad timing. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+2. KITCHEN, JOBS, AND THE CREEK
+
+G13 Little Red Hen
+[ ] G13-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Grain bin, mill, work surface.
+[ ] G13-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Frame station handoffs and show the finished product, not steps clicked.
+[ ] G13-INPUT Build this primary action sequence as ordinary inputs: Bring grain to mill, move
+    flour to bench, finish an item.
+[ ] G13-FAIL Test one genuine failure and recovery: Wrong ingredient remains on the bench and
+    can be swapped out.
+[ ] G13-RULE Define the accepted result from simulation, not animation: Count a completed
+    product only; one helper bot runs the next station.
+[ ] G13-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G13-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G13-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G13-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G13-QA Play the standard scenario in Windows and narrow landscape: Complete a short grain →
+    flour → finished-food chain. Wrong input is recoverable. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+G14 Butcher the Cow
+[ ] G14-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Stylized food-prep bench, labeled cuts and baskets.
+[ ] G14-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Non-graphic presentation; finished receipt shows matching portions.
+[ ] G14-INPUT Build this primary action sequence as ordinary inputs: Read a labeled portion
+    card, select the stylized food piece, drop it in a bin.
+[ ] G14-FAIL Test one genuine failure and recovery: Wrong bin returns its piece for correction;
+    keep presentation non-graphic.
+[ ] G14-RULE Define the accepted result from simulation, not animation: Score correctly
+    portioned bins only; bot completes an independent identical order.
+[ ] G14-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G14-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G14-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G14-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G14-QA Play the standard scenario in Windows and narrow landscape: Sort/portion cartoon food
+    props against an order card; correct wrong bins. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G15 Drink the Most Milk
+[ ] G15-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Dairy table, cups and splash animation.
+[ ] G15-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show fill and spill clearly; count only successful sips.
+[ ] G15-INPUT Build this primary action sequence as ordinary inputs: Tap in the sip window and
+    release before the spill cue.
+[ ] G15-FAIL Test one genuine failure and recovery: Overholding spills visibly, then resets the
+    sip rhythm.
+[ ] G15-RULE Define the accepted result from simulation, not animation: Count measured sips, not
+    attempts; opponent bot has the same cup and timing.
+[ ] G15-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G15-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G15-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G15-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G15-QA Play the standard scenario in Windows and narrow landscape: Time a cartoon drinking
+    input; rushed input spills instead of scoring. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G16 Make Butter
+[ ] G16-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Churn, bowl, butter mold.
+[ ] G16-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show cream changing to a pressed pat and grade consistency.
+[ ] G16-INPUT Build this primary action sequence as ordinary inputs: Churn with a steady rhythm,
+    wait for set, press a pat into the mold.
+[ ] G16-FAIL Test one genuine failure and recovery: Overfast input slows the mix; easing off
+    recovers consistency.
+[ ] G16-RULE Define the accepted result from simulation, not animation: Count a properly set pat
+    only; bot uses the same churn states.
+[ ] G16-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G16-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G16-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G16-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G16-QA Play the standard scenario in Windows and narrow landscape: Keep a steady churn
+    rhythm until it sets; overdoing it slows progress. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G17 Make Bread
+[ ] G17-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Shared prep table, oven, serving counter.
+[ ] G17-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show one real oven/finish beat and score correct order plus loaf quality.
+[ ] G17-INPUT Build this primary action sequence as ordinary inputs: Read one order,
+    knead/proof, bake, and finish with slicing/toast.
+[ ] G17-FAIL Test one genuine failure and recovery: Pull an underbaked loaf, return it to the
+    oven, or start fresh on a failed bake.
+[ ] G17-RULE Define the accepted result from simulation, not animation: Compare completed order
+    first and bake quality second; bot shares normal stations.
+[ ] G17-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G17-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G17-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G17-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G17-QA Play the standard scenario in Windows and narrow landscape: Finish one Bakery
+    Showdown order using knead/proof/bake then slicing or toast. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G18 Pie Cookin’
+[ ] G18-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Bake Shed, filling bowls, crimp board, oven.
+[ ] G18-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show final crust and actual judgment; late or uneven bake is recoverable before serve.
+[ ] G18-INPUT Build this primary action sequence as ordinary inputs: Choose a filling, crimp the
+    edge, time the oven, and serve.
+[ ] G18-FAIL Test one genuine failure and recovery: Underbaked pie may return to the oven; wrong
+    filling cannot pass the order.
+[ ] G18-RULE Define the accepted result from simulation, not animation: Display earned
+    filling/crimp/bake judgment; peer bot plays the same recipe.
+[ ] G18-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G18-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G18-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G18-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G18-QA Play the standard scenario in Windows and narrow landscape: Start with fill, crimp
+    and bake in a short Cookin’ round; save full prep and extra modes for later. Confirm true
+    finish, result, retry, exit and same-station return; capture the build SHA.
+
+G19 Chili Cook-Off
+[ ] G19-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Two stoves, spices, tasting spoons.
+[ ] G19-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show Granny’s request and compare both real recipe results.
+[ ] G19-INPUT Build this primary action sequence as ordinary inputs: Read the order, stir,
+    taste, adjust spice/thickness, and serve.
+[ ] G19-FAIL Test one genuine failure and recovery: Correct one off-target recipe state with a
+    legitimate adjustment.
+[ ] G19-RULE Define the accepted result from simulation, not animation: Compare recipe match
+    then even cooking; bot has the same order and tasting cues.
+[ ] G19-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G19-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G19-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G19-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G19-QA Play the standard scenario in Windows and narrow landscape: Use a shared order,
+    adjust thickness/spice after a tasting cue, then serve. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+G20 Barn Painting
+[ ] G20-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Small barn face, porch step, roller and brush.
+[ ] G20-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Reveal incorrect/bare panels; speed breaks only perfect ties.
+[ ] G20-INPUT Build this primary action sequence as ordinary inputs: Read symbol/color card,
+    roll large boards and brush trim.
+[ ] G20-FAIL Test one genuine failure and recovery: Paint over the wrong color in the correct
+    region; spend the extra time.
+[ ] G20-RULE Define the accepted result from simulation, not animation: Score correct coverage;
+    time only separates perfect barns.
+[ ] G20-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G20-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G20-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G20-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G20-QA Play the standard scenario in Windows and narrow landscape: Match a paint card;
+    repaint a wrong panel with a time cost. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G21 Plantin’
+[ ] G21-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Seed rack, grow beds, watering can and basket.
+[ ] G21-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show ripe crop and basket count separately; leave extras visible.
+[ ] G21-INPUT Build this primary action sequence as ordinary inputs: Select seeds, plant and
+    water, harvest into the requested basket.
+[ ] G21-FAIL Test one genuine failure and recovery: Wrong crop grows but doesn’t fill the
+    requested slot; ripe plants can wait.
+[ ] G21-RULE Define the accepted result from simulation, not animation: Score matching basket
+    contents and full-order bonus; harvest bot must use the same buttons.
+[ ] G21-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G21-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G21-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G21-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G21-QA Play the standard scenario in Windows and narrow landscape: Plant, water, harvest and
+    fill a specified basket; wrong crops don’t fill the order. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G22 Buck the Hay
+[ ] G22-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Off-property Hay Yard, two wagons, snap slots.
+[ ] G22-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show bale flight and actual stacked count; preserve the tested home trace.
+[ ] G22-INPUT Build this primary action sequence as ordinary inputs: Toss, catch on cue, stack,
+    recover drop, and swap roles between wagons.
+[ ] G22-FAIL Test one genuine failure and recovery: Miss a catch and recover the loose bale
+    without adding false stack credit.
+[ ] G22-RULE Define the accepted result from simulation, not animation: Count real stacks; bots
+    and humans share the actual relay engine.
+[ ] G22-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G22-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G22-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G22-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G22-QA Play the standard scenario in Windows and narrow landscape: Toss, catch, stack,
+    recover a drop, and swap roles. Existing solo 3D round is the baseline. Confirm true finish,
+    result, retry, exit and same-station return; capture the build SHA.
+
+G23 Feed Store Run
+[ ] G23-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Labeled aisles, four-slot cart, register.
+[ ] G23-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Use a readable order/receipt and score correct items, with complete orders first.
+[ ] G23-INPUT Build this primary action sequence as ordinary inputs: Read shop order, fill
+    four-slot cart, correct wrong item, quick scan.
+[ ] G23-FAIL Test one genuine failure and recovery: Put an incorrect sack back; incomplete
+    checkout shows missing items.
+[ ] G23-RULE Define the accepted result from simulation, not animation: Complete beats partial
+    and fastest complete wins; bot shops the same aisles.
+[ ] G23-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G23-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G23-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G23-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G23-QA Play the standard scenario in Windows and narrow landscape: Pick one correct order,
+    put back a mistake and quick-scan at checkout. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G24 Watermelon Ferry
+[ ] G24-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Separate Creek Dock, raft, cushioned slots, net, far basket.
+[ ] G24-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Follow the raft then cut to the basket. Only unloaded melons count; next in development.
+[ ] G24-INPUT Build this primary action sequence as ordinary inputs: Pass/load, steer and brace
+    where applicable, then unload at far bank.
+[ ] G24-FAIL Test one genuine failure and recovery: Recover one actual spill with the net;
+    aboard never equals delivered.
+[ ] G24-RULE Define the accepted result from simulation, not animation: Count only far-basket
+    cargo; add farmhand pass support after guided Solo proof.
+[ ] G24-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G24-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G24-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G24-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G24-QA Play the standard scenario in Windows and narrow landscape: Pass/load, steer through
+    current, recover a dropped melon, and unload on the far bank. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G25 Mailbox Makeover
+[ ] G25-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Granny’s gate, parts tray, mailbox and flag.
+[ ] G25-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show before/after and score actual functional checks.
+[ ] G25-INPUT Build this primary action sequence as ordinary inputs: Read a symptom, select the
+    right part, fit it, and operate the flag.
+[ ] G25-FAIL Test one genuine failure and recovery: Wrong part does not pass the test and can be
+    removed.
+[ ] G25-RULE Define the accepted result from simulation, not animation: Score real
+    latch/flag/post checks; test the repaired mailbox in-world.
+[ ] G25-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G25-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G25-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G25-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G25-QA Play the standard scenario in Windows and narrow landscape: Diagnose a flag fault,
+    fit the part and operate it to test. Wrong part stays fixable. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G26 Farmer
+[ ] G26-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Crossroads job board, existing chore stations and supper.
+[ ] G26-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the real table/outcomes at bell time. Reuse proven work, not a second ranch.
+[ ] G26-INPUT Build this primary action sequence as ordinary inputs: Pick chores in any order,
+    finish before the scored supper bell.
+[ ] G26-FAIL Test one genuine failure and recovery: Unfinished chores remain playable during
+    wind-down without altering locked score.
+[ ] G26-RULE Define the accepted result from simulation, not animation: Count accepted job
+    outcomes only; farmhands use the same proven chore modules.
+[ ] G26-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G26-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G26-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G26-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G26-QA Play the standard scenario in Windows and narrow landscape: Give three independent
+    short chores; finish any order before the supper bell. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+3. ROADS, TRACK, AND COUNTY FAIR
+
+G27 Tractor Pull
+[ ] G27-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Pull lane, tractor, sled and distance posts.
+[ ] G27-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Side shot keeps sled and markers visible. Score distance, not speed.
+[ ] G27-INPUT Build this primary action sequence as ordinary inputs: Hold, ease off on wheel
+    spin, regain traction, cross checkpoints.
+[ ] G27-FAIL Test one genuine failure and recovery: Recover grip without artificial reset or
+    tuning advantage.
+[ ] G27-RULE Define the accepted result from simulation, not animation: Measure the final pull
+    distance; control a stock tractor for bot and human.
+[ ] G27-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G27-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G27-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G27-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G27-QA Play the standard scenario in Windows and narrow landscape: Hold to build power, ease
+    off when tires spin. Same tractor for all. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G28 Demolition Derby
+[ ] G28-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Small enclosed track, cartoon carts and damage markers.
+[ ] G28-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show lane and damage clearly; no cinematic finish before the sim settles.
+[ ] G28-INPUT Build this primary action sequence as ordinary inputs: Drive an arena lap, bump
+    other cartoon carts, recover from a spin.
+[ ] G28-FAIL Test one genuine failure and recovery: Loss of control slows the player, then
+    returns steering if still in play.
+[ ] G28-RULE Define the accepted result from simulation, not animation: Score survival only
+    after simulation settles; opponent bot has the same vehicle stats.
+[ ] G28-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G28-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G28-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G28-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G28-QA Play the standard scenario in Windows and narrow landscape: Drive, bump, recover from
+    a spin, and outlast one opposing bot. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G29 Shopping Cart Slalom
+[ ] G29-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Standard course, numbered gates, start and finish.
+[ ] G29-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Track gates ahead of the cart. Show the official result separately from custom runs.
+[ ] G29-INPUT Build this primary action sequence as ordinary inputs: Steer through ordered gates
+    and cross the finish.
+[ ] G29-FAIL Test one genuine failure and recovery: Missed gate does not count; circle back
+    before the finish.
+[ ] G29-RULE Define the accepted result from simulation, not animation: Show official gate count
+    and time; custom practice results remain separate.
+[ ] G29-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G29-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G29-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G29-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G29-QA Play the standard scenario in Windows and narrow landscape: Steer through gates in
+    order; recover a missed gate. Standard run is also the eventual workshop sample. Confirm
+    true finish, result, retry, exit and same-station return; capture the build SHA.
+
+G30 Mud Bog
+[ ] G30-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Two lanes, shallow ruts and deep patches.
+[ ] G30-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show mud depth and stuck/recovered states; count the finish.
+[ ] G30-INPUT Build this primary action sequence as ordinary inputs: Choose a line and manage
+    traction through mud.
+[ ] G30-FAIL Test one genuine failure and recovery: A deep rut slows the cart; ease power or
+    change lines to recover.
+[ ] G30-RULE Define the accepted result from simulation, not animation: Check real checkpoint
+    progress and finish, not input duration.
+[ ] G30-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G30-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G30-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G30-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G30-QA Play the standard scenario in Windows and narrow landscape: Choose a line and recover
+    traction; a bad route slows but needn’t end the run. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+G31 Paper Route
+[ ] G31-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Road loop, blue bike, bundles and separate trays.
+[ ] G31-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Follow the bike to a tray and show a real delivery checklist.
+[ ] G31-INPUT Build this primary action sequence as ordinary inputs: Carry one paper per stop,
+    choose the correct tray and deliver.
+[ ] G31-FAIL Test one genuine failure and recovery: Retrieve a mistaken drop before claiming
+    that stop; never score duplicate drops.
+[ ] G31-RULE Define the accepted result from simulation, not animation: Score unique correct
+    addresses; a helper/rival uses the same stop list.
+[ ] G31-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G31-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G31-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G31-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G31-QA Play the standard scenario in Windows and narrow landscape: Deliver to correct marked
+    boxes; recover a missed or wrong drop. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G32 Hillbilly Golf
+[ ] G32-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: One improvised hole, slope, obstacle and cup.
+[ ] G32-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Follow the ball to the cup and score actual strokes.
+[ ] G32-INPUT Build this primary action sequence as ordinary inputs: Aim, set power, strike and
+    settle the ball in a cup.
+[ ] G32-FAIL Test one genuine failure and recovery: Recover an obstructed shot without
+    respawning it at the finish.
+[ ] G32-RULE Define the accepted result from simulation, not animation: Record actual strokes; a
+    bot aims and strikes through the same controls.
+[ ] G32-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G32-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G32-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G32-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G32-QA Play the standard scenario in Windows and narrow landscape: Aim and use a power
+    input; recover from an obstacle hit. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G33 Tug of War
+[ ] G33-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Short field, rope, center line and team markers.
+[ ] G33-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Center the rope crossing and score the resolved tug.
+[ ] G33-INPUT Build this primary action sequence as ordinary inputs: Time pulls against a shared
+    center marker.
+[ ] G33-FAIL Test one genuine failure and recovery: Mistiming gives visible ground and leaves a
+    chance to recover.
+[ ] G33-RULE Define the accepted result from simulation, not animation: Finish only when the
+    rope crosses; both sides use the same pull window.
+[ ] G33-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G33-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G33-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G33-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G33-QA Play the standard scenario in Windows and narrow landscape: Time pulls against a
+    farmhand; mistiming gives visible ground. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G34 Sack Race
+[ ] G34-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Two short lanes, sacks and finish tape.
+[ ] G34-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Keep both runners visible and finish only when the player crosses.
+[ ] G34-INPUT Build this primary action sequence as ordinary inputs: Tap a hop rhythm through
+    marked lanes and cross the tape.
+[ ] G34-FAIL Test one genuine failure and recovery: A stumble costs distance/time, then restores
+    control.
+[ ] G34-RULE Define the accepted result from simulation, not animation: Score only real finish
+    order; a bot hops with the same acceleration.
+[ ] G34-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G34-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G34-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G34-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G34-QA Play the standard scenario in Windows and narrow landscape: Time hops, stumble on bad
+    rhythm, recover and cross the line. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G35 Cornhole with Real Corn
+[ ] G35-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Two painted boards, bags and throw line.
+[ ] G35-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the bag arc and board from the same angle; count actual bag locations.
+[ ] G35-INPUT Build this primary action sequence as ordinary inputs: Aim and toss; detect board,
+    hole and miss independently.
+[ ] G35-FAIL Test one genuine failure and recovery: Missed toss stays outside the board and
+    never scores as a hit.
+[ ] G35-RULE Define the accepted result from simulation, not animation: Tally actual settled
+    landings; no scored animation before rest.
+[ ] G35-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G35-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G35-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G35-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G35-QA Play the standard scenario in Windows and narrow landscape: Set aim/power;
+    distinguish board, hole and miss with real landing. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G36 Kick the Can
+[ ] G36-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Small hiding yard, can, return base.
+[ ] G36-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the kick or defensive tag and a clear round winner.
+[ ] G36-INPUT Build this primary action sequence as ordinary inputs: Hide, find and tag around a
+    base; kick the can in range.
+[ ] G36-FAIL Test one genuine failure and recovery: Missed kick or tagged attempt allows a
+    legitimate next try.
+[ ] G36-RULE Define the accepted result from simulation, not animation: Record valid kick or
+    defensive win; show distinct mechanics from Chew the Can.
+[ ] G36-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G36-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G36-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G36-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G36-QA Play the standard scenario in Windows and narrow landscape: One short hide/find
+    cycle. Kicking the can is a different objective from goat chewing it. Confirm true finish,
+    result, retry, exit and same-station return; capture the build SHA.
+
+G37 Tin Can Shootout
+[ ] G37-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Midway booth, six-can stack and beanbags.
+[ ] G37-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the stack fall and reveal settled targets.
+[ ] G37-INPUT Build this primary action sequence as ordinary inputs: Aim and throw beanbags at
+    the six-can stack.
+[ ] G37-FAIL Test one genuine failure and recovery: A miss leaves the targets standing and gives
+    clear feedback.
+[ ] G37-RULE Define the accepted result from simulation, not animation: Count settled
+    knocked-over cans only; compare same target layout.
+[ ] G37-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G37-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G37-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G37-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G37-QA Play the standard scenario in Windows and narrow landscape: Aim and throw soft
+    projectiles; only knocked-over cans count. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G38 Truth or Dare: Farm Edition
+[ ] G38-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Porch circle, prompt cards and pass button.
+[ ] G38-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the prompt and outcome without free text, voice chat or public scoring.
+[ ] G38-INPUT Build this primary action sequence as ordinary inputs: Pick a fixed safe prompt,
+    start a small challenge or skip.
+[ ] G38-FAIL Test one genuine failure and recovery: Skip returns to choosing without penalty or
+    public disclosure.
+[ ] G38-RULE Define the accepted result from simulation, not animation: Record only the
+    challenge outcome; no free-text or voice dependency.
+[ ] G38-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G38-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G38-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G38-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G38-QA Play the standard scenario in Windows and narrow landscape: Choose a fixed harmless
+    prompt or a small timed farm challenge. Allow a skip. Confirm true finish, result, retry,
+    exit and same-station return; capture the build SHA.
+
+G39 Porch Band
+[ ] G39-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Porch stage, instrument props and beat lane.
+[ ] G39-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Make beats legible with sound off; show timing accuracy.
+[ ] G39-INPUT Build this primary action sequence as ordinary inputs: Follow a short rhythm
+    phrase using visual accents and optional sound.
+[ ] G39-FAIL Test one genuine failure and recovery: Late/missed notes are obvious but do not end
+    the phrase.
+[ ] G39-RULE Define the accepted result from simulation, not animation: Tally timing accuracy on
+    notes that actually registered.
+[ ] G39-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G39-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G39-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G39-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G39-QA Play the standard scenario in Windows and narrow landscape: Play a short rhythm
+    phrase; late/missed notes don’t count. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G40 Firework Fiasco
+[ ] G40-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Fair stage, fictional cue buttons and animated night sky.
+[ ] G40-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Camera opens to the pattern actually earned, plus text feedback.
+[ ] G40-INPUT Build this primary action sequence as ordinary inputs: Tap fictional color/timing
+    cues to build a light pattern.
+[ ] G40-FAIL Test one genuine failure and recovery: An out-of-window cue changes the earned
+    pattern without breaking the round.
+[ ] G40-RULE Define the accepted result from simulation, not animation: Reveal the actual
+    pattern and score accepted timing only.
+[ ] G40-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G40-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G40-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G40-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G40-QA Play the standard scenario in Windows and narrow landscape: Hit color-and-timing cues
+    in a purely fictional light-show pattern. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+G41 Junkyard Jamboree
+[ ] G41-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Sorting bins, loose safe props and order board.
+[ ] G41-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the checked arrangement and score fulfilled requests.
+[ ] G41-INPUT Build this primary action sequence as ordinary inputs: Read a sorting card, move
+    props to bins, and check the result.
+[ ] G41-FAIL Test one genuine failure and recovery: Return a wrong object and correct the bin
+    before finishing.
+[ ] G41-RULE Define the accepted result from simulation, not animation: Score fulfilled requests
+    and keep props visible at the finish.
+[ ] G41-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G41-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G41-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G41-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G41-QA Play the standard scenario in Windows and narrow landscape: Move or arrange a short
+    set of objects, fix a wrong bin. Confirm true finish, result, retry, exit and same-station
+    return; capture the build SHA.
+
+4. WORKSHOP AND OBSTACLE COURSE
+
+G42 Windmill Repair
+[ ] G42-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Stopped windmill, three labeled part sockets and test lever.
+[ ] G42-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Keep the socket and result visible; rotor only spins after the correct fix.
+[ ] G42-INPUT Build this primary action sequence as ordinary inputs: Match a labeled part, fit
+    it, and use a test lever.
+[ ] G42-FAIL Test one genuine failure and recovery: Incorrect part leaves the windmill stopped
+    and can be removed.
+[ ] G42-RULE Define the accepted result from simulation, not animation: Pass only if the test
+    spins the rotor with the correct part.
+[ ] G42-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G42-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G42-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G42-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G42-QA Play the standard scenario in Windows and narrow landscape: Diagnose one fault, use
+    the matching in-game part, and test the restored movement. Confirm true finish, result,
+    retry, exit and same-station return; capture the build SHA.
+
+G43 Water Tower Dash
+[ ] G43-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Climb/obstacle lane, landing ledges, finish marker.
+[ ] G43-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Wider follow camera preserves height cues and landing visibility.
+[ ] G43-INPUT Build this primary action sequence as ordinary inputs: Navigate a climb/obstacle
+    section and reach the finish marker.
+[ ] G43-FAIL Test one genuine failure and recovery: A miss returns to a real checkpoint instead
+    of pretending it was cleared.
+[ ] G43-RULE Define the accepted result from simulation, not animation: Validate ordered
+    checkpoints and true finish; bot climbs the same route.
+[ ] G43-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G43-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G43-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G43-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G43-QA Play the standard scenario in Windows and narrow landscape: Navigate one ascending
+    segment, recover after a miss, and tag the finish. Confirm true finish, result, retry, exit
+    and same-station return; capture the build SHA.
+
+G44 Sprinkler Scramble
+[ ] G44-MAP Author spawn, boundaries, one walkable approach, restart anchor and exit. Venue
+    props: Garden grid, safe tiles, spray arcs and valve.
+[ ] G44-ART Import existing game props and make a clear idle, actionable, and resolved state.
+    Show the change to the route, then a valid exit and clear time/result.
+[ ] G44-INPUT Build this primary action sequence as ordinary inputs: Watch the spray pattern,
+    take a safe route and turn the valve.
+[ ] G44-FAIL Test one genuine failure and recovery: Getting caught in spray sends the player to
+    a safe pause point; retry.
+[ ] G44-RULE Define the accepted result from simulation, not animation: Score the actual valve
+    state and cleared route, not successful button clicks.
+[ ] G44-WATCH Seed one complete bot run and one miss/recovery case. Bots call the same input
+    logic; do not fake the final tally.
+[ ] G44-SOLO Give one human a defined seat and fill other required roles with bots. Wire Ready,
+    Pause, Cancel, Replay and return.
+[ ] G44-SHOT Frame the stage entrance, one readable action, and the actual end state. Verify
+    still camera and landscape controls.
+[ ] G44-LINK Register the venue in the ranch directory; pass accepted outcomes by round ID;
+    ensure Watch/cancel/replay does not duplicate home effects.
+[ ] G44-QA Play the standard scenario in Windows and narrow landscape: Read the spray rhythm,
+    reach a valve, and open a safe route through. Confirm true finish, result, retry, exit and
+    same-station return; capture the build SHA.
+
+NEXT WORK: make a real two-melon Creek delivery complete at the far basket, then wire a
+confirmed reward to My Ranch. Next add the reusable station travel/effect pattern and keep
+filling the 44 game rows by venue family. This checklist is not a completion claim.
