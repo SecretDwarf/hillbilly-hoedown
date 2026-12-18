@@ -5,7 +5,7 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 - [x] Baseline: 111 tests passed on Windows, including localhost launcher/room smoke.
 - [x] Tractor Pull: one hold/release control, numerical grip range, and separate Advanced gears. 114 Windows checks pass, including finish, recovery, and manual gears.
 - [x] Tractor Pull browser pass: reached 13.2 m with Space, verified on-screen Power in 844 x 390 landscape and Advanced help. Physical phone still untested.
-- [ ] Buck the Hay: prototype guided catch and an obvious next stack slot (alternate rows); keep the existing moving wagon separate. Verify dropped-bale recovery.
+- [x] Buck the Hay: guided two-wagon relay, alternating stack slots, dropped-bale recovery, and role swap. Completed both wagons and returned to the ranch in the Windows browser. Moving wagon stays separate.
 - [ ] Feed Store Run: keep order and delivered/remaining items visible; test wrong pickup, partial order, and full checkout/delivery.
 - [ ] Barn Painting and Ferry: run full rounds, prioritize first blocker in each, distinguish timeouts from completed objectives. Keep return-to-ranch intact.
 - [ ] Pie Cookin': make the first recipe, throw and bake timing readable; verify a served pie and an early exit.

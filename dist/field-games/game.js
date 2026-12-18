@@ -13,6 +13,7 @@ import {heads,forks,nearFork,waterOn,wateredTargets,forkStatus,baskets,gardenDur
 
 import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,catchGoal,barnStart,barnTick,paintBoards,changeRow,refill,gopherStart,gopherTick,gopherMove,catchGopher} from './yard-games.js';
 
+import {hayRelayStart,hayRelayTick,hayRelayAction,relayView,CATCH_OPEN} from './hay-relay.js';
 import {loads,bays,feedNames,feedColors,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
 
 import {mudBounds,muddy,pullStart,pullPower,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
@@ -241,9 +242,10 @@ function drawYard(){
  }
  scene.paint(models.farmer,[s.x,s.y,0],s.angle,[2,s.gait,s.phase]);
 }
-const feedPreview=feedStart(),hayPreview=hayStart();
+const feedPreview=feedStart(),hayPreview=hayStart(),hayRelayPreview=hayRelayStart();
 function drawDelivery(){
- const s=state??(game==='hay'?hayPreview:feedPreview);
+ const s=state??(game==='hay'?(get('hay-mode').value==='relay'?hayRelayPreview:hayPreview):feedPreview);
+ if(s.variant==='relay'){drawHayRelay(s);return;}
  if(game==='feed'){
   scene.begin([.01,-5.7,7.8],[0,0,0],2.32);
   scene.paint(models['feed-yard']);
@@ -276,6 +278,28 @@ function drawDelivery(){
   }
   scene.paint(models['crew-0'],[s.lane*.27,s.y+.46,.40],s.lane*Math.PI/2);
   if(s.carrying!==null)scene.paint(models['hay-bale'],[s.lane*.60,s.y+.37,.74]);
+ }
+}
+function drawHayRelay(s){
+ const view=relayView(s),ground=-3.0;
+ scene.begin([.02,-6.9,6.4],[0,ground-.1,0],2.35);
+ scene.paint(models.hayfield);
+ scene.paint(models.wagon,[0,ground,0]);
+ scene.paint(models['crew-1'],[-1.95,ground+.35,0],-Math.PI/2);
+ scene.paint(models['crew-0'],[.58,ground+.32,.43],Math.PI/2);
+ for(const [i,side] of s.stackSides.entries()){
+  scene.paint(models['hay-bale'],[side*.28,ground-.38+(Math.floor(i/2)%2)*.47,.40+Math.floor(i/4)*.45]);
+ }
+ if(s.phase==='ready')scene.paint(models['hay-bale'],[-1.77,ground+.35,.35]);
+ if(s.phase==='flight'){
+  const a=Math.min(1,s.flight/CATCH_OPEN);
+  scene.paint(models['hay-bale'],[-1.76+a*2.25,ground+.36,.72+Math.sin(a*Math.PI)*.8],a*2);
+  if(view.canCatch)scene.paint(models.marker,[.52,ground+.36,1.43]);
+ }
+ if(s.phase==='dropped'){scene.paint(models['hay-bale'],[1.12,ground+.35,.02]);scene.paint(models.marker,[1.12,ground+.35,.55]);}
+ if(s.phase==='carrying'){
+  scene.paint(models['hay-bale'],[.61,ground+.26,.78]);
+  scene.paint(models.marker,[view.side*.28,ground-.38+(view.row%2)*.47,.55+Math.floor(view.row/2)*.45]);
  }
 }
 const pullPreview=pullStart(),bogPreview=bogStart();
@@ -453,7 +477,7 @@ function drawPieRelay(s){
 const movementGames=new Set(['sheep','chase','ferry','sprinkler','barn','gopher','feed','hay','bog','wind','mail','derby','junk','plant','goat','can','hen','golf','pie',...finaleGames]);
 const createRound={
  golf:newGolf,tower:()=>newTower(performance.now()),chase:()=>newChase(get('chase-role').value),
- ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:hayStart,pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
+ ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:()=>get('hay-mode').value==='rolling'?hayStart():hayRelayStart(),pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
 get('farm-return').href=ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
 if(ranchPractice){
@@ -519,7 +543,7 @@ function loadMode(){
   barn:'Match the color chip on each panel. Use Row up or down to target it. Top changes color or refills the roller when you stand beside the bucket. Craftsmanship rewards first-try panels.',
   gopher:'Peek to see the next hole. Bait a hole to lure the next gopher or Cover a hole to send it elsewhere. Catch eight in 30 seconds.',
   feed:'Follow the truck ticket and deliver four sacks in order. Brace before lifting the heavy sack. Return a sack if you need to set it back.',
-  hay:'The bot drives. Move left or right to the side with the next bale. Grab when it is beside you, then tap Load. Stack on either side. Balance the load or brace for a rut. Signal the driver to slow down.',
+  hay:'Guided relay: toss, wait for the catch cue, then stack. Recover dropped bales. Moving wagon is a separate challenge.',
   pull:'Hold Power or Space. Release to ease off. Keep power in the grip range.',
   bog:'Drive to the checkered line. Use low gear for grip, boost for speed, brake for control, or winch once toward the bank. Finish in 18 seconds.',
   wind:'Walk up and tap Inspect to reveal a repair card. Tap the Wrench, Oil, and Belt buttons in the shown order. Repair all three in 30 seconds.',
@@ -565,7 +589,7 @@ get('action').onclick=event=>{
  if(game==='mail'){inspectMail(state);return;}
  if(game==='pull'){if(state.mode==='advanced')shift(state);else if(!event||event.detail===0)pullPower(state,!state.held);return;}
  if(game==='bog'){boost(state);return;}
- if(game==='feed'||game==='hay'){deliveryAction(state);return;}
+ if(game==='feed'||game==='hay'){(state.variant==='relay'?hayRelayAction:deliveryAction)(state);return;}
  if(game==='barn'){paintBoards(state);return;}
  if(game==='gopher'){catchGopher(state);return;}
  if(game==='sprinkler'){(state.planter?callPlanter:gatherBasket)(state);return;}
@@ -602,7 +626,7 @@ for(const [id,action] of [['ferry-left','left'],['ferry-right','right'],['ferry-
  get(id).onclick=()=>{if(game==='ferry')ferryAction(state,action);};
 function rutAhead(s){return ruts[s.rut]-s.y<1.5;}
 get('hay-helper').onclick=()=>{
- if(game==='hay'&&state)(rutAhead(state)?braceWagon:signalDriver)(state);
+ if(game==='hay'&&state&&state.variant!=='relay')(rutAhead(state)?braceWagon:signalDriver)(state);
 };
 get('pie-swap').onclick=()=>{if(game==='pie'&&state)swapIngredient(state);};
 get('pie-card').onclick=()=>{
@@ -848,10 +872,22 @@ function frame(now){
    setText('status',state?.note??'Ready at the bog');
    setText('action','Boost');
   }else if(game==='feed'||game==='hay'){
-   if(state)deliveryTick(state,x,y,elapsed);
+   if(state)(state.variant==='relay'?hayRelayTick(state,elapsed):deliveryTick(state,x,y,elapsed));
    drawDelivery();
    const hay=game==='hay';
+   const relay=hay&&((state&&!state.done?state.variant==='relay':get('hay-mode').value==='relay'));
+   get('hay-helper').hidden=!hay||relay;
+   get('hay-mode').disabled=hay&&!!state&&!state.done;
+   if(hay)setText('instructions',relay?'Toss, catch when the marker appears, then stack in the marked slot. Recover dropped bales and swap roles after wagon 1.':'Pick a lane, grab and load bales as the wagon rolls. Stay balanced, or brace for bumps.');
    const lean=hay&&state?wagonBalance(state):0;
+   const activeRelay=hay&&(state?.variant==='relay'||(!state&&relay));
+   if(activeRelay){
+    const record=state??hayRelayPreview;
+    const cue=relayView(record);
+    setText('score','Wagon '+record.wagon+'/2 | '+record.loaded.length+'/6 loaded | '+record.drops+' dropped');
+    setText('status',record.note);
+    setText('action',cue.action);
+   }else{
    setText('hay-helper',hay&&state&&rutAhead(state)?'Brace':'Slow driver');
    setText('score',hay?`${state?.loaded.length??0}/6 loaded · ${lean===0?'Balanced':lean<0?'Left '+Math.abs(lean):'Right '+lean} · ${state?.signals??3} signals`:`${state?.delivered.length??0}/4 sacks · ${Math.max(0,Math.ceil(35-(state?.elapsed??0)))} s`);
    setText('status',(state?.note??(hay?'Ready on the wagon':'Ready at the feed store'))+(hay&&state&&!state.done&&rutAhead(state)?' · Rut ahead!':''));
@@ -861,6 +897,7 @@ function frame(now){
    }
    const carrying=state?.carrying!=null;
    setText('action',hay?(carrying?'Load':'Grab'):(carrying?'Drop off':'Pick up'));
+   }
   }else if(game==='barn'||game==='gopher'){
    const barn=game==='barn';
    if(state)(barn?barnTick:gopherTick)(state,x,y,elapsed);
@@ -946,7 +983,7 @@ function updatePad(){
   const input=get(id),next=Number(input.value)+amount;
   input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),next)));
  };
- const barn=game==='barn'&&running,hay=game==='hay'&&running,pull=game==='pull'&&running&&state.mode==='advanced';
+ const barn=game==='barn'&&running,hay=game==='hay'&&running&&state.variant!=='relay',pull=game==='pull'&&running&&state.mode==='advanced';
  const choosing=game==='truth'&&running&&state.mode==='choose';
  const wind=game==='wind'&&running,rabbit=game==='chase'&&running&&state.role==='rabbit';
  const bog=game==='bog'&&running;
