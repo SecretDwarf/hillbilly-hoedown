@@ -1,5 +1,7 @@
 # Storybook Ranch · Prototype build checklist
 
+The [first full demo master plan](first-full-demo-master-plan.md) is the source of truth for **earned land squares, separate minigame venues, and visual traces at home**. Keep the mastery/editor rules below; do not put full arenas on My Ranch by default. The first home square remains the protected starter, and Build Mode operates on owned land.
+
 **Product rule:** Every player starts with the authored default ranch. Learn and demonstrate the base game first; then unlock personal ranch design and custom courses. The default stays available and unchanged even after the player saves a custom layout. Showcase remains the fully built demonstration ranch, not anyone’s personal save.
 
 **Starting point:** `cbbb332` is the tested playtest with Hen Roundup and Buck the Hay in Watch and Solo. Ranch progression, editing, and custom courses are **not yet built**. The following mastery thresholds are prototype proposals to tune after a first-time playthrough.
