@@ -6,6 +6,7 @@ import {coopMesh} from '../coop/coop.js';
 import {windmillMesh} from '../windmill/windmill.js';
 import {wellMesh} from '../well/well.js';
 import {troughMesh} from '../trough/trough.js';
+import {hayWagonProps} from '../hay/wagon-loading.js';
 import {rectangularBaleMesh,roundBaleMesh} from '../hay/hay.js';
 import {fencePanelMesh,gateMesh} from '../fence/fence.js';
 import {cowMesh} from '../cow/cow.js';
@@ -28,7 +29,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -56,6 +57,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe'}
  place(gateMesh({width:1.2}),10.2,-.9);place(fencePanelMesh({width:1.2}),10.2,-4.7);
  for(const [x,y,a] of [[3.1,-2.9,.2],[4.6,-3.0,-.8],[4.8,-5.0,.9]])place(chickenMesh('white','peck'),x,y,0,a);
  place(rectangularBaleMesh(),5.0,-7.1);place(roundBaleMesh(),11.5,-6.0);
+ for(const prop of hayWagonProps(wagonCondition))place(prop,...prop.position,prop.angle);
  for(const id of ['bake','coop'])place(farmSignMesh(id),...STOP_INFO[id].post,0,.16);
  // Pond and crop fields.
  place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
