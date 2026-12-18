@@ -16,7 +16,7 @@ export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
   if(!['straw','cap'].includes(hat))throw new Error('Unknown hat style');
   const teamColor=TEAM_COLORS[team].shirt;
   const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
-  const vertices=[], waveSections=[];
+  const vertices=[], waveSections=[], armSections=[];
   const palette={skin:female?[.95,.69,.49]:bearded?[.86,.59,.39]:[.93,.65,.44], cheek:female?[.93,.49,.36]:bearded?[.92,.47,.29]:[.96,.51,.32], shirt:teamColor, cuff:mix(teamColor,[1,.93,.79],.32), denim:[.27,.47,.66], seam:[.21,.37,.54], gold:[.95,.72,.29], straw:[.93,.76,.41], band:teamColor, boot:[.38,.23,.15], sole:[.22,.15,.11], hair:braided?[.77,.53,.22]:female?[.55,.27,.12]:bearded?[.32,.16,.085]:[.34,.19,.12], eye:[.19,.13,.10], cream:[.99,.93,.78]};
   function tri(a,b,c,color) {
     const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);
@@ -70,12 +70,16 @@ export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
     let start=vertices.length/6;
     rounded(s*.213,-.013,.752,.077,.083,.082,shirt);
     rounded(s*.246,-.010,.690,.067,.075,.028,cuff);
+    const upper=[start,vertices.length/6];
     if(s>0)waveSections.push([start,vertices.length/6,'sleeve']);
     start=vertices.length/6;
     rounded(s*.257,-.005,.621,.057,.060,.074,skin);
     rounded(s*.275,.002,.535,.066,.072,.059,skin);
     oval(s*.234,.047,.553,.030,.034,.038,skin,8);
     if(s>0)waveSections.push([start,vertices.length/6,'hand']);
+    // Optional pose metadata; the existing geometry and wave ranges stay intact.
+    armSections.push({side:s,upper,lower:[start,vertices.length/6],
+      shoulder:[s*.18,-.013,.812],elbow:[s*.246,-.010,.676]});
   }
   // Softer cheek and jaw profile without adding tiny decorative geometry.
   const headProfile=female?[
@@ -218,5 +222,6 @@ export function simplifiedFarmer(team='red', hat='straw', style='mustache') {
     ringShape(0,.148,0,[[1.155,.161,.112],[1.170,.178,.127],[1.183,.166,.115]],mix(teamColor,[.15,.14,.11],.20),14,.8);
     oval(0,-.013,1.313,.022,.022,.012,teamColor,8);
   }
-  return {data:new Float32Array(vertices), waveSections, triangles:vertices.length/18};
+  return {data:new Float32Array(vertices), waveSections, armSections, triangles:vertices.length/18};
 }
+
