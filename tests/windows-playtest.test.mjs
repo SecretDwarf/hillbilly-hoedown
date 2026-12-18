@@ -15,6 +15,8 @@ test('one launcher serves the ranch, practice, TV preview and Wi-Fi room', async
  const get=(s)=>fetch(base+s);
  for(const [path,fragment] of [
   ['/playtest/','Start a local party'],
+  ['/playtest/','3D Minigame Browser'],
+  ['/field-games/#feed','move-start-hint'],
   ['/art-prototype/lobby/?party=local','Granny’s supper'],
   ['/art-prototype/spectator/','Goose Cam'],
   ['/field-games/?farm=pie','Start round'],

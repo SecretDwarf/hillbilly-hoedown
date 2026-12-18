@@ -493,7 +493,12 @@ function drawPieRelay(s){
  }
  if(s.splat>0)scene.paint(models['pie-splat'],[0,1.43,.045]);
 }
+const lobbyLaunch=!!(partyHay||ranchPractice||launchedFromBakeShed);
 const movementGames=new Set(['sheep','chase','ferry','sprinkler','barn','gopher','feed','hay','bog','wind','mail','derby','junk','plant','goat','can','hen','golf','pie',...finaleGames]);
+const supportsMovement=()=>movementGames.has(game)&&(game!=='hay'||(state?state.variant!=='relay'&&state.variant!=='scored':get('hay-mode').value==='rolling'));
+function beginWithMovement(){
+ if(!state&&!lobbyLaunch&&supportsMovement()&&models&&!document.body.classList.contains('drawer'))get('start').onclick();
+}
 const createRound={
  golf:newGolf,tower:()=>newTower(performance.now()),chase:()=>newChase(get('chase-role').value),
  ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:()=>{
@@ -746,6 +751,7 @@ function point(e){
  const b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
  const d=Math.hypot(x,y),strength=Math.max(0,Math.min(1,(d-5)/24));
  axis=d?[x/d*strength,-y/d*strength]:[0,0];
+ if(strength>0)beginWithMovement();
  stick.style.setProperty('--x',axis[0]*29+'px');stick.style.setProperty('--y',-axis[1]*29+'px');
 }
 function clearStick(){
@@ -777,8 +783,9 @@ addEventListener('keydown',e=>{
  if(face&&!e.repeat&&(e.code!=='Space'||!e.target?.matches?.('button,a'))){
   e.preventDefault();pressFace(face);
  }
- if(movementGames.has(game)&&(game!=='golf'||state?.club===null)&&/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)){
-  keys.add(e.code);e.preventDefault();
+ if(supportsMovement()&&/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)){
+  beginWithMovement();
+  if(game!=='golf'||state?.club===null){keys.add(e.code);e.preventDefault();}
  }
 });
 addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space'&&standardPull())pullPower(state,false);if(e.code==='Digit3')endPieAim('keyboard');});
@@ -964,7 +971,7 @@ function frame(now){
     setText('action',relayView(relay).action);
    }
   }else if(game==='feed'||game==='hay'){
-   if(game==='hay')stick.hidden=false;
+   if(game==='hay')stick.hidden=!supportsMovement();
    if(state&&!(game==='feed'&&document.body.classList.contains('drawer')))(state.variant==='relay'?hayRelayTick(state,elapsed):deliveryTick(state,x,y,elapsed));
    drawDelivery();
    const hay=game==='hay';
@@ -1068,6 +1075,8 @@ function frame(now){
   }
  }
  get('chase-role').disabled=game==='chase'&&!!state&&!state.winner;
+ const guide=get('move-start-hint');
+ if(guide)guide.hidden=!!state||lobbyLaunch||!supportsMovement();
  get('action').disabled=!state||(game==='ferry'&&state.finished)||(game==='pie'&&!!(state.flight||state.aim))||(game==='truth'&&state.mode==='choose')||(game==='goat'&&state.cooldown>0)||!!(state.done||state.shot||state.winner);
  get('start').disabled=!!state&&(!state.done&&!state.winner||!!partyHay);
  setText('start',partyHay&&state?.done?'Match complete':(state?.done||state?.winner)?'Play again':'Start round');

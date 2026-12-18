@@ -26,3 +26,5 @@ Done means readable goals, usable keyboard/touch controls as supported, an hones
 - [x] Added a ranch guide to scored Buck the Hay. On Windows, selecting it set the wagon destination without moving the player; USE at the wagon opened scored mode. The separate practice shortcut still opened Guided relay.
 
 - [x] Save the final Hay receipt as soon as both turns finish. Verified same-tab reload on the final score page, then Ranch return with one recorded result. Incomplete attempts remain unscored.
+
+- [x] Fixed the silent standalone preview: a first movement key or thumbstick gesture now starts a movement game, rather than doing nothing. Windows browser verified standalone Feed Store keyboard, Barn Painting thumbstick, Greased Pig keyboard, and explicit Start for stationary Guided Hay. Ranch launch timing stays unchanged.

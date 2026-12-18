@@ -38,6 +38,11 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    use Ranch to return. In Feed Store, Order & controls opens the full
    order and pauses the local delivery clock while you read it.
 
+STANDALONE MINIGAMES: Open 3D Minigame Browser from the launcher. For most
+games with movement, use WASD, arrows or the thumbstick to start moving.
+Stationary games (like Guided Hay) still use their Start and action buttons.
+Choose Greased Pig & Cart Slalom for the original two-game page.
+
 CAN'T CONNECT? Choose the phone address for your laptop's actual Wi-Fi
 adapter if several print. Check Windows Firewall's Private network access
 and avoid guest Wi-Fi, which may prevent devices from talking. If 8080 is
