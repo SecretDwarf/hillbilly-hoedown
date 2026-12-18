@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {attachAssetTour,TOUR_STOPS,tourTarget} from '../dist/art-prototype/lobby/asset-tour.mjs';
 
-test('tour uses exactly seven existing preview controls with explicit first and last stops',()=>{
- assert.equal(TOUR_STOPS.length,7);
- assert.equal(new Set(TOUR_STOPS.map(s=>s.id)).size,7);
+test('tour uses exactly eight existing preview controls with explicit first and last stops',()=>{
+ assert.equal(TOUR_STOPS.length,8);
+ assert.equal(new Set(TOUR_STOPS.map(s=>s.id)).size,8);
  assert.equal(tourTarget(-1,'next'),0);
  assert.equal(tourTarget(0,'previous'),null);
- assert.equal(tourTarget(6,'next'),null);
- assert.equal(tourTarget(0,'wagon'),6);
+ assert.equal(tourTarget(7,'next'),null);
+ assert.equal(tourTarget(0,'wagon'),7);
  assert.equal(tourTarget(0,'unknown'),null);
  const html=readFileSync(new URL('../dist/art-prototype/lobby/index.html',import.meta.url),'utf8');
  for(const {button,condition} of TOUR_STOPS){

@@ -6,6 +6,7 @@ export const TOUR_STOPS=Object.freeze([
  {id:'garden',label:'Garden beds',button:'find-garden',condition:'garden-condition',description:'Compare sprouts, ripe crops, clean harvest and trampled rows.'},
  {id:'pond',label:'Pond landing',button:'find-pond',description:'See the moored watermelon raft and rescue gear.'},
  {id:'feed',label:'Feed store',button:'find-feed',condition:'feed-condition',description:'Move the marked sacks from the counter to the handcart.'},
+ {id:'paint',label:'Barn painting',button:'find-paint',condition:'paint-condition',description:'See the bare boards, primer and finished barn pattern.'},
  {id:'wagon',label:'Hay wagon',button:'find-wagon',condition:'wagon-condition',description:'Compare an empty deck with the cross-laid bale stack.'},
 ].map(Object.freeze));
 export function tourTarget(current,choice){
@@ -32,7 +33,7 @@ export function attachAssetTour({get,canVisit,readOrigin,visit,restore}){
  function render(){
   const stop=TOUR_STOPS[index];
   select.value=stop?.id??'';
-  note.textContent=stop?(index+1)+' of '+TOUR_STOPS.length+' · '+stop.description:'Seven stops. Jump between props without starting a round.';
+  note.textContent=stop?(index+1)+' of '+TOUR_STOPS.length+' · '+stop.description:TOUR_STOPS.length+' stops. Jump between props without starting a round.';
   if(stop?.condition){
    const source=get(stop.condition);
    condition.replaceChildren(...[...source.options].map(option=>option.cloneNode(true)));

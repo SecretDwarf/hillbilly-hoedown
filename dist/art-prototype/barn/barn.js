@@ -129,3 +129,70 @@ export function barnMesh({finish='red',open=0,roof=true,loft=true}={}){
  const data=new Float32Array(parts.reduce((s,m)=>s+m.data.length,0));let off=0;for(const m of parts){data.set(m.data,off);off+=m.data.length;}
  return {data,triangles:data.length/18};
 }
+
+// Small practice board by the barn door; not a modification to the real barn shell.
+export const BARN_PAINT_POSITION=Object.freeze([5.96,-5.54,0]);
+export const BARN_PAINT_LOOKOUT=Object.freeze([6.78,-4.23]);
+export const BARN_PAINT_STATES=Object.freeze(['bare','primed','finished']);
+export const BARN_PAINT_COLLIDERS=Object.freeze([
+ {kind:'box',x:5.96,y:-5.19,w:1.15,h:.59},
+ {kind:'circle',x:5.33,y:-5.10,r:.21},
+].map(Object.freeze));
+
+export function barnPaintCornerMesh(state='bare'){
+ if(!BARN_PAINT_STATES.includes(state))throw new RangeError('Unknown barn paint preview state');
+ const b=builder(),{box,tri,quad}=b;
+ const trim=palette('red').trim,red=palette('red').wall,cream=[.86,.82,.67];
+ // All states use the same joints and footprint; only the face finish changes.
+ for(const x of [-.56,.56])box(x-.036,x+.036,-.027,.11,0,1.79,dark);
+ box(-.59,.59,.018,.083,.26,.366,dark);
+ const finish=state==='bare'?wood:state==='primed'?cream:red;
+ for(let i=0;i<6;i++){
+  const x=-.55+i*.184;
+  box(x,x+.177,.063,.128,.36,1.72,varied(finish,i));
+  if(state==='bare'){
+   const z=.52+i*.135;
+   box(x+.057,x+.061,.128,.132,z,z+.41,varied(dark,i));
+   box(x+.117,x+.12,.128,.131,z+.19,z+.48,varied(dark,i+1));
+  }
+  box(x+.078,x+.101,.128,.142,.397,.417,metal);
+  box(x+.078,x+.101,.128,.142,1.657,1.677,metal);
+ }
+ if(state==='finished'){
+  // Cream chevron, with the lower endpoints inset away from the unpainted frame.
+  for(const s of [-1,1])quad([0,.136,.70],[s*.50,.136,1.14],[s*.50,.136,1.29],[0,.136,.85],trim);
+  box(-.548,.548,.132,.145,.39,.48,trim);
+  box(-.548,.548,.132,.145,1.61,1.70,trim);
+ }
+ // Low freestanding two-step platform, short enough for the starter paint cards.
+ box(-.43,.43,.18,.69,.018,.099,dark);
+ for(const [z,y0,y1] of [[.14,.19,.69],[.27,.18,.45]]){
+  for(let i=0;i<5;i++){
+   const x=-.45+i*.18;box(x,x+.172,y0,y1,z-.041,z,varied(wood,i));
+  }
+ }
+ box(-.40,.40,.18,.22,.14,.229,dark);
+ box(-.40,.40,.404,.445,.14,.229,dark);
+ // Open paint tins with rims, contrasting contents and wire handles.
+ function tin(cx,cy,r,h,paint){
+  const n=12,ring=(f,z,i)=>[cx+f*r*Math.cos(i*2*Math.PI/n),cy+f*r*Math.sin(i*2*Math.PI/n),z];
+  for(let i=0;i<n;i++){
+   let j=(i+1)%n;
+   quad(ring(.78,.01,i),ring(.78,.01,j),ring(1,h,j),ring(1,h,i),metal);
+   quad(ring(1,h,i),ring(1,h,j),ring(.85,h,j),ring(.85,h,i),trim);
+   quad(ring(.85,h,i),ring(.85,h,j),ring(.85,h-.04,j),ring(.85,h-.04,i),dark);
+   tri([cx,cy,h-.04],ring(.85,h-.04,i),ring(.85,h-.04,j),paint);
+  }
+  for(let i=0;i<8;i++){
+   const p=k=>[cx+r*Math.cos(k*Math.PI/8),h-.03+r*.82*Math.sin(k*Math.PI/8)];
+   const [x,z]=p(i),[a,c]=p(i+1);
+   quad([x,cy-.012,z],[a,cy-.012,c],[a,cy-.012,c+.014],[x,cy-.012,z+.014],trim);
+   quad([x,cy-.009,z],[x,cy+.013,z],[a,cy+.013,c],[a,cy-.009,c],metal);
+  }
+ }
+ tin(-.63,.43,.13,.25,red);
+ tin(-.57,.75,.095,.19,trim);
+ box(.01,.24,.30,.36,.273,.315,wood);
+ box(.21,.34,.29,.373,.272,.313,red);
+ return b.finish();
+}

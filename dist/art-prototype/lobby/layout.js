@@ -4,7 +4,7 @@ import {stationMesh,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,suppe
 import {fairMesh,feedStoreProps} from '../fair/fair.js';
 import {paperRouteProps} from '../vehicles/vehicles.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
-import {barnMesh} from '../barn/barn.js';
+import {barnMesh,barnPaintCornerMesh,BARN_PAINT_POSITION} from '../barn/barn.js';
 import {coopMesh} from '../coop/coop.js';
 import {windmillMesh} from '../windmill/windmill.js';
 import {wellMesh} from '../well/well.js';
@@ -32,7 +32,7 @@ import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -59,6 +59,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(supperBellMesh(),...SUPPER_BELL);
  for(const [i,position] of SUPPER_BENCHES.entries())place(fairMesh({type:'bench',team:'neutral'}),...position,i===0?0:Math.PI);
  // Barn, coop, fenced animals and supplies.
+ place(barnPaintCornerMesh(paintCondition),...BARN_PAINT_POSITION);
  place(barnMesh(),8,-9);place(coopMesh(),3.7,-4.4);place(troughMesh({contents:'water',level:.75}),10.6,-3.7);
  place(cowMesh('holstein','graze'),9.0,-3.5,0,-.65);place(sheepMesh('cream','graze'),11.5,-2,0,.75);place(pigMesh('pink','idle'),10.15,-1.9,0,-.4);
  for(const [x,y,a] of [[8.65,-4.7,0],[11.75,-4.7,0],[8.65,-.9,0],[11.75,-.9,0],[7.85,-3.75,Math.PI/2],[7.85,-1.85,Math.PI/2],[12.65,-3.75,Math.PI/2],[12.65,-1.85,Math.PI/2]])place(fencePanelMesh({width:1.9}),x,y,0,a);

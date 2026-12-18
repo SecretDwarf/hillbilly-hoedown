@@ -8,6 +8,7 @@ import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS} from '../fair/fair.js';
 import {SUPPER_COLLIDERS} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
+import {BARN_PAINT_COLLIDERS} from '../barn/barn.js';
 import {PAPER_COLLIDERS} from '../vehicles/vehicles.js';
 import {GATE_COLLIDERS} from './granny-gate.js';
 export const LOBBY_BOUNDS=13.55;
@@ -17,7 +18,7 @@ export const LOBBY_POINTS=[
  {id:'well',label:'Wash station',position:[-4.8,-3.35],range:1.40,action:'Wash up',description:'Wash off mud before visiting Granny'},
  {id:BAKE_SHED.id,label:'Bake shed',position:BAKE_SHED.position,range:1.15,action:'Play Pie Cookin’',description:'Walk up to the pie stand to practice baking'},
  {id:'mud',label:'Mud puddle',position:[11.0,2.8],range:1.12,action:'Play in mud',description:'A muddy bit of fun'},
- {id:'barn',label:'Barn games',position:[8,-4.65],range:1.40,action:'Visit barn',description:'Animal and farm-work games'},
+ {id:'barn',label:'Barn games',position:[7.25,-4.7],range:1.40,action:'Visit barn',description:'Animal and farm-work games'},
  {id:'coop',label:'Hen house',position:[3.7,-2.70],range:1.30,action:'Visit hen house',description:'Hen house and chicken games'},
  {id:'pond',label:'Fishing pond',position:[-6.3,4],range:1.15,action:'Visit pond',description:'Fishing and water games'},
  {id:'field',label:'Crop fields',position:[-5.0,7.0],range:1.35,action:'Visit field',description:'Planting and harvesting games'},
@@ -29,6 +30,7 @@ export const LOBBY_POINTS=[
 export const LOBBY_COLLIDERS=[
  ...GATE_COLLIDERS,
  ...PAPER_COLLIDERS,
+ ...BARN_PAINT_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
  ...FEED_STORE_COLLIDERS,
