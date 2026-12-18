@@ -17,3 +17,9 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 - [x] Unify all six ranch practice checkmarks. A served pie counts, an early exit does not, and the card survives a same-tab reload without altering the party score. Browser-verified on Windows.
 
 Done means readable goals, usable keyboard/touch controls as supported, an honest result, and return without losing party progress. Run the Windows Node suite and diff/syntax checks before committing. Record skipped issues in BLOCKERS.md after three targeted attempts; never discard unrelated changes.
+
+## Next integration: scored Buck the Hay
+
+- [x] Build and test an isolated two-team relay scoring engine. Both teams get the same two wagons and 45-second turns. Only stacked bales count; faster time breaks a tie only when both teams fill both wagons. Cancelled matches award nothing. The 45-second limit needs playtest tuning.
+- [ ] Wire the engine into a separate selectable mode and test the team handoff, countdown, finish, touch controls, and early exit in the browser. Keep the existing guided practice and moving wagon modes unchanged.
+- [ ] Connect the finished result to the ranch party only after that browser pass. Preserve Hen Roundup, use the active party/round IDs, and ensure Granny shows each completed result once. Leave the current playtest ZIP on the verified build until the full loop passes.
