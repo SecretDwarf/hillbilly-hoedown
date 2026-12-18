@@ -1,11 +1,11 @@
+import {RANCH_PRACTICE} from './ranch-practice.mjs';
 // Route labels for the farm notice board; only already-wired activities are playable.
 export const STOP_INFO=Object.freeze({
  bake:{name:'Bake shed',icon:'🥧',detail:'Pie Cookin’ practice',playable:true,post:[-6.9,-2.75]},
  coop:{name:'Hen house',icon:'🐔',detail:'Hen Roundup',playable:true,post:[5.2,-3.35]},
  granny:{name:'Granny’s porch',icon:'🏡',detail:'Gift pie and a visit',playable:false,mapOffset:[-1,-3]},
- pond:{name:'Pond',icon:'🐟',detail:'See the landing and moored melon raft',playable:false},
  field:{name:'Crop beds',icon:'🌱',detail:'Explore the garden',playable:false,mapOffset:[0,2]},
- feed:{name:'Feed store',icon:'🌾',detail:'Pickup counter and cart',playable:false,mapOffset:[3.2,-2.8]},
+ ...Object.fromEntries(RANCH_PRACTICE.map(stop=>[stop.id,{name:stop.place[0].toUpperCase()+stop.place.slice(1),icon:stop.icon,detail:stop.title+' practice',playable:true,mapOffset:({feed:[3.2,-2.8],barn:[2,0],hay:[1,-2],pull:[-1,-1]})[stop.id]}])),
  awards:{name:'Awards stage',icon:'🏆',detail:'Visit the trophy stage',playable:false}
 });
 export function pinPosition([x,y]){

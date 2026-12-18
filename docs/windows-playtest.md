@@ -20,6 +20,16 @@ on trusted Wi-Fi. See [Windows playtest steps](../READ%20ME%20-%20Windows.txt).
 - The starter page links the existing game browser and graphics workshop.
   Those previews and their activities are not all rounds in the ranch party.
 
+## Connected practice routes
+Use the ranch map or the shortcut panel to reach Barn Painting, Buck the Hay,
+Tractor Pull, Feed Store Run and Watermelon Ferry. E / USE opens the existing
+minigame in practice; the return link restores team, weather, mud, Granny
+gift, party state, and the activity’s exact ranch station. The practice card
+marks a round that reached its own end, including time-outs, not a victory.
+The card is stored in the current browser tab. These five routes do not award
+tournament points or change the Hen Roundup result. The original Pie Cookin’
+practice route is retained.
+
 ## Verification
 `node --test tests/*.test.mjs tools/goose-cam-lan/room.test.mjs`
 checks local round completion/cancellation, the launcher, view selection,

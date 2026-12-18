@@ -17,12 +17,12 @@ test('pond props have valid, repeatable mesh geometry and appear in the farm sce
   assert.ok(world.some((_,i)=>i%6===0&&sample.every((v,j)=>Math.abs(world[i+j]-v)<1e-5)));
  }
 });
-test('preview is at the existing pond stop without making the raft walkable or playable',()=>{
+test('pond launches practice without making the physical raft walkable',()=>{
  assert.equal(lobbyBlocked(...POND_PREVIEW_POSITION),false);
  assert.equal(nearbyLobbyPoint({...createLobby(),position:POND_PREVIEW_POSITION})?.id,'pond');
  const {position}=pondLandingProps().find(p=>p.id==='melon-raft');
  assert.equal(lobbyBlocked(...position),true);
- assert.equal(STOP_INFO.pond.playable,false);
+ assert.equal(STOP_INFO.pond.playable,true);
  const html=readFileSync(new URL('../dist/art-prototype/lobby/index.html',import.meta.url),'utf8');
  assert.match(html,/id="find-pond">Go to the pond/);
  assert.match(html,/position:\[\.\.\.POND_PREVIEW_POSITION\]/);

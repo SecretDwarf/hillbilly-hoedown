@@ -16,11 +16,11 @@ test('same order geometry moves from counter to cart without duplicating bags',(
  const counts=FEED_STORE_STATES.map(feedStoreCondition=>createLobbyScene({feedStoreCondition}).meshes.find(m=>m.id==='objects').data);
  assert.notDeepEqual(...counts);
 });
-test('feed store is a separate map landmark with a walkable approach',()=>{
- assert.equal(availableStops(LOBBY_POINTS).find(p=>p.id==='feed').playable,false);
+test('feed store is a practice stop with a walkable approach',()=>{
+ assert.equal(availableStops(LOBBY_POINTS).find(p=>p.id==='feed').playable,true);
  const state={...createLobby(),position:FEED_STORE_LOOKOUT};
  assert.equal(nearbyLobbyPoint(state)?.id,'feed');
- assert.match(interactLobby(state).message,/landmark for now/);
+ assert.match(interactLobby(state).message,/Feed Store Run practice/);
  for(const {x,y} of FEED_STORE_COLLIDERS)assert.ok(lobbyBlocked(x,y));
  for(const p of [[8.1,3.0],FEED_STORE_LOOKOUT,[8.1,4.1],[7.5,4]])assert.equal(lobbyBlocked(...p),false);
 });

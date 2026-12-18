@@ -3,6 +3,7 @@ import {CORNHOLE_COLLIDERS} from '../sports/sports.js';
 import {terrainWalkable} from '../terrain/terrain.js';
 import {roundLighting} from '../lighting/lighting.js';
 import {cloudCowEvent} from '../weather/weather.js';
+import {RANCH_PRACTICE} from './ranch-practice.mjs';
 import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO,CROSSROADS_COLLIDERS} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
@@ -21,11 +22,9 @@ export const LOBBY_POINTS=[
  {id:'well',label:'Wash station',position:[-4.8,-3.35],range:1.40,action:'Wash up',description:'Wash off mud before visiting Granny'},
  {id:BAKE_SHED.id,label:'Bake shed',position:BAKE_SHED.position,range:1.15,action:'Play Pie Cookin’',description:'Walk up to the pie stand to practice baking'},
  {id:'mud',label:'Mud puddle',position:[11.0,2.8],range:1.12,action:'Play in mud',description:'A muddy bit of fun'},
- {id:'barn',label:'Barn games',position:[7.25,-4.7],range:1.40,action:'Visit barn',description:'Animal and farm-work games'},
  {id:'coop',label:'Hen house',position:[3.7,-2.70],range:1.30,action:'Visit hen house',description:'Hen house and chicken games'},
- {id:'pond',label:'Fishing pond',position:[-6.3,4],range:1.15,action:'Visit pond',description:'Fishing and water games'},
  {id:'field',label:'Crop fields',position:[-5.0,7.0],range:1.35,action:'Visit field',description:'Planting and harvesting games'},
- {id:'feed',label:'Feed store',position:FEED_STORE_LOOKOUT,range:1.05,action:'Look at pickup counter',description:'Feed store pickup counter'},
+ ...RANCH_PRACTICE.map(stop=>({id:stop.id,label:stop.place[0].toUpperCase()+stop.place.slice(1),position:stop.position,range:1.2,action:'Play '+stop.title,description:stop.title+' practice'})),
  {id:'awards',label:'Awards stage',position:AWARDS_LOOKOUT,range:1.3,action:'Visit awards',description:'Champion trophy and celebration'},
  {id:'gather',label:'Team gathering',position:[0,4.25],range:1.4,action:'Visit gathering',description:'Meet up before the next game'}
 ];
@@ -90,7 +89,7 @@ export function interactLobby(state){
   else if(s.hasPie){s.gifted=true;s.hasPie=false;s.message='Granny: “A pie for me? Bless your heart!”';s.event={type:'heart',position:[-9.5,-5.0,1.55]};}
   else{s.message=s.gifted?'Granny: “That goose sure loves company!”':'Granny: “There’s a pie by the porch if you’d fetch it for me.”';}
  }
- else if(q.id==='feed')s.message='The feed store is a landmark for now. Compare its order displays in Asset preview.';
+ else if(RANCH_PRACTICE.some(stop=>stop.id===q.id))s.message=q.description+' is ready.';
  else s.message=q.description+' — activity entry reserved for the minigame integration.';
  return s;
 }

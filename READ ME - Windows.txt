@@ -9,7 +9,12 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    local party. Use Go to hen house for a shortcut, then press E or USE.
    Play both teams' turns on that device, return to the ranch, and choose
    Go to Granny's supper to see the actual result. Try cancelling before
-   the end as well; it should not record a round. Pie Cookin' is practice.
+   the end as well; it should not record a round. Practice is unscored.
+   Try the five new routes using the ranch map or Ranch practice stops:
+   Barn Painting, Buck the Hay, Tractor Pull, Feed Store Run, and
+   Watermelon Ferry. Get to a stop and press E / USE. Return to the
+   named spot afterward. A tick marks a round played to the end, not
+   a win. Pie Cookin' still uses its own bake-shed practice route.
 5. Put your phone and laptop on the same trusted Wi-Fi. Open the printed
    Goose Cam host and TV links in separate laptop tabs (keep host private).
    Open the printed Phone join link on the phone, choose Spectator, and

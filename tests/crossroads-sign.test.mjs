@@ -4,9 +4,10 @@ import {CROSSROADS_SIGN,CROSSROADS_ARROWS,CROSSROADS_COLLIDERS,crossroadsSignMes
 import {createLobbyScene} from '../dist/art-prototype/lobby/layout.js';
 import {LOBBY_POINTS,lobbyBlocked} from '../dist/art-prototype/lobby/lobby.js';
 
-test('direction boards point down the east-west road toward the two playable stops',()=>{
- assert.deepEqual(CROSSROADS_ARROWS.map(a=>a.id).sort(),Object.keys(STOP_INFO).filter(id=>STOP_INFO[id].playable).sort());
+test('direction boards point down the east-west road toward the bake shed and hen house',()=>{
+ assert.deepEqual(CROSSROADS_ARROWS.map(a=>a.id).sort(),['bake','coop']);
  for(const arrow of CROSSROADS_ARROWS){
+  assert.equal(STOP_INFO[arrow.id].playable,true);
   const stop=LOBBY_POINTS.find(p=>p.id===arrow.id);
   assert.equal(arrow.x,Math.sign(stop.position[0]-CROSSROADS_SIGN[0]));
  }
