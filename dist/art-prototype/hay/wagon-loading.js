@@ -1,8 +1,9 @@
 // Shared arrangement data for the ranch preview and a future Buck the Hay relay.
 import {vehicleMesh} from '../vehicles/vehicles.js';
 import {rectangularBaleMesh,RECT_BALE_SIZE} from './hay.js';
+import {relayCueMesh} from './relay-cues.js';
 
-export const WAGON_STATES=Object.freeze(['empty','loading','stacked']);
+export const WAGON_STATES=Object.freeze(['empty','loading','stacked','relay-cues']);
 export const WAGON_POSITION=Object.freeze([3.1,-8.30,0]);
 export const WAGON_LOOKOUT=Object.freeze([2.1,-6.08]);
 export const WAGON_COLLIDERS=Object.freeze([
@@ -20,11 +21,23 @@ export function hayWagonProps(state='loading'){
  const add=(id,dx,dy,z,angle,finish)=>result.push({
   id,position:[x+dx,y+dy,z],angle,data:rectangularBaleMesh({finish}).data,
  });
- if(state==='loading'){
+ if(state==='loading'||state==='relay-cues'){
   for(const [i,dy] of base.slice(0,2).entries())add('bale-bottom-'+i,0,dy,deck,0,i===0?'faded':'golden');
  }else if(state==='stacked'){
   for(const [i,dy] of base.entries())add('bale-bottom-'+i,0,dy,deck,0,i===0?'faded':'golden');
   for(const [i,dx] of [-.326,.326].entries())add('bale-top-'+i,dx,0,deck+RECT_BALE_SIZE[2],Math.PI/2,i===0?'green':'golden');
  }
+ if(state==='relay-cues'){
+  // Static illustration of a single incoming bale, target, and next stack slot.
+  // These placements are a ranch preview, not gameplay positions.
+  add('incoming-bale',-1.88,.15,.75,0,'golden');
+  for(const [kind,dx,dy,z,angle] of [
+   ['incoming',-1.88,.15,1.32,0],
+   ['catch',-1.88,1.38,.035,0],
+   ['slot',0,base[2],deck+.35,0],
+   ['swap',1.30,.70,1.19,0],
+  ])result.push({id:'relay-'+kind,position:[x+dx,y+dy,z],angle,data:relayCueMesh(kind).data});
+ }
  return result;
 }
+
