@@ -51,6 +51,33 @@ main[data-preview=phone] .phone{width:100%;max-width:780px;margin:auto}
  .phone-surface h3{font-size:1.15rem}
  .phone .sep{display:none}
 }
+
+/* One 16:9 physical display; existing public feed occupies at most one pane. */
+.tv-composition{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:8px 0;color:#fff4cf}
+.tv-composition label{font-size:.82rem;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.tv-composition select{min-height:44px;font:inherit;border-radius:7px;padding:6px;background:#fff5d9;color:#352819;max-width:100%}
+.tv-composition button{min-height:44px}
+#tv-display{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));aspect-ratio:16/9;background:#171d16;gap:3px;border:3px solid #171a13;border-radius:7px;overflow:hidden;container-type:inline-size}
+#tv-display>*{min-width:0;min-height:0;position:relative;overflow:hidden}
+#tv-display .screen{aspect-ratio:auto;min-height:0;border:0;border-radius:0;gap:2px;padding:clamp(5px,1.7cqw,24px)}
+#tv-display .screen .tv-title{font-size:clamp(15px,5.5cqw,74px);line-height:1.05}
+#tv-display .screen .kicker{font-size:clamp(9px,1.65cqw,21px);letter-spacing:.045em;margin:0;line-height:1.1}
+#tv-display .screen #subtitle{font-size:clamp(10px,2.1cqw,26px);margin:4px 0 0;line-height:1.15}
+#tv-display .screen>svg{width:clamp(24px,13cqw,145px);height:clamp(24px,13cqw,145px);min-height:0;flex-shrink:1}
+#tv-display .screen[data-size=half] .tv-title,#tv-display .screen[data-size=quarter] .tv-title{font-size:clamp(13px,3.1cqw,42px)}
+#tv-display .screen[data-size=half] .kicker,#tv-display .screen[data-size=quarter] .kicker{font-size:clamp(8px,1.25cqw,17px)}
+#tv-display .screen[data-size=half] #subtitle,#tv-display .screen[data-size=quarter] #subtitle{font-size:clamp(9px,1.45cqw,20px)}
+#tv-display .screen[data-size=quarter]>svg{width:clamp(17px,6.2cqw,76px);height:clamp(17px,6.2cqw,76px)}
+#tv-display .screen[data-size=half]>svg{width:clamp(24px,9cqw,130px);height:clamp(24px,9cqw,130px)}
+.player-pane{background:#728f62;isolation:isolate}
+.player-pane canvas{width:100%;height:100%;display:block;object-fit:fill}
+.player-pane .seat-label{position:absolute;top:6%;left:4%;max-width:92%;padding:.26em .52em;font-size:clamp(10px,1.65cqw,25px);font-weight:800;line-height:1.15;letter-spacing:.01em;color:white;background:#222b23e8;border-left:.34em solid var(--team);border-radius:.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-pane .camera-unavailable{position:absolute;inset:0;display:grid;place-items:center;padding:15px;text-align:center;font-size:clamp(11px,1.5cqw,21px);color:#fff4d8;background:#3d563e}
+#camera-source{position:fixed;left:-20000px;top:0;width:640px;height:360px;pointer-events:none}
+#tv-note{font-size:.85rem;margin:8px 0 0;color:#f1dfb1}
+@container(max-width:620px){#tv-display .screen[data-size=quarter] #subtitle{display:none}#tv-display .screen[data-size=quarter]{padding:4px}#tv-display .screen[data-size=quarter] .tv-title{margin:0}}
+@container(max-width:390px){#tv-display .screen[data-size=half] #subtitle{display:none}#tv-display .screen[data-size=quarter]>svg{display:none}}
+@media(prefers-reduced-motion:reduce){#tv-display .screen[data-view=goose] svg{animation:none}}
 </style>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="goose" viewBox="0 0 24 24"><path d="M3 14h5V8h2V5h5v2h4v3h-5v6h4v5H7v-2H4v-2H2v-3z"/><path d="M10 20v2m5-2v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="7" width="1" height="1" fill="#fff7dc"/></symbol>
 <symbol id="board" viewBox="0 0 24 24"><path d="M3 4h18v15H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8h5v2H6zm0 5h5v2H6zm8-5h4v2h-4zm0 5h4v2h-4zM6 18h2v4H6zm10 0h2v4h-2z"/></symbol>
@@ -62,13 +89,21 @@ main[data-preview=phone] .phone{width:100%;max-width:780px;margin:auto}
 <symbol id="reconnect" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zm4 11h2v5h4v2H7v-2h4z"/><path d="M7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></symbol></svg>
-<main data-preview="compare"><p class="kicker">Hillbilly Hoedown</p><h1>The barn screen</h1><p class="muted">Spectator art preview · no live game data.</p>
-<div class="controls preview-modes" aria-label="Preview size"><button type="button" data-preview-mode="compare" aria-pressed="true">Compare</button><button type="button" data-preview-mode="tv" aria-pressed="false">TV view</button><button type="button" data-preview-mode="phone" aria-pressed="false">Phone view</button></div>
+<main data-preview="tv"><p class="kicker">Hillbilly Hoedown</p><h1>The barn screen</h1><p class="muted">Spectator art preview · no live game data.</p>
+<div class="controls preview-modes" aria-label="Preview size"><button type="button" data-preview-mode="compare" aria-pressed="false">Compare</button><button type="button" data-preview-mode="tv" aria-pressed="true">TV view</button><button type="button" data-preview-mode="phone" aria-pressed="false">Phone view</button></div>
 <div class="controls" aria-label="Preview round phase"><button type="button" data-phase="vote" aria-pressed="true">Private vote</button><button type="button" data-phase="playing" aria-pressed="false">Hidden round</button><button type="button" data-phase="break" aria-pressed="false">Round break</button><button type="button" data-phase="finale" aria-pressed="false">Supper bell</button></div>
-<div class="layout"><section class="card tv"><p class="kicker">Shared TV</p><div class="screen" id="screen" aria-live="polite" data-view="goose">
+<div class="layout"><section class="card tv"><p class="kicker">Shared TV</p>
+<div class="tv-composition"><label for="tv-seats">Players on this TV<select id="tv-seats"><option value="0">Broadcast only</option><option value="1">1 player</option><option value="2">2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option></select></label><button type="button" id="other-devices" aria-pressed="true">Other devices: yes</button></div>
+<div id="tv-display" aria-label="Television layout preview">
+<div class="screen" id="screen" aria-live="polite" data-view="goose">
 <p class="kicker" id="badge">PRIVATE BALLOT</p><svg aria-hidden="true" viewBox="0 0 24 24"><use id="feed-glyph" href="#goose"/></svg><div><h2 class="tv-title" id="feed-title">Goose Cam</h2><p id="subtitle">Out in the yard while players vote.</p>
 </div></div>
-<div class="controls actions" aria-label="Safe TV feeds"><button type="button" data-feed="goose" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#goose"/></svg>Goose Cam</button><button type="button" data-feed="board" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#board"/></svg>Scores</button><button type="button" data-feed="reel" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reel"/></svg>Highlights</button><button type="button" data-feed="trophy" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#trophy"/></svg>Supper Bell</button></div></section>
+<div class="player-pane" data-seat="1" style="--team:#c43d30" hidden><canvas aria-label="Sample player one ranch camera"></canvas><div class="camera-unavailable" hidden>Static camera sample unavailable</div><span class="seat-label">P1 · Hen house</span></div>
+<div class="player-pane" data-seat="2" style="--team:#339bd1" hidden><canvas aria-label="Sample player two ranch camera"></canvas><div class="camera-unavailable" hidden>Static camera sample unavailable</div><span class="seat-label">P2 · Pond landing</span></div>
+<div class="player-pane" data-seat="3" style="--team:#45943d" hidden><canvas aria-label="Sample player three ranch camera"></canvas><div class="camera-unavailable" hidden>Static camera sample unavailable</div><span class="seat-label">P3 · Garden beds</span></div>
+<div class="player-pane" data-seat="4" style="--team:#f5a629" hidden><canvas aria-label="Sample player four ranch camera"></canvas><div class="camera-unavailable" hidden>Static camera sample unavailable</div><span class="seat-label">P4 · Awards stage</span></div>
+</div><p id="tv-note"></p><canvas id="camera-source" aria-hidden="true"></canvas>
+<div class="controls actions" id="safe-feeds" aria-label="Safe TV feeds"><button type="button" data-feed="goose" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#goose"/></svg>Goose Cam</button><button type="button" data-feed="board" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#board"/></svg>Scores</button><button type="button" data-feed="reel" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reel"/></svg>Highlights</button><button type="button" data-feed="trophy" aria-pressed="false"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#trophy"/></svg>Supper Bell</button></div></section>
 <section class="card phone" id="phone" data-mode="portrait"><p class="kicker">Phone preview</p><h2>Orientation</h2><div class="controls" aria-label="Phone layout"><button type="button" data-phone="portrait" aria-pressed="true">Portrait</button><button type="button" data-phone="landscape" aria-pressed="false">Landscape</button></div>
 <div class="phone-upright phone-surface"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#ballot"/></svg> VOTE</span><h3>Pick a view for the next break</h3><p>Watch-only guests get first say. Players vote if no spectators do.</p><p class="phone-meta">Existing party ballot goes here; this preview contains no choices or vote submission.</p></div>
 <div class="phone-watch phone-surface"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#eye"/></svg> WATCH</span><h3>Landscape viewing</h3><p id="watch-description">Goose Cam only during private phases.</p></div>
@@ -77,8 +112,32 @@ main[data-preview=phone] .phone{width:100%;max-width:780px;margin:auto}
 <section class="card icon-library"><p class="kicker">Reusable pictograms</p><div class="icons"><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#goose"/></svg>Goose Cam</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#board"/></svg>Scores</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reel"/></svg>Highlights</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#ballot"/></svg>Vote</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#clock"/></svg>Timer</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#lock"/></svg>Private</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#flag"/></svg>Ready</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#reconnect"/></svg>Rejoin</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#trophy"/></svg>Supper Bell</span><span class="pill"><svg class='icon' aria-hidden="true" viewBox="0 0 24 24"><use href="#eye"/></svg>Watch</span></div></section></main>
 <script type="module">
 import {PHASE_VIEWS,publicFeed} from './feed-policy.mjs';
-let phase='vote',view='goose';
+import {tvLayout,tileSize} from './tv-layout.mjs';
+import {createRanchShotRenderer} from './tv-shots.mjs';
+let phase='vote',view='goose',localPlayers=3,otherDevices=true,renderer=null,renderFailed=false,layoutRevision=0;
 const $=id=>document.getElementById(id);
+function compose(){
+ const plan=tvLayout(localPlayers,{otherDevices}),revision=++layoutRevision;
+ const display=$('tv-display');for(const el of display.children)el.hidden=true;
+ for(const tile of plan.tiles){const el=tile.kind==='broadcast'?$('screen'):display.querySelector('[data-seat="'+tile.seat+'"]');
+  el.hidden=false;el.style.gridColumn=tile.col+' / span '+tile.cols;el.style.gridRow=tile.row+' / span '+tile.rows;el.dataset.size=tileSize(tile);
+ }
+ $('safe-feeds').hidden=!plan.tiles.some(t=>t.kind==='broadcast');
+ $('other-devices').disabled=localPlayers===0;
+ $('other-devices').setAttribute('aria-pressed',String(otherDevices||localPlayers===0));
+ $('other-devices').textContent='Other devices: '+(otherDevices||localPlayers===0?'yes':'no');
+ $('tv-note').textContent=plan.broadcastDestination==='separate'?'All player panes remain equal; use Broadcast only on a separate TV. Static camera samples.':plan.broadcastDestination==='none'?'Local-only play · no broadcast pane. Static camera samples.':plan.broadcastDestination==='only'?'Public broadcast preview only.':'Local camera samples + one public broadcast. No live game data.';
+ requestAnimationFrame(()=>{
+  if(revision!==layoutRevision||document.querySelector('main').dataset.preview==='phone')return;
+  for(const tile of plan.tiles.filter(t=>t.kind==='player')){
+   const pane=display.querySelector('[data-seat="'+tile.seat+'"]'),canvas=pane.querySelector('canvas'),fallback=pane.querySelector('.camera-unavailable');
+   try{if(renderFailed)throw Error('WebGL unavailable');renderer??=createRanchShotRenderer($('camera-source'));renderer.render(canvas,tile.seat,tileSize(tile));canvas.hidden=false;fallback.hidden=true;}
+   catch(e){renderFailed=true;canvas.hidden=true;fallback.hidden=false;}
+  }
+ });
+}
+$('tv-seats').onchange=()=>{localPlayers=Number($('tv-seats').value);compose();};
+$('other-devices').onclick=()=>{otherDevices=!otherDevices;compose();};
 function paint(){
  const feed=publicFeed(phase,view);
  phase=feed.phase;view=feed.view;
@@ -104,9 +163,10 @@ for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>phoneMode
 for(const b of document.querySelectorAll('[data-preview-mode]'))b.onclick=()=>{
  document.querySelector('main').dataset.preview=b.dataset.previewMode;
  for(const q of document.querySelectorAll('[data-preview-mode]'))q.setAttribute('aria-pressed',String(q===b));
+ compose();
 };
 const landscape=matchMedia('(orientation:landscape) and (max-height:500px)');
 phoneMode(landscape.matches?'landscape':'portrait');
 landscape.addEventListener('change',event=>phoneMode(event.matches?'landscape':'portrait'));
-paint();
+paint();compose();
 </script></html>
