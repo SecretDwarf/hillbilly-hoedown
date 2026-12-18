@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranch wardrobe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#18372f;color:#fff6dc;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
+main{width:min(94vw,960px);display:grid;grid-template-columns:35% 1fr;align-items:center;gap:3%}
+h1{font: bold clamp(28px,4vw,48px) Georgia;margin:.2em 0 .5em}
+small{color:#ffd38a;letter-spacing:.14em;font-weight:bold}
+button{display:block;text-align:left;width:100%;background:#2b5044;color:inherit;padding:10px;border:2px solid transparent;border-radius:10px;font:inherit;margin:6px 0}
+button[aria-pressed=true]{background:#ffda88;color:#20372f}
+button[aria-pressed=true] b:after{content:' ✓'}
+button:focus-visible{outline:3px solid white}
+span{display:block;font-size:14px}
+figure{margin:0;background:#90a67d;border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;height:min(70dvh,42vw,440px)}
+figcaption{display:flex;justify-content:space-around;background:#294d40;padding:8px}
+p{font-size:14px;min-height:2.6em;margin:8px 0 0}
+@media(max-aspect-ratio:1/1){main{display:block;padding:1em 0}canvas{height:69vw}}
+</style>
+<main>
+<section>
+<small>RANCH DAY</small>
+<h1>Wardrobe</h1>
+<div role="group" aria-label="Choose an outfit"></div>
+<p role="status"></p>
+</section>
+<figure>
+<canvas></canvas>
+<figcaption><b>Front</b><b>Back</b></figcaption>
+</figure>
+</main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {farmerLook} from './farmer-look.mjs';
+import {wardrobe, readLook, saveLook} from './wardrobe.mjs';
+
+const canvas = document.querySelector('canvas');
+const group = document.querySelector('[role=group]');
+const status = document.querySelector('[role=status]');
+const details = {field:'Straw hat · Tool belt · Work boots', pond:'Cap · Fishing vest · Rain boots'};
+const scene = (() => {
+  try { return createScene(canvas); }
+  catch (error) {
+    document.querySelector('figure').textContent = error.message;
+    return null;
+  }
+})();
+const meshes = new Map();
+let selected = readLook();
+
+function draw() {
+  if (!scene) return;
+  if (!meshes.has(selected)) {
+    const model = farmerLook('red', selected);
+    meshes.set(selected, scene.mesh(model.data, model.waveSections));
+  }
+  canvas.setAttribute('aria-label', wardrobe[selected] + ' on a red team farmer, front and back');
+  const aspect = canvas.clientWidth / canvas.clientHeight;
+  scene.begin([0,3,1.05], [0,0,.7], Math.min(3.25, 3.7 * aspect), 0);
+  const offset = Math.max(.47, aspect * .46);
+  scene.paint(meshes.get(selected), [offset,0,0], 0);
+  scene.paint(meshes.get(selected), [-offset,0,0], Math.PI);
+}
+
+function show(message) {
+  for (const button of group.children) button.setAttribute('aria-pressed', button.value === selected);
+  status.textContent = message;
+  draw();
+}
+
+for (const [id,label] of Object.entries(wardrobe)) {
+  const button = document.createElement('button');
+  button.value = id;
+  const name = document.createElement('b');
+  name.textContent = label;
+  const detail = document.createElement('span');
+  detail.textContent = details[id];
+  button.append(name,detail);
+  button.onclick = () => {
+    selected = id;
+    show(saveLook(id) ? label + ' saved on this device.' : label + ' preview only. Could not save.');
+  };
+  group.append(button);
+}
+show('Previewing the red team. Your team stays the same.');
+window.addEventListener('resize', draw);
+</script>
+</html>
