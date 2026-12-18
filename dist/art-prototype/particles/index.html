@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranch Reactions · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:980px;margin:auto;padding:20px}h1{font:700 30px Georgia;margin:0 0 8px}p{margin:8px 0;color:#675b48}.layout{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px}canvas{display:block;width:100%;height:clamp(290px,60vh,520px);border-radius:14px;background:#a6b88c;touch-action:none}aside{display:flex;flex-direction:column;gap:8px}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}button,select{border:1px solid #ab9e85;border-radius:8px;padding:8px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;min-height:44px}button{cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}button:disabled{opacity:.5;cursor:default}select{width:100%}label{font-weight:700}small{color:#675b48}input{max-width:100%;accent-color:#375b46}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #375b46;outline-offset:2px}#fallback{background:#fffaf0;padding:12px;border-radius:10px}#status{display:block;margin:8px 0}.state{font-weight:700;color:#375b46}.primary{background:#375b46;color:#fffaf0;border-color:#375b46;flex:1}
+@media(max-width:640px){main{padding:12px}.layout{grid-template-columns:1fr;gap:8px}canvas{height:45vh;min-height:230px}}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){main{padding:8px}h1{font-size:22px}.layout{grid-template-columns:minmax(0,1fr) minmax(190px,235px);gap:8px}canvas{height:clamp(184px,70dvh,300px);min-height:0}aside{gap:4px}.row{gap:4px}button,select{font-size:13px;padding:6px}.desktop-note{display:none}}
+</style>
+<main><h1>Ranch reactions</h1><div class="layout"><div><canvas id="view" aria-label="Interactive ranch reaction demonstration"></canvas><div id="fallback" hidden>3D rendering is unavailable. Open this preview in a WebGL-capable browser.</div><p class="state" id="prop-state" aria-live="polite"></p><small id="status"></small><small class="desktop-note">Drag to rotate. The sample changes visually only; no game state is changed.</small></div>
+<aside><label for="effect">Reaction or effect</label><select id="effect"></select>
+<div class="row"><button class="primary" id="burst">Trigger</button><button id="reset">Reset</button></div>
+<div class="row"><button id="loop" aria-pressed="false">Loop: off</button><button id="reduced" aria-pressed="false">Reduced motion</button></div>
+<label for="budget">Particle budget</label><select id="budget"><option value="40" selected>40 · low</option><option value="120">120 · standard</option><option value="220">220 · high</option></select>
+<label for="strength">Intensity <span id="strengthValue">100%</span></label><input id="strength" type="range" min=".25" max="2" step=".25" value="1">
+<small>Reactions are one-shot visual cues. Raw particles can loop.</small></aside></div></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {EFFECTS,createParticleSystem,particleMesh} from './particles.js';
+import {effectDemo,reactionDemo} from './demo.js';
+import {RANCH_REACTIONS,emitRanchReaction} from './ranch-reactions.mjs';
+const $=id=>document.getElementById(id),c=$('view');
+let scene,gl;try{scene=createScene(c);gl=c.getContext('webgl');}catch(e){$('fallback').hidden=false;c.hidden=true;}
+let mode='reaction',kind='woodBreak',strength=1,budget=40,reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,loop=false,seed=19,angle=.45,drag=null,last=null,elapsed=0,demo,model,fx=null,system,after=false;
+const pitch=.62;
+for(const [group,prefix,catalog] of [['Ranch reactions','reaction',RANCH_REACTIONS],['Raw particles','particle',EFFECTS]]){const g=document.createElement('optgroup');g.label=group;for(const [id,spec] of Object.entries(catalog)){const o=document.createElement('option');o.value=prefix+':'+id;o.textContent=spec.label;g.append(o);}$('effect').append(g);}
+$('effect').value='reaction:woodBreak';
+function systemReset(){system=createParticleSystem({maxParticles:budget,reducedMotion:reduced});elapsed=0;$('reduced').setAttribute('aria-pressed',String(reduced));}
+function setModel(){demo=mode==='reaction'?reactionDemo(kind,after):effectDemo(kind);if(scene){if(model)gl.deleteBuffer(model.buffer);model=scene.mesh(demo.data);}$('prop-state').textContent=demo.stateful?demo.state:(mode==='reaction'?RANCH_REACTIONS[kind].label:EFFECTS[kind].label);}
+function burst(){if(mode==='reaction'){if(demo.stateful&&!after){after=true;setModel();}emitRanchReaction(system,kind,{origin:demo.origin,floor:demo.floor,seed:seed++,strength});}else system.emit(kind,{origin:demo.origin,floor:demo.floor,seed:seed++,strength,teamColor:demo.teamColor});elapsed=0;}
+function syncLoop(){$('loop').disabled=mode==='reaction';$('loop').setAttribute('aria-pressed',String(loop));$('loop').textContent='Loop: '+(loop?'on':'off');}
+function reset(){after=false;setModel();systemReset();loop=false;syncLoop();}
+$('effect').onchange=()=>{[mode,kind]=$('effect').value.split(':');reset();};
+$('burst').onclick=burst;$('reset').onclick=reset;$('loop').onclick=()=>{loop=!loop;syncLoop();if(loop)burst();};
+$('reduced').onclick=()=>{reduced=!reduced;systemReset();};
+$('strength').oninput=()=>{strength=Number($('strength').value);$('strengthValue').textContent=Math.round(strength*100)+'%';};
+$('budget').onchange=()=>{budget=Number($('budget').value);systemReset();};
+const groundData=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.022],[12*Math.cos(a),12*Math.sin(a),-.022],[12*Math.cos(b),12*Math.sin(b),-.022]])groundData.push(...p,.62,.73,.43);}const ground=scene?.mesh(new Float32Array(groundData));
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){const dt=last===null?0:Math.min(.09,(t-last)/1000);last=t;system.step(dt);elapsed+=dt;const period=kind==='steam'?.55:kind==='confetti'?2.1:1.25;if(loop&&elapsed>period)burst();
+ const m=particleMesh(system.snapshot(),{yaw:angle,pitch});if(m.data.length){if(fx&&fx.count*6===m.data.length)scene.updateMesh(fx,m.data);else{if(fx)gl.deleteBuffer(fx.buffer);fx=scene.mesh(m.data,[],true);}}else if(fx){gl.deleteBuffer(fx.buffer);fx=null;}
+ const dist=demo.viewSize*1.55,h=demo.target+dist*Math.tan(pitch);scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,h],[0,0,demo.target],2.65,t/1000);scene.paint(ground);scene.paint(model);if(fx)scene.paint(fx);
+ const status=system.count+' / '+system.maxParticles+' particles · '+m.triangles+' effect triangles';if($('status').textContent!==status)$('status').textContent=status;requestAnimationFrame(draw);}
+reset();if(scene)requestAnimationFrame(draw);else for(const id of ['burst','loop','reduced','reset','budget','strength','effect'])$(id).disabled=true;
+</script></html>

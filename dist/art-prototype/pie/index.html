@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Granny’s Pie · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Granny’s pie</h1><p>Drag to rotate. Choose a filling and see the pie at different baking stages.</p><canvas id="view" aria-label="Interactive lattice pie"></canvas>
+<div class="row"><label>Filling</label><button data-flavor="apple" aria-pressed="true">Apple</button><button data-flavor="cherry" aria-pressed="false">Cherry</button><button data-flavor="blueberry" aria-pressed="false">Blueberry</button></div>
+<div class="row"><label>Baking</label><button data-state="raw" aria-pressed="false">Unbaked</button><button data-state="baked" aria-pressed="true">Golden baked</button><button data-state="burnt" aria-pressed="false">Burnt</button></div>
+<div class="row"><button id="pan" aria-pressed="true">Pie tin</button><button id="angle">Angled</button><button id="side">Side</button><button id="top">Top</button><button id="game">Gameplay view</button></div><small id="count">2,044 triangles · removable pie tin</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {pieMesh} from './pie.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let flavor='apple',state='baked',pan=true,angle=.5,view='angle',drag=null;
+function model(){const key=[flavor,state,pan].join('/');if(!cache.has(key)){const m=pieMesh({flavor,state,pan});cache.set(key,scene.mesh(m.data));}return cache.get(key);}
+for(const field of ['flavor','state'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{if(field==='flavor')flavor=b.dataset.flavor;else state=b.dataset.state;for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(b===o));};
+$('pan').onclick=()=>{pan=!pan;$('pan').setAttribute('aria-pressed',String(pan));$('count').textContent=pan?'2,044 triangles · removable pie tin':'1,724 triangles · pie only';};
+for(const v of ['angle','side','top','game'])$(v).onclick=()=>{view=v;angle=.5;};
+const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.015],[8*Math.cos(a),8*Math.sin(a),-.015],[8*Math.cos(b),8*Math.sin(b),-.015]])data.push(...p,.69,.75,.54);}const ground=scene.mesh(new Float32Array(data));
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){const dist=view==='top'?.05:view==='game'?4.7:1.5,h=view==='top'?2.6:view==='side'?.35:view==='game'?4.4:1.4;scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,h],[0,0,.08],view==='game'?1.9:3.6,t/1000);scene.paint(ground);scene.paint(model());requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+</script></html>

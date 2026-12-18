@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wooden Barrel · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Wooden barrel</h1><p>Drag to rotate. Change the finish, remove the lid, fill with water, or roll the barrel.</p><canvas id="view" aria-label="Interactive wooden barrel"></canvas>
+<div class="row"><label>Finish</label><button data-finish="oak" aria-pressed="true">Natural oak</button><button data-finish="weathered" aria-pressed="false">Weathered</button><button data-finish="red" aria-pressed="false">Red-stained</button></div>
+<div class="row"><label>State</label><button data-mode="closed" aria-pressed="true">Closed</button><button data-mode="open" aria-pressed="false">Open</button><button data-mode="water" aria-pressed="false">Water-filled</button><button data-mode="side" aria-pressed="false">On its side</button></div>
+<div class="row"><button id="roll" aria-pressed="false" disabled>Roll barrel</button><button id="front">Front</button><button id="top">Top view</button><button id="game">Gameplay view</button></div><small id="stats">1,312 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {barrelMesh} from './barrel.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='oak',mode='closed',angle=.55,game=false,top=false,drag=null,rolling=false,clock=performance.now(),geometry;
+function rebuild(){
+ if(!cache.has(finish)){
+ const opts={finish};cache.set(finish,{closed:scene.mesh(barrelMesh({...opts,state:'closed'}).data),open:scene.mesh(barrelMesh({...opts,state:'open'}).data),water:scene.mesh(barrelMesh({...opts,state:'water'}).data),side:Array.from({length:65},(_,i)=>scene.mesh(barrelMesh({...opts,state:'side',roll:(i-32)*Math.PI/32}).data))});
+ }geometry=cache.get(finish);
+}
+rebuild();
+for(const field of ['finish','mode'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='finish'){finish=b.dataset.finish;rebuild();}else{
+ mode=b.dataset.mode;rolling=false;$('roll').disabled=mode!=='side';$('roll').textContent='Roll barrel';$('roll').setAttribute('aria-pressed','false');$('stats').textContent=({closed:1312,open:1240,water:1288,side:1312}[mode]).toLocaleString()+' triangles · no textures';
+ }
+ for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(o===b));
+};
+$('roll').onclick=()=>{rolling=!rolling;clock=performance.now();$('roll').textContent=rolling?'Stop rolling':'Roll barrel';$('roll').setAttribute('aria-pressed',String(rolling));};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;top=false;};$('top').onclick=()=>{angle=Math.PI/4;game=false;top=true;};$('game').onclick=()=>{angle=.52;game=true;top=false;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dist=game?5.8:top?1.5:3.0,center=mode==='side'?.4:.47;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?5:top?3.9:dist*.74],[0,0,center],game?1.9:2.9,t/1000);
+ scene.paint(ground);
+ if(mode==='side'){const pos=rolling?2.2*Math.sin((t-clock)/880):0,index=Math.round(pos*32/Math.PI)+32;scene.paint(geometry.side[index],[-pos*.398,0,0]);}else scene.paint(geometry[mode]);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

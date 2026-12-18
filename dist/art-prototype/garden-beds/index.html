@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hillbilly Hoedown · Garden bed states</title><style>
+body{margin:0;background:#f6efe0;color:#342d21;font:16px system-ui}main{max-width:880px;margin:auto;padding:15px}h1{font:700 clamp(28px,6vw,46px) Georgia;margin:8px 0}canvas{display:block;width:100%;height:clamp(300px,59dvh,530px);border-radius:13px;background:linear-gradient(#a9c6a5,#dde2b5)}.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}button,select{font:inherit;color:inherit;min-height:44px;padding:6px 9px;background:#fff8e8;border:1px solid #ac9c75;border-radius:8px}button[aria-pressed=true]{background:#36533a;color:white}button:focus-visible,select:focus-visible{outline:3px solid #9e4425;outline-offset:2px}</style><main>
+<small>HILLBILLY HOEDOWN · RANCH ASSET REVIEW</small><h1>Garden bed states</h1><p>Same plot, four conditions, two crops. Visual assets only; gameplay does not change these states yet.</p><canvas id="view" aria-label="3D preview of the selected garden bed"></canvas>
+<div class="tools"><label for="crop">Crop</label><select id="crop"><option value="corn">Corn</option><option value="wheat">Wheat</option></select><button data-state="sprouts">Sprouts</button><button data-state="ripe" aria-pressed="true">Ripe</button><button data-state="harvested">Harvested</button><button data-state="trampled">Trampled</button></div><div class="tools"><button id="angle">Rotate view</button><span id="note" role="status"></span></div><p><a href="../lobby/">Walkable lobby</a></p></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {gardenBedMesh} from './beds.js';
+const c=document.getElementById('view'),gl=c.getContext('webgl');
+if(!gl){document.getElementById('note').textContent='WebGL is unavailable. The 3D view cannot be drawn here.';}
+else{
+ const scene=createScene(c),buttons=[...document.querySelectorAll('[data-state]')],crop=document.getElementById('crop'),note=document.getElementById('note');
+ let state='ripe',yaw=.7,bed;
+ function draw(){
+  scene.begin([Math.sin(yaw)*5.4,Math.cos(yaw)*5.4,3.45],[0,0,.27],2.7,0);
+  scene.paint(bed);
+ }
+ function setBed(){
+  if(bed)gl.deleteBuffer(bed.buffer);
+  bed=scene.mesh(gardenBedMesh({crop:crop.value,state}).data);
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)));
+  note.textContent=crop.selectedOptions[0].textContent+' · '+state;
+  draw();
+ }
+ buttons.forEach(b=>b.onclick=()=>{state=b.dataset.state;setBed();});
+ crop.onchange=setBed;document.getElementById('angle').onclick=()=>{yaw+=Math.PI/4;draw();};
+ addEventListener('resize',draw);
+ setBed();
+}
+</script></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modular Terrain · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ENVIRONMENT PROTOTYPE</small><h1>Modular terrain</h1><p>Drag to rotate. Inspect individual 4-unit tiles or a connected test map.</p><canvas id="view" aria-label="Interactive terrain preview"></canvas>
+<div class="row"><label>Terrain</label><button data-type="demo" aria-pressed="true">Connected map</button><button data-type="grass">Grass</button><button data-type="path">Path</button><button data-type="field">Field</button><button data-type="yard">Farmyard</button><button data-type="pond">Pond</button></div>
+<div class="row" id="ports" hidden><label>Path exits</label><button data-port="1">North</button><button data-port="2">East</button><button data-port="4">South</button><button data-port="8">West</button></div>
+<div class="row"><label>Palette</label><button data-palette="summer" aria-pressed="true">Summer</button><button data-palette="autumn">Autumn</button><button id="detail" aria-pressed="true">Surface details</button></div>
+<div class="row"><button id="angle">Gameplay angle</button><button id="top">Overhead</button></div><small id="count"></small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {terrainTileMesh,TERRAIN_DEMO} from './terrain.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),gl=c.getContext('webgl');
+let type='demo',palette='summer',ports=5,detail=true,angle=.55,top=false,drag=null,meshes=[];
+function rebuild(){
+ for(const m of meshes)gl.deleteBuffer(m.mesh.buffer);meshes=[];
+ const tiles=type==='demo'?TERRAIN_DEMO:[[type,ports,0,0]];
+ let triangles=0;for(const [kind,mask,x,y] of tiles){const m=terrainTileMesh({type:kind,ports:mask,palette,detail,seed:x*13+y*7+1});triangles+=m.triangles;meshes.push({mesh:scene.mesh(m.data),position:[x*4,y*4,0]});}
+ $('count').textContent=triangles.toLocaleString()+' triangles · '+tiles.length+' tile'+(tiles.length===1?'':'s');
+ $('ports').style.display=type==='path'?'flex':'none';for(const b of document.querySelectorAll('[data-port]'))b.setAttribute('aria-pressed',String(Boolean(ports&Number(b.dataset.port))));
+}
+for(const field of ['type','palette'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{if(field==='type')type=b.dataset.type;else palette=b.dataset.palette;for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(b===o));rebuild();};
+for(const b of document.querySelectorAll('[data-port]'))b.onclick=()=>{const next=ports^Number(b.dataset.port);if(next){ports=next;rebuild();}};
+$('detail').onclick=()=>{detail=!detail;$('detail').setAttribute('aria-pressed',String(detail));rebuild();};
+$('angle').onclick=()=>{angle=.55;top=false;};$('top').onclick=()=>{angle=0;top=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){const demo=type==='demo',target=demo?[2,-2,0]:[0,0,0],dist=top?.02:demo?23:6,h=top?(demo?27:7):(demo?26:7),zoom=demo?2.4:2.6;scene.begin([target[0]+Math.sin(angle)*dist,target[1]+Math.cos(angle)*dist,h],target,zoom,t/1000);for(const m of meshes)scene.paint(m.mesh,m.position);requestAnimationFrame(draw);}
+rebuild();requestAnimationFrame(draw);
+</script></html>

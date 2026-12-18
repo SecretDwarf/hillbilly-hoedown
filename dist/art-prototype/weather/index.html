@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sky &amp; Weather · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<style>.stage{position:relative;overflow:hidden;border-radius:18px;height:clamp(300px,55vh,520px);touch-action:none}.stage canvas{position:absolute;inset:0;height:100%;width:100%;background:transparent;border-radius:0}.stage #effects{pointer-events:none}.stage #sky{pointer-events:none}</style>
+<main><small>HILLBILLY HOEDOWN / ENVIRONMENT PROTOTYPE</small><h1>Sky &amp; weather</h1><p>Pick the weather and time of day. Drag to rotate the farm.</p>
+<div class="stage" id="stage" aria-label="Interactive farm weather preview"><canvas id="sky"></canvas><canvas id="view"></canvas><canvas id="effects"></canvas></div>
+<div class="row"><label>Weather</label><button data-weather="clear" aria-pressed="true">Clear</button><button data-weather="cloudy" aria-pressed="false">Cloudy</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="fog" aria-pressed="false">Fog</button><button data-weather="snow" aria-pressed="false">Snow</button></div>
+<div class="row"><label>Time</label><button data-time="morning" aria-pressed="true">Morning</button><button data-time="afternoon">Afternoon</button><button data-time="sunset">Sunset</button><button data-time="night">Night</button></div>
+<div class="row"><button id="round">Complete lobby round</button><button id="cow">Preview cloud cow</button><button id="pause" aria-pressed="false">Pause weather</button><button id="camera">Reset camera</button></div><small id="status">Lobby round 0 · Clear · Morning</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {LIGHTING_PRESETS,shadeLightingMesh} from '../lighting/lighting.js';
+import {lightingDemo} from '../lighting/demo.js';
+import {WEATHER_PRESETS,weatherLighting,drawSky,drawWeather,cloudCowEvent} from './weather.js';
+const $=id=>document.getElementById(id),c=$('view'),stage=$('stage'),sky=$('sky'),fx=$('effects');
+// Establish transparent WebGL before invoking the legacy scene renderer. Sky lives behind it.
+const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true});if(!gl)throw Error('WebGL unavailable');
+const scene=createScene(c),demo=lightingDemo(),sctx=sky.getContext('2d'),fctx=fx.getContext('2d');
+let meshes=[],type='clear',profile=LIGHTING_PRESETS.morning,seed=2,completed=0,angle=.40,drag=null,paused=false,clock=0,last=null,cowStart=null,notice='';
+function update(){for(const m of meshes)gl.deleteBuffer(m.buffer);meshes=demo.meshes.map(m=>scene.mesh(shadeLightingMesh(m,weatherLighting(profile,type),demo)));gl.clearColor(0,0,0,0);$('status').textContent='Lobby round '+completed+' · '+WEATHER_PRESETS[type].label+' · '+profile.name+(notice?' · '+notice:'');}
+for(const b of document.querySelectorAll('[data-weather]'))b.onclick=()=>{type=b.dataset.weather;for(const o of document.querySelectorAll('[data-weather]'))o.setAttribute('aria-pressed',String(o===b));update();};
+for(const b of document.querySelectorAll('[data-time]'))b.onclick=()=>{profile=LIGHTING_PRESETS[b.dataset.time];for(const o of document.querySelectorAll('[data-time]'))o.setAttribute('aria-pressed',String(o===b));update();};
+function wake(){paused=false;$('pause').setAttribute('aria-pressed','false');$('pause').textContent='Pause weather';}
+$('round').onclick=()=>{completed++;const e=cloudCowEvent({matchSeed:seed,completedRounds:completed,lobby:true});if(e){cowStart=clock;wake();notice='A cloud cow appeared!';}else notice='No rare cloud event';update();};
+$('cow').onclick=()=>{cowStart=clock;wake();notice='Cloud cow preview (forced for testing)';update();};
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume weather':'Pause weather';};
+$('camera').onclick=()=>angle=.40;
+stage.onpointerdown=e=>{drag=e.clientX;stage.setPointerCapture(e.pointerId);};stage.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=()=>drag=null;
+function resize(canvas){const dpr=Math.min(devicePixelRatio,2),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+function draw(t){if(last!==null&&!paused)clock+=Math.min(.1,(t-last)/1000);last=t;if(cowStart!==null&&clock-cowStart>=7.5){cowStart=null;notice='';update();}
+ resize(sky);resize(fx);const opts={profile,type,time:clock,seed,cowAge:cowStart===null?null:clock-cowStart};drawSky(sctx,sky.width,sky.height,opts);drawWeather(fctx,fx.width,fx.height,opts);
+ scene.begin([Math.sin(angle)*19,Math.cos(angle)*19,22],[0,0,3.1],2.18,t/1000);for(const m of meshes)scene.paint(m);requestAnimationFrame(draw);}
+update();requestAnimationFrame(draw);
+</script></html>

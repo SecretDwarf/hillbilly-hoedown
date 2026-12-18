@@ -301,6 +301,7 @@ function updateStick(event) {
   const ny = length ? dy / length : 0;
   stickInput.x = nx * strength;
   stickInput.y = ny * strength;
+  if(strength>0&&(mode!=='cart'||Math.abs(stickInput.x)>.12))beginOnFirstMove();
   stick.style.setProperty('--x', nx * travel + 'px');
   stick.style.setProperty('--y', ny * travel + 'px');
 }
@@ -308,6 +309,10 @@ function resetStick() {
   Object.assign(stickInput, { pointer: null, x: 0, y: 0 });
   stick.style.setProperty('--x', '0px');
   stick.style.setProperty('--y', '0px');
+}
+function beginOnFirstMove(){
+ const start=find('start');
+ if(!start.disabled&&['Start round','Start race'].includes(start.textContent))start.onclick();
 }
 stick.onpointerdown = event => {
   if (stickInput.pointer !== null || event.button !== 0) return;
@@ -338,7 +343,7 @@ action.onpointerup=action.onpointercancel=action.onlostpointercapture=event=>{
   if(brakePointer===event.pointerId)brakePointer=null;
   if(grabPointer===event.pointerId)grabPointer=null;
 };
-const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
 addEventListener('keydown',event=>{
   const gripSide={Digit1:'left',Digit2:'brace',Digit3:'right'}[event.code];
   if(gripSide&&!event.repeat){
@@ -346,12 +351,13 @@ addEventListener('keydown',event=>{
    if(mode==='cart'&&racing)cartMove(race,gripSide==='brace'?'push':gripSide);
    else if(mode==='pig')gripAction(gripSide);
   }
-  if(directions[event.key]){event.preventDefault();held.add(event.code+':'+directions[event.key]);}
+  const dir=directions[event.code];
+  if(dir){event.preventDefault();if(!event.repeat&&(mode!=='cart'||dir==='left'||dir==='right'))beginOnFirstMove();held.add(event.code+':'+dir);}
   if((event.code==='Digit4'||(event.code==='Space'&&event.target.tagName!=='BUTTON'))){event.preventDefault();if(mode === 'cart') keyBrake = true; else { keyGrab=true; if(!event.repeat)requestGrab(); }}
 });
 addEventListener('keyup',event=>{
   if(event.code==='Space'||event.code==='Digit4'){keyBrake=false;keyGrab=false;}
-  if(directions[event.key]) held.delete(event.code+':'+directions[event.key]);
+  if(directions[event.code]) held.delete(event.code+':'+directions[event.code]);
 });
 addEventListener('blur', () => { held.clear(); resetStick(); brakePointer=null; keyBrake=false; grabPointer=null; keyGrab=false; grabQueuedUntil=0; });
 requestAnimationFrame(frame);

@@ -13,9 +13,11 @@ import {heads,forks,nearFork,waterOn,wateredTargets,forkStatus,baskets,gardenDur
 
 import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,catchGoal,barnStart,barnTick,paintBoards,changeRow,refill,gopherStart,gopherTick,gopherMove,catchGopher} from './yard-games.js';
 
-import {loads,bays,feedNames,feedColors,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
+import {hayRelayStart,hayRelayTick,hayRelayAction,relayView,CATCH_OPEN,BALES_PER_WAGON} from './hay-relay.js';
+import {HAY_TURN_SECONDS,startHayMatch,beginHayTurn,tickHayMatch,actHayMatch,cancelHayMatch} from './hay-match.js';
+import {loads,bays,feedNames,feedColors,feedOrder,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
 
-import {mudBounds,muddy,pullStart,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
+import {mudBounds,muddy,pullStart,pullPower,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
 
 import {windmills,mailboxes,tools,paintColors,mailTasks,shiftTime,windStart,mailStart,workTick,station,inspectMill,fixMill,inspectMail,decorate} from './workshop.js';
 
@@ -27,9 +29,15 @@ import {canSpot,canRack,kitchen,jobs,kickTime,henTime,canStart,henStart,guard,ca
 
 import {nest,exit,cowSpots,butcherStations,cuts,darePoint,foxStart,cowStart,cowSetup,nearCow,butcherStart,butcherStep,cutCount,truthStart,cutAt,cowSway,patrol,foxAbility,finaleTick,finaleAction,choosePrompt,passPrompt} from './farm-finale.js';
 
-import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pieAction,swapIngredient,beginAim,releaseAim,tossPower,pieTick} from './pie-relay.js';
+import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pieOvenCue,pieAction,swapIngredient,beginAim,releaseAim,tossPower,pieTick} from './pie-relay.js';
 
 const get=id=>document.getElementById(id);
+import {FARM_RETURN_HREF,isPieLaunch,markPieFinished,tabStorage} from '../art-prototype/lobby/farm-route.mjs';
+import {practiceLaunch,finishPracticeVisit,PRACTICE_RETURN_HREF} from '../art-prototype/lobby/ranch-practice.mjs';
+import {loadParty} from '../art-prototype/lobby/local-party.mjs';
+import {activeHayVisit,finishHayVisit,HAY_RETURN} from '../art-prototype/lobby/party-hay.mjs';
+const storage=tabStorage(window), partyHay=activeHayVisit(storage,location.search,loadParty(storage));
+const launchedFromBakeShed=!partyHay&&isPieLaunch(location.search), ranchPractice=partyHay?null:practiceLaunch(location.search);
 const names={golf:'Hillbilly Golf',tower:'Water Tower Dash',sheep:'Sheep Herdin’',chase:'Rabbit Run · Carrot Heist',ferry:'Watermelon Ferry',sprinkler:'Sprinkler Scramble',sack:'Sack Race',barn:'Barn Painting',gopher:'Gopher Catching',feed:'Feed Store Run',hay:'Buck the Hay',pull:'Tractor Pull',bog:'Mud Bog',wind:'Windmill Repair',mail:'Mailbox Makeover',derby:'Demolition Derby',junk:'Junkyard Jamboree',plant:'Plantin’',goat:'Goat Getaway',can:'Kick the Can',hen:'Little Red Hen',fox:'Fox’n da Hen House',cow:'Cow Tippin’',butcher:'Butcher the Cow',truth:'Truth or Dare Farm Edition',pie:'Pie Cookin’'};
 const step=1/120,keys=new Set();
 let game,state,last,accumulator=0,scene,models,golf,axis=[0,0],pointer=null;
@@ -238,9 +246,25 @@ function drawYard(){
  }
  scene.paint(models.farmer,[s.x,s.y,0],s.angle,[2,s.gait,s.phase]);
 }
-const feedPreview=feedStart(),hayPreview=hayStart();
+let feedCardKey=null;
+const feedPreview=feedStart(),hayPreview=hayStart(),hayRelayPreview=hayRelayStart();
+function renderFeedCard(s){
+ const entries=s?feedOrder(s):[];
+ const key=JSON.stringify(entries);
+ if(key===feedCardKey)return;
+ feedCardKey=key;
+ get('feed-checklist').replaceChildren(...entries.map(row=>{
+  const li=document.createElement('li');
+  li.dataset.status=row.status;
+  li.textContent=row.name+' → '+row.bay+(row.heavy?' (heavy)':'')+' · '+row.status;
+  return li;
+ }));
+ setText('feed-receipt',!s?'Start a round to get the four-sack order.':s.done?
+  'Receipt: '+s.delivered.length+'/4 delivered'+(s.delivered.length===4?'. Order complete.':'. Still missing: '+entries.filter(r=>r.status==='Missing').map(r=>r.name).join(', ')+'.'):'');
+}
 function drawDelivery(){
- const s=state??(game==='hay'?hayPreview:feedPreview);
+ const s=state??(game==='hay'?(get('hay-mode').value==='relay'?hayRelayPreview:hayPreview):feedPreview);
+ if(s.variant==='relay'){drawHayRelay(s);return;}
  if(game==='feed'){
   scene.begin([.01,-5.7,7.8],[0,0,0],2.32);
   scene.paint(models['feed-yard']);
@@ -273,6 +297,28 @@ function drawDelivery(){
   }
   scene.paint(models['crew-0'],[s.lane*.27,s.y+.46,.40],s.lane*Math.PI/2);
   if(s.carrying!==null)scene.paint(models['hay-bale'],[s.lane*.60,s.y+.37,.74]);
+ }
+}
+function drawHayRelay(s){
+ const view=relayView(s),ground=-3.0;
+ scene.begin([.02,-6.9,6.4],[0,ground-.1,0],2.35);
+ scene.paint(models.hayfield);
+ scene.paint(models.wagon,[0,ground,0]);
+ scene.paint(models['crew-1'],[-1.95,ground+.35,0],-Math.PI/2);
+ scene.paint(models['crew-0'],[.58,ground+.32,.43],Math.PI/2);
+ for(const [i,side] of s.stackSides.entries()){
+  scene.paint(models['hay-bale'],[side*.28,ground-.38+(Math.floor(i/2)%2)*.47,.40+Math.floor(i/4)*.45]);
+ }
+ if(s.phase==='ready')scene.paint(models['hay-bale'],[-1.77,ground+.35,.35]);
+ if(s.phase==='flight'){
+  const a=Math.min(1,s.flight/CATCH_OPEN);
+  scene.paint(models['hay-bale'],[-1.76+a*2.25,ground+.36,.72+Math.sin(a*Math.PI)*.8],a*2);
+  if(view.canCatch)scene.paint(models.marker,[.52,ground+.36,1.43]);
+ }
+ if(s.phase==='dropped'){scene.paint(models['hay-bale'],[1.12,ground+.35,.02]);scene.paint(models.marker,[1.12,ground+.35,.55]);}
+ if(s.phase==='carrying'){
+  scene.paint(models['hay-bale'],[.61,ground+.26,.78]);
+  scene.paint(models.marker,[view.side*.28,ground-.38+(view.row%2)*.47,.55+Math.floor(view.row/2)*.45]);
  }
 }
 const pullPreview=pullStart(),bogPreview=bogStart();
@@ -443,19 +489,56 @@ function drawPieRelay(s){
  if(s.dropped)scene.paint(models['pie-ingredient-'+s.dropped.kind],[s.dropped.x,s.dropped.y,.018]);
  if(s.oven!==null&&!s.done){
   scene.paint(models['pie-prop'],[0,2.02,.70]);
-  if(s.elapsed-s.oven>=1.35&&s.elapsed-s.oven<=2.35)scene.paint(models.marker,[0,1.94,.95]);
+  if(pieOvenCue(s)==='ready')scene.paint(models.marker,[0,1.94,.95]);
  }
  if(s.splat>0)scene.paint(models['pie-splat'],[0,1.43,.045]);
 }
+const lobbyLaunch=!!(partyHay||ranchPractice||launchedFromBakeShed);
 const movementGames=new Set(['sheep','chase','ferry','sprinkler','barn','gopher','feed','hay','bog','wind','mail','derby','junk','plant','goat','can','hen','golf','pie',...finaleGames]);
+const supportsMovement=()=>movementGames.has(game)&&(game!=='hay'||(state?state.variant!=='relay'&&state.variant!=='scored':get('hay-mode').value==='rolling'));
+function beginWithMovement(){
+ if(!state&&!lobbyLaunch&&supportsMovement()&&models&&!document.body.classList.contains('drawer'))get('start').onclick();
+}
 const createRound={
  golf:newGolf,tower:()=>newTower(performance.now()),chase:()=>newChase(get('chase-role').value),
- ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:hayStart,pull:pullStart,bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
+ ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:()=>{
+  const mode=get('hay-mode').value;
+  if(mode==='rolling')return hayStart();
+  if(mode!=='scored'||ranchPractice)return hayRelayStart();
+  const match=startHayMatch();beginHayTurn(match);
+  return {variant:'scored',done:false,match};
+ },pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
+get('farm-return').href=partyHay?HAY_RETURN:ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
+if(partyHay)get('farm-return').textContent='Return to hay wagon';
+if(ranchPractice)get('farm-return').textContent='Return to '+ranchPractice.place;
+if(partyHay||ranchPractice||launchedFromBakeShed){
+ document.querySelector('nav[aria-label="Choose a game"]').hidden=true;
+ get('game-tests').hidden=true;
+}
+const screenRanch=get('screen-farm-return');
+screenRanch.href=get('farm-return').href;
+screenRanch.setAttribute('aria-label',get('farm-return').textContent);
+function recordRanchReturn(){
+ if(partyHay)finishHayVisit(storage,partyHay,state?.match);
+ else if(ranchPractice)finishPracticeVisit(tabStorage(window),ranchPractice,game,state);
+ else if(launchedFromBakeShed)markPieFinished(tabStorage(window),game==='pie'&&state?.served>0);
+}
+get('farm-return').addEventListener('click',recordRanchReturn);
+screenRanch.addEventListener('click',recordRanchReturn);
+function captureFinishedHay(){
+ if(state?.variant!=='scored'||state.match.phase!=='finished'||state.done)return;
+ state.done=true;
+ if(partyHay)finishHayVisit(storage,partyHay,state.match);
+}
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
- game=Object.hasOwn(names,hash)?hash:'golf';state=null;
+ game=(partyHay?'hay':ranchPractice?.game)||(launchedFromBakeShed?'pie':(Object.hasOwn(names,hash)?hash:'golf'));state=null;
+ if(launchedFromBakeShed)get('pie-preset').value='guided';
+ get('farm-return').hidden=!partyHay&&!launchedFromBakeShed&&!ranchPractice;
+ screenRanch.hidden=get('farm-return').hidden;
+ setText('open-controls',game==='feed'?'Order & controls':'Controls');
  get('title').textContent=names[game];
  for(const id of Object.keys(names)){
   if(id===game)get(id).setAttribute('aria-current','page');else get(id).removeAttribute('aria-current');
@@ -468,6 +551,8 @@ function loadMode(){
  get('action').removeAttribute('aria-pressed');
  get('chase-roles').hidden=game!=='chase';
  get('paint-controls').hidden=game!=='barn';
+ if(ranchPractice?.game==='barn')get('barn-preset').value='guided';
+ if(ranchPractice?.game==='ferry')get('ferry-preset').value='practice';
  get('tractor-controls').hidden=game!=='pull';
  get('bog-controls').hidden=game!=='bog';
  get('workshop-controls').hidden=game!=='mail';
@@ -476,11 +561,19 @@ function loadMode(){
  get('truth-controls').hidden=game!=='truth';
  get('pie-controls').hidden=game!=='pie';
  get('hay-controls').hidden=game!=='hay';
+ get('hay-mode').querySelector('option[value="scored"]').disabled=!!ranchPractice;
+ if(partyHay){
+  get('hay-mode').value='scored';
+  if(partyHay.result)state={variant:'scored',done:true,match:{phase:'finished',result:partyHay.result,turns:partyHay.turns}};
+ }
+ else if(ranchPractice?.game==='hay')get('hay-mode').value='relay';
  get('ferry-controls').hidden=game!=='ferry';
  get('sack-controls').hidden=game!=='sack';
  get('plant-controls').hidden=game!=='plant';
  get('spray-controls').hidden=game!=='sprinkler';
  get('feed-controls').hidden=game!=='feed';
+ get('feed-order').hidden=game!=='feed';
+ feedCardKey=null;
  get('garage-controls').hidden=game!=='junk';
  get('gopher-controls').hidden=game!=='gopher';
  get('goat-controls').hidden=game!=='goat';
@@ -505,8 +598,8 @@ function loadMode(){
   barn:'Match the color chip on each panel. Use Row up or down to target it. Top changes color or refills the roller when you stand beside the bucket. Craftsmanship rewards first-try panels.',
   gopher:'Peek to see the next hole. Bait a hole to lure the next gopher or Cover a hole to send it elsewhere. Catch eight in 30 seconds.',
   feed:'Follow the truck ticket and deliver four sacks in order. Brace before lifting the heavy sack. Return a sack if you need to set it back.',
-  hay:'The bot drives. Move left or right to the side with the next bale. Grab when it is beside you, then tap Load. Stack on either side. Balance the load or brace for a rut. Signal the driver to slow down.',
-  pull:'Use Throttle + and − to stay in the traction zone. Tap Clutch, then Shift to change gears. High gear pulls faster but narrows the zone. Reach the line before the tires dig in.',
+  hay:'Guided relay: toss, wait for the catch cue, then stack. Recover dropped bales. Moving wagon is a separate challenge.',
+  pull:'Hold Power or Space. Release to ease off. Keep power in the grip range.',
   bog:'Drive to the checkered line. Use low gear for grip, boost for speed, brake for control, or winch once toward the bank. Finish in 18 seconds.',
   wind:'Walk up and tap Inspect to reveal a repair card. Tap the Wrench, Oil, and Belt buttons in the shown order. Repair all three in 30 seconds.',
   mail:'Inspect each mailbox for its job card. Use Sand, Paint, and Fit in the order shown. Paint uses the color from the card. Craftsmanship rewards first-try work orders.',
@@ -530,13 +623,16 @@ function aimAtCup(){
  get('power').value=70;
 }
 get('start').onclick=()=>{
- if(!models)return;
+ if(!models||(partyHay&&state?.done))return;
  aimInput=null;state=createRound[game]();
  accumulator=0;
  if(game==='golf')aimAtCup();
 };
-get('restart').onclick=get('start').onclick;
-get('action').onclick=()=>{
+get('restart').onclick=()=>{
+ if(game==='hay'&&state?.variant==='scored'){cancelHayMatch(state.match);state=null;return;}
+ get('start').onclick();
+};
+get('action').onclick=event=>{
  if(!state||state.done||state.winner)return;
  if(game==='sheep'){flockAction(state,'gate');return;}
  if(game==='pie'){pieAction(state);return;}
@@ -549,9 +645,14 @@ get('action').onclick=()=>{
  if(game==='junk'){garageAction(state);return;}
  if(game==='wind'){inspectMill(state);return;}
  if(game==='mail'){inspectMail(state);return;}
- if(game==='pull'){shift(state);return;}
+ if(game==='pull'){if(state.mode==='advanced')shift(state);else if(!event||event.detail===0)pullPower(state,!state.held);return;}
  if(game==='bog'){boost(state);return;}
- if(game==='feed'||game==='hay'){deliveryAction(state);return;}
+ if(game==='hay'&&state.variant==='scored'){
+  const match=state.match;
+  if(match.phase==='break')beginHayTurn(match);else actHayMatch(match);
+  captureFinishedHay();return;
+ }
+ if(game==='feed'||game==='hay'){(state.variant==='relay'?hayRelayAction:deliveryAction)(state);return;}
  if(game==='barn'){paintBoards(state);return;}
  if(game==='gopher'){catchGopher(state);return;}
  if(game==='sprinkler'){(state.planter?callPlanter:gatherBasket)(state);return;}
@@ -588,7 +689,7 @@ for(const [id,action] of [['ferry-left','left'],['ferry-right','right'],['ferry-
  get(id).onclick=()=>{if(game==='ferry')ferryAction(state,action);};
 function rutAhead(s){return ruts[s.rut]-s.y<1.5;}
 get('hay-helper').onclick=()=>{
- if(game==='hay'&&state)(rutAhead(state)?braceWagon:signalDriver)(state);
+ if(game==='hay'&&state&&state.variant!=='relay'&&state.variant!=='scored')(rutAhead(state)?braceWagon:signalDriver)(state);
 };
 get('pie-swap').onclick=()=>{if(game==='pie'&&state)swapIngredient(state);};
 get('pie-card').onclick=()=>{
@@ -650,6 +751,7 @@ function point(e){
  const b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
  const d=Math.hypot(x,y),strength=Math.max(0,Math.min(1,(d-5)/24));
  axis=d?[x/d*strength,-y/d*strength]:[0,0];
+ if(strength>0)beginWithMovement();
  stick.style.setProperty('--x',axis[0]*29+'px');stick.style.setProperty('--y',-axis[1]*29+'px');
 }
 function clearStick(){
@@ -659,7 +761,14 @@ function clearStick(){
 stick.onpointerdown=e=>{if(pointer===null&&e.button===0){pointer=e.pointerId;stick.setPointerCapture(pointer);point(e);}};
 stick.onpointermove=e=>{if(pointer===e.pointerId)point(e);};
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)clearStick();};
-addEventListener('blur',()=>{keys.clear();clearStick();endPieAim(aimInput,true);});
+addEventListener('blur',()=>{pullPower(state,false);keys.clear();clearStick();endPieAim(aimInput,true);});
+const standardPull=()=>game==='pull'&&state?.mode==='standard'&&!state.done;
+for(const id of ['action','pad-south']){
+ const button=get(id);
+ button.addEventListener('pointerdown',e=>{if(standardPull()&&e.button===0){button.setPointerCapture(e.pointerId);pullPower(state,true);}});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>{if(standardPull())pullPower(state,false);});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pullPower(state,false);});
 const faceKeys={Digit1:'west',Digit2:'north',Digit3:'east',Digit4:'south',Space:'south'};
 function pressFace(face){
  if(document.body.classList.contains('drawer'))return;
@@ -668,16 +777,18 @@ function pressFace(face){
 }
 addEventListener('keydown',e=>{
  if(e.target?.matches?.('input,select,textarea,[contenteditable]')||document.body.classList.contains('drawer'))return;
+ if(standardPull()&&e.code==='Space'){e.preventDefault();if(!e.repeat)pullPower(state,true);return;}
  const face=faceKeys[e.code];
  if(game==='pie'&&e.code==='Digit3'){e.preventDefault();if(!e.repeat)startPieAim('keyboard');return;}
  if(face&&!e.repeat&&(e.code!=='Space'||!e.target?.matches?.('button,a'))){
   e.preventDefault();pressFace(face);
  }
- if(movementGames.has(game)&&(game!=='golf'||state?.club===null)&&/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)){
-  keys.add(e.code);e.preventDefault();
+ if(supportsMovement()&&/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)){
+  beginWithMovement();
+  if(game!=='golf'||state?.club===null){keys.add(e.code);e.preventDefault();}
  }
 });
-addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Digit3')endPieAim('keyboard');});
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space'&&standardPull())pullPower(state,false);if(e.code==='Digit3')endPieAim('keyboard');});
 addEventListener('hashchange',loadMode);
 function setText(id,value){
  const element=get(id);
@@ -715,9 +826,15 @@ function frame(now){
   drawTractor(now);
   const distance=Math.max(0,(state?.y??-5.6)+5.6);
   const {low,high}=traction(state??pullPreview);
-  setText('score',`${distance.toFixed(1)}/13.2 m · ${state?.throttle??0}% · Gear ${state?.gear??1} · Target ${Math.ceil(low)}–${Math.floor(high)}%`);
-  setText('status',state?.note??'Ready for the pull');
-  setText('action',state?.gear===2?'Shift low':'Shift high');
+  const advanced=(state&&!state.done?state.mode:get('pull-mode').value)==='advanced';
+  get('pull-advanced').hidden=!advanced;
+  get('pull-mode').disabled=!!state&&!state.done;
+   setText('instructions',advanced?'Use Throttle + and - to stay in the grip range. Tap Clutch before shifting.':'Hold Power or Space, then release to ease off. Keep power in the grip range.');
+   if(advanced)get('action').removeAttribute('aria-pressed');else get('action').setAttribute('aria-pressed',String(!!state?.held&&!state.done));
+  const gear=advanced?' | Gear '+(state?.gear??1):'';
+  setText('score',String(distance.toFixed(1))+'/13.2 m | Power '+Math.round(state?.throttle??0)+'% | Grip '+Math.ceil(low)+'-'+Math.floor(high)+'%'+gear);
+  setText('status',state?.note??(advanced?'Ready for the advanced pull':'Hold Power or Space, then release to ease off. Stay in the grip range.'));
+  setText('action',advanced?(state?.gear===2?'Shift low':'Shift high'):'Power');
  }else if(game==='sack'){
   if(state)sackTick(state,elapsed);
   drawSack();
@@ -738,10 +855,17 @@ function frame(now){
    const charge=s.aim?tossPower(s):null;
    const ready=charge&&Math.abs(charge.charge-charge.target)<=.12;
    get('pie-aim').disabled=!state||s.done||s.holding===null||!!s.flight;
-   const clue=s.done?'':bake!==null?(bake<1.35?' · Baking':bake<=2.35?' · Serve now!':' · Past gold'):` · ${s.recipe.name} · Next: ${pieIngredients[nextIngredient(s)]??'Oven'}`;
-   setText('score',state?`${presets[s.preset].name} · ${s.served} pies · ${s.quality} pts · ${Math.max(0,Math.ceil(presets[s.preset].time-s.elapsed))} s`:'Choose a preset or leave it on Random');
+   const ovenCue=pieOvenCue(s);
+   const guided=(state?.preset??get('pie-preset').value)==='guided';
+   const phase=bake!==null?(ovenCue==='baking'?'Baking':ovenCue==='ready'?'Serve now!':'Past gold'):
+    s.aim?'Aim for the window':s.holding!==null?'Toss at the center window':'Pick up '+(pieIngredients[nextIngredient(s)]??'the next ingredient');
+   const clue=s.done?'':' | '+phase;
+   const clock=guided?'No timer':Math.max(0,Math.ceil(presets[s.preset].time-s.elapsed))+' s';
+   setText('score',state?presets[s.preset].name+' | '+s.served+' served'+(guided?'':' | '+s.quality+' pts')+' | '+clock:
+    guided?'Peach pie | Crust, peaches, topping | No timer':'Choose a pie preset');
+   setText('instructions',guided?'Bring crust, peaches, and topping to the center window one at a time. Tap Toss close to the counter. When the oven says Serve now, return to the window and tap Serve.':'Pick up the next ingredient on the recipe. Toss near the window, or use Aim toss at a distance. Serve in the gold timing window.');
    const power=charge?` · Power ${Math.round(charge.charge*100)}% / ${Math.round(charge.target*100)}% target${ready?' · Release!':''}`:'';
-   setText('status',state?s.note+clue+power:'Ready at the bake shed');
+   setText('status',state?s.note+clue+power:guided?'Bake one peach pie at your own pace.':'Ready at the bake shed');
    setText('action',bake!==null?'Serve':s.holding===null?'Pick up':'Toss');
   }else if(finaleGames.has(game)){
    const s=state??finalePreviews[game];
@@ -819,20 +943,65 @@ function frame(now){
    setText('score',`${state?.charges??3} boosts · ${state?.low?'Low':'High'} gear · ${Math.max(0,Math.ceil(18-(state?.elapsed??0)))} s`);
    setText('status',state?.note??'Ready at the bog');
    setText('action','Boost');
+  }else if(game==='hay'&&(state?.variant==='scored'||(!state&&get('hay-mode').value==='scored'))){
+   const match=state?.match;
+   if(match?.phase==='running'&&!document.hidden&&!document.body.classList.contains('drawer'))tickHayMatch(match,elapsed);
+   captureFinishedHay();
+   const relay=match?.relay??hayRelayPreview;
+   drawHayRelay(relay);
+   stick.hidden=true;
+   get('hay-helper').hidden=true;
+   get('hay-mode').disabled=!!partyHay||!!state&&!state.done;
+   setText('instructions','Same two wagons and 45 seconds per team. Toss, catch on the cue, then stack. Most bales wins; two full loads compare times.');
+   if(match?.phase==='finished'){
+    const {scores,tie,winnerIds}=match.result;
+    const [red,blue]=match.turns;
+    const timing=red.full&&blue.full?' | '+(red.elapsedMs/1000).toFixed(3)+' s vs '+(blue.elapsedMs/1000).toFixed(3)+' s':'';
+    setText('score','Red '+scores.red+' | Blue '+scores.blue+timing);
+    setText('status',tie?'Tie game':winnerIds[0]==='red'?'Red wins':'Blue wins');
+    setText('action','Match complete');
+   }else if(match?.phase==='break'){
+    setText('score','Red stacked '+match.turns[0].stacked+'/12');
+    setText('status','Pass the controls to Blue. Their clock starts when they are ready.');
+    setText('action','Start Blue turn');
+   }else{
+    const stacked=(relay.wagon-1)*BALES_PER_WAGON+relay.loaded.length;
+    setText('score',(match?.turns.length?'Blue':'Red')+' | '+stacked+'/12 stacked | '+Math.max(0,Math.ceil(HAY_TURN_SECONDS-relay.elapsed))+' s');
+    setText('status',match?relay.note:partyHay?'Red goes first. Return to the wagon after both turns to see the result in Granny’s recap.':'Red goes first. This is a separate local match.');
+    setText('action',relayView(relay).action);
+   }
   }else if(game==='feed'||game==='hay'){
-   if(state)deliveryTick(state,x,y,elapsed);
+   if(game==='hay')stick.hidden=!supportsMovement();
+   if(state&&!(game==='feed'&&document.body.classList.contains('drawer')))(state.variant==='relay'?hayRelayTick(state,elapsed):deliveryTick(state,x,y,elapsed));
    drawDelivery();
    const hay=game==='hay';
+   const relay=hay&&(state?state.variant==='relay':get('hay-mode').value==='relay');
+   get('hay-helper').hidden=!hay||relay;
+   get('hay-mode').disabled=hay&&!!state&&!state.done;
+   if(hay)setText('instructions',relay?'Toss, catch when the marker appears, then stack in the marked slot. Recover dropped bales and swap roles after wagon 1.':'Pick a lane, grab and load bales as the wagon rolls. Stay balanced, or brace for bumps.');
    const lean=hay&&state?wagonBalance(state):0;
+   const activeRelay=hay&&(state?.variant==='relay'||(!state&&relay));
+   if(activeRelay){
+    const record=state??hayRelayPreview;
+    const cue=relayView(record);
+    setText('score','Wagon '+record.wagon+'/2 | '+record.loaded.length+'/6 loaded | '+record.drops+' dropped');
+    setText('status',record.note);
+    setText('action',cue.action);
+   }else{
    setText('hay-helper',hay&&state&&rutAhead(state)?'Brace':'Slow driver');
    setText('score',hay?`${state?.loaded.length??0}/6 loaded · ${lean===0?'Balanced':lean<0?'Left '+Math.abs(lean):'Right '+lean} · ${state?.signals??3} signals`:`${state?.delivered.length??0}/4 sacks · ${Math.max(0,Math.ceil(35-(state?.elapsed??0)))} s`);
    setText('status',(state?.note??(hay?'Ready on the wagon':'Ready at the feed store'))+(hay&&state&&!state.done&&rutAhead(state)?' · Rut ahead!':''));
+   if(!hay)renderFeedCard(state);
+   if(!hay&&state?.done&&state.delivered.length<4){
+    setText('status',state.note+' Missing: '+feedOrder(state).filter(r=>r.status==='Missing').map(r=>r.name).join(', ')+'.');
+   }
    if(!hay&&state&&!state.done){
     const i=state.order[state.delivered.length];
     setText('status',`${state.note} · Ticket: ${feedNames[i]} → ${feedColors[state.dest[i]]}${i===state.heavy?' · Heavy':''}`);
    }
    const carrying=state?.carrying!=null;
    setText('action',hay?(carrying?'Load':'Grab'):(carrying?'Drop off':'Pick up'));
+   }
   }else if(game==='barn'||game==='gopher'){
    const barn=game==='barn';
    if(state)(barn?barnTick:gopherTick)(state,x,y,elapsed);
@@ -841,8 +1010,11 @@ function frame(now){
    const count=barn?`${state?.painted.filter(Boolean).length??0}/18 panels · ${barnColors[state?.color??0]} · Roller ${state?.coat??6}`:`${state?.caught??0}/${catchGoal} caught`;
    if(barn){
     get('barn-preset').disabled=!!state&&!state.done;
-    const result=state?.mode==='craft'?`Craftsmanship · ${workScore(state.painted,state.flaws)}/100`:`Timed · ${Math.max(0,time)} s`;
-    setText('score',state?`${count} · ${result}`:'Choose a mode or leave it on Random');
+    const selected=state?.mode??get('barn-preset').value;
+    const guided=selected==='guided';
+    setText('instructions',guided?'Bottom row: Red. Middle row: Teal. Top row: Gold. Walk up to a panel. Use Row up/down, then Next color to match it. Refill at the bucket. No time limit.':'Match the color chip on each panel. Use Row up/down to target it, and Next color or Refill at the bucket.');
+    const result=guided?'Guided | No timer':state?.mode==='craft'?`Craftsmanship · ${workScore(state.painted,state.flaws)}/100`:`Timed · ${Math.max(0,time)} s`;
+    setText('score',state?`${count} · ${result}`:guided?'Guided pattern | Red, Teal, Gold | No timer':'Choose a round mode');
    }else setText('score',`${count} · ${time} s`);
    const stencil=barn&&state&&!state.done&&state.y>=.67&&!state.painted[barnPanel(state)]?' · Panel: '+barnColors[state.stencil[barnPanel(state)]]:'';
    setText('status',(state?.note??(barn?'Ready at the barn':'Ready by the gopher holes'))+stencil);
@@ -868,8 +1040,10 @@ function frame(now){
    }
    drawFerry(now);
    get('ferry-preset').disabled=!!state&&!state.done;
-   const cargo=state?.rivals.length?`Teal ${state.cargo} · ${state.rivals.map(r=>r.name+' '+r.cargo).join(' · ')}`:`${state?.cargo??5}/5 melons`;
-   setText('score',state?`${ferryModes[state.mode]} · ${cargo} · ${state.elapsed.toFixed(1)} s${Math.abs(state.offset)>.48?' · Cargo sliding':''}`:'Choose a mode or leave it on Random');
+   const solo=(state?.mode??get('ferry-preset').value)==='practice';
+   setText('instructions',solo?'Bring the melons to the far dock. Steer around rocks, tap Brace if cargo slides, and use Steady to slow down. No rival boats.':'Steer around rocks and use Brace / Steady for rough water. Most melons delivered wins; docking time breaks ties.');
+   const cargo=state?.rivals.length?`Teal ${state.cargo} · ${state.rivals.map(r=>r.name+' '+r.cargo).join(' · ')}`:`${state?.cargo??5}/5 ${state?.done?'delivered':'aboard'}`;
+   setText('score',state?`${ferryModes[state.mode]} · ${cargo} · ${state.elapsed.toFixed(1)} s${Math.abs(state.offset)>.48?' · Cargo sliding':''}`:solo?'Solo Practice | 5 melons aboard':'Choose a ferry mode');
    setText('status',state?.finished&&!state.done?'Waiting for other crews to finish':state?.note??'Ready at the dock');
    setText('action',state?.brake?'Resume speed':'Steady');
    get('action').setAttribute('aria-pressed',String(!!state?.brake));
@@ -901,10 +1075,13 @@ function frame(now){
   }
  }
  get('chase-role').disabled=game==='chase'&&!!state&&!state.winner;
+ const guide=get('move-start-hint');
+ if(guide)guide.hidden=!!state||lobbyLaunch||!supportsMovement();
  get('action').disabled=!state||(game==='ferry'&&state.finished)||(game==='pie'&&!!(state.flight||state.aim))||(game==='truth'&&state.mode==='choose')||(game==='goat'&&state.cooldown>0)||!!(state.done||state.shot||state.winner);
- get('start').disabled=!!state&&!state.done&&!state.winner;
- setText('start',(state?.done||state?.winner)?'Play again':'Start round');
+ get('start').disabled=!!state&&(!state.done&&!state.winner||!!partyHay);
+ setText('start',partyHay&&state?.done?'Match complete':(state?.done||state?.winner)?'Play again':'Start round');
  get('restart').hidden=!state||!!(state.done||state.winner);
+ setText('restart',state?.variant==='scored'?'Cancel match':'Restart round');
  updatePad();
  if(document.body.classList.contains('immersive')){
   setText('overlay-status',get('status').textContent);setText('overlay-score',get('score').textContent);
@@ -918,7 +1095,7 @@ function updatePad(){
   const input=get(id),next=Number(input.value)+amount;
   input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),next)));
  };
- const barn=game==='barn'&&running,hay=game==='hay'&&running,pull=game==='pull'&&running;
+ const barn=game==='barn'&&running,hay=game==='hay'&&running&&state.variant!=='relay'&&state.variant!=='scored',pull=game==='pull'&&running&&state.mode==='advanced';
  const choosing=game==='truth'&&running&&state.mode==='choose';
  const wind=game==='wind'&&running,rabbit=game==='chase'&&running&&state.role==='rabbit';
  const bog=game==='bog'&&running;
@@ -936,7 +1113,7 @@ function updatePad(){
   north:fox?[state.stage==='raid'?'Sneak':'Alarm',get(state.stage==='raid'?'fox-sneak':'fox-dash').onclick]:can?['Distract',get('can-distract').onclick]:tower?['Brace',get('tower-brace').onclick]:derby?['Brace',get('derby-brace').onclick]:cow?['Brace',get('cow-brace').onclick]:canPass?['Pass',get('pass-prompt').onclick]:hen?['Knead',get('hen-knead').onclick]:butcher?['Label',get('butcher-label').onclick]:goat?[state.gate?'Close gate':'Open gate',get('goat-gate').onclick]:gopher?['Peek',get('gopher-peek').onclick]:feed?['Ticket',get('feed-ticket').onclick]:junk?['Clamp',get('garage-clamp').onclick]:plant?['Till',get('plant-till').onclick]:spray?['Shut off',get('spray-off').onclick]:sack?['Brace',get('sack-brace').onclick]:ferry?['Brace',get('ferry-brace').onclick]:sheep?['Whistle',get('sheep-whistle').onclick]:hay?[rutAhead(state)?'Brace':'Slow driver',get('hay-helper').onclick]:pie?['Recipe',get('pie-card').onclick]:pull?['Clutch',get('clutch').onclick]:bog?['Winch',get('bog-winch').onclick]:wind?['Oil',get('tool-oil').onclick]:rabbit?['Burrow',get('rabbit-burrow').onclick]:mail?['Paint',get('mail-paint').onclick]:barn?[barnAtBucket(state)?'Refill':'Color',get('refill').onclick]:aim?['Power',()=>{const p=get('power');if(Number(p.value)>=Number(p.max))p.value=String(p.min);else adjust('power',15);}]:['Y'],
   west:fox?['Decoy',get('fox-decoy').onclick]:can?['Hide',get('can-hide').onclick]:tower?['Stairs',get('tower-stairs').onclick]:derby?['Handbrake',get('derby-brake').onclick]:cow?['Rock left',get('cow-left').onclick]:hen?['Milk',get('hen-milk').onclick]:butcher?['Wrap',get('butcher-wrap').onclick]:goat?['Shoo',get('goat-shoo').onclick]:gopher?['Bait',get('gopher-bait').onclick]:feed?['Brace',get('feed-brace').onclick]:junk?['Wrench',get('garage-wrench').onclick]:plant?['Weed',get('plant-weed').onclick]:spray?['Switch fork',get('spray-turn').onclick]:mail?['Sand',get('mail-sand').onclick]:sack?['Recover',get('sack-recover').onclick]:ferry?['Paddle left',get('ferry-left').onclick]:sheep?['Dog left',get('sheep-dog-left').onclick]:pie?['Swap',get('pie-swap').onclick]:bog?['Gear',get('bog-gear').onclick]:wind?['Wrench',get('tool-wrench').onclick]:rabbit?['Feint',get('rabbit-feint').onclick]:choosing?['Truth',get('choose-truth').onclick]:pull?['Throttle −',get('throttle-down').onclick]:hay?['Left',()=>{state.lane=-1;}]:barn?['Row down',get('row-down').onclick]:aim?['Aim left',()=>adjust('aim',-5)]:['X'],
   east:fox&&state.stage==='raid'?['Dash',get('fox-dash').onclick]:can?['Dash',get('can-dash').onclick]:tower?['Ladder',get('tower-ladder').onclick]:derby?['Repair',get('derby-repair').onclick]:cow?['Rock right',get('cow-right').onclick]:hen?['Churn',get('hen-churn').onclick]:butcher?['Ticket',get('butcher-ticket').onclick]:goat?['Whistle',get('goat-whistle').onclick]:gopher?['Cover',get('gopher-cover').onclick]:feed?['Return',get('feed-return').onclick]:junk?['Test',get('garage-test').onclick]:plant?['Sow',get('plant-sow').onclick]:spray?['Dash',get('spray-dash').onclick]:mail?['Fit',get('mail-fit').onclick]:sack?['Big hop',get('sack-big').onclick]:ferry?['Paddle right',get('ferry-right').onclick]:sheep?['Dog right',get('sheep-dog-right').onclick]:pie?['Aim toss',event=>{if(!event?.detail)togglePieAim();}]:bog?['Brake',get('bog-brake').onclick]:wind?['Belt',get('tool-belt').onclick]:rabbit?['Dash',get('rabbit-dash').onclick]:choosing?['Dare',get('choose-dare').onclick]:pull?['Throttle +',get('throttle-up').onclick]:hay?['Right',()=>{state.lane=1;}]:barn?['Row up',get('row-up').onclick]:aim?['Aim right',()=>adjust('aim',5)]:['B'],
-  south:!running?[state?'Replay':'Start',get('start').onclick]:get('action').hidden?['A']:[get('action').textContent,get('action').onclick]
+  south:!running?(partyHay&&state?.done?['Finished']:[state?'Replay':'Start',get('start').onclick]):get('action').hidden?['A']:[get('action').textContent,get('action').onclick]
  };
  for(const [key,[label,fn]] of Object.entries(controls)){
   const button=get('pad-'+key);
@@ -965,7 +1142,13 @@ function readPad(){
 }
 async function boot(){
  loadMode();get('start').disabled=true;
- setupScreen(()=>{clearStick();keys.clear();endPieAim(aimInput,true);});
+ setupScreen(()=>{
+ clearStick();keys.clear();endPieAim(aimInput,true);pullPower(state,false);
+ const order=get('feed-order');
+ if(document.body.classList.contains('immersive')){
+  if(order.parentElement!==get('settings'))get('close-controls').after(order);
+ }else if(order.parentElement!==get('feed-order-home'))get('feed-order-home').append(order);
+});
  scene=createScene(get('field'));
  async function model(name){
   const response=await fetch('../movement/'+name+'.bin');

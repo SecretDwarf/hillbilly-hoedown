@@ -1,0 +1,346 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farm Lobby & Hen Roundup · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#332c22;font:15px system-ui}main{max-width:1120px;margin:auto;padding:16px}h1{font:700 30px Georgia;margin:3px 0 6px}p{margin:6px 0 12px;color:#665743}small{color:#75654d}.stage{height:clamp(430px,72vh,700px);position:relative;overflow:hidden;border-radius:16px;background:#a4b784;touch-action:none;isolation:isolate}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.top{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:7px}.panel{background:#332c22ec;color:#fff1cb;border:1px solid #b9a576;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:650;line-height:1.45}.controls{display:flex;gap:7px}.gameBtn{border:2px solid #7b694d;border-radius:11px;background:#fff1cb;color:#463722;font:700 14px system-ui;cursor:pointer;box-shadow:0 3px 0 #594831}.joystick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border-radius:50%;background:#45392370;border:3px solid #f3dfb0b0;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:28px;top:28px;border-radius:50%;background:#fff1cb;border:2px solid #7a684e;pointer-events:none}.action{position:absolute;right:22px;bottom:30px;border-radius:50%;width:88px;height:88px;font-size:16px}.prompt{position:absolute;left:50%;bottom:25px;transform:translateX(-50%);max-width:52%;text-align:center}.message{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);max-width:56%;background:#fff4dbed;color:#463722;border:1px solid #b9a576;padding:9px 12px;border-radius:10px;font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}button,select{font:650 14px system-ui;border:1px solid #ab9e85;border-radius:8px;padding:10px 12px;background:#fffaf0;color:#3e3429;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}.row label{font-weight:700}.titleRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.gameBtn:disabled{opacity:.48;cursor:default}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#211b145e;z-index:4}.overlay[hidden]{display:none}.dialog{background:#fff4db;border:2px solid #9e855a;border-radius:14px;padding:20px;width:min(84%,300px);text-align:center}.dialog h2{font:700 24px Georgia;margin:3px 0 12px}.dialog button{margin:4px}.map .joystick,.map .action,.map .prompt{display:none}.map .message{bottom:16px}.directions{font-size:13px;color:#665743}.map #message{display:none}@media(max-width:600px){main{padding:10px}.stage{height:clamp(420px,73vh,600px)}.panel{font-size:12px;padding:7px 9px}.controls{gap:4px}.controls button{padding:7px}.joystick{width:94px;height:94px;left:12px;bottom:16px}.knob{width:42px;height:42px;left:23px;top:23px}.action{width:74px;height:74px;right:12px;bottom:24px}.prompt{bottom:120px;max-width:90%}.message{bottom:170px;max-width:88%}.row button,select{padding:7px 9px}}.scores{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.score{border:1px solid #b9a576;border-radius:9px;display:flex;align-items:center;gap:8px;background:#fff9eb;padding:6px 10px;font-weight:700}.score canvas{width:30px;height:30px;border-radius:5px}.roundDialog{width:min(90%,340px)}.roundDialog p{margin:10px 0}.roundDialog button{min-width:125px}.activeRound .message{bottom:100px}.activeRound .prompt{bottom:22px}@media(max-width:600px){.activeRound .message{bottom:164px}.activeRound .prompt{bottom:120px}}.wayboard{background:#fffaf0;border:1px solid #b9a576;border-radius:14px;padding:12px;margin:10px 0}.wayboard[hidden]{display:none}.wayboard h2{font:700 22px Georgia;margin:0 0 5px}.way-map{position:relative;min-height:300px;border-radius:9px;background:#d7dfad;overflow:hidden}.way-map::before,.way-map::after{content:'';position:absolute;background:#ecd5a0;pointer-events:none}.way-map::before{top:46%;bottom:46%;left:0;right:0}.way-map::after{left:47%;right:47%;top:0;bottom:0}.way-pin{position:absolute;z-index:1;transform:translate(-50%,-50%);min-width:44px;min-height:44px;padding:5px 8px;font-size:13px;white-space:nowrap}.way-pin[data-playable=true]{border:2px solid #56704d}.way-you{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:3px solid #fff8e1;background:#352543;box-shadow:0 0 0 1px #352543}.way-tag{font-size:.78rem;font-weight:700}.wayboard .row{margin:6px 0}@media(max-width:660px){.way-pin{border-radius:50%;width:44px}.way-pin span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}}.ranch-tour{background:#fff9eb;border:1px solid #b8a584;border-radius:12px;padding:10px 12px;margin:0 0 10px}.ranch-tour summary{cursor:pointer;font-weight:750;min-height:30px}.ranch-tour summary span{font-weight:500;font-size:.83rem;color:#665743;margin-left:8px}.tour-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:3px 0}.tour-row[hidden]{display:none}.tour-row select,.tour-row button{min-height:44px;max-width:100%}.ranch-tour p{margin:4px 0;color:#514232}.ranch-tour :focus-visible{outline:3px solid #236249;outline-offset:2px}@media(max-width:550px){.tour-row{gap:5px}.tour-row button,.tour-row select{padding-inline:7px}}
+
+/* Landscape handsets: fit the scene and art-tour controls into one viewport
+   when possible, keeping the panel scrollable on exceptionally short screens. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ main{padding:6px}
+ .ranch-play{display:flex;flex-direction:column;min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px)}
+ .ranch-play>.titleRow,.ranch-play>.intro{display:none}
+ .ranch-play .stage{flex:1 0 180px;height:auto;min-height:180px;border-radius:10px}
+ .ranch-tour{flex:none;padding:4px 8px;margin-bottom:6px}
+ .ranch-tour summary{min-height:32px;line-height:32px}
+ .tour-row{gap:4px 6px;margin:2px 0}
+ .tour-row button,.tour-row select{min-height:44px;padding:7px 8px;font-size:12px}
+ .tour-row label{font-size:12px}
+ .tour-row select{min-width:0;flex:1 1 120px;max-width:220px}
+ #tour-setting select{flex:0 1 180px}
+ #tour-note{font-size:12px;line-height:1.3;margin:2px 0 4px}
+ .top{inset:6px 6px auto}
+ .panel{font-size:12px;padding:6px 8px}
+ .controls button{min-width:44px;min-height:44px;padding:6px}
+ .joystick{width:68px;height:68px;left:8px;bottom:8px}
+ .knob{width:30px;height:30px;left:16px;top:16px}
+ .action{width:64px;height:64px;right:8px;bottom:10px;font-size:14px}
+ .prompt,.activeRound .prompt{bottom:8px;max-width:calc(100% - 180px)}
+ .message,.activeRound .message{bottom:60px;max-width:calc(100% - 180px)}
+ .overlay{overflow:auto}
+ .dialog{padding:10px}
+}
+.party-card{margin:12px 0;padding:12px;background:#fff4db;border:1px solid #9e855a;border-radius:10px}.party-card p{margin:3px 0 6px}
+</style>
+<main><div class="ranch-play"><div class="titleRow"><div><small>HILLBILLY HOEDOWN / FARM LOBBY PROTOTYPE</small><h1>Welcome to the farm</h1></div></div><p class="intro">Explore the farm, visit Granny, challenge a friend at the hen house, or try a practice stop.</p>
+<details class="ranch-tour" id="ranch-tour"><summary>Ranch art tour <span>16 stops</span></summary>
+ <div class="tour-row">
+  <button type="button" id="tour-start">Start tour</button>
+  <label for="tour-stop">Jump to</label><select id="tour-stop"><option value="" disabled>Choose a stop</option></select>
+  <button type="button" id="tour-prev">Previous</button><button type="button" id="tour-next">Next</button><button type="button" id="tour-end">Return to start</button>
+ </div><div id="tour-setting" class="tour-row" hidden><label for="tour-condition">Scene condition</label><select id="tour-condition"></select></div>
+ <p id="tour-note" aria-live="polite">Sixteen stops. Jump between props without starting a round.</p>
+</details>
+<div id="stage" class="stage"><canvas id="sky"></canvas><canvas id="view" aria-label="Walkable 3D farm"></canvas><canvas id="effects"></canvas>
+<div class="top"><div class="panel" id="status"></div><div class="controls"><button id="map" class="gameBtn" aria-pressed="false">Map</button><button class="gameBtn" id="pause" aria-label="Pause lobby">II</button></div></div>
+<div class="joystick" id="joy" aria-label="Touch movement joystick"><div class="knob" id="knob"></div></div><button id="action" class="action gameBtn">USE</button><div class="prompt panel" id="prompt" role="status"></div><div class="message" id="message"></div>
+<div class="overlay" id="overlay" hidden><div class="dialog"><h2>Lobby paused</h2><p>Take your time.</p><label><input type="checkbox" id="ambient-motion"> Animated scenery and animals</label><button id="resume">Resume</button><button id="reset">Restart lobby</button><button id="leavePaused" hidden>Leave roundup</button></div></div><div class="overlay" id="roundOverlay" hidden><div class="dialog roundDialog"><h2 id="roundTitle"></h2><p id="roundDescription"></p><button id="roundPrimary"></button><button id="roundCancel">Return to farm</button></div></div></div>
+</div><section class="wayboard" id="wayboard" hidden aria-labelledby="way-title"><h2 id="way-title">Ranch map</h2><p class="directions">Pick a sign to follow it on foot. Green-edged signs mark activities you can play.</p><div class="way-map" id="way-map"><span class="way-you" id="way-you" aria-label="Your position on the ranch"></span></div><p class="way-tag" id="way-info" role="status"></p></section>
+<section class="party-card" id="party-card" hidden aria-label="Local party"><strong>Local party · Ranch results</strong><p id="party-summary" role="status"></p><p id="party-hay-result" role="status" hidden></p><button type="button" id="party-hay-walk" hidden>Find scored Hay on the ranch</button> <button type="button" id="party-hay" hidden>Play scored Buck the Hay</button> <button type="button" id="party-supper" hidden>Go to Granny’s supper</button> <button type="button" id="party-again" hidden>Start another party</button> <button type="button" id="party-broadcast" hidden>Send result to TV room</button><p id="party-broadcast-status" role="status"></p></section>
+<details class="condition-preview" id="practice-card" open><summary>Ranch practice stops</summary><p>Walk to a stop and press E / USE, or use a shortcut below. Finish a practice round, or serve a pie at the bake shed, to check off a stop. Practice never changes party scores.</p><div class="row" id="practice-stops"></div><p id="practice-status" role="status"></p></details>
+<div class="scores" id="scores" aria-label="Local team scores"></div><div class="row"><label for="dest">Find</label><select id="dest"></select><span id="guide" class="directions"></span></div>
+<div class="row"><label for="team">Team</label><select id="team"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="gold">Gold</option></select><label for="weather">Weather</label><select id="weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="fog">Fog</option><option value="snow">Snow</option></select><button id="round">Test round lighting</button><button id="visit">Go to hen house</button><button id="visitBake">Go to bake shed</button></div>
+<details class="condition-preview"><summary>Asset preview: Granny’s gate and mailbox</summary><div class="row"><label for="gate-condition">Condition</label><select id="gate-condition"><option value="intact">Intact</option><option value="damaged">Broken</option><option value="repaired">Repaired</option></select><button id="find-gate">Go to Granny’s gate</button><span id="gate-note" class="directions" role="status">Visual preview only; no repair progress is saved.</span></div></details><details class="condition-preview"><summary>Asset preview: Garden tools and harvest</summary><div class="row"><label for="garden-condition">Garden condition</label><select id="garden-condition"><option value="sprouts">Sprouts</option><option value="ripe" selected>Ripe</option><option value="harvested">Harvested</option><option value="trampled">Trampled</option></select><button id="find-garden">Go to the garden</button><span id="garden-note" class="directions" role="status">Visual preview only; no harvest progress is saved.</span></div></details><details class="condition-preview"><summary>Asset preview: Pond landing</summary><div class="row"><button id="find-pond">Go to the pond</button><span class="directions">The raft is moored here for display.</span></div></details><details class="condition-preview"><summary>Asset preview: Hay wagon</summary><div class="row"><label for="wagon-condition">Wagon load</label><select id="wagon-condition"><option value="empty">Empty</option><option value="loading" selected>Loading</option><option value="stacked">Stacked</option><option value="relay-cues">Buck the Hay cues</option></select><button id="find-wagon">Go to the hay wagon</button><span id="wagon-note" class="directions" role="status">Visual preview only; no relay progress is saved.</span></div></details><details class="condition-preview"><summary>Asset preview: Supper spot</summary><div class="row"><label for="supper-condition">Table setting</label><select id="supper-condition"><option value="waiting">Set the table</option><option value="served">Serve supper</option></select><button id="find-supper">Go to the supper spot</button><span id="supper-note" class="directions" role="status">The bell and table are for display.</span></div></details><details class="condition-preview"><summary>Asset preview: Feed store</summary><div class="row"><label for="feed-condition">Order display</label><select id="feed-condition"><option value="stocked">Ready on the counter</option><option value="collected">Loaded on the cart</option></select><button id="find-feed">Go to the feed store</button><span id="feed-note" class="directions" role="status">Visual preview only; no order is submitted.</span></div></details><details class="condition-preview"><summary>Asset preview: Paper Route</summary><div class="row"><label for="paper-condition">Paper bundle</label><select id="paper-condition"><option value="bundled">On the bicycle</option><option value="delivered">Delivered to the tray</option></select><button id="find-paper">Go to the paper drop</button><span id="paper-note" class="directions" role="status">Visual preview only; no delivery is scored.</span></div></details><details class="condition-preview"><summary>Asset preview: Barn painting</summary><div class="row"><label for="paint-condition">Board finish</label><select id="paint-condition"><option value="bare">Bare wood</option><option value="primed">Primed</option><option value="finished">Finished pattern</option></select><button id="find-paint">Go to barn painting</button><span id="paint-note" class="directions" role="status">The step and board are display props.</span></div></details><details class="condition-preview"><summary>Asset preview: Hen house</summary><div class="row"><label for="hen-condition">Egg tray</label><select id="hen-condition"><option value="full">Full tray</option><option value="collected">Eggs collected</option></select><span id="hen-note" class="directions" role="status">The egg tray is for display only.</span></div></details><details class="condition-preview"><summary>Asset preview: Awards stage</summary><div class="row"><label for="awards-condition">Stage dressing</label><select id="awards-condition"><option value="open">Open stage</option><option value="fair" selected>Fair bunting</option></select><button id="find-awards">Go to awards stage</button><span id="awards-note" class="directions" role="status">This changes the decorations, not the results.</span></div></details><details class="condition-preview"><summary>Asset preview: Tractor Pull lane</summary><div class="row"><button id="find-pull">Go to Tractor Pull lane</button><span class="directions">The tractor is parked for display.</span></div></details><details class="condition-preview"><summary>Asset preview: Cornhole yard</summary><div class="row"><label for="cornhole-condition">Beanbags</label><select id="cornhole-condition"><option value="ready">Ready in the trays</option><option value="scattered">After a few tosses</option></select><button id="find-cornhole">Go to the cornhole yard</button><span id="cornhole-note" class="directions" role="status">Visual preview only; no tosses are scored.</span></div></details><details class="condition-preview"><summary>Asset preview: Midway booth</summary><div class="row"><label for="midway-condition">Booth setup</label><select id="midway-condition"><option value="rings">Ring Toss</option><option value="stacked">Can Knockdown: stacked</option><option value="scattered">Can Knockdown: scattered</option></select><button id="find-midway">Go to the midway booth</button><span id="midway-note" class="directions" role="status">Display props only; no tosses are scored.</span></div></details><details class="condition-preview"><summary>Asset preview: Chili cook-off</summary><div class="row"><label for="chili-condition">Cook-off display</label><select id="chili-condition"><option value="covered">Pots on the stoves</option><option value="tasting">Ready to taste</option></select><button id="find-chili">Go to the cook-off</button><span id="chili-note" class="directions" role="status">Scenery only; the cook-off is not started.</span></div></details><details class="condition-preview"><summary>Asset preview: Butter station</summary><div class="row"><label for="butter-condition">Dairy display</label><select id="butter-condition"><option value="cream">Cream ready</option><option value="butter">Butter set out</option></select><button id="find-butter">Go to the butter station</button><span id="butter-note" class="directions" role="status">Visual preview only; no butter is scored.</span></div></details><p class="directions">WASD / arrows or touch joystick · E / USE to interact · Map for overview · Esc to pause. Hen Roundup is a local two-team drill. Pie Cookin’ and the other practice stops return you to the ranch without changing party scores. <a href="../spectator/">Spectator art preview</a>.</p></main>
+<script type="module">
+import {PRACTICE_CARD_STOPS,practiceStop,practiceReturn,startPracticeVisit,restorePracticeVisit,restoreBakeShedPractice,practiceCard} from './ranch-practice.mjs';
+import {newParty,partyRoundLabel,startPartyRound,roundupTerminal,acceptPartyTerminal,loadParty,saveParty} from './local-party.mjs';
+import {isHayReturn,startHayVisit,restoreHayVisit} from './party-hay.mjs';
+import {BAKE_SHED,isPieReturn,saveFarmVisit,tabStorage} from './farm-route.mjs';
+import {roundLighting} from '../lighting/lighting.js';
+import {availableStops,pinPosition} from './wayfinding.mjs';
+import {createScene} from '../../movement/scene.js';
+import {createLobby,nearbyLobbyPoint,stepLobby,interactLobby,completeLobbyRound,LOBBY_POINTS} from './lobby.js';
+import {createRoundup,beginRoundup,stepRoundup,catchHen,closestHen,activeTeam,roundBounds,ROUNDUP_SPAWN,roundupBoundaryMesh} from './roundup.js';
+import {roundPresentation} from '../interface/round-presentation.mjs';
+import {drawBrand} from '../scoreboard/scoreboard.js';
+import {trophyMesh,AWARDS_LOOKOUT} from '../trophy/trophy.js';
+import {chickenMesh} from '../chicken/chicken.js';
+import {CORNHOLE_LOOKOUT} from '../sports/sports.js';
+import {attachAssetTour} from './asset-tour.mjs';
+import {BARN_PAINT_LOOKOUT} from '../barn/barn.js';
+import {PAPER_LOOKOUT,PULL_LOOKOUT} from '../vehicles/vehicles.js';
+import {FEED_STORE_LOOKOUT,MIDWAY_LOOKOUT} from '../fair/fair.js';
+import {SUPPER_LOOKOUT,CHILI_LOOKOUT,BUTTER_LOOKOUT} from '../stations/stations.js';
+import {WAGON_LOOKOUT} from '../hay/wagon-loading.js';
+import {POND_PREVIEW_POSITION} from '../fishing/fishing.js';
+import {GARDEN_LOOKOUT} from '../garden-beds/harvest-props.js';
+import {createLobbyScene} from './layout.js';
+import {ambientMotion,localizeAmbientMesh} from '../ambient/ambient.mjs';
+import {createAnimalIdleCache,animalIdleTick,sampleAnimalIdle} from '../ambient/animal-idle.mjs';
+import {simplifiedFarmer} from '../farmer.js';
+import {prepareLightingMesh,shadeLightingMesh} from '../lighting/lighting.js';
+import {weatherLighting,drawSky,drawWeather} from '../weather/weather.js';
+import {createParticleSystem,particleMesh} from '../particles/particles.js';
+const $=id=>document.getElementById(id),view=$('view'),stage=$('stage'),sky=$('sky'),fx=$('effects'),sctx=sky.getContext('2d'),fctx=fx.getContext('2d');
+const gl=view.getContext('webgl',{alpha:true,premultipliedAlpha:true});if(!gl)throw Error('WebGL unavailable');const scene=createScene(view),particles=createParticleSystem({maxParticles:80,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+const ambientPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let ambientEnabled=!ambientPreference.matches;
+const animalCache=createAnimalIdleCache();let animalPrepTick=-1;
+let world=createLobbyScene({ambient:true,animalMotion:true}),state=createLobby(),map=false,keys=new Set(),joy=[0,0],touchId=null,last=null,clock=0,cowStart=null,fxMesh=null,player=null,worldMeshes=[],ambientMeshes=[],animalMeshes=[],yaw=.43,dest='granny',roundup=null,roundOpen=false,henMeshes=[],cup=null,arena=scene.mesh(roundupBoundaryMesh()),resultRendered=false;
+$('ambient-motion').checked=ambientEnabled;$('ambient-motion').disabled=ambientPreference.matches;
+$('ambient-motion').onchange=()=>{ambientEnabled=$('ambient-motion').checked;};
+ambientPreference.addEventListener?.('change',e=>{$('ambient-motion').disabled=e.matches;if(e.matches){ambientEnabled=false;$('ambient-motion').checked=false;}});
+const storage=tabStorage(window);
+const pieReturn=isPieReturn(location.search), returnFromPractice=practiceReturn(location.search);
+const savedParty=loadParty(storage);
+const partyMode=new URLSearchParams(location.search).get('party')==='local'||((pieReturn||returnFromPractice)&&savedParty!==null&&savedParty.returningFromPie===true);
+const broadcastKey='hillbilly:playtest-host-credential';
+const broadcastFragment=new URLSearchParams(location.hash.slice(1)).get('broadcast');
+let broadcastToken=null,broadcastBusy=false;
+if(partyMode&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+ try{if(broadcastFragment)storage?.setItem(broadcastKey,broadcastFragment);broadcastToken=broadcastFragment||storage?.getItem(broadcastKey);}catch{}
+}
+if(broadcastFragment)history.replaceState(history.state,'',location.pathname+location.search);
+let party=partyMode?(savedParty||newParty()):null,returnPoint=null,atSupper=false,hayGuide=false;
+if(party){party={...party,returningFromPie:false};saveParty(storage,party);$('party-card').hidden=false;}
+function partyRecap(){
+ if(!party)return;
+ const record=party.completed;
+ const summary=record?record.result.ranked.map(t=>t.label+': '+record.scores[t.id]+' hens').join(' · '):'';
+ const winner=record&&!record.result.tie?record.result.winners[0].label+' wins.':'It’s a tie.';
+ $('party-summary').textContent=record?(atSupper?'Granny’s supper bell: ':'Round recorded. ')+summary+'. '+winner:party.active?'Hen Roundup in progress.':'Head to the hen house for the scored round. Pie Cookin’ is still practice.';
+ const hay=party.hayCompleted;
+ $('party-hay').hidden=!record||roundOpen||!!hay;
+ $('party-hay-walk').hidden=$('party-hay').hidden;
+ $('party-hay-result').hidden=!hay;
+ if(hay){const {scores,winnerIds,tie}=hay.result;const [red,blue]=hay.turns;const timing=red.full&&blue.full?' ('+(red.elapsedMs/1000).toFixed(3)+' s vs '+(blue.elapsedMs/1000).toFixed(3)+' s)':'';$('party-hay-result').textContent='Buck the Hay: Red '+scores.red+', Blue '+scores.blue+' bales'+timing+'. '+(tie?'Tie.':winnerIds[0]==='red'?'Red wins.':'Blue wins.');}
+ $('party-supper').hidden=!record||roundOpen||atSupper;
+ $('party-again').hidden=!record||roundOpen;
+ $('party-broadcast').hidden=!record||roundOpen||!atSupper||!broadcastToken;
+}
+function settleParty(){
+ if(!party?.active)return;
+ party=acceptPartyTerminal(party,roundupTerminal(party.active,roundup));
+ saveParty(storage,party);
+}
+const canPlayPartyHay=()=>!!party?.completed&&!party.hayCompleted&&!party.active;
+$('party-hay-walk').onclick=()=>{
+ if(roundOpen||state.paused||!canPlayPartyHay())return;
+ hayGuide=true;setDestination('hay');
+ state={...state,message:'Follow the arrow to the hay wagon. Press E / USE there to start scored Buck the Hay.'};
+ stage.scrollIntoView({block:'center'});
+};
+function playPartyHay(){
+ if(roundOpen||state.paused||!canPlayPartyHay())return;
+ hayGuide=false;clearInput();const href=startHayVisit(storage,party,state);
+ if(href)location.assign(href);else {$('party-hay-result').hidden=false;$('party-hay-result').textContent='Could not start the scored relay.';}
+}
+$('party-hay').onclick=playPartyHay;
+$('party-supper').onclick=()=>{
+ if(roundOpen||state.paused||!party?.completed)return;
+ clearInput();if(map)$('map').click();
+ state={...state,position:[...SUPPER_LOOKOUT],message:'Granny’s supper bell. The party results are in.'};
+ setDestination('granny');atSupper=true;partyRecap();
+};
+$('party-broadcast').onclick=async()=>{
+ if(!broadcastToken||!party?.completed||broadcastBusy)return;
+ const done=party.completed,hay=party.hayCompleted;
+ const hayPayload=hay?{roundId:hay.roundId,scores:hay.result.scores,...(hay.turns.every(turn=>turn.full)?{fullTimes:hay.turns.map(turn=>turn.elapsedMs)}:{})}:null;
+ broadcastBusy=true;$('party-broadcast').disabled=true;
+ try{
+  const response=await fetch('/api/round-result',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+broadcastToken},
+   body:JSON.stringify({partyId:party.partyId,roundId:done.roundId,scores:done.scores,winners:done.result.winners.map(w=>w.id),...(hayPayload?{hay:hayPayload}:{})}),signal:AbortSignal.timeout(4500)});
+  if(!response.ok)throw Error();
+  $('party-broadcast-status').textContent='Result sent. Open the break and select Scores on the TV.';
+ }catch{$('party-broadcast-status').textContent='Could not send. Check that the same Wi-Fi room is still running, or reopen the ranch from the host panel.';}
+ finally{broadcastBusy=false;$('party-broadcast').disabled=false;}
+};
+$('party-again').onclick=()=>{
+ if(roundOpen||state.paused||!party?.completed)return;
+ party=newParty();hayGuide=false;saveParty(storage,party);$('party-broadcast-status').textContent='';atSupper=false;returnPoint=null;reset();partyRecap();
+};
+partyRecap();
+if(isHayReturn(location.search)&&party){
+ const pickup=restoreHayVisit(storage,party,state);
+ if(pickup){party=pickup.party;saveParty(storage,party);state={...pickup.state,lighting:roundLighting(Math.min(pickup.state.totalRounds,pickup.state.completed+1),pickup.state.totalRounds),message:pickup.finished?'Buck the Hay result recorded. Back at the wagon.':'Back at the wagon. No Hay result recorded.'};dest='hay';$('team').value=state.team;$('weather').value=state.weather;partyRecap();}
+ history.replaceState(history.state,'',location.pathname+'?party=local'+location.hash);
+}else if(isPieReturn(location.search)){
+ const {finished,...restored}=restoreBakeShedPractice(storage,state);
+ state={...restored,lighting:roundLighting(Math.min(restored.totalRounds,restored.completed+1),restored.totalRounds),message:finished?'Pie Cookin’ practice complete. Welcome back to the bake shed!':'Back at the bake shed.'};
+ dest=BAKE_SHED.id;$('team').value=state.team;$('weather').value=state.weather;
+ history.replaceState(history.state,'',location.pathname+(partyMode?'?party=local':'')+location.hash);
+}else if(returnFromPractice){
+ const pickup=restorePracticeVisit(storage,state);
+ if(pickup){
+  const {stop,finished}=pickup;
+  state={...pickup.state,lighting:roundLighting(Math.min(pickup.state.totalRounds,pickup.state.completed+1),pickup.state.totalRounds),message:finished?'Practice round recorded. Back at the '+stop.place+'.':'Back at the '+stop.place+'.'};
+  dest=stop.id;$('team').value=state.team;$('weather').value=state.weather;
+ }
+ history.replaceState(history.state,'',location.pathname+(partyMode?'?party=local':'')+location.hash);
+}
+const practiceDone=practiceCard(storage);
+for(const stop of PRACTICE_CARD_STOPS){
+ const button=document.createElement('button');
+ button.type='button';button.dataset.practiceStop=stop.id;
+ button.textContent=stop.icon+' '+stop.title+(practiceDone.includes(stop.id)?' ✓':'');
+ button.setAttribute('aria-label',stop.title+(practiceDone.includes(stop.id)?', practice checked off':''));
+ button.onclick=()=>{
+  if(roundOpen||state.paused)return;
+  if(map)$('map').click();clearInput();
+  state={...state,position:[...stop.position],message:'Press E / USE for '+stop.title+' practice.'};
+  if(stop.id==='hay')hayGuide=false;
+  setDestination(stop.id);stage.scrollIntoView({block:'center'});
+ };
+ $('practice-stops').append(button);
+}
+$('practice-status').textContent=practiceDone.length+' of '+PRACTICE_CARD_STOPS.length+' practice stops checked off.';
+$('visitBake').onclick=()=>{if(state.paused||roundOpen)return;if(map)$('map').click();clearInput();state={...state,position:[...BAKE_SHED.position],message:'Bake shed: press USE to play Pie Cookin’.'};dest=BAKE_SHED.id;$('dest').value=dest;};
+for(const q of LOBBY_POINTS){const o=document.createElement('option');o.value=q.id;o.textContent=q.label;$('dest').append(o);}$('dest').value=dest;$('dest').onchange=()=>setDestination($('dest').value);
+const mapStops=availableStops(LOBBY_POINTS);
+function setDestination(id){if(id!=='hay')hayGuide=false;dest=id;$('dest').value=id;refreshMap();}
+function placePin(el,at){const [left,top]=pinPosition(at);el.style.left=left+'%';el.style.top=top+'%';}
+for(const p of mapStops){
+ const pin=document.createElement('button');pin.type='button';pin.className='way-pin';pin.dataset.stop=p.id;pin.dataset.playable=String(p.playable);
+ pin.setAttribute('aria-label',p.name+(p.playable?', playable activity':', landmark'));
+ const icon=document.createElement('span'),label=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=p.icon+' ';label.textContent=p.name;pin.append(icon,label);
+ const offset=p.mapOffset||[0,0];placePin(pin,p.position.map((value,axis)=>value+offset[axis]));pin.onclick=()=>setDestination(p.id);$('way-map').append(pin);
+}
+function refreshMap(){
+ if(!map)return;
+ placePin($('way-you'),state.position);
+ for(const pin of $('way-map').querySelectorAll('button'))pin.setAttribute('aria-pressed',String(pin.dataset.stop===dest));
+ const info=mapStops.find(p=>p.id===dest);
+ $('way-info').textContent=info?info.name+' · '+info.detail:'Following '+LOBBY_POINTS.find(p=>p.id===dest)?.label;
+}
+function playerRebuild(){if(player)gl.deleteBuffer(player.buffer);const m=simplifiedFarmer(state.team,'cap','mustache'),d=new Float32Array(m.data);if(state.dirty)for(let i=0;i<d.length;i+=6)if(d[i+2]<.35&&Math.sin(d[i]*37+d[i+1]*63+d[i+2]*51)>.1){d[i+3]=.40;d[i+4]=.29;d[i+5]=.18;}player=scene.mesh(shadeLightingMesh(prepareLightingMesh(d),weatherLighting(state.lighting,state.weather)),m.waveSections);}
+function lightRebuild(){for(const q of animalMeshes)gl.deleteBuffer(q.mesh.buffer);for(const q of ambientMeshes)gl.deleteBuffer(q.mesh.buffer);for(const q of worldMeshes)gl.deleteBuffer(q.mesh.buffer);const p=weatherLighting(state.lighting,state.weather);worldMeshes=world.meshes.map(q=>({id:q.id,mesh:scene.mesh(shadeLightingMesh(q.prepared,p,world))}));ambientMeshes=world.ambientParts.map(q=>({type:q.type,origin:q.origin,mesh:scene.mesh(localizeAmbientMesh(shadeLightingMesh(q.prepared,p,world),q.origin))}));animalMeshes=world.animalParts.map(q=>{const rest=shadeLightingMesh(q.prepared,p,world);return {instance:q.instance,rest,data:new Float32Array(rest),mesh:scene.mesh(rest,[],true),tick:-1};});gl.clearColor(0,0,0,0);playerRebuild();for(const h of henMeshes)gl.deleteBuffer(h.buffer);henMeshes=['white','brown','speckled'].map(c=>scene.mesh(shadeLightingMesh(prepareLightingMesh(chickenMesh(c,'idle').data.map((v,i)=>i%6<3?v*1.25:v)),p)));if(cup)gl.deleteBuffer(cup.buffer);cup=roundup?.winner?scene.mesh(shadeLightingMesh(prepareLightingMesh(trophyMesh({identity:roundup.winner}).data.map((v,i)=>i%6<3?v*.8:v)),p)):null;}
+function rebuildAssetPreview(){
+ world=createLobbyScene({ambient:true,animalMotion:true,gateCondition:$('gate-condition').value,gardenCondition:$('garden-condition').value,wagonCondition:$('wagon-condition').value,supperCondition:$('supper-condition').value,feedStoreCondition:$('feed-condition').value,paperCondition:$('paper-condition').value,paintCondition:$('paint-condition').value,henCondition:$('hen-condition').value,awardsCondition:$('awards-condition').value,cornholeCondition:$('cornhole-condition').value,midwayCondition:$('midway-condition').value,chiliCondition:$('chili-condition').value,butterCondition:$('butter-condition').value});lightRebuild();
+}
+$('garden-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('garden-note').textContent=({sprouts:'Seed packets in the crate.',ripe:'Ripe corn and wheat; empty crate.',harvested:'Cut rows and a crate of produce.',trampled:'Flattened rows and spilled corn.'})[$('garden-condition').value];
+};
+$('find-garden').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...GARDEN_LOOKOUT],message:'Garden tools and harvest. Change the crop condition in Asset preview.'};setDestination('field');};
+$('wagon-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('wagon-note').textContent=({empty:'Empty wagon deck.',loading:'Two bales laid along the deck.',stacked:'Three bales on the deck, two turned across the top.','relay-cues':'Double chevrons: incoming bale. Ring: catch zone. Corner brackets: next slot. Opposing arrows: swap roles. Visual preview only.'})[$('wagon-condition').value];
+};
+$('find-wagon').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...WAGON_LOOKOUT],message:'Hay wagon. Change the load in Asset preview.'};setDestination('hay');};
+$('supper-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('supper-note').textContent=$('supper-condition').value==='served'?'Cherry pie and apples are on the table.':'Four plates are laid out.';
+};
+$('find-supper').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...SUPPER_LOOKOUT],message:'The supper spot. Preview the table setting below the scene.'};setDestination('granny');};
+$('feed-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('feed-note').textContent=$('feed-condition').value==='collected'?'The same two bags are on the cart.':'Two bags are ready on the counter.';
+};
+$('find-feed').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...FEED_STORE_LOOKOUT],message:'Feed store pickup counter. Change the order display below the scene.'};setDestination('feed');};
+$('paper-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('paper-note').textContent=$('paper-condition').value==='delivered'?'The bundle is in the roadside tray.':'The bundle is strapped to the bicycle rack.';
+};
+$('find-paper').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...PAPER_LOOKOUT],message:'Paper Route bicycle and drop tray. Compare the paper bundle in Asset preview.'};setDestination('granny');};
+$('paint-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('paint-note').textContent=({bare:'Bare wood and paint tins on the step.',primed:'The boards have one coat of primer.',finished:'Barn red with a cream chevron and trim.'})[$('paint-condition').value];
+};
+$('find-paint').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...BARN_PAINT_LOOKOUT],message:'Barn-painting practice board. Compare the finishes in Asset preview.'};setDestination('barn');};
+$('hen-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('hen-note').textContent=$('hen-condition').value==='collected'?'The straw-lined tray is empty.':'Six eggs are ready in the tray.';
+};
+$('awards-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('awards-note').textContent=$('awards-condition').value==='fair'?'All four team colors are on display.':'An open stage with no bunting.';
+};
+$('find-awards').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...AWARDS_LOOKOUT],message:'Awards stage. Use Scene condition to preview the bunting.'};setDestination('awards');};
+$('find-pull').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...PULL_LOOKOUT],message:'Tractor Pull display lane. The tractor and sled are parked.'};};
+$('cornhole-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('cornhole-note').textContent=$('cornhole-condition').value==='scattered'?'Some bags are on the boards and grass.':'The bags are ready in their trays.';
+};
+$('find-cornhole').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...CORNHOLE_LOOKOUT],message:'Cornhole yard. Switch the display to see the bags moved onto the boards.'};};
+$('midway-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('midway-note').textContent=({rings:'Rings on the counter and target pegs on the shelf.',stacked:'The cans are stacked; beanbags are on the counter.',scattered:'The same cans are scattered across the shelf.'})[$('midway-condition').value];
+};
+$('find-midway').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...MIDWAY_LOOKOUT],message:'Midway booth. Choose a display setup below the scene.'};};
+$('chili-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('chili-note').textContent=$('chili-condition').value==='tasting'?'The serving bowls are filled and ready for tasting.':'Two pots are on the stoves; the bowls are empty.';
+};
+$('find-chili').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...CHILI_LOOKOUT],message:'Chili cook-off scenery. Compare the cooking and tasting setups.'};};
+$('butter-condition').onchange=()=>{
+ rebuildAssetPreview();
+ $('butter-note').textContent=$('butter-condition').value==='butter'?'A pressed pat is on the plate.':'The cream is ready and the churn handle is raised.';
+};
+$('find-butter').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...BUTTER_LOOKOUT],message:'Butter station. Compare cream and the finished pat below the scene.'};};
+$('find-pond').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[...POND_PREVIEW_POSITION],message:'Pond landing. The melon raft is moored beside the dock.'};setDestination('pond');};
+$('gate-condition').onchange=()=>{if(roundOpen||state.paused)return;
+ const condition=$('gate-condition').value;
+ rebuildAssetPreview();
+ $('gate-note').textContent=({intact:'Gate and mailbox intact.',damaged:'Gate leaf down and mailbox in pieces.',repaired:'Gate reinforced; mailbox remounted.'})[condition];
+};
+$('find-gate').onclick=()=>{if(roundOpen||state.paused)return;if(map)$('map').click();clearInput();state={...state,position:[-10,.05],message:'Granny’s gate and mailbox. Change the condition in Asset preview.'};};
+const assetTour=attachAssetTour({
+ get:$,canVisit:()=>!roundOpen&&!state.paused,
+ readOrigin:()=>({position:[...state.position],angle:state.angle,dest}),
+ visit:stop=>{const button=$(stop.button);if(button.disabled)return false;button.click();return true;},
+ restore:where=>{if(map)$('map').click();clearInput();state={...state,position:[...where.position],angle:where.angle,message:'Back where you started the ranch tour.'};setDestination(where.dest);},
+});
+function clearInput(){keys.clear();joy=[0,0];touchId=null;$('knob').style.transform='';}
+function reset(){if(party?.active){party=acceptPartyTerminal(party,{partyId:party.partyId,roundId:party.active.roundId,status:'cancelled'});saveParty(storage,party);}returnPoint=null;roundup=null;roundOpen=false;assetTour.clear();resultRendered=false;renderScores();state=createLobby({team:$('team').value});$('weather').value='clear';cowStart=null;particles.clear();map=false;$('wayboard').hidden=true;stage.classList.remove('map');$('map').setAttribute('aria-pressed','false');$('map').textContent='Map';keys.clear();joy=[0,0];partyRecap();lightRebuild();}
+function renderScores(){
+ const el=$('scores');el.replaceChildren();if(!roundup)return;
+ for(const t of roundup.board.teams){const div=document.createElement('div'),c=document.createElement('canvas'),span=document.createElement('span');div.className='score';c.width=c.height=60;c.style.background=t.color;drawBrand(c.getContext('2d'),t.brand,4,4,52,t.ink);const pts=roundup.scores[t.id]??(roundup.phase==='playing'&&activeTeam(roundup).id===t.id?roundup.caught:null);span.textContent=t.label+' · '+(pts===null?'—':pts);div.append(c,span);el.append(div);}
+}
+function openRound(){if(state.paused||roundOpen)return;if(party){if(party.completed){state={...state,message:'This party is complete. Visit Granny or start another party.'};return;}returnPoint={team:state.team,position:[...state.position],angle:state.angle,yaw,dest,map};party=startPartyRound(party);atSupper=false;}roundup=createRoundup(state.team);roundOpen=true;assetTour.clear();resultRendered=false;clearInput();partyRecap();renderScores();lightRebuild();}
+function startTurn(){roundup=beginRoundup(roundup);state={...state,team:activeTeam(roundup).id,position:[...ROUNDUP_SPAWN],message:'Catch the hens before time runs out!'};$('team').value=state.team;map=false;$('wayboard').hidden=true;stage.classList.remove('map');$('map').setAttribute('aria-pressed','false');$('map').textContent='Map';clearInput();lightRebuild();renderScores();}
+function leaveRound(){
+ settleParty();
+ if(roundup?.phase!=='finished')roundup=null;
+ roundOpen=false;
+ state={...state,position:[3.7,-2.6],message:roundup?.winner?roundup.winner.label+' won! '+(party?'Visit Granny’s supper.':'Visit the awards stage.'):roundup?.phase==='finished'?'Tied result! No sole champion.':'Returned to the farm.'};
+ if(returnPoint){
+  const saved=returnPoint;returnPoint=null;
+  state={...state,team:saved.team,position:saved.position,angle:saved.angle};
+  yaw=saved.yaw;$('team').value=state.team;setDestination(saved.dest);
+  if(map!==saved.map)$('map').click();
+ }
+ clearInput();partyRecap();renderScores();lightRebuild();
+}
+function finishTurn(){clearInput();renderScores();if(roundup.phase==='finished'&&!resultRendered){resultRendered=true;settleParty();state=completeLobbyRound(state);partyRecap();if(state.event)cowStart=clock;state={...state,event:null};lightRebuild();}}
+function dialogUpdate(){const playing=roundOpen&&roundup?.phase==='playing';$('roundOverlay').hidden=!roundOpen||playing||state.paused;$('leavePaused').hidden=!roundOpen;stage.classList.toggle('activeRound',playing);for(const id of ['team','weather','round','visit','visitBake','map','dest'])$(id).disabled=roundOpen;for(const id of ['gate-condition','find-gate','garden-condition','find-garden','find-pond','wagon-condition','find-wagon','supper-condition','find-supper','feed-condition','find-feed','paper-condition','find-paper','paint-condition','find-paint','hen-condition','awards-condition','find-awards','find-pull','cornhole-condition','find-cornhole','midway-condition','find-midway','chili-condition','find-chili','butter-condition','find-butter'])$(id).disabled=roundOpen||state.paused;assetTour.update();
+ if(!roundOpen||playing)return;
+ const phase=roundup.phase,team=activeTeam(roundup);
+ const cue=roundPresentation({phase:phase==='finished'?'results':phase,publicResult:roundup.result,paused:state.paused});
+ $('roundTitle').textContent=phase==='finished'?(cue?.title||'Round complete'):phase==='handoff'?'Pass to '+team.label:'Hen Roundup';
+ $('roundDescription').textContent=phase==='finished'?roundup.board.teams.map(t=>t.label+': '+roundup.scores[t.id]+' hens').join(' · ')+(roundup.winner?' · Champion brand added to trophy.':' · No sole winner.'):phase==='handoff'?'First turn complete. Same hens and 25 seconds for '+team.label+'.':'Two local teams take turns. Catch six hens in 25 seconds. '+team.label+' goes first.';
+ $('roundPrimary').textContent=phase==='finished'?'Return to farm':'Start '+team.label;$('roundCancel').hidden=phase==='finished';
+}
+$('roundPrimary').onclick=()=>roundup?.phase==='finished'?leaveRound():startTurn();$('roundCancel').onclick=leaveRound;$('visit').onclick=()=>{if(!state.paused&&!roundOpen){if(map)$('map').click();state={...state,position:[3.7,-2.6],message:'Hen house: press USE to begin a round.'};dest='coop';$('dest').value=dest;}};
+function interact(){if(state.paused)return;if(roundOpen){if(roundup.phase==='playing'){const before=roundup;roundup=catchHen(roundup,state.position);if(roundup!==before){particles.emit('sparkle',{origin:[...state.position,.65],seed:roundup.caught+9});state={...state,message:'Hen caught! '+roundup.caught+' / 6'};renderScores();if(roundup.phase!=='playing')finishTurn();}}return;}if(nearbyLobbyPoint(state)?.id===BAKE_SHED.id){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});saveFarmVisit(storage,state);location.assign(BAKE_SHED.gameHref);return;}if(nearbyLobbyPoint(state)?.id==='coop'){openRound();return;}const practice=practiceStop(nearbyLobbyPoint(state)?.id);if(practice?.id==='hay'&&hayGuide&&canPlayPartyHay()){playPartyHay();return;}if(practice){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});startPracticeVisit(storage,practice,state);location.assign(practice.href);return;}const old=state;state=interactLobby(state);if(old.dirty!==state.dirty)playerRebuild();if(state.event?.type){particles.emit(state.event.type,{origin:state.event.position,seed:Math.floor(clock*200)+9});state={...state,event:null};}}
+$('action').onclick=interact;$('team').onchange=()=>{state={...state,team:$('team').value};playerRebuild();};$('weather').onchange=()=>{state={...state,weather:$('weather').value};lightRebuild();};
+$('round').hidden=partyMode;
+$('round').onclick=()=>{state=completeLobbyRound(state);if(state.event)cowStart=clock;state={...state,event:null};lightRebuild();};
+$('map').onclick=()=>{map=!map;$('wayboard').hidden=!map;refreshMap();stage.classList.toggle('map',map);$('map').setAttribute('aria-pressed',String(map));$('map').textContent=map?'Walk':'Map';keys.clear();joy=[0,0];$('knob').style.transform='';};
+$('leavePaused').onclick=()=>{state={...state,paused:false};leaveRound();};function pause(){state={...state,paused:!state.paused};keys.clear();joy=[0,0];$('knob').style.transform='';}$('pause').onclick=pause;$('resume').onclick=pause;$('reset').onclick=reset;
+const mk=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target instanceof HTMLSelectElement)return;if(mk.has(k)){e.preventDefault();keys.add(k);}else if(k==='e'&&!e.repeat&&!map){e.preventDefault();interact();}else if(k==='escape'&&!e.repeat)pause();});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();joy=[0,0];touchId=null;$('knob').style.transform='';});
+function joyMove(e){const b=$('joy').getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/(b.width*.36),y=(e.clientY-b.top-b.height/2)/(b.height*.36),n=Math.max(1,Math.hypot(x,y));joy=[x/n,y/n];$('knob').style.transform='translate('+joy[0]*b.width*.27+'px,'+joy[1]*b.height*.27+'px)';}
+$('joy').onpointerdown=e=>{touchId=e.pointerId;$('joy').setPointerCapture(e.pointerId);joyMove(e);};$('joy').onpointermove=e=>{if(e.pointerId===touchId)joyMove(e);};$('joy').onpointerup=$('joy').onpointercancel=$('joy').onlostpointercapture=()=>{touchId=null;joy=[0,0];$('knob').style.transform='';};
+function resize(c){const dpr=Math.min(devicePixelRatio,2),w=Math.max(1,Math.round(c.clientWidth*dpr)),h=Math.max(1,Math.round(c.clientHeight*dpr));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}
+function draw(t){const realDt=last===null?0:Math.min(.25,(t-last)/1000),dt=Math.min(.08,realDt);last=t;if(!state.paused){clock+=dt;particles.step(dt);}
+ const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joy[0],y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joy[1],move=[-Math.cos(yaw)*x+Math.sin(yaw)*y,Math.sin(yaw)*x+Math.cos(yaw)*y];const playing=roundOpen&&roundup?.phase==='playing';if(!map&&(!roundOpen||playing))state=stepLobby(state,{dt,move});
+ if(playing&&!state.paused){state={...state,position:roundBounds(state.position)};const previous=roundup;roundup=stepRoundup(roundup,document.hidden?0:realDt,state.position);if(previous.phase!==roundup.phase)finishTurn();}dialogUpdate();
+ const q=nearbyLobbyPoint(state),p=LOBBY_POINTS.find(q=>q.id===dest),dx=p.position[0]-state.position[0],dy=p.position[1]-state.position[1],d=Math.hypot(dx,dy),sx=-Math.cos(yaw)*dx+Math.sin(yaw)*dy,sy=Math.sin(yaw)*dx+Math.cos(yaw)*dy,oct=['↓','↘','→','↗','↑','↖','←','↙'][Math.round(Math.atan2(sx,sy)/(Math.PI/4)+8)%8];
+ $('guide').textContent=d<1.4?'You’re nearby':oct+' '+Math.round(d)+' units';$('status').textContent=playing?(activeTeam(roundup).label+' · '+Math.ceil(roundup.remaining)+'s · '+roundup.caught+'/6 hens'):state.lighting.name+' · '+(party?partyRoundLabel(party):'Round '+Math.min(state.totalRounds,state.completed+1)+'/'+state.totalRounds)+' · '+(state.dirty?'Muddy boots':'Clean boots')+(state.hasPie?' · Pie carried':state.gifted?' · Gift delivered':'');$('prompt').textContent=playing?(closestHen(roundup,state.position)?'Catch hen':'Get close to a hen'):q?(q.id==='hay'&&hayGuide&&canPlayPartyHay()?'Start scored Buck the Hay':q.action):'Explore the farm';$('action').textContent=playing?'CATCH':'USE';$('message').textContent=state.message;$('action').disabled=state.paused||(playing?!closestHen(roundup,state.position):!q||roundOpen);$('overlay').hidden=!state.paused;
+ resize(sky);resize(fx);const opts={profile:state.lighting,type:state.weather,time:clock,seed:state.seed,cowAge:cowStart===null?null:clock-cowStart};drawSky(sctx,sky.width,sky.height,opts);drawWeather(fctx,fx.width,fx.height,opts);
+ const aspect=view.clientWidth/view.clientHeight,dist=map?33:aspect<1?10.8:9.5,target=map?[0,0,.8]:[state.position[0],state.position[1],.55],zoom=map?(aspect<1?1.78:2.18):aspect<1?2.55:2.65;
+ scene.begin([target[0]+Math.sin(yaw)*dist,target[1]+Math.cos(yaw)*dist,map?39:dist*.98],target,zoom,t/1000);for(const q of worldMeshes)if((q.id!=='gift'||(!state.hasPie&&!state.gifted))&&(q.id!=='cup'||!cup))scene.paint(q.mesh);for(const q of ambientMeshes)scene.paint(q.mesh,q.origin,0,ambientMotion(q.type,clock,{weather:state.weather,reducedMotion:!ambientEnabled||ambientPreference.matches}));for(const q of animalMeshes){let tick=animalIdleTick(q.instance,clock,state.position,{enabled:ambientEnabled&&!ambientPreference.matches,map});if(tick>=0&&!animalCache.ready(q.instance.profile)){if(!state.paused&&tick!==animalPrepTick){animalCache.prepare(q.instance.profile);animalPrepTick=tick;}if(!animalCache.ready(q.instance.profile))tick=-1;}if(tick!==q.tick){sampleAnimalIdle(q.instance,tick,q.data,animalCache,q.rest);scene.updateMesh(q.mesh,q.data);q.tick=tick;}scene.paint(q.mesh);}if(cup)scene.paint(cup,[8,8.45,.78]);if(playing)scene.paint(arena);if(playing)for(const h of roundup.hens)if(!h.caught)scene.paint(henMeshes[h.id%3],[h.x,h.y,.03],h.angle);
+ scene.paint(player,[...state.position,0],state.angle,[2,(!map&&!state.paused&&Math.hypot(...move)>.08)?1:0,clock*9]);
+ if(fxMesh)gl.deleteBuffer(fxMesh.buffer);const m=particleMesh(particles.snapshot(),{yaw,pitch:.7});fxMesh=scene.mesh(m.data);scene.paint(fxMesh);
+ requestAnimationFrame(draw);
+}
+lightRebuild();renderScores();requestAnimationFrame(draw);
+</script></html>
+

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranch Windmill · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Ranch windmill</h1><p>Drag to rotate. Adjust the wind speed and direction to see the independently moving fan and vane.</p><canvas id="view" aria-label="Interactive windmill"></canvas>
+<div class="row"><label>Finish</label><button data-finish="galvanized" aria-pressed="true">Galvanized</button><button data-finish="weathered" aria-pressed="false">Weathered</button><button data-finish="green" aria-pressed="false">Green</button></div>
+<div class="row"><label for="speed">Wind speed</label><input type="range" id="speed" min="0" max="3" value="1" step=".25"><output id="speedText">1×</output><button id="pause" aria-pressed="false">Pause</button></div>
+<div class="row"><label for="yaw">Direction</label><input type="range" id="yaw" min="-180" max="180" value="0" step="5"><output id="yawText">0°</output></div>
+<div class="row"><button id="front">Front</button><button id="back">Rear</button><button id="detail">Fan detail</button><button id="game">Gameplay view</button></div><small>1,682 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {windmillTowerMesh,windmillHeadMesh,windmillRotorMesh} from './windmill.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='galvanized',angle=.55,game=false,detail=false,drag=null,speed=1,yaw=0,spin=0,paused=false,last=performance.now(),geometry;
+function rebuild(){
+ if(!cache.has(finish))cache.set(finish,{tower:scene.mesh(windmillTowerMesh({finish}).data),head:scene.mesh(windmillHeadMesh({finish}).data),fan:Array.from({length:64},(_,i)=>scene.mesh(windmillRotorMesh({finish,spin:i*Math.PI/32}).data))});geometry=cache.get(finish);
+}
+rebuild();
+for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{finish=b.dataset.finish;rebuild();for(const o of document.querySelectorAll('[data-finish]'))o.setAttribute('aria-pressed',String(o===b));};
+$('speed').oninput=()=>{speed=Number($('speed').value);$('speedText').value=speed+'×';};
+$('yaw').oninput=()=>{const v=Number($('yaw').value);yaw=v*Math.PI/180;$('yawText').value=v+'°';};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[12*Math.cos(a),12*Math.sin(a),-.01],[12*Math.cos(b),12*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;detail=false;};$('back').onclick=()=>{angle=Math.PI;game=false;detail=false;};$('detail').onclick=()=>{angle=.3;game=false;detail=true;};$('game').onclick=()=>{angle=.52;game=true;detail=false;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused)spin=(spin+dt*speed*2.1)%(2*Math.PI);
+ const dist=detail?4.3:game?12:9,center=detail?3.3:2.15;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,detail?4.0:game?9:5.5],[0,0,center],game?2.0:2.9,t/1000);
+ scene.paint(ground);scene.paint(geometry.tower);scene.paint(geometry.head,[0,0,0],yaw);scene.paint(geometry.fan[Math.floor(spin*32/Math.PI)%64],[0,0,0],yaw);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

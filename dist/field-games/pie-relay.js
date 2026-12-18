@@ -2,6 +2,7 @@ export const pantry=[[-2.45,-1.65],[-.82,-1.65],[.82,-1.65],[2.45,-1.65]];
 export const ingredients=['Crust','Peaches','Berries','Topping'];
 export const windowSpot=[0,1.35];
 export const presets={
+ guided:{name:'First Pie',goal:'Bake one peach pie. Start with the marked crust basket. No time limit.',time:null},
  rush:{name:'Order Rush',goal:'Serve as many pies as you can in 60 seconds.',time:60},
  race:{name:'Three-Pie Race',goal:'Serve three good pies as fast as you can.',time:90},
  ribbon:{name:'Blue Ribbon',goal:'Bake three pies and aim for 300 ribbon points.',time:90}
@@ -14,13 +15,19 @@ const recipes=[
 const near=(s,[x,y],r)=>Math.hypot(s.x-x,s.y-y)<r;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function pieStart(pick='random',random=Math.random){
- const keys=Object.keys(presets);
+ const keys=Object.keys(presets).filter(k=>k!=='guided');
  const preset=Object.hasOwn(presets,pick)?pick:keys[Math.floor(random()*keys.length)];
- return {preset,random,recipe:recipes[Math.floor(random()*recipes.length)],step:0,
+ return {preset,random,recipe:preset==='guided'?recipes[0]:recipes[Math.floor(random()*recipes.length)],step:0,
   x:0,y:-2.42,gait:0,angle:0,phase:0,elapsed:0,holding:null,flight:null,aim:null,dropped:null,oven:null,
   served:0,quality:0,splat:0,done:false,note:presets[preset].goal};
 }
 export function nextIngredient(s){return s.recipe.pattern[s.step];}
+export function pieOvenCue(s){
+ if(s.oven===null||s.done)return null;
+ const age=s.elapsed-s.oven;
+ if(age<1.35)return 'baking';
+ return s.preset==='guided'||age<=2.35?'ready':'past-gold';
+}
 function nextOrder(s){
  s.oven=null;s.step=0;s.recipe=recipes[Math.floor(s.random()*recipes.length)];
 }
@@ -29,11 +36,13 @@ export function pieAction(s){
  if(s.oven!==null){
   if(!near(s,windowSpot,.92)){s.note='Return to the window to serve';return;}
   const bake=s.elapsed-s.oven;
+  if(s.preset==='guided'&&bake<1.35){s.note='Still baking. You can serve when the cue says Serve now.';return;}
   if(bake<.65){s.splat=1;s.note='Major mistake: raw pie splat!';nextOrder(s);return;}
   if(bake<1.35){s.note='Still baking. Wait for gold.';return;}
-  const score=bake<=2.35?100:bake<=3.3?75:45;
+  const score=s.preset==='guided'||bake<=2.35?100:bake<=3.3?75:45;
   s.served++;s.quality+=score;
   s.note=score===100?'Golden pie served!':'Pie served';
+  if(s.preset==='guided'){s.done=true;s.note='First peach pie served!';return;}
   if(s.preset!=='rush'&&s.served===3){
    s.done=true;s.note=s.preset==='ribbon'?`Judges awarded ${s.quality}/300 points!`:'Three pies served!';
   }else nextOrder(s);
@@ -103,5 +112,5 @@ export function pieTick(s,x,y,dt){
    else s.note='Caught! Next: '+ingredients[nextIngredient(s)];
   }
  }
- if(s.elapsed>=presets[s.preset].time){s.done=true;s.aim=null;s.note=`Time’s up · ${s.served} pies served`;}
+ if(Number.isFinite(presets[s.preset].time)&&s.elapsed>=presets[s.preset].time){s.done=true;s.aim=null;s.note=`Time’s up · ${s.served} pies served`;}
 }

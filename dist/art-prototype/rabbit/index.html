@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rabbit · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:800px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700;align-self:center;margin-right:4px}small{color:#675b48}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>The Rabbit</h1><p>Drag to rotate. Switch coat colors and animation poses.</p><canvas id="view" aria-label="Interactive rabbit model"></canvas>
+<div class="row" aria-label="Coat color"><label>Coat</label><button data-color="brown" aria-pressed="true">Brown</button><button data-color="gray" aria-pressed="false">Gray</button><button data-color="white" aria-pressed="false">White</button></div>
+<div class="row" aria-label="Animation"><label>Action</label><button data-action="idle" aria-pressed="true">Idle</button><button data-action="hop" aria-pressed="false">Hop</button><button data-action="dash" aria-pressed="false">Dash</button><button data-action="nibble" aria-pressed="false">Nibble</button><button data-action="alert" aria-pressed="false">Alert</button></div>
+<div class="row"><button id="front">Front</button><button id="side">Side</button><button id="back">Back</button><button id="game">Gameplay scale</button></div><small id="stats">2,220 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {rabbitMesh} from './rabbit.js';
+const $=id=>document.getElementById(id);
+const c=$('view'),scene=createScene(c),cache=new Map(),frames=16;
+let color='brown',action='idle',angle=.48,game=false,drag=null,animationStart=performance.now(),poses;
+function load(){
+ const key=color+':'+action;
+ if(!cache.has(key))cache.set(key,Array.from({length:frames},(_,i)=>scene.mesh(rabbitMesh(color,action,i*2*Math.PI/frames).data)));
+ poses=cache.get(key);animationStart=performance.now();
+}
+load();
+for(const field of ['color','action'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='color')color=b.dataset.color;else action=b.dataset.action;
+ for(const option of document.querySelectorAll('[data-'+field+']'))option.setAttribute('aria-pressed',String(option===b));
+ load();
+};
+function floor(){
+ const data=[];const tri=(a,b,c,col)=>{for(const p of [a,b,c])data.push(...p,...col)};
+ for(let i=0;i<40;i++){
+  const a=i*Math.PI/20,b=(i+1)*Math.PI/20;
+  tri([0,0,-.01],[5*Math.cos(a),5*Math.sin(a),-.01],[5*Math.cos(b),5*Math.sin(b),-.01],[.69,.75,.54]);
+  tri([0,0,0],[.30*Math.cos(a),.43*Math.sin(a),0],[.30*Math.cos(b),.43*Math.sin(b),0],[.53,.60,.42]);
+ }
+ return scene.mesh(new Float32Array(data));
+}
+const ground=floor();
+for(const [id,a] of [['front',0],['side',Math.PI/2],['back',Math.PI]])$(id).onclick=()=>{angle=a;game=false;};
+$('game').onclick=()=>{angle=.40;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const distance=game?4.7:1.85,height=game?4.4:1.03;
+ scene.begin([Math.sin(angle)*distance,Math.cos(angle)*distance,height],[0,0,game?.35:.26],game?1.9:3.05,t/1000);
+ scene.paint(ground);
+ const duration={idle:1900,hop:640,dash:350,nibble:800,alert:1700}[action];
+ const phase=Math.floor(Math.max(0,t-animationStart)/duration*frames)%frames;
+ scene.paint(poses[phase]);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rocking Chair · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Granny’s rocking chair</h1><p>Drag to rotate. Switch wood finishes, add a cushion, and start the gentle rocking motion.</p><canvas id="view" aria-label="Interactive rocking chair"></canvas>
+<div class="row"><label>Finish</label><button data-finish="oak" aria-pressed="true">Oak</button><button data-finish="white" aria-pressed="false">Whitewashed</button><button data-finish="walnut" aria-pressed="false">Walnut</button></div>
+<div class="row"><button id="cushion" aria-pressed="false">Add cushion</button><button id="rock" aria-pressed="false">Start rocking</button></div>
+<div class="row"><button id="front">Front</button><button id="side">Side</button><button id="game">Gameplay view</button></div><small id="stats">624 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {rockingChairMesh} from './rocker.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='oak',angle=.55,game=false,drag=null,cushion=false,rocking=false,clock=performance.now(),geometry;
+function rebuild(){
+ const key=finish+':'+cushion;
+ if(!cache.has(key))cache.set(key,Array.from({length:48},(_,i)=>scene.mesh(rockingChairMesh({finish,cushion,angle:.16*Math.sin(i*Math.PI/24)}).data)));
+ geometry=cache.get(key);
+}
+rebuild();for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{finish=b.dataset.finish;rebuild();for(const o of document.querySelectorAll('[data-finish]'))o.setAttribute('aria-pressed',String(o===b));};
+$('cushion').onclick=()=>{cushion=!cushion;$('cushion').textContent=cushion?'Remove cushion':'Add cushion';$('cushion').setAttribute('aria-pressed',String(cushion));$('stats').textContent=(cushion?676:624)+' triangles · no textures';rebuild();};
+$('rock').onclick=()=>{rocking=!rocking;clock=performance.now();$('rock').textContent=rocking?'Stop rocking':'Start rocking';$('rock').setAttribute('aria-pressed',String(rocking));};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('side').onclick=()=>{angle=Math.PI/2;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dist=game?5.7:3.1;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?5.4:2.05],[0,-.02,.54],game?1.9:3.0,t/1000);
+ scene.paint(ground);scene.paint(geometry[rocking?Math.floor(Math.max(0,t-clock)/3000*48)%48:0]);requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

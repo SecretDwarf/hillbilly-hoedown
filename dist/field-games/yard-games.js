@@ -11,10 +11,10 @@ export const barnBucket=[-2.55,-1.87];
 export function barnPanel(s){return s.row*6+clamp(Math.round(s.x+2.5),0,5);}
 export function barnAtBucket(s){return Math.hypot(s.x-barnBucket[0],s.y-barnBucket[1])<.72;}
 export function barnStart(pick='timed',random=Math.random){
- const mode=craftMode(pick,random);
- const offset=Math.floor(random()*3),pattern=Math.floor(random()*3);
+ const mode=pick==='guided'?'guided':craftMode(pick,random);
+ const offset=mode==='guided'?0:Math.floor(random()*3),pattern=mode==='guided'?0:Math.floor(random()*3);
  const stencil=boards.map(([,row],i)=>(offset+(pattern===0?row:pattern===1?Math.floor(i%6/2):row+Math.floor(i%6/2)))%3);
- return {...base(),mode,stencil,color:0,flaws:boards.map(()=>false),note:'Walk up to the barn and paint',painted:boards.map(()=>false),coat:6,row:0};
+ return {...base(),mode,stencil,color:0,flaws:boards.map(()=>false),note:mode==='guided'?'Start with the bottom red row. Walk up to a board and paint.':'Walk up to the barn and paint',painted:boards.map(()=>false),coat:6,row:0};
 }
 export function gopherStart(random=Math.random){
  return {...base(),random,next:Math.floor(random()*holes.length),scoutUntil:0,scoutReady:0,baitReady:0,coverReady:0,

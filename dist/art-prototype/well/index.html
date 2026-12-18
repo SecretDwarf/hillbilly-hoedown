@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Water Well · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Water well &amp; bucket</h1><p>Drag to rotate. Raise the bucket with the crank or inspect the separate bucket model.</p><canvas id="view" aria-label="Interactive water well and bucket"></canvas>
+<div class="row"><label>Finish</label><button data-finish="gray" aria-pressed="true">Fieldstone</button><button data-finish="sandstone" aria-pressed="false">Sandstone</button><button data-finish="moss" aria-pressed="false">Mossy stone</button></div>
+<div class="row"><button id="lift" aria-pressed="false">Raise bucket</button><button id="roof" aria-pressed="false">Hide roof</button><button id="fill" aria-pressed="false">Fill bucket</button><button id="bucket" aria-pressed="false">Bucket only</button></div>
+<div class="row"><button id="front">Front</button><button id="side">Side view</button><button id="game">Gameplay view</button></div><small>Well 2,048 triangles · bucket 264 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {wellBaseMesh,wellRoofMesh,wellMechanismMesh,bucketMesh} from './well.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),cache=new Map();
+let finish='gray',lift=0,target=0,fill=false,roof=true,bucketOnly=false,angle=.55,game=false,drag=null,clock=performance.now(),geometry;
+const buckets=[scene.mesh(bucketMesh().data),scene.mesh(bucketMesh({filled:true}).data)];
+function rebuild(){
+ const key=finish+':'+fill;
+ if(!cache.has(key))cache.set(key,{base:scene.mesh(wellBaseMesh({finish}).data),roof:scene.mesh(wellRoofMesh({finish}).data),mechanisms:Array.from({length:33},(_,i)=>scene.mesh(wellMechanismMesh({finish,lift:i/32,filled:fill}).data))});
+ geometry=cache.get(key);
+}
+rebuild();for(const b of document.querySelectorAll('[data-finish]'))b.onclick=()=>{finish=b.dataset.finish;rebuild();for(const o of document.querySelectorAll('[data-finish]'))o.setAttribute('aria-pressed',String(o===b));};
+$('lift').onclick=()=>{target=target?0:1;$('lift').textContent=target?'Lower bucket':'Raise bucket';$('lift').setAttribute('aria-pressed',String(!!target));};
+$('roof').onclick=()=>{roof=!roof;$('roof').textContent=roof?'Hide roof':'Show roof';$('roof').setAttribute('aria-pressed',String(!roof));};
+$('fill').onclick=()=>{fill=!fill;$('fill').textContent=fill?'Empty bucket':'Fill bucket';$('fill').setAttribute('aria-pressed',String(fill));rebuild();};
+$('bucket').onclick=()=>{bucketOnly=!bucketOnly;$('bucket').textContent=bucketOnly?'Show well':'Bucket only';$('bucket').setAttribute('aria-pressed',String(bucketOnly));$('roof').disabled=$('lift').disabled=bucketOnly;};
+function floor(){const data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.01],[8*Math.cos(a),8*Math.sin(a),-.01],[8*Math.cos(b),8*Math.sin(b),-.01]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('side').onclick=()=>{angle=Math.PI/2;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dt=Math.min(.05,(t-clock)/1000);clock=t;lift+=Math.sign(target-lift)*Math.min(Math.abs(target-lift),dt*.60);
+ const dist=bucketOnly?(game?5.8:1.4):game?7.8:5.4,center=bucketOnly?.19:1.19;
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,bucketOnly?(game?4:1):game?6:roof?3.25:4.5],[0,0,center],bucketOnly?(game?1.9:3.5):game?2.05:3.0,t/1000);
+ scene.paint(ground);if(bucketOnly)scene.paint(buckets[fill?1:0]);else{scene.paint(geometry.base);scene.paint(geometry.mechanisms[Math.round(lift*32)]);if(roof)scene.paint(geometry.roof);}
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

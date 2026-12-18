@@ -1,0 +1,60 @@
+HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
+
+1. Extract the entire ZIP. Don't open the launcher from inside the ZIP.
+2. Install Node.js 24 LTS (Node 22 also works) from https://nodejs.org/
+   if you don't already have it. No npm install or game account is needed.
+3. Double-click Start Hoedown Wi-Fi.cmd. Keep its window open. If Windows
+   Firewall asks, allow Node.js on Private networks only.
+4. Open the Ranch and games link printed in the window. Choose Start a
+   local party. Use Go to hen house for a shortcut, then press E or USE.
+   Play both teams' turns on that device, return to the ranch, and choose
+   Go to Granny's supper to see the actual result. Try cancelling before
+   the end as well; it should not record a round. Practice is unscored.
+   After Hen Roundup, choose Find scored Hay on the ranch and follow the
+   marker to the wagon, then press E / USE. Or choose Play scored Buck the Hay
+   on the party card to start immediately.
+   Play both turns, then Return to hay wagon. Granny lists both results.
+   Early Hay return records nothing. The host can share both results from supper.
+   Try the five new routes using the ranch map or Ranch practice stops:
+   Barn Painting, Buck the Hay, Tractor Pull, Feed Store Run, and
+   Watermelon Ferry. Get to a stop and press E / USE. Return to the
+   named spot afterward. A tick marks a round played to the end, not
+   a win. Pie Cookin' uses the bake-shed route and starts with one
+   guided peach pie. Serve at least one pie and return to check off
+   the bake shed on the six-stop card. Barn Painting starts untimed;
+   Ferry starts solo; and the hay relay supports pass-and-play on one
+   device. These practice activities do not add party points.
+5. Put your phone and laptop on the same trusted Wi-Fi. Open the printed
+   Goose Cam host and TV links in separate laptop tabs (keep host private).
+   Open the printed Phone join link on the phone, choose Spectator, and
+   join. In the host tab, click Open ranch for this TV room. Finish Hen
+   Roundup, return to the ranch, go to Granny's supper, and use Send
+   result to TV room. Request Scores on the phone; then open the break
+   and close the TV vote from the host tab. Check that the TV shows the
+   same totals and winner or tie. The Scores view stays hidden during
+   the private sample ballot. Try Highlights as a separate sample view.
+6. Open the printed Phone ranch link if you also want to try the ranch
+   controls on your phone. Turn it sideways to play. In full screen,
+   use Ranch to return. In Feed Store, Order & controls opens the full
+   order and pauses the local delivery clock while you read it.
+
+STANDALONE MINIGAMES: Open 3D Minigame Browser from the launcher. For most
+games with movement, use WASD, arrows or the thumbstick to start moving.
+Stationary games (like Guided Hay) still use their Start and action buttons.
+Choose Greased Pig & Cart Slalom for the original two-game page.
+
+CAN'T CONNECT? Choose the phone address for your laptop's actual Wi-Fi
+adapter if several print. Check Windows Firewall's Private network access
+and avoid guest Wi-Fi, which may prevent devices from talking. If 8080 is
+already occupied, open Command Prompt in the extracted folder and run:
+    set PORT=8081
+    "Start Hoedown Wi-Fi.cmd"
+
+WHAT IS CONNECTED: phones join the Goose Cam room and vote. The laptop
+host can share the finished Hen and Hay results with the TV scoreboard.
+The Highlights feed is a sample. Phones are not synchronized players
+or controllers in the ranch game. The room resets when the host closes.
+This is not public matchmaking, remote play, or a production build.
+
+Use trusted Wi-Fi only. Do not enable public firewall access, forward the
+port, or tunnel it online. Ctrl+C closes the server and its room.

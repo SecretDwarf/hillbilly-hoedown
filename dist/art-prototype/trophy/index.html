@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Championship Trophy · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / AWARDS PROTOTYPE</small><h1>Championship trophy &amp; podium</h1><p>Drag to rotate. Choose a sample winning team and inspect its matching trophy brand.</p><canvas id="view" aria-label="Interactive 3D awards scene"></canvas>
+<div class="row"><label>View</label><button data-view="ceremony" aria-pressed="true">Ceremony</button><button data-view="cup" aria-pressed="false">Trophy close-up</button><button data-view="podium" aria-pressed="false">Podium</button></div>
+<div class="row"><label>Sample winner</label><button data-team="red" aria-pressed="false">Red</button><button data-team="blue" aria-pressed="true">Blue</button><button data-team="green" aria-pressed="false">Green</button><button data-team="gold" aria-pressed="false">Gold</button><button id="tie" aria-pressed="false">Simulate tie</button></div>
+<div class="row"><label for="brand">Winning brand</label><select id="brand" style="padding:10px;border-radius:8px;border:1px solid #ab9e85"></select><label>Finish</label><button data-finish="gold" aria-pressed="true">Gold</button><button data-finish="silver" aria-pressed="false">Silver</button><button data-finish="bronze" aria-pressed="false">Bronze</button></div>
+<small id="count"></small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {trophyMesh,podiumMesh,trophyForMatch,PODIUM_SLOTS} from './trophy.js';
+import {TEAM_IDS,BRAND_IDS,BRAND_NAMES,teamIdentity,createScoreboard,commitScoreRound,matchResult,awardBrand} from '../scoreboard/scoreboard.js';
+import {simplifiedFarmer} from '../farmer.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),gl=c.getContext('webgl');
+let view='ceremony',team='blue',mark=teamIdentity(team).brand,finish='gold',tie=false,angle=.34,drag=null,meshes=[];
+for(const key of BRAND_IDS){const o=document.createElement('option');o.value=key;o.textContent=BRAND_NAMES[key];$('brand').append(o);}
+function makeMatch(){
+ const old=teamIdentity(team).brand,teams=TEAM_IDS.map(id=>{const t=teamIdentity(id);return teamIdentity(id,{brand:id===team?mark:t.brand===mark?old:t.brand});});
+ const scores=Object.fromEntries(teams.map((t,i)=>[t.id,10+i]));scores[team]=24;if(tie)scores[TEAM_IDS.find(t=>t!==team)]=24;
+ return commitScoreRound(createScoreboard({teams,rounds:1}),scores);
+}
+function add(model,x=0,y=0,z=0,scale=1){const d=new Float32Array(model.data);for(let i=0;i<d.length;i+=6){d[i]*=scale;d[i+1]*=scale;d[i+2]*=scale;}meshes.push({mesh:scene.mesh(d),position:[x,y,z],triangles:model.triangles});}
+function rebuild(){for(const m of meshes)gl.deleteBuffer(m.mesh.buffer);meshes=[];const match=makeMatch(),r=matchResult(match),cup=trophyForMatch(match,{finish});
+ if(view==='cup'){if(cup)add(cup);else add(trophyMesh({finish}));}
+ else{
+  add(podiumMesh());
+  if(view==='ceremony'&&!r.tie){const styles=['beard','mustache','ponytail'];for(const [i,q] of r.ranked.slice(0,3).entries()){const slot=PODIUM_SLOTS[i];add(simplifiedFarmer(q.id,i===2?'straw':'cap',styles[i]),slot.x+(i===0?.29:0),i===0?-.26:0,slot.z);}
+   add(cup,-.43,.56,.78,.72);
+  }
+ }
+ $('brand').value=mark;
+ $('count').textContent=(r.tie?'Tie: no sole champion trophy. ':r.winners[0].label+' wins · '+BRAND_NAMES[awardBrand(match).brand]+' · ')+meshes.reduce((s,m)=>s+m.triangles,0).toLocaleString()+' triangles';
+}
+for(const field of ['view','team','finish'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{if(field==='view')view=b.dataset.view;else if(field==='team'){team=b.dataset.team;mark=teamIdentity(team).brand;tie=false;$('tie').setAttribute('aria-pressed','false');}else finish=b.dataset.finish;for(const o of document.querySelectorAll('[data-'+field+']'))o.setAttribute('aria-pressed',String(b===o));rebuild();};
+$('brand').onchange=()=>{mark=$('brand').value;rebuild();};$('tie').onclick=()=>{tie=!tie;$('tie').setAttribute('aria-pressed',String(tie));rebuild();};
+const groundData=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.015],[12*Math.cos(a),12*Math.sin(a),-.015],[12*Math.cos(b),12*Math.sin(b),-.015]])groundData.push(...p,.62,.73,.43);}const ground=scene.mesh(new Float32Array(groundData));
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){const close=view==='cup',dist=close?2.55:7.6,h=close?1.7:5.2,target=close?.72:view==='podium'?.35:1.15;scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,h],[0,0,target],close?2.8:2.8,t/1000);scene.paint(ground);for(const m of meshes)scene.paint(m.mesh,m.position);requestAnimationFrame(draw);}
+rebuild();requestAnimationFrame(draw);
+</script></html>

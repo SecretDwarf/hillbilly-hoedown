@@ -1,0 +1,20 @@
+.interaction-controls[hidden],.interaction-marker[hidden],.interaction-status[hidden]{display:none!important}
+.interaction-controls select{min-height:44px;padding:7px 9px;max-width:100%}
+.interaction-marker{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;background:#30271f;color:#fff6df;border:2px solid #f0d197;border-radius:9px;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 5px #241a1555;font-weight:800;font-size:14px}
+.interaction-marker::after{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#f0d197}
+.interaction-marker canvas{width:26px;height:26px;flex:none}
+.interaction-marker[data-status=blocked]{border-style:dashed;background:#5d3028}
+.interaction-marker[data-status=waiting]{border-style:dotted;background:#514630}
+.interaction-marker[data-status=working]{background:#505423}
+.interaction-marker[data-status=complete]{background:#264a37;border-style:double;border-width:4px}
+.interaction-status{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);min-width:200px;background:#30271fee;color:#fff6df;display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid #e6c78c;border-radius:9px;padding:7px 12px;text-align:center;pointer-events:none}
+.interaction-status strong{font-size:14px}
+.interaction-status small{color:#fff6df;display:block;font-size:12px;line-height:1.2}
+.interaction-status kbd{font:800 13px system-ui;color:#382c21;background:#fff1cb;padding:5px 9px;border-radius:6px;white-space:nowrap}
+.interaction-status progress{height:12px;width:72px;accent-color:#eec773}
+.interaction-status [hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ .stage.interactionReview{height:clamp(190px,52dvh,240px);border-radius:10px}
+ .interaction-marker{font-size:12px;padding:3px 6px}.interaction-marker canvas{width:22px;height:22px}
+ .interaction-status{bottom:6px;padding:5px 9px}
+}

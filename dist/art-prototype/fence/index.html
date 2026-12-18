@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fence &amp; Gate · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>Wooden fences &amp; gate</h1><p>Drag to rotate. Change the finish, test the swing or connect three modules.</p><canvas id="view" aria-label="Interactive fence and gate model"></canvas>
+<div class="row"><label>Finish</label><button data-finish="natural" aria-pressed="true">Natural</button><button data-finish="weathered" aria-pressed="false">Weathered</button><button data-finish="white" aria-pressed="false">Whitewashed</button></div>
+<div class="row"><label>Model</label><button data-mode="panel" aria-pressed="false">Fence panel</button><button data-mode="gate" aria-pressed="true">Gate</button><button data-mode="row" aria-pressed="false">Connected fence</button></div>
+<div class="row"><button id="toggle" aria-pressed="false">Open gate</button><label for="width">Span</label><input id="width" type="range" min="0.8" max="2.4" value="1.4" step="0.2"><output id="widthText">1.4</output></div>
+<div class="row"><button id="front">Front</button><button id="side">Side</button><button id="game">Gameplay view</button></div><small id="stats">Fence 372 triangles · gate 500 triangles · no textures</small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {fencePanelMesh,gateLeafMesh,gatePostsMesh} from './fence.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c);
+let finish='natural',mode='gate',width=1.4,angle=.53,swing=0,target=0,game=false,drag=null,geometry,last=performance.now();
+function rebuild(){
+ const opts={finish,width};geometry={panel:scene.mesh(fencePanelMesh(opts).data),left:scene.mesh(fencePanelMesh({...opts,rightPost:false}).data),right:scene.mesh(fencePanelMesh({...opts,leftPost:false}).data),posts:scene.mesh(gatePostsMesh(opts).data),leaves:Array.from({length:33},(_,i)=>scene.mesh(gateLeafMesh({...opts,angle:i*Math.PI/64}).data))};
+}
+rebuild();
+for(const field of ['finish','mode'])for(const b of document.querySelectorAll('[data-'+field+']'))b.onclick=()=>{
+ if(field==='finish'){finish=b.dataset.finish;rebuild();}else{mode=b.dataset.mode;$('toggle').disabled=mode==='panel';}
+ for(const opt of document.querySelectorAll('[data-'+field+']'))opt.setAttribute('aria-pressed',String(b===opt));
+};
+$('toggle').onclick=()=>{target=target?0:1;$('toggle').textContent=target?'Close gate':'Open gate';$('toggle').setAttribute('aria-pressed',String(!!target));};
+$('width').onchange=()=>{width=Number($('width').value);$('widthText').value=width.toFixed(1);rebuild();};
+$('width').oninput=()=>{$('widthText').value=Number($('width').value).toFixed(1);};
+function floor(){let data=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,0],[8*Math.cos(a),8*Math.sin(a),0],[8*Math.cos(b),8*Math.sin(b),0]])data.push(...p,.69,.75,.54);}return scene.mesh(new Float32Array(data));}
+const ground=floor();
+$('front').onclick=()=>{angle=0;game=false;};$('side').onclick=()=>{angle=Math.PI/2;game=false;};$('game').onclick=()=>{angle=.52;game=true;};
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;swing+=Math.sign(target-swing)*Math.min(Math.abs(target-swing),dt*1.7);
+ const connected=mode==='row',dist=connected?6.2:3.7,zoom=connected?2.15/Math.max(.8,width/1.4):3.25/Math.max(.8,width/1.4);
+ scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,game?dist:dist*.48],[0,.10,.42],game?zoom*.83:zoom,t/1000);
+ scene.paint(ground);
+ if(mode==='panel')scene.paint(geometry.panel);
+ else{scene.paint(geometry.posts);scene.paint(geometry.leaves[Math.round(swing*32)]);if(connected){scene.paint(geometry.left,[-width,0,0]);scene.paint(geometry.right,[width,0,0]);}}
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>
