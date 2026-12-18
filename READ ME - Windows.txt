@@ -14,7 +14,10 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    Barn Painting, Buck the Hay, Tractor Pull, Feed Store Run, and
    Watermelon Ferry. Get to a stop and press E / USE. Return to the
    named spot afterward. A tick marks a round played to the end, not
-   a win. Pie Cookin' still uses its own bake-shed practice route.
+   a win. Pie Cookin' uses the bake-shed route and starts with one
+   guided peach pie. Barn Painting starts with an untimed pattern;
+   Ferry starts solo; and the hay relay supports pass-and-play on one
+   device. These practice activities do not add party points.
 5. Put your phone and laptop on the same trusted Wi-Fi. Open the printed
    Goose Cam host and TV links in separate laptop tabs (keep host private).
    Open the printed Phone join link on the phone, choose Spectator, and

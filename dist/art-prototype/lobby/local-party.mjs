@@ -2,6 +2,7 @@ export const HEN_ACTIVITY='coop';
 const KEY='hillbilly:offline-party:v1';
 const uuid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
 export const newParty=(partyId=uuid())=>({partyId,active:null,completed:null});
+export const partyRoundLabel=party=>party.completed?'Round complete':'Round 1/1';
 export function startPartyRound(party,roundId=uuid()){
  if(party.active||party.completed)return party;
  return {...party,active:{activity:HEN_ACTIVITY,partyId:party.partyId,roundId}};

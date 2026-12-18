@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newParty,startPartyRound,acceptPartyTerminal,roundupTerminal,loadParty,saveParty} from '../dist/art-prototype/lobby/local-party.mjs';
+import {newParty,partyRoundLabel,startPartyRound,acceptPartyTerminal,roundupTerminal,loadParty,saveParty} from '../dist/art-prototype/lobby/local-party.mjs';
 import {createRoundup,beginRoundup,catchHen,stepRoundup} from '../dist/art-prototype/lobby/roundup.js';
 const ready=()=>startPartyRound(newParty('party'), 'round');
 test('real Hen Roundup result is accepted once without recalculation',()=>{
@@ -9,11 +9,13 @@ test('real Hen Roundup result is accepted once without recalculation',()=>{
  round=stepRoundup(round,25,[3.7,-1.5]);
  round=stepRoundup(beginRoundup(round),25,[3.7,-1.5]);
  const party=ready(),e=roundupTerminal(party.active,round);
+ assert.equal(partyRoundLabel(party),'Round 1/1');
  assert.deepEqual(e.scores,{red:1,blue:0});
  assert.equal(e.result.winners[0].id,'red');
  assert.equal(acceptPartyTerminal(party,{...e,roundId:'stale'}),party);
  const done=acceptPartyTerminal(party,e);
  assert.equal(done.completed.result,round.result);
+ assert.equal(partyRoundLabel(done),'Round complete');
  assert.equal(acceptPartyTerminal(done,e),done);
  assert.equal(startPartyRound(done,'second'),done);
 });
