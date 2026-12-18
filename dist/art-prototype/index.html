@@ -2,10 +2,11 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:800px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(360px,59vh,520px);border-radius:18px;touch-action:none;background:#a6b88c}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}button.swatch{display:inline-flex;gap:7px;align-items:center}button.swatch:before{content:"";width:17px;height:17px;border-radius:50%;background:var(--team);border:1px solid #0002}label{font-weight:700;align-self:center;margin-right:4px}small{font-size:13px;color:#675b48}
 .action-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.action-controls button{min-height:44px;padding:7px 10px}.timeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.timeline input{flex:1;min-width:110px;min-height:44px;accent-color:#375b46}.timeline button{min-height:44px;padding:7px 10px}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #236249;outline-offset:2px}
 @media(orientation:landscape) and (max-height:500px) and (max-width:1000px){main{max-width:100%;padding:8px}h1{font-size:22px}canvas{height:clamp(185px,52dvh,270px)}.row{margin:6px 0;gap:6px}.row button{min-height:44px;padding:7px 10px}.action-controls{margin:5px 0}}
+.equipment-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.equipment-controls select{font:inherit;min-height:44px;max-width:100%;border-radius:8px;border:1px solid #ab9e85;padding:7px 9px;background:#fffaf0;color:#3e3429}.equipment-controls select:focus-visible{outline:3px solid #236249;outline-offset:2px}.equipment-controls small{flex-basis:100%}
 </style>
 <main><small>HILLBILLY HOEDOWN / ART PROTOTYPE</small><h1>The Farmers</h1><p><a href='garden-beds/'>Garden bed state preview</a></p><p>Drag to rotate. Compare the character at portrait and gameplay distance.</p><div class="action-controls" aria-label="Shared action clips">
 <button data-action="ready" aria-pressed="false">Ready</button><button data-action="reach" aria-pressed="false">Reach</button><button data-action="carry" aria-pressed="false">Carry</button><button data-action="push" aria-pressed="false">Push</button><button data-action="celebrate" aria-pressed="false">Celebrate</button>
-</div><canvas id="view" aria-label="Farmer animation preview"></canvas>
+</div><div class="equipment-controls"><label for="equipment">Held equipment</label><select id="equipment"><option value="">None</option><option value="hammer">Hammer</option><option value="bucket">Bucket</option><option value="wateringCan">Watering can</option><option value="bale">Hay bale (two hands)</option><option value="crate">Produce crate (two hands)</option></select><label for="equipment-hand">Hand</label><select id="equipment-hand" disabled><option value="right">Right</option><option value="left">Left</option></select><small id="equipment-note" role="status">Visual attachments only.</small></div><canvas id="view" aria-label="Farmer animation preview"></canvas>
 <div class="timeline"><button id="action-play" disabled>Play</button><button id="action-restart" disabled>Restart</button><label for="action-time">Frame</label><input id="action-time" type="range" min="0" max="1000" value="0" disabled><span id="action-status" role="status">Idle / walk / wave</span></div>
 <div class="row" aria-label="Farmer"><label>Character</label><button data-style="mustache" aria-pressed="true">Mustache</button><button data-style="beard" aria-pressed="false">Full beard</button><button data-style="ponytail" aria-pressed="false">Ponytail</button><button data-style="braids" aria-pressed="false">Braids</button></div>
 <div class="row" aria-label="Team color"><label>Team</label><button class="swatch" data-team="red" style="--team:#c43d30" aria-pressed="true">Red</button><button class="swatch" data-team="blue" style="--team:#339bd1" aria-pressed="false">Blue</button><button class="swatch" data-team="green" style="--team:#45943d" aria-pressed="false">Green</button><button class="swatch" data-team="gold" style="--team:#f5a629" aria-pressed="false">Gold</button></div>
@@ -13,10 +14,12 @@
 <script type="module">
 import {createScene} from '../movement/scene.js';
 import {simplifiedFarmer} from './farmer.js';
-import {FARMER_ACTIONS,sampleFarmerAction,poseFarmerMesh} from './farmer-actions.mjs';
+import {FARMER_ACTIONS,sampleFarmerAction,poseFarmerMesh,farmerHandSockets} from './farmer-actions.mjs';
+import {EQUIPMENT_PREVIEWS,createEquipmentPreview,poseEquipmentMesh} from './farmer-equipment.mjs';
 const $=id=>document.getElementById(id);
 const c=$('view'),scene=createScene(c);
-const models=new Map();
+const models=new Map(),equipmentModels=new Map();
+let equipment=null,equipmentHand='right';
 let team='red',hat='straw',style='mustache',m;
 let action=null,actionTime=0,actionPlaying=false,prevFrame=null;
 function selectModel(){
@@ -66,8 +69,11 @@ function updateActionControls(){
  $('action-play').textContent=actionPlaying?'Pause':'Play';
  for(const button of document.querySelectorAll('[data-action]'))button.setAttribute('aria-pressed',String(button.dataset.action===action));
 }
+function clearEquipment(note='Visual attachments only.'){
+ equipment=null;$('equipment').value='';$('equipment-hand').disabled=true;$('equipment-note').textContent=note;
+}
 function stopAction(){
- action=null;actionPlaying=false;actionTime=0;
+ clearEquipment();action=null;actionPlaying=false;actionTime=0;
  $('action-status').textContent='Idle / walk / wave';updateActionControls();
 }
 for(const [id,g] of [['idle',0],['walk',1]])$(id).onclick=()=>{
@@ -77,11 +83,23 @@ for(const [id,g] of [['idle',0],['walk',1]])$(id).onclick=()=>{
 $('wave').onclick=()=>{
  stopAction();gait=0;wave=performance.now();$('idle').setAttribute('aria-pressed','true');$('walk').setAttribute('aria-pressed','false');
 };
-for(const button of document.querySelectorAll('[data-action]'))button.onclick=()=>{
- action=button.dataset.action;actionTime=0;actionPlaying=!matchMedia('(prefers-reduced-motion: reduce)').matches;gait=0;wave=0;
+function startAction(name){
+ if(equipment&&!EQUIPMENT_PREVIEWS[equipment].allowed.includes(name))clearEquipment('Equipment removed for this clip.');
+ action=name;actionTime=0;actionPlaying=!matchMedia('(prefers-reduced-motion: reduce)').matches;gait=0;wave=0;
  $('idle').setAttribute('aria-pressed','false');$('walk').setAttribute('aria-pressed','false');
- $('action-status').textContent=button.textContent+' · visual clip';updateActionControls();
+ $('action-status').textContent=name[0].toUpperCase()+name.slice(1)+' · visual clip';updateActionControls();
+}
+for(const button of document.querySelectorAll('[data-action]'))button.onclick=()=>startAction(button.dataset.action);
+$('equipment').onchange=()=>{
+ equipment=$('equipment').value||null;
+ if(!equipment){clearEquipment();return;}
+ const spec=EQUIPMENT_PREVIEWS[equipment];
+ $('equipment-hand').disabled=spec.mode!=='single';
+ startAction(spec.action);
+ if(spec.mode==='pair'){actionTime=FARMER_ACTIONS[action].duration;actionPlaying=false;updateActionControls();}
+ $('equipment-note').textContent=spec.mode==='pair'?'Two-hand hold · fixed prop size. Early frames are alignment tests, not pickup animations.':'Single-hand grip · choose left or right.';
 };
+$('equipment-hand').onchange=()=>{equipmentHand=$('equipment-hand').value;};
 $('action-play').onclick=()=>{
  if(!action)return;
  if(!actionPlaying&&actionTime>=FARMER_ACTIONS[action].duration)actionTime=0;
@@ -119,6 +137,20 @@ function draw(t){
    scene.updateMesh(m.dynamic,m.buffer);m.poseKey=poseKey;
   }
   scene.paint(m.dynamic);
+  if(equipment){
+   const key=equipment+':'+team;
+   if(!equipmentModels.has(key)){
+    const raw=createEquipmentPreview(equipment,team);
+    equipmentModels.set(key,{raw,mesh:scene.mesh(raw.data,[],true),buffer:new Float32Array(raw.data.length),poseKey:''});
+   }
+   const gear=equipmentModels.get(key),gearPoseKey=poseKey+':'+equipmentHand+':'+style;
+   if(gear.poseKey!==gearPoseKey){
+    const sockets=farmerHandSockets(m.raw,sampleFarmerAction(action,actionTime));
+    poseEquipmentMesh(gear.raw,sockets,equipmentHand,gear.buffer);
+    scene.updateMesh(gear.mesh,gear.buffer);gear.poseKey=gearPoseKey;
+   }
+   scene.paint(gear.mesh);
+  }
  }else scene.paint(m.mesh,[0,0,0],0,[2,gait,t*.009],[0,0,w===2.25?0:w,0]);
  requestAnimationFrame(draw);
 }
