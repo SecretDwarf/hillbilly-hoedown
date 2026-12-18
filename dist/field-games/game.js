@@ -30,6 +30,8 @@ import {nest,exit,cowSpots,butcherStations,cuts,darePoint,foxStart,cowStart,cowS
 import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pieAction,swapIngredient,beginAim,releaseAim,tossPower,pieTick} from './pie-relay.js';
 
 const get=id=>document.getElementById(id);
+import {FARM_RETURN_HREF,isPieLaunch,markPieFinished,tabStorage} from '../art-prototype/lobby/farm-route.mjs';
+const launchedFromBakeShed=isPieLaunch(location.search);
 const names={golf:'Hillbilly Golf',tower:'Water Tower Dash',sheep:'Sheep Herdin’',chase:'Rabbit Run · Carrot Heist',ferry:'Watermelon Ferry',sprinkler:'Sprinkler Scramble',sack:'Sack Race',barn:'Barn Painting',gopher:'Gopher Catching',feed:'Feed Store Run',hay:'Buck the Hay',pull:'Tractor Pull',bog:'Mud Bog',wind:'Windmill Repair',mail:'Mailbox Makeover',derby:'Demolition Derby',junk:'Junkyard Jamboree',plant:'Plantin’',goat:'Goat Getaway',can:'Kick the Can',hen:'Little Red Hen',fox:'Fox’n da Hen House',cow:'Cow Tippin’',butcher:'Butcher the Cow',truth:'Truth or Dare Farm Edition',pie:'Pie Cookin’'};
 const step=1/120,keys=new Set();
 let game,state,last,accumulator=0,scene,models,golf,axis=[0,0],pointer=null;
@@ -452,10 +454,13 @@ const createRound={
  golf:newGolf,tower:()=>newTower(performance.now()),chase:()=>newChase(get('chase-role').value),
  ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:hayStart,pull:pullStart,bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
+get('farm-return').href=FARM_RETURN_HREF;
+get('farm-return').addEventListener('click',()=>markPieFinished(tabStorage(window),game==='pie'&&state?.done===true));
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
  game=Object.hasOwn(names,hash)?hash:'golf';state=null;
+ get('farm-return').hidden=!launchedFromBakeShed;
  get('title').textContent=names[game];
  for(const id of Object.keys(names)){
   if(id===game)get(id).setAttribute('aria-current','page');else get(id).removeAttribute('aria-current');

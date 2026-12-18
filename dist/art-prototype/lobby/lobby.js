@@ -1,12 +1,14 @@
-// Walkable lobby layout and interaction sandbox. No minigames, multiplayer or persistence.
+// Walkable lobby layout and interaction sandbox.
 import {terrainWalkable} from '../terrain/terrain.js';
 import {roundLighting} from '../lighting/lighting.js';
 import {cloudCowEvent} from '../weather/weather.js';
+import {BAKE_SHED} from './farm-route.mjs';
 export const LOBBY_BOUNDS=13.55;
 export const LOBBY_POINTS=[
  {id:'granny',label:'Granny’s porch',position:[-8,-4.65],range:1.45,action:'Talk to Granny',description:'Granny and her goose'},
  {id:'pie',label:'Gift pie',position:[-11,-3.25],range:1.18,action:'Pick up pie',description:'A pie for Granny'},
  {id:'well',label:'Wash station',position:[-4.8,-3.35],range:1.40,action:'Wash up',description:'Wash off mud before visiting Granny'},
+ {id:BAKE_SHED.id,label:'Bake shed',position:BAKE_SHED.position,range:1.15,action:'Play Pie Cookin’',description:'Walk up to the pie stand to practice baking'},
  {id:'mud',label:'Mud puddle',position:[11.0,2.8],range:1.12,action:'Play in mud',description:'A muddy bit of fun'},
  {id:'barn',label:'Barn games',position:[8,-4.65],range:1.40,action:'Visit barn',description:'Animal and farm-work games'},
  {id:'coop',label:'Hen house',position:[3.7,-2.70],range:1.30,action:'Visit hen house',description:'Hen house and chicken games'},
@@ -22,6 +24,7 @@ export const LOBBY_COLLIDERS=[
  {kind:'box',x:3.7,y:-4.4,w:2.3,h:1.9},
  {kind:'box',x:10.25,y:-2.8,w:4.75,h:3.8}, // animal pen
  {kind:'circle',x:-4.8,y:-3.35,r:.69},
+ {kind:'box',x:-6,y:-2.85,w:.72,h:.72},
  {kind:'box',x:-11,y:-3.25,w:.9,h:.8},
  {kind:'box',x:8,y:8,w:5.15,h:2.15},
  {kind:'circle',x:-12,y:4,r:.75},

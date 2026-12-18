@@ -40,6 +40,7 @@ export function createLobbyScene(){
  // Granny's homestead and the little gift/wash stations.
  place(farmhouseMesh(),-8,-8.3);
  place(grannySceneMesh({outfit:'lilac',action:'hold'}),-9.65,-5.78,.35);
+ place(crateMesh(),-6,-2.85);place(pieMesh({flavor:'cherry'}),-6,-2.85,.69);
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
  place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
  // Barn, coop, fenced animals and supplies.
