@@ -37,13 +37,31 @@ test('one launcher serves the ranch, practice, TV preview and Wi-Fi room', async
  assert.equal((await call('round-result','POST',host,payload)).status,201);
  assert.deepEqual(await (await call('round-result','POST',host,payload)).json(),{accepted:true,duplicate:true});
  assert.equal((await call('round-result','POST',host,{...payload,scores:{red:5,blue:2}})).status,409);
- assert.ok(!Object.hasOwn(await readTv(),'roundResult'));
+ const noScores=async()=>{
+  const view=await readTv();
+  assert.ok(!Object.hasOwn(view,'roundResult'));
+  assert.ok(!Object.hasOwn(view,'hayResult'));
+ };
+ const both={...payload,hay:{roundId:'c'.repeat(32),scores:{red:12,blue:12},fullTimes:[20500,20100]}};
+ assert.equal((await call('round-result','POST',token,both)).status,403);
+ assert.equal((await call('round-result','POST',host,{...both,hay:{...both.hay,fullTimes:[50000,20100]}})).status,400);
+ assert.equal((await call('round-result','POST',host,both)).status,201);
+ assert.deepEqual(await (await call('round-result','POST',host,both)).json(),{accepted:true,duplicate:true});
+ assert.equal((await call('round-result','POST',host,{...both,hay:{...both.hay,fullTimes:[20400,20100]}})).status,409);
+ assert.deepEqual(await (await call('round-result','POST',host,payload)).json(),{accepted:true,duplicate:true});
+ await noScores();
+ const seatView=await (await fetch(base+'/api/seat',{headers:{Authorization:'Bearer '+token}})).json();
+ assert.ok(!Object.hasOwn(seatView,'hayResult'));
  assert.equal((await call('vote','PUT',token,{choice:'scores'})).status,200);
  assert.equal((await call('host','POST',host,{action:'break'})).status,200);
+ await noScores();
  assert.equal((await call('host','POST',host,{action:'close'})).status,200);
  assert.deepEqual((await readTv()).roundResult,{
   scores:[{team:'Red',hens:4},{team:'Blue',hens:2}],verdict:'Red wins'
  });
+ assert.deepEqual((await readTv()).hayResult,{
+  roundId:'c'.repeat(32),scores:[{team:'Red',bales:12},{team:'Blue',bales:12}],fullTimes:[20500,20100],verdict:'Blue wins'
+ });
  assert.equal((await call('host','POST',host,{action:'private'})).status,200);
- assert.ok(!Object.hasOwn(await readTv(),'roundResult'));
+ await noScores();
 });

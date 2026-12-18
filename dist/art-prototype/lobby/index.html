@@ -132,11 +132,12 @@ $('party-supper').onclick=()=>{
 };
 $('party-broadcast').onclick=async()=>{
  if(!broadcastToken||!party?.completed||broadcastBusy)return;
- const done=party.completed;
+ const done=party.completed,hay=party.hayCompleted;
+ const hayPayload=hay?{roundId:hay.roundId,scores:hay.result.scores,...(hay.turns.every(turn=>turn.full)?{fullTimes:hay.turns.map(turn=>turn.elapsedMs)}:{})}:null;
  broadcastBusy=true;$('party-broadcast').disabled=true;
  try{
   const response=await fetch('/api/round-result',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+broadcastToken},
-   body:JSON.stringify({partyId:party.partyId,roundId:done.roundId,scores:done.scores,winners:done.result.winners.map(w=>w.id)}),signal:AbortSignal.timeout(4500)});
+   body:JSON.stringify({partyId:party.partyId,roundId:done.roundId,scores:done.scores,winners:done.result.winners.map(w=>w.id),...(hayPayload?{hay:hayPayload}:{})}),signal:AbortSignal.timeout(4500)});
   if(!response.ok)throw Error();
   $('party-broadcast-status').textContent='Result sent. Open the break and select Scores on the TV.';
  }catch{$('party-broadcast-status').textContent='Could not send. Check that the same Wi-Fi room is still running, or reopen the ranch from the host panel.';}

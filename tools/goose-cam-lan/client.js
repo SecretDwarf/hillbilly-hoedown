@@ -24,6 +24,10 @@ function draw(v){
   const live=v.feed==='scores'&&v.roundResult;
   $('ranch-result').hidden=!live;
   $('ranch-result').textContent=live?v.roundResult.scores.map(s=>s.team+': '+s.hens+' hens').join(' · ')+' · '+v.roundResult.verdict:'';
+  if(live&&v.hayResult)$('ranch-result').textContent='Hen Roundup: '+$('ranch-result').textContent;
+  const hay=live&&v.hayResult;
+  $('hay-result').hidden=!hay;
+  $('hay-result').textContent=hay?'Buck the Hay: '+hay.scores.map(row=>row.team+': '+row.bales+(row.bales===1?' bale':' bales')).join(' | ')+' | '+hay.verdict+(hay.fullTimes?' ('+hay.fullTimes.map(ms=>(ms/1000).toFixed(3)+' s').join(' vs ')+')':''):'';
   if(v.feed==='scores'&&!live)$('tv-note').textContent='No completed ranch result has been shared yet.';
   if(mode==='host'){
    if(v.roomPlaytest===true&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){

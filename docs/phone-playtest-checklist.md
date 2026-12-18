@@ -5,8 +5,8 @@ Use two actual devices on the same trusted Wi-Fi: the Windows laptop running the
 | Check | What to do | What should happen |
 | --- | --- | --- |
 | Join | Open the printed Phone join address on the phone. Join as Spectator in portrait. | The phone joins the same temporary room as the Host and TV tabs. |
-| Private vote | Open the ranch from the Host tab. Complete both Hen Roundup turns, return to Granny, and share the result. Request Scores from the phone and open the break in the Host tab. | The TV still does not show the standings while voting is open. |
-| Reveal | Close the vote from the Host tab. | The TV shows the same totals and winner or tie as Granny's recap. |
+| Private vote | Open the ranch from the Host tab. Complete both Hen Roundup turns. Optionally play the two Hay turns next, then return to Granny and share the results. Request Scores from the phone and open the break in the Host tab. | The TV still does not show the standings while voting is open. |
+| Reveal | Close the vote from the Host tab. | The TV shows separate totals and a winner or tie for each shared round. |
 | Reconnect | Refresh the phone after voting, or briefly disconnect and reconnect to the same Wi-Fi. | The phone can rejoin its seat without creating a second vote. |
 | Landscape controls | Open Phone ranch, rotate the phone sideways, and try Pie Cookin', Buck the Hay, and Feed Store Run. | Controls remain reachable; Ranch returns to the proper station. Feed Store's Order & controls shows the full order and pauses the local timer. |
 | Progress | Leave Pie before serving, then return and serve a pie. Reload the ranch in that same tab. | Early exit does not mark the card. Serving adds one checkmark, preserved across reload; no party points are awarded. |

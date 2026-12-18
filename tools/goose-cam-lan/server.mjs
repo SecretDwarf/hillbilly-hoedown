@@ -8,6 +8,15 @@ const key=()=>randomBytes(18).toString('base64url');
 const FEEDS=['goose','scores','highlights'];
 const TEAMS={red:'Red',blue:'Blue',green:'Green',gold:'Gold'};
 const roundKeyPart=/^[0-9a-f]{32}$/;
+function publishedHay(hay,henRoundId){
+ if(!hay||typeof hay.roundId!=='string'||!roundKeyPart.test(hay.roundId)||hay.roundId===henRoundId)return null;
+ const {scores,fullTimes}=hay;
+ if(!scores||Object.keys(scores).length!==2||!['red','blue'].every(id=>Object.hasOwn(scores,id)&&Number.isInteger(scores[id])&&scores[id]>=0&&scores[id]<=12))return null;
+ const full=scores.red===12&&scores.blue===12;
+ if(full?(!Array.isArray(fullTimes)||fullTimes.length!==2||fullTimes.some(ms=>!Number.isInteger(ms)||ms<=0||ms>45000)):fullTimes!==undefined)return null;
+ const order=scores.red-scores.blue||(full?fullTimes[1]-fullTimes[0]:0);
+ return {roundId:hay.roundId,scores:[{team:'Red',bales:scores.red},{team:'Blue',bales:scores.blue}],...(full?{fullTimes}:{}),verdict:order>0?'Red wins':order<0?'Blue wins':'Tie'};
+}
 function publishedRound(data){
  if(typeof data.partyId!=='string'||typeof data.roundId!=='string'||!roundKeyPart.test(data.partyId)||!roundKeyPart.test(data.roundId)||!data.scores||!Array.isArray(data.winners))return null;
  const entries=Object.entries(data.scores);
@@ -16,7 +25,9 @@ function publishedRound(data){
  const top=Math.max(...entries.map(([,n])=>n));
  const highest=entries.filter(([,n])=>n===top).map(([id])=>id);
  if(data.winners.length!==highest.length||new Set(data.winners).size!==highest.length||!data.winners.every(id=>highest.includes(id)))return null;
- return {id:data.partyId+':'+data.roundId,summary:{scores:entries.map(([id,hens])=>({team:TEAMS[id],hens})),verdict:data.winners.length===2?'Tie':TEAMS[data.winners[0]]+' wins'}};
+ const hay=data.hay===undefined?null:publishedHay(data.hay,data.roundId);
+ if(data.hay!==undefined&&!hay)return null;
+ return {hay,id:data.partyId+':'+data.roundId,summary:{scores:entries.map(([id,hens])=>({team:TEAMS[id],hens})),verdict:data.winners.length===2?'Tie':TEAMS[data.winners[0]]+' wins'}};
 }
 const page=await readFile(new URL('./index.html',import.meta.url));
 const client=await readFile(new URL('./client.js',import.meta.url));
@@ -35,7 +46,7 @@ export function createRoom({servePlaytest}={}){
  let phase='private',feed='goose',open=true,ties=[],result='',version=0;
  let ranchResult=null;
  const published=new Map();
- const publicView=()=>({phase,feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break',...(phase==='break'&&feed==='scores'&&ranchResult?{roundResult:ranchResult}:{})});
+ const publicView=()=>({phase,feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break',...(phase==='break'&&!open&&feed==='scores'&&ranchResult?{roundResult:ranchResult.summary,...(ranchResult.hay?{hayResult:ranchResult.hay}:{})}:{})});
  const seatView=seat=>({phase,role:seat.role,seat:seat.label,requested:votes.get(seat.token)||null,voteOpen:open&&!ties.length,privateBallot:seat.role==='player'&&phase==='private'?ballots.get(seat.token)||null:null});
  const apply=(choice,why)=>{feed=choice;result=why;open=false;ties=[];version++;};
  let badJoinCount=0,badJoinSince=Date.now();
@@ -62,11 +73,14 @@ export function createRoom({servePlaytest}={}){
    if(req.method==='POST'&&path==='/api/round-result'){
     if(!servePlaytest||auth!==hostKey||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return send(res,403,{error:'Use the Ranch link in the laptop host panel.'});
     const round=publishedRound(await body(req));
-    if(!round)return send(res,400,{error:'A finished Hen Roundup result is required.'});
-    const fingerprint=JSON.stringify(round.summary);
-    if(published.has(round.id))return published.get(round.id)===fingerprint?send(res,200,{accepted:true,duplicate:true}):send(res,409,{error:'That round ID already has a different result.'});
-    if(published.size>=256)return send(res,409,{error:'This room’s playtest result limit was reached.'});
-    published.set(round.id,fingerprint);ranchResult=round.summary;version++;
+    if(!round)return send(res,400,{error:'A valid completed ranch result is required.'});
+    const previous=published.get(round.id),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(previous){
+     if(!equal(round.summary,previous.summary)||(round.hay&&previous.hay&&!equal(round.hay,previous.hay)))return send(res,409,{error:'That round ID already has a different result.'});
+     if(!round.hay||previous.hay)return send(res,200,{accepted:true,duplicate:true});
+     if(ranchResult?.id!==round.id)return send(res,409,{error:'That ranch party is no longer on the TV.'});
+    }else if(published.size>=256)return send(res,409,{error:"This room's playtest result limit was reached."});
+    published.set(round.id,round);ranchResult=round;version++;
     return send(res,201,{accepted:true});
    }
    if(req.method==='GET'&&path==='/api/host')return auth===hostKey?send(res,200,{...publicView(),roomPlaytest:!!servePlaytest,open,ties:[...ties],votes:votes.size}):send(res,403,{error:'Host link required'});

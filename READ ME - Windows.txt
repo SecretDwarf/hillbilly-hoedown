@@ -11,8 +11,8 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    Go to Granny's supper to see the actual result. Try cancelling before
    the end as well; it should not record a round. Practice is unscored.
    After Hen Roundup, choose Play scored Buck the Hay on the party card.
-   Play both turns, then Return to hay wagon. Granny lists both results;
-   the TV still receives Hen Roundup only. Early Hay return records nothing.
+   Play both turns, then Return to hay wagon. Granny lists both results.
+   Early Hay return records nothing. The host can share both results from supper.
    Try the five new routes using the ranch map or Ranch practice stops:
    Barn Painting, Buck the Hay, Tractor Pull, Feed Store Run, and
    Watermelon Ferry. Get to a stop and press E / USE. Return to the
@@ -44,7 +44,7 @@ already occupied, open Command Prompt in the extracted folder and run:
     "Start Hoedown Wi-Fi.cmd"
 
 WHAT IS CONNECTED: phones join the Goose Cam room and vote. The laptop
-host can share one finished Hen Roundup result with the TV scoreboard.
+host can share the finished Hen and Hay results with the TV scoreboard.
 The Highlights feed is a sample. Phones are not synchronized players
 or controllers in the ranch game. The room resets when the host closes.
 This is not public matchmaking, remote play, or a production build.
