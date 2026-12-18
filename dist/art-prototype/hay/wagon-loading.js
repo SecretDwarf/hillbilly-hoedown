@@ -3,7 +3,8 @@ import {vehicleMesh} from '../vehicles/vehicles.js';
 import {rectangularBaleMesh,RECT_BALE_SIZE} from './hay.js';
 import {relayCueMesh} from './relay-cues.js';
 
-export const WAGON_STATES=Object.freeze(['empty','loading','stacked','relay-cues']);
+export const WAGON_STATES=Object.freeze(['empty','loading','stacked']);
+export const WAGON_PREVIEW_STATES=Object.freeze([...WAGON_STATES,'relay-cues']);
 export const WAGON_POSITION=Object.freeze([3.1,-8.30,0]);
 export const WAGON_LOOKOUT=Object.freeze([2.1,-6.08]);
 export const WAGON_COLLIDERS=Object.freeze([
@@ -15,7 +16,7 @@ const deck=.47;
 // Leave small gaps between bundles. The cross-laid second layer bridges two seams.
 const base=Object.freeze([-.67,0,.67]);
 export function hayWagonProps(state='loading'){
- if(!WAGON_STATES.includes(state))throw new RangeError('Invalid wagon load condition');
+ if(!WAGON_PREVIEW_STATES.includes(state))throw new RangeError('Invalid wagon load condition');
  const [x,y]=WAGON_POSITION;
  const result=[{id:'wagon',position:WAGON_POSITION,angle:0,data:vehicleMesh({type:'wagon',team:'neutral'}).data}];
  const add=(id,dx,dy,z,angle,finish)=>result.push({
