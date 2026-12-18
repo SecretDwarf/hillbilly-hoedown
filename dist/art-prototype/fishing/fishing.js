@@ -101,7 +101,7 @@ export function fishingMesh({type='rod',state,team='red',bend}={}){
 // Small static landing for the ranch pond. The raft is a display asset, not a
 // vehicle or walkable surface. Transforms are relative to the actual pond center.
 export const POND_PREVIEW_POSITION=Object.freeze([-6.02,3.31]);
-export function pondLandingProps(){
+export function pondLandingProps({cargoDecor=true}={}){
  const d=builder(),boat=builder(),twist=builder();
  const site=[-8,4,0];
  d.append(fishingMesh({type:'dock',team:'neutral'}).data,[1.46,-.28,-.042],Math.PI/2,0,.22);
@@ -121,7 +121,7 @@ export function pondLandingProps(){
   boat.box(-.145,.145,y-.106,y+.106,.16,.193,[.85,.66,.36]);
   for(const x of [-.146,.112])boat.box(x,x+.034,y-.106,y+.106,.193,.239,[.76,.45,.24]);
  }
- boat.append(produceMesh({type:'watermelon',state:'whole'}).data,[0,-.15,.193],.7,0,.38);
+ if(cargoDecor)boat.append(produceMesh({type:'watermelon',state:'whole'}).data,[0,-.15,.193],.7,0,.38);
  boat.append(fishingMesh({type:'oar',team:'neutral'}).data,[.267,.28,.172],0,Math.PI/2,.37);
  twist.path([[.94,-.15,.18],[1.040,-.14,.10],[1.127,-.13,.12],[1.25,-.128,.105]],.012,twine,6);
  // Rescue props sit off the clear approach rather than inside the raft.

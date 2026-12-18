@@ -28,7 +28,7 @@ function plane(w,h,rgb) {
     .flatMap(([x,y]) => [(x-.5)*w,(y-.5)*h,0,...rgb]))};
 }
 
-export function venueMeshes() {
+export function venueMeshes({cargoDecor=true}={}) {
   const meshes = [];
   function add(id,model,position,scale=1,angle=0) {
     const data = scale===1 ? model.data : model.data.map((v,i) => i%6<3 ? v*scale : v);
@@ -50,12 +50,12 @@ export function venueMeshes() {
       add(type,vegetationMesh({type}),[side*x,y,x<bank?0:ground]);
     }
   }
-  const boat = pondLandingProps().find(prop => prop.id==='melon-raft');
+  const boat = pondLandingProps({cargoDecor}).find(prop => prop.id==='melon-raft');
   add('raft',boat,raft,raftScale);
   add('net',fishingMesh({type:'net',team:'gold'}),anchors.recovery,1.28);
   add('basket',fairMesh({type:'prize',state:'empty'}),anchors.delivery,1.45);
   const melon = produceMesh({type:'watermelon',state:'whole'});
-  for (const y of [-.36,.36]) add('melon',melon,[5.48,y,ground],1.1);
+  if(cargoDecor)for (const y of [-.36,.36]) add('melon',melon,[5.48,y,ground],1.1);
   add('exit path',plane(5,.85,[.91,.78,.55]),[7.7,anchors.exit[1],ground+.02]);
   return meshes;
 }
