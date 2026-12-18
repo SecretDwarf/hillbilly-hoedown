@@ -1,5 +1,7 @@
 # Single-player lobby: expanded development checklist
 
+**Later Sandbox direction:** [Storybook Ranch progression](storybook-ranch-sandbox.md) starts from Granny's porch and barn; it is not required for the first solo-lobby gate.
+
 **Goal:** On one device, open the menu, pick an outfit, enter a lived-in 3D ranch, find a station, play with farmhands, see an honest result, and return to the same spot to choose another activity. A first-time viewer should know what can be played without reading repository notes. The Watch flyover shows real rounds, not canned clips. No public hosting or new multiplayer work is needed to meet this goal.
 
 **Verification baseline:** `04614b9` combines five starter handoffs. Hen Roundup Watch and Solo were exercised in the Windows browser and all 156 automated checks passed. The current 3D camera stops at Hen Roundup; wagon and pond are landmarks, not finished 3D rounds. Existing LAN and solo-practice entries are separate. Physical phone play is still unverified and does not block developing the single-device demo.

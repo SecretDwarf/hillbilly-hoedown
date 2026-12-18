@@ -28,7 +28,7 @@ import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
 import {RANCH_ANIMALS,animalIdleRest} from '../ambient/animal-idle.mjs';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings',chiliCondition='covered',butterCondition='cream',ambient=false,animalMotion=false}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings',chiliCondition='covered',butterCondition='cream',ambient=false,animalMotion=false,porchGoose=true}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[],ambientParts=[],animalParts=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -58,7 +58,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  place(crossroadsSignMesh(),...CROSSROADS_SIGN);
  // Granny's homestead and the little gift/wash stations.
  place(farmhouseMesh(),-8,-8.3);
- place(grannySceneMesh({outfit:'lilac',action:'hold'}),-9.65,-5.78,.35);
+ place(grannySceneMesh({outfit:'lilac',action:'hold',goose:porchGoose}),-9.65,-5.78,.35);
  const bake=bakeStandMesh();
  place(bake,...BAKE_STAND_POSITION);place({data:bake.emissive},...BAKE_STAND_POSITION,0,1,'emissive');
  lamps.push(BAKE_STAND_LAMP);

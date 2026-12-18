@@ -34,3 +34,13 @@ test('single human keeps their turn, can pause or cancel, and replay gets a fres
  s.back();assert.equal(s.view().phase,'ranch');
  s.menu();assert.equal(s.view().phase,'menu');
 });
+
+test('Hay uses the same menu phases, counts actual results and leaves Hen independent',()=>{
+ let seq=0;const s=createShowcaseSession({id:()=>String(++seq)});
+ s.enter('watch');assert.equal(s.ready('pond'),false);s.ready('hay');s.start();finish(s);
+ assert.equal(s.view().activity,'hay');assert.equal(s.view().terminal.stacked,12);assert.equal(s.view().recorded,0);
+ s.menu();s.enter('solo');s.ready('hay');s.start();finish(s);
+ assert.equal(s.view().terminal.status,'timeout');assert.equal(s.view().terminal.stacked,0);assert.equal(s.view().recorded,1);
+ s.back();s.ready('coop');s.start();assert.equal(s.view().round.team,'red');s.back();
+ assert.equal(s.view().recorded,1);assert.equal(s.view().phase,'ranch');
+});

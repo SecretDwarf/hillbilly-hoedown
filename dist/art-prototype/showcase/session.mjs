@@ -1,26 +1,29 @@
 import {createHenRound,HEN_TICK_SECONDS} from '../bots/hen-roundup.mjs';
 
+import {createHayRound} from '../bots/hay-relay.mjs';
+
 export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17}={}){
  const partyId=id();
- let phase='menu',mode=null,active=null,terminal=null,driver=null,paused=false,lag=0,press=false;
+ let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false;
  const records=new Map();
  const enter=next=>{
   if(!['watch','solo'].includes(next)||active)return false;
   mode=next;phase=next==='watch'?'flyover':'ranch';terminal=null;return true;
  };
- const ready=()=>{
-  if(!['flyover','ranch'].includes(phase))return false;
-  phase='ready';return true;
+ const ready=(next=activity)=>{
+  if(!['flyover','ranch'].includes(phase)||!['coop','hay'].includes(next))return false;
+  activity=next;phase='ready';return true;
  };
  const start=()=>{
   if(!['ready','result'].includes(phase)||active)return false;
   const roundId=id();
   active={partyId,roundId};
-  driver=createHenRound({partyId,roundId,seed,humanSeat:mode==='solo'?0:null,onTerminal:event=>{
+  const make=activity==='hay'?createHayRound:createHenRound;
+  driver=make({partyId,roundId,seed,humanSeat:mode==='solo'?(activity==='hay'?1:0):null,onTerminal:event=>{
    if(event.partyId!==active?.partyId||event.roundId!==active?.roundId)return;
-   if(event.status==='completed'&&mode==='solo')records.set(event.roundId,event);
+   if(event.status!=='cancelled'&&mode==='solo')records.set(event.roundId,event);
    terminal=event;active=null;paused=false;
-   phase=event.status==='completed'?'result':mode==='watch'?'flyover':'ranch';
+   phase=event.status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
   phase='playing';terminal=null;paused=false;lag=0;press=false;return true;
  };
@@ -40,6 +43,6 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17}={}){
   phase=mode==='watch'?'flyover':'ranch';paused=false;press=false;driver=null;terminal=null;
  };
  const menu=()=>{if(active)driver.cancel();phase='menu';mode=null;paused=false;press=false;driver=null;terminal=null;};
- const view=()=>({phase,mode,paused,round:driver?.view()??null,terminal,recorded:records.size});
+ const view=()=>({phase,mode,activity,paused,round:driver?.view()??null,terminal,recorded:records.size});
  return {enter,ready,start,tick,action,pause,back,menu,view};
 }

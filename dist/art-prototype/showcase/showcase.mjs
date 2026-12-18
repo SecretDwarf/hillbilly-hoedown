@@ -2,7 +2,13 @@ import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE} from '../lobby/ranch-station-route.mjs';
-import {ranchDayPath} from '../lobby/ranch-day.mjs';
+import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
+import {createGoosePresence} from '../goose/presence.mjs';
+import {gooseMesh} from '../goose/goose.js';
+import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
+import {roundHud} from '../hud/round-timing.mjs';
+import {WAGON_POSITION} from '../hay/wagon-loading.js';
+import {rectangularBaleMesh,RECT_BALE_SIZE} from '../hay/hay.js';
 import {roundupBoundaryMesh} from '../lobby/roundup.js';
 import {chickenMesh} from '../chicken/chicken.js';
 import {henCue} from '../ambient/hen-cues.mjs';
@@ -13,10 +19,20 @@ import {createShowcaseSession} from './session.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene');
 const session=createShowcaseSession();
 const media=matchMedia('(prefers-reduced-motion: reduce)');
-let farm=createLobby(),guide=[],flyTime=0,last=null,walked=false,gl,scene;
+let farm=createLobby(),guide=[],flyTime=0,last=null,gl,scene,selected='coop',watchTarget='coop',routeError='';
+const sampleGoose=createGoosePresence();
+const readiness={coop:{play:true,watch:true},hay:{play:true,watch:true}};
+const stops=ranchDirectory(readiness),gooseMeshes=new Map();
 const held=new Set(),arrows=new Map(),hens=new Map(),farmers=new Map();
-const henStop=RANCH_STATION_ROUTE.find(s=>s.id==='coop'),point=henStop.arrival.slice(0,2);
-const precise=()=>Math.hypot(farm.position[0]-point[0],farm.position[1]-point[1])<=1.3;
+const stop=id=>stops.find(s=>s.id===id);
+const precise=id=>{const [x,y]=stop(id).arrival;return Math.hypot(farm.position[0]-x,farm.position[1]-y)<=1.25;};
+const nearby=()=>stops.find(s=>s.play&&precise(s.id));
+for(const s of stops){
+ const b=document.createElement('button');b.type='button';b.dataset.stop=s.id;b.append(s.label+' ');
+ const badge=document.createElement('small');badge.textContent=s.badge;b.append(badge);
+ b.onclick=()=>{selected=s.id;guide=[];routeError='';};
+ $('stops').append(b);
+}
 const clear=()=>{held.clear();arrows.clear();};
 try{
  gl=canvas.getContext('webgl',{alpha:false});if(!gl)throw Error('WebGL unavailable');
@@ -25,9 +41,11 @@ try{
  $('status').textContent='This browser could not open the 3D ranch. Use a browser with WebGL available.';
  $('watch').disabled=true;$('solo').disabled=true;throw Error('WebGL rendering unavailable');
 }
-const layout=createLobbyScene(),light=roundLighting(1,3);
+const layout=createLobbyScene({wagonCondition:'empty',porchGoose:false}),light=roundLighting(1,3);
 const world=layout.meshes.map(m=>scene.mesh(shadeLightingMesh(m.prepared,light,layout)));
 const arena=scene.mesh(roundupBoundaryMesh());
+const bale=scene.mesh(shadeLightingMesh(prepareLightingMesh(rectangularBaleMesh().data),light));
+const [wx,wy]=WAGON_POSITION,hayActors=[[wx-2.55,wy+.9],[wx-1.1,wy+.15]];
 const meshFor=(team,look)=>{
  const key=team+':'+look;
  if(!farmers.has(key)){
@@ -46,7 +64,8 @@ function movement(){
 }
 function activate(){
  const {phase,mode}=session.view();
- if(phase==='ranch'&&precise()){guide=[];clear();session.ready();}
+ const at=nearby();
+ if(phase==='ranch'&&at){guide=[];selected=at.id;clear();session.ready(at.id);}
  else if(phase==='playing'&&mode==='solo')session.action();
 }
 function back(){
@@ -55,7 +74,7 @@ function back(){
  if(mode==='watch')flyTime=-3; // Scenic view until the user selects Watch Hen Roundup.
 }
 function enter(mode){
- clear();guide=[];farm=createLobby();flyTime=0;session.enter(mode);
+ clear();guide=[];farm=createLobby();flyTime=0;selected='coop';watchTarget='coop';routeError='';session.enter(mode);
 }
 $('watch').onclick=()=>enter('watch');
 $('solo').onclick=()=>enter('solo');
@@ -63,15 +82,17 @@ $('main-menu').onclick=()=>{session.menu();clear();guide=[];};
 $('action').onclick=activate;
 $('guide').onclick=()=>{
  if(guide.length){guide=[];return;}
- if(!precise())guide=ranchDayPath(farm.position,2);
+ const path=ranchGuide(farm.position,selected);routeError=path?'':'Move onto the path, then try the walking guide again.';guide=path||[];
 };
 $('flyover').onclick=()=>{flyTime=0;};
+$('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':'hay';session.back();flyTime=0;};
 for(const id of ['start','replay'])$(id).onclick=()=>{clear();session.start();};
 for(const id of ['ready-back','result-back','leave'])$(id).onclick=back;
 for(const id of ['pause','resume'])$(id).onclick=()=>{clear();session.pause();};
 $('calm').checked=media.matches;
-try{$('outfit').value=localStorage.getItem('hillbilly:showcase:look')||'field';if(!$('outfit').value)$('outfit').value='field';}catch{}
-$('outfit').onchange=()=>{try{localStorage.setItem('hillbilly:showcase:look',$('outfit').value);}catch{}};
+$('outfit').value=readLook();
+for(const option of $('outfit').options)option.textContent=wardrobe[option.value]+' outfit';
+$('outfit').onchange=()=>saveLook($('outfit').value);
 window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase(),p=session.view().phase;
  if(e.target?.matches('input,select,summary'))return;
@@ -85,36 +106,49 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);arrows.set(e.pointerId,b.dataset.key);};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>arrows.delete(e.pointerId));
 }
-
 function show(id,visible){if($(id).hidden===visible)$(id).hidden=!visible;}
 function label(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function update(s){
- const {phase,round,mode,paused,terminal}=s;
- const canCatch=phase==='playing'&&round.owner==='human'&&!paused;
+ const {phase,round,mode,paused,terminal,activity}=s;
+ const hay=activity==='hay',name=hay?'Buck the Hay':'Hen Roundup';
+ const canAct=phase==='playing'&&round.owner==='human'&&!paused;
+ const at=nearby();
  document.body.dataset.phase=phase;
+ document.body.dataset.activity=activity;
  for(const p of ['menu','ready','result'])show(p,phase===p);
  show('paused',paused);show('main-menu',phase!=='menu');
- show('pause',phase==='playing'&&!paused);show('walk',canCatch||phase==='ranch');
- show('guide',phase==='ranch'&&!precise());
- show('flyover',phase==='flyover'&&flyTime<0);
+ show('pause',phase==='playing'&&!paused);show('walk',canAct||phase==='ranch');
+ show('directory',phase==='ranch');show('guide',phase==='ranch'&&!precise(selected));
+ show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-hud',phase==='playing');
- label('guide',guide.length?'Stop walking':'Walk to Hen House');
- label('flyover','Watch Hen Roundup');label('action',canCatch?'Catch':'Enter station');
- $('action').disabled=!canCatch&&!precise();
+ if(phase==='ranch'){
+  for(const b of $('stops').children){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
+  label('route-hint',stop(selected).hint);
+ }
+ label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
+ label('flyover','Watch '+stop(watchTarget).label);
+ label('action',canAct?(hay?round.action:'Catch'):'Enter station');
+ $('action').disabled=!canAct&&!at;
  if(phase==='menu')label('status','This pilot runs on one device. No room code needed.');
- if(phase==='flyover')label('status',flyTime<0?'Back over the ranch. Watch Hen Roundup again when you’re ready.':'Crossroads → Hen House · The farmhands are getting ready.');
- if(phase==='ranch')label('status',precise()?'At the Hen House. Press E or Enter station.':walked?'Back on the ranch. Walk to the Hen House to play again.':'Ranch lobby · Hen Roundup is ready. Hay Wagon and Pond are preview landmarks.');
- if(phase==='ready')label('status','Ready screen · Hen House');
+ if(phase==='flyover')label('status',flyTime<0?'Back over the ranch. Pick a round when you’re ready.':'Crossroads → '+stop(watchTarget).label+' · Watch the farmhands.');
+ if(phase==='ranch')label('status',routeError||(at?'At '+at.label+' · Press E or Enter station.':'Ranch lobby · Pick a stop or walk there yourself.'));
+ if(phase==='ready'){
+  label('ready-title',name);
+  label('ready-notes',hay?'You toss first. After the first wagon, switch roles: catch on the cue and stack the bale. Use E or the action button.':'You take the first turn. Get close to a hen and press E or Catch. The farmhand takes the next turn. Most hens wins.');
+  label('status','Ready · '+stop(activity).label);
+ }
  if(phase==='playing'){
-  const name=round.team==='red'?'Red':'Blue';
-  label('round-hud',name+' · '+Math.ceil(round.remaining)+'s · '+round.caught+'/6 hens');
-  label('status',paused?'Paused':round.owner==='human'?'Your turn. Get close to a hen and catch.':mode==='watch'?'Watch mode · The farmhand follows the same rules.':'Farmhand’s turn.');
+  const hud=roundHud({activity,phase:hay?'running':round.phase,remaining:round.remaining,owner:round.owner,team:round.team,caught:round.caught,stacked:round.stacked,relay:round},{paused,humanSeat:mode==='solo'?0:null});
+  const time=hud?.clock??Math.ceil(round.remaining)+'s';
+  label('round-hud',hay?'Wagon '+round.wagon+'/2 · '+time+' · '+round.stacked+'/12 bales':(round.team==='red'?'Red':'Blue')+' · '+time+' · '+round.caught+'/6 hens');
+  label('status',paused?'Paused':hay?(hud?.roles??'')+' · '+round.note:round.owner==='human'?'Your turn. Get close to a hen and catch.':mode==='watch'?'Watch mode · The farmhand follows the same rules.':'Farmhand’s turn.');
  }
  if(phase==='result'){
-  const {scores,result}=terminal;
-  label('tally','Red: '+scores.red+' · Blue: '+scores.blue);
-  label('outcome',result.tie?'Tie round.':result.winners[0].label+' wins.');
+  label('result-title',name+' results');
+  label('tally',hay?terminal.stacked+' of 12 bales stacked':'Red: '+terminal.scores.red+' · Blue: '+terminal.scores.blue);
+  label('outcome',hay?(terminal.status==='timeout'?'Time’s up. Only stacked bales count.':'Both wagons loaded!'):terminal.result.tie?'Tie round.':terminal.result.winners[0].label+' wins.');
   label('result-back',mode==='watch'?'Back to flyover':'Back to ranch');
+  label('next-watch',activity==='hay'?'Watch Hen Roundup':'Watch Buck the Hay');
   label('status',mode==='watch'?'Showcase round · No party score recorded.':'Solo result recorded once.');
  }
 }
@@ -128,6 +162,30 @@ function paintHen(r,h,quiet){
  }
  scene.paint(hens.get(key),[h.x,h.y,.03],h.angle);
 }
+
+function paintGoose(dt,position,quiet,visible){
+ const cue=sampleGoose(visible?dt:0,visible?position:[0,0],{reducedMotion:quiet});
+ const key=cue.meshArgs.join(':');
+ if(!gooseMeshes.has(key))gooseMeshes.set(key,scene.mesh(shadeLightingMesh(prepareLightingMesh(gooseMesh(...cue.meshArgs).data),light)));
+ scene.paint(gooseMeshes.get(key),cue.origin,cue.angle);
+ const nearby=Math.hypot(cue.origin[0]-position[0],cue.origin[1]-position[1])<3.7;
+ show('goose-note',visible&&nearby&&!!cue.caption);
+ if(visible&&nearby)label('goose-note',cue.caption?'Goose: '+cue.caption:'');
+}
+function paintHay(r,look,time){
+ const actor=(seat,position,angle)=>scene.paint(meshFor(seat===1?'red':'blue',look),[...position,0],angle,[0,0,0],[0,0,r.activeSeat===seat&&['flight','carrying'].includes(r.phase)?.55:0]);
+ actor(1,hayActors[0],-Math.PI*.5);actor(2,hayActors[1],Math.PI*.5);
+ for(let i=0;i<r.loaded.length;i++){
+  const side=r.stackSides[i]??0;
+  scene.paint(bale,[wx+side*.31,wy+Math.floor(i/2)*.56-.56,.48],0);
+ }
+ const [a,b]=hayActors[r.thrower-1], [c,d]=hayActors[r.catcher-1];
+ if(r.phase==='flight'){
+  const t=Math.min(1,r.flight/.72);
+  scene.paint(bale,[a+(c-a)*t,b+(d-b)*t,.72+1.1*Math.sin(Math.PI*t)],0);
+ }else if(r.phase==='carrying')scene.paint(bale,[c,d+.1,.7],0);
+ else if(r.phase==='dropped')scene.paint(bale,[c,d+.15,.08],0);
+}
 function smooth(v){return v*v*(3-2*v);}
 function frame(t){
  const dt=last===null?0:Math.min(.08,(t-last)/1000);last=t;
@@ -135,11 +193,11 @@ function frame(t){
  const reduced=media.matches||$('calm').checked;
  if(s.phase==='flyover'&&flyTime>=0&&!document.hidden){
   flyTime+=dt;
-  if(flyTime>=(reduced?.75:2.8)){session.ready();session.start();s=session.view();}
+  if(flyTime>=(reduced?.75:2.8)){session.ready(watchTarget);session.start();s=session.view();}
  }
  let move=movement();
  if(s.phase==='ranch'&&!document.hidden){
-  if(Math.hypot(...move)>.06||precise())guide=[];
+  if(Math.hypot(...move)>.06||precise(selected))guide=[];
   if(guide.length&&dt>0){
    const delta=guide[0].map((p,i)=>p-farm.position[i]);
    if(Math.hypot(...delta)<.045)guide.shift();
@@ -147,24 +205,25 @@ function frame(t){
   }
   farm=stepLobby(farm,{dt,move});
  }
- if(s.phase==='playing'&&!document.hidden){
-  session.tick(dt,move);s=session.view();
-  if(s.mode==='solo')walked=true;
- }
+ if(s.phase==='playing'&&!document.hidden){session.tick(dt,move);s=session.view();}
  update(s);
- const live=s.phase==='playing'||s.phase==='result',actor=live?s.round.actor:farm;
+ const live=s.phase==='playing'||s.phase==='result',hay=live&&s.activity==='hay';
+ const actor=live&&!hay?s.round.actor:farm;
  const wide=s.phase==='menu'||s.phase==='flyover';
  const f=s.phase==='flyover'&&flyTime>=0?smooth(Math.min(1,flyTime/(reduced?.75:2.8))):0;
- const target=wide?[point[0]*f,point[1]*f,.55]:[actor.position[0],actor.position[1],.5];
- const zoom=wide?1.8:2.4,dist=wide?27-f*11:live&&s.mode==='watch'?8.6:9.5;
- const eye=[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*(wide?1.28:1.03)];
+ const [sx,sy]=RANCH_STATION_ROUTE.find(p=>p.id===watchTarget).arrival;
+ const target=wide?[sx*f,sy*f,.55]:hay?[wx-.8,wy+.6,.7]:[actor.position[0],actor.position[1],.5];
+ const zoom=wide?1.8:2.4,dist=wide?27-f*11:hay?6.2:live&&s.mode==='watch'?8.6:9.5;
+ const eye=hay?[target[0]-dist*.82,target[1]+dist,dist*.92]:[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*(wide?1.28:1.03)];
  scene.begin(eye,target,zoom,t/1000);
  for(const m of world)scene.paint(m);
- if(live){
-  scene.paint(arena);
-  for(const h of s.round.hens)paintHen(s.round,h,reduced);
+ const look=$('outfit').value;
+ if(hay)paintHay(s.round,look,t/1000);
+ else{
+  if(live){scene.paint(arena);for(const h of s.round.hens)paintHen(s.round,h,reduced);}
+  if(!wide)scene.paint(meshFor(live?s.round.team:farm.team,look),[...actor.position,0],actor.angle,[2,!reduced&&!s.paused&&(Math.hypot(...move)>.08||(s.phase==='playing'&&s.round.owner==='bot'))?1:0,t/110]);
  }
- if(!wide)scene.paint(meshFor(live?s.round.team:farm.team,$('outfit').value),[...actor.position,0],actor.angle,[2,!reduced&&!s.paused&&(Math.hypot(...move)>.08||(s.phase==='playing'&&s.round.owner==='bot'))?1:0,t/110]);
+ paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

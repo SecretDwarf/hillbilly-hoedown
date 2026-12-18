@@ -12,3 +12,9 @@ button,select{font:650 .94rem system-ui;min-height:44px;border-radius:7px;paddin
 .badge{position:absolute;top:.35rem;left:.5rem;background:#282a1dee;padding:.4rem .65rem;border:1px solid #eacc8c;border-radius:6px}
 .walk{position:absolute;inset:auto .65rem .65rem;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.walk button{pointer-events:auto;touch-action:none}.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:3px}.dpad button{padding:.2rem}.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}
 @media (orientation:landscape) and (max-height:550px){.show{padding:5px 8px}.stage{min-height:200px;height:calc(100dvh - 106px);margin:.2rem 0}.ranch-head>.kicker{display:none}.panel{padding:.6rem .8rem}footer{font-size:.83rem}.ranch-head h1{font-size:1.3rem}}
+
+.directory{border:1px solid #9f9368;border-radius:10px;padding:.55rem .75rem;margin:.4rem 0;background:#293e32}
+.directory h2{font-size:1.05rem;margin-bottom:.4rem}.directory button[aria-pressed=true]{background:#b4d1a0;color:#213222}
+.directory small{display:inline-block;margin-left:.38rem;border:1px solid #75633c;border-radius:4px;padding:.08rem .24rem;font-size:.71rem}
+.wardrobe-link{color:#f3d68f;margin-left:.4rem}.goose-note{position:absolute;top:13%;left:12%;background:#fff2ce;color:#352f21;padding:.45rem .65rem;border-radius:7px;font-weight:700}
+@media (orientation:landscape) and (max-height:550px){.directory .buttons{flex-wrap:nowrap;overflow:auto;padding:.15rem 0}.directory button{white-space:nowrap}}
