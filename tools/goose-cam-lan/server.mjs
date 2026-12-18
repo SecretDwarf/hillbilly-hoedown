@@ -6,6 +6,18 @@ import {pathToFileURL} from 'node:url';
 
 const key=()=>randomBytes(18).toString('base64url');
 const FEEDS=['goose','scores','highlights'];
+const TEAMS={red:'Red',blue:'Blue',green:'Green',gold:'Gold'};
+const roundKeyPart=/^[0-9a-f]{32}$/;
+function publishedRound(data){
+ if(typeof data.partyId!=='string'||typeof data.roundId!=='string'||!roundKeyPart.test(data.partyId)||!roundKeyPart.test(data.roundId)||!data.scores||!Array.isArray(data.winners))return null;
+ const entries=Object.entries(data.scores);
+ if(entries.length!==2||entries.some(([id,n])=>!Object.hasOwn(TEAMS,id)||!Number.isInteger(n)||n<0||n>6))return null;
+ entries.sort(([a],[b])=>Object.keys(TEAMS).indexOf(a)-Object.keys(TEAMS).indexOf(b));
+ const top=Math.max(...entries.map(([,n])=>n));
+ const highest=entries.filter(([,n])=>n===top).map(([id])=>id);
+ if(data.winners.length!==highest.length||new Set(data.winners).size!==highest.length||!data.winners.every(id=>highest.includes(id)))return null;
+ return {id:data.partyId+':'+data.roundId,summary:{scores:entries.map(([id,hens])=>({team:TEAMS[id],hens})),verdict:data.winners.length===2?'Tie':TEAMS[data.winners[0]]+' wins'}};
+}
 const page=await readFile(new URL('./index.html',import.meta.url));
 const client=await readFile(new URL('./client.js',import.meta.url));
 const send=(res,status,json)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(json));};
@@ -21,7 +33,9 @@ export function createRoom({servePlaytest}={}){
  const hostKey=key(),tvKey=key(),invite=String(randomInt(100000,1000000));
  const seats=new Map(),votes=new Map(),ballots=new Map();
  let phase='private',feed='goose',open=true,ties=[],result='',version=0;
- const publicView=()=>({phase,feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break'});
+ let ranchResult=null;
+ const published=new Map();
+ const publicView=()=>({phase,feed:phase==='private'?'goose':feed,version,notice:phase==='private'?'Private ballot in progress':result||'Round break',...(phase==='break'&&feed==='scores'&&ranchResult?{roundResult:ranchResult}:{})});
  const seatView=seat=>({phase,role:seat.role,seat:seat.label,requested:votes.get(seat.token)||null,voteOpen:open&&!ties.length,privateBallot:seat.role==='player'&&phase==='private'?ballots.get(seat.token)||null:null});
  const apply=(choice,why)=>{feed=choice;result=why;open=false;ties=[];version++;};
  let badJoinCount=0,badJoinSince=Date.now();
@@ -45,7 +59,17 @@ export function createRoom({servePlaytest}={}){
    }
    if(req.method==='GET'&&path==='/api/tv')return auth===tvKey||auth===hostKey?send(res,200,publicView()):send(res,403,{error:'TV link required'});
    if(req.method==='GET'&&path==='/api/seat')return seat?send(res,200,seatView(seat)):send(res,403,{error:'Join the room first'});
-   if(req.method==='GET'&&path==='/api/host')return auth===hostKey?send(res,200,{...publicView(),open,ties:[...ties],votes:votes.size}):send(res,403,{error:'Host link required'});
+   if(req.method==='POST'&&path==='/api/round-result'){
+    if(!servePlaytest||auth!==hostKey||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return send(res,403,{error:'Use the Ranch link in the laptop host panel.'});
+    const round=publishedRound(await body(req));
+    if(!round)return send(res,400,{error:'A finished Hen Roundup result is required.'});
+    const fingerprint=JSON.stringify(round.summary);
+    if(published.has(round.id))return published.get(round.id)===fingerprint?send(res,200,{accepted:true,duplicate:true}):send(res,409,{error:'That round ID already has a different result.'});
+    if(published.size>=256)return send(res,409,{error:'This room’s playtest result limit was reached.'});
+    published.set(round.id,fingerprint);ranchResult=round.summary;version++;
+    return send(res,201,{accepted:true});
+   }
+   if(req.method==='GET'&&path==='/api/host')return auth===hostKey?send(res,200,{...publicView(),roomPlaytest:!!servePlaytest,open,ties:[...ties],votes:votes.size}):send(res,403,{error:'Host link required'});
    if(req.method==='PUT'&&path==='/api/vote'){
     if(!seat)return send(res,403,{error:'Join the room first'});
     const {choice}=await body(req);
@@ -75,7 +99,7 @@ export function createRoom({servePlaytest}={}){
       else{result='Vote tied; waiting for the host';version++;}
     }else if(action==='tie'&&phase==='break'&&ties.length>1&&ties.includes(choice))apply(choice,'Host broke the tie');
     else return send(res,409,{error:'That host action is not available now'});
-    return send(res,200,{...publicView(),open,ties:[...ties],votes:votes.size});
+    return send(res,200,{...publicView(),roomPlaytest:!!servePlaytest,open,ties:[...ties],votes:votes.size});
    }
    if(servePlaytest&&['GET','HEAD'].includes(req.method)&&!path.startsWith('/api/')&&await servePlaytest(req,res,path))return;
    return send(res,404,{error:'Not found'});

@@ -7,7 +7,7 @@ const session={get(){try{return sessionStorage.getItem(savedKey)}catch{return nu
 let token=mode==='host'?fragment.get('host'):mode==='tv'?fragment.get('tv'):session.get();
 $('code').value=fragment.get('join')||'';
 const setStatus=s=>{if($('connection').textContent!==s)$('connection').textContent=s;};
-const labels={goose:'Goose Cam',scores:'Scoreboard · sample',highlights:'Highlights · sample'};
+const labels={goose:'Goose Cam',scores:'Scoreboard',highlights:'Highlights · sample'};
 async function api(path,verb='GET',payload){
  const r=await fetch('/api/'+path,{method:verb,cache:'no-store',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{}),signal:AbortSignal.timeout(4500)});
  const value=await r.json();if(!r.ok)throw Object.assign(Error(value.error),{status:r.status});return value;
@@ -21,7 +21,15 @@ function prepare(){
 function draw(v){
  if(mode!=='seat'){
   $('screen').dataset.feed=v.feed;$('feed-name').textContent=labels[v.feed];$('glyph').textContent={goose:'🪿',scores:'🏅',highlights:'🎬'}[v.feed];$('tv-note').textContent=v.notice;
+  const live=v.feed==='scores'&&v.roundResult;
+  $('ranch-result').hidden=!live;
+  $('ranch-result').textContent=live?v.roundResult.scores.map(s=>s.team+': '+s.hens+' hens').join(' · ')+' · '+v.roundResult.verdict:'';
+  if(v.feed==='scores'&&!live)$('tv-note').textContent='No completed ranch result has been shared yet.';
   if(mode==='host'){
+   if(v.roomPlaytest===true&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+    $('host-ranch').href='/art-prototype/lobby/?party=local#broadcast='+encodeURIComponent(token);
+    $('host-ranch').hidden=false;$('host-ranch-note').hidden=false;
+   }
    $('host-state').textContent=v.votes+' TV requests · '+(v.phase==='break'?'break':'private ballot');
    $('break').disabled=v.phase!=='private';$('close').disabled=v.phase!=='break'||!v.open||v.ties.length>0;
    $('tie').hidden=v.ties.length<2;buttons('[data-tie]',null,id=>!v.ties.includes(id));

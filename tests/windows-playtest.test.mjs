@@ -18,6 +18,8 @@ test('one launcher serves the ranch, practice, TV preview and Wi-Fi room', async
   ['/art-prototype/lobby/?party=local','Granny’s supper'],
   ['/art-prototype/spectator/','Goose Cam'],
   ['/field-games/?farm=pie','Start round'],
+  ['/art-prototype/','Hillbilly Hoedown'],
+  ['/index.html','Shopping Cart Slalom'],
   ['/','Goose Cam'],
  ]){
   const res=await get(path);assert.equal(res.status,200,path);assert.ok((await res.text()).includes(fragment),path);
@@ -28,9 +30,20 @@ test('one launcher serves the ranch, practice, TV preview and Wi-Fi room', async
  const call=(path,method,token,data)=>fetch(base+'/api/'+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});
  const seat=await call('join','POST',null,{role:'spectator',invite});assert.equal(seat.status,201);
  const {token}=await seat.json(),host=output.match(/#host=([^\s]+)/)[1],tv=output.match(/#tv=([^\s]+)/)[1];
- assert.equal((await call('vote','PUT',token,{choice:'highlights'})).status,200);
+ const payload={partyId:'a'.repeat(32),roundId:'b'.repeat(32),scores:{red:4,blue:2},winners:['red']};
+ const readTv=async()=>(await fetch(base+'/api/tv',{headers:{Authorization:'Bearer '+tv}})).json();
+ assert.equal((await call('round-result','POST',token,payload)).status,403);
+ assert.equal((await call('round-result','POST',host,{...payload,winners:['blue']})).status,400);
+ assert.equal((await call('round-result','POST',host,payload)).status,201);
+ assert.deepEqual(await (await call('round-result','POST',host,payload)).json(),{accepted:true,duplicate:true});
+ assert.equal((await call('round-result','POST',host,{...payload,scores:{red:5,blue:2}})).status,409);
+ assert.ok(!Object.hasOwn(await readTv(),'roundResult'));
+ assert.equal((await call('vote','PUT',token,{choice:'scores'})).status,200);
  assert.equal((await call('host','POST',host,{action:'break'})).status,200);
  assert.equal((await call('host','POST',host,{action:'close'})).status,200);
- const view=await fetch(base+'/api/tv',{headers:{Authorization:'Bearer '+tv}});
- assert.equal((await view.json()).feed,'highlights');
+ assert.deepEqual((await readTv()).roundResult,{
+  scores:[{team:'Red',hens:4},{team:'Blue',hens:2}],verdict:'Red wins'
+ });
+ assert.equal((await call('host','POST',host,{action:'private'})).status,200);
+ assert.ok(!Object.hasOwn(await readTv(),'roundResult'));
 });

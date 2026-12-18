@@ -13,8 +13,12 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
 5. Put your phone and laptop on the same trusted Wi-Fi. Open the printed
    Goose Cam host and TV links in separate laptop tabs (keep host private).
    Open the printed Phone join link on the phone, choose Spectator, and
-   join. Request Highlights on the phone. Open the break and close the TV
-   vote from the host tab. Confirm that the TV flips to Highlights.
+   join. In the host tab, click Open ranch for this TV room. Finish Hen
+   Roundup, return to the ranch, go to Granny's supper, and use Send
+   result to TV room. Request Scores on the phone; then open the break
+   and close the TV vote from the host tab. Check that the TV shows the
+   same totals and winner or tie. The Scores view stays hidden during
+   the private sample ballot. Try Highlights as a separate sample view.
 6. Open the printed Phone ranch link if you also want to try the ranch
    controls on your phone. Turn it sideways to play.
 
@@ -25,9 +29,10 @@ already occupied, open Command Prompt in the extracted folder and run:
     set PORT=8081
     "Start Hoedown Wi-Fi.cmd"
 
-WHAT IS CONNECTED: phones can join the same Goose Cam room and vote.
-Its broadcast uses sample material. Ranch gameplay and scores are local
-to each device and are NOT synchronized between laptop and phones.
+WHAT IS CONNECTED: phones join the Goose Cam room and vote. The laptop
+host can share one finished Hen Roundup result with the TV scoreboard.
+The Highlights feed is a sample. Phones are not synchronized players
+or controllers in the ranch game. The room resets when the host closes.
 This is not public matchmaking, remote play, or a production build.
 
 Use trusted Wi-Fi only. Do not enable public firewall access, forward the
