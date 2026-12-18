@@ -43,7 +43,7 @@
 <div class="joystick" id="joy" aria-label="Touch movement joystick"><div class="knob" id="knob"></div></div><button id="action" class="action gameBtn">USE</button><div class="prompt panel" id="prompt" role="status"></div><div class="message" id="message"></div>
 <div class="overlay" id="overlay" hidden><div class="dialog"><h2>Lobby paused</h2><p>Take your time.</p><label><input type="checkbox" id="ambient-motion"> Animated scenery and animals</label><button id="resume">Resume</button><button id="reset">Restart lobby</button><button id="leavePaused" hidden>Leave roundup</button></div></div><div class="overlay" id="roundOverlay" hidden><div class="dialog roundDialog"><h2 id="roundTitle"></h2><p id="roundDescription"></p><button id="roundPrimary"></button><button id="roundCancel">Return to farm</button></div></div></div>
 </div><section class="wayboard" id="wayboard" hidden aria-labelledby="way-title"><h2 id="way-title">Ranch map</h2><p class="directions">Pick a sign to follow it on foot. Green-edged signs mark activities you can play.</p><div class="way-map" id="way-map"><span class="way-you" id="way-you" aria-label="Your position on the ranch"></span></div><p class="way-tag" id="way-info" role="status"></p></section>
-<section class="party-card" id="party-card" hidden aria-label="Local party"><strong>Local party · One scored round</strong><p id="party-summary" role="status"></p><button type="button" id="party-supper" hidden>Go to Granny’s supper</button> <button type="button" id="party-again" hidden>Start another party</button> <button type="button" id="party-broadcast" hidden>Send result to TV room</button><p id="party-broadcast-status" role="status"></p></section>
+<section class="party-card" id="party-card" hidden aria-label="Local party"><strong>Local party · Ranch results</strong><p id="party-summary" role="status"></p><p id="party-hay-result" role="status" hidden></p><button type="button" id="party-hay" hidden>Play scored Buck the Hay</button> <button type="button" id="party-supper" hidden>Go to Granny’s supper</button> <button type="button" id="party-again" hidden>Start another party</button> <button type="button" id="party-broadcast" hidden>Send result to TV room</button><p id="party-broadcast-status" role="status"></p></section>
 <details class="condition-preview" id="practice-card" open><summary>Ranch practice stops</summary><p>Walk to a stop and press E / USE, or use a shortcut below. Finish a practice round, or serve a pie at the bake shed, to check off a stop. Practice never changes party scores.</p><div class="row" id="practice-stops"></div><p id="practice-status" role="status"></p></details>
 <div class="scores" id="scores" aria-label="Local team scores"></div><div class="row"><label for="dest">Find</label><select id="dest"></select><span id="guide" class="directions"></span></div>
 <div class="row"><label for="team">Team</label><select id="team"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="gold">Gold</option></select><label for="weather">Weather</label><select id="weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="fog">Fog</option><option value="snow">Snow</option></select><button id="round">Test round lighting</button><button id="visit">Go to hen house</button><button id="visitBake">Go to bake shed</button></div>
@@ -51,6 +51,7 @@
 <script type="module">
 import {PRACTICE_CARD_STOPS,practiceStop,practiceReturn,startPracticeVisit,restorePracticeVisit,restoreBakeShedPractice,practiceCard} from './ranch-practice.mjs';
 import {newParty,partyRoundLabel,startPartyRound,roundupTerminal,acceptPartyTerminal,loadParty,saveParty} from './local-party.mjs';
+import {isHayReturn,startHayVisit,restoreHayVisit} from './party-hay.mjs';
 import {BAKE_SHED,isPieReturn,saveFarmVisit,tabStorage} from './farm-route.mjs';
 import {roundLighting} from '../lighting/lighting.js';
 import {availableStops,pinPosition} from './wayfinding.mjs';
@@ -105,6 +106,10 @@ function partyRecap(){
  const summary=record?record.result.ranked.map(t=>t.label+': '+record.scores[t.id]+' hens').join(' · '):'';
  const winner=record&&!record.result.tie?record.result.winners[0].label+' wins.':'It’s a tie.';
  $('party-summary').textContent=record?(atSupper?'Granny’s supper bell: ':'Round recorded. ')+summary+'. '+winner:party.active?'Hen Roundup in progress.':'Head to the hen house for the scored round. Pie Cookin’ is still practice.';
+ const hay=party.hayCompleted;
+ $('party-hay').hidden=!record||roundOpen||!!hay;
+ $('party-hay-result').hidden=!hay;
+ if(hay){const {scores,winnerIds,tie}=hay.result;const [red,blue]=hay.turns;const timing=red.full&&blue.full?' ('+(red.elapsedMs/1000).toFixed(3)+' s vs '+(blue.elapsedMs/1000).toFixed(3)+' s)':'';$('party-hay-result').textContent='Buck the Hay: Red '+scores.red+', Blue '+scores.blue+' bales'+timing+'. '+(tie?'Tie.':winnerIds[0]==='red'?'Red wins.':'Blue wins.');}
  $('party-supper').hidden=!record||roundOpen||atSupper;
  $('party-again').hidden=!record||roundOpen;
  $('party-broadcast').hidden=!record||roundOpen||!atSupper||!broadcastToken;
@@ -114,6 +119,11 @@ function settleParty(){
  party=acceptPartyTerminal(party,roundupTerminal(party.active,roundup));
  saveParty(storage,party);
 }
+$('party-hay').onclick=()=>{
+ if(roundOpen||state.paused||!party?.completed||party.hayCompleted)return;
+ clearInput();const href=startHayVisit(storage,party,state);
+ if(href)location.assign(href);else {$('party-hay-result').hidden=false;$('party-hay-result').textContent='Could not start the scored relay.';}
+};
 $('party-supper').onclick=()=>{
  if(roundOpen||state.paused||!party?.completed)return;
  clearInput();if(map)$('map').click();
@@ -137,7 +147,11 @@ $('party-again').onclick=()=>{
  party=newParty();saveParty(storage,party);$('party-broadcast-status').textContent='';atSupper=false;returnPoint=null;reset();partyRecap();
 };
 partyRecap();
-if(isPieReturn(location.search)){
+if(isHayReturn(location.search)&&party){
+ const pickup=restoreHayVisit(storage,party,state);
+ if(pickup){party=pickup.party;saveParty(storage,party);state={...pickup.state,lighting:roundLighting(Math.min(pickup.state.totalRounds,pickup.state.completed+1),pickup.state.totalRounds),message:pickup.finished?'Buck the Hay result recorded. Back at the wagon.':'Back at the wagon. No Hay result recorded.'};dest='hay';$('team').value=state.team;$('weather').value=state.weather;partyRecap();}
+ history.replaceState(history.state,'',location.pathname+'?party=local'+location.hash);
+}else if(isPieReturn(location.search)){
  const {finished,...restored}=restoreBakeShedPractice(storage,state);
  state={...restored,lighting:roundLighting(Math.min(restored.totalRounds,restored.completed+1),restored.totalRounds),message:finished?'Pie Cookin’ practice complete. Welcome back to the bake shed!':'Back at the bake shed.'};
  dest=BAKE_SHED.id;$('team').value=state.team;$('weather').value=state.weather;

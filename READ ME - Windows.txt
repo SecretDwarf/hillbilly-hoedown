@@ -10,6 +10,9 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    Play both teams' turns on that device, return to the ranch, and choose
    Go to Granny's supper to see the actual result. Try cancelling before
    the end as well; it should not record a round. Practice is unscored.
+   After Hen Roundup, choose Play scored Buck the Hay on the party card.
+   Play both turns, then Return to hay wagon. Granny lists both results;
+   the TV still receives Hen Roundup only. Early Hay return records nothing.
    Try the five new routes using the ranch map or Ranch practice stops:
    Barn Painting, Buck the Hay, Tractor Pull, Feed Store Run, and
    Watermelon Ferry. Get to a stop and press E / USE. Return to the

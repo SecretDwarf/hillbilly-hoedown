@@ -34,7 +34,10 @@ import {pantry,ingredients as pieIngredients,presets,pieStart,nextIngredient,pie
 const get=id=>document.getElementById(id);
 import {FARM_RETURN_HREF,isPieLaunch,markPieFinished,tabStorage} from '../art-prototype/lobby/farm-route.mjs';
 import {practiceLaunch,finishPracticeVisit,PRACTICE_RETURN_HREF} from '../art-prototype/lobby/ranch-practice.mjs';
-const launchedFromBakeShed=isPieLaunch(location.search), ranchPractice=practiceLaunch(location.search);
+import {loadParty} from '../art-prototype/lobby/local-party.mjs';
+import {activeHayVisit,finishHayVisit,HAY_RETURN} from '../art-prototype/lobby/party-hay.mjs';
+const storage=tabStorage(window), partyHay=activeHayVisit(storage,location.search,loadParty(storage));
+const launchedFromBakeShed=!partyHay&&isPieLaunch(location.search), ranchPractice=partyHay?null:practiceLaunch(location.search);
 const names={golf:'Hillbilly Golf',tower:'Water Tower Dash',sheep:'Sheep Herdin’',chase:'Rabbit Run · Carrot Heist',ferry:'Watermelon Ferry',sprinkler:'Sprinkler Scramble',sack:'Sack Race',barn:'Barn Painting',gopher:'Gopher Catching',feed:'Feed Store Run',hay:'Buck the Hay',pull:'Tractor Pull',bog:'Mud Bog',wind:'Windmill Repair',mail:'Mailbox Makeover',derby:'Demolition Derby',junk:'Junkyard Jamboree',plant:'Plantin’',goat:'Goat Getaway',can:'Kick the Can',hen:'Little Red Hen',fox:'Fox’n da Hen House',cow:'Cow Tippin’',butcher:'Butcher the Cow',truth:'Truth or Dare Farm Edition',pie:'Pie Cookin’'};
 const step=1/120,keys=new Set();
 let game,state,last,accumulator=0,scene,models,golf,axis=[0,0],pointer=null;
@@ -501,9 +504,10 @@ const createRound={
   return {variant:'scored',done:false,match};
  },pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
-get('farm-return').href=ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
+get('farm-return').href=partyHay?HAY_RETURN:ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
+if(partyHay)get('farm-return').textContent='Return to hay wagon';
 if(ranchPractice)get('farm-return').textContent='Return to '+ranchPractice.place;
-if(ranchPractice||launchedFromBakeShed){
+if(partyHay||ranchPractice||launchedFromBakeShed){
  document.querySelector('nav[aria-label="Choose a game"]').hidden=true;
  get('game-tests').hidden=true;
 }
@@ -511,7 +515,8 @@ const screenRanch=get('screen-farm-return');
 screenRanch.href=get('farm-return').href;
 screenRanch.setAttribute('aria-label',get('farm-return').textContent);
 function recordRanchReturn(){
- if(ranchPractice)finishPracticeVisit(tabStorage(window),ranchPractice,game,state);
+ if(partyHay)finishHayVisit(storage,partyHay,state?.match);
+ else if(ranchPractice)finishPracticeVisit(tabStorage(window),ranchPractice,game,state);
  else if(launchedFromBakeShed)markPieFinished(tabStorage(window),game==='pie'&&state?.served>0);
 }
 get('farm-return').addEventListener('click',recordRanchReturn);
@@ -519,9 +524,9 @@ screenRanch.addEventListener('click',recordRanchReturn);
 function loadMode(){
  clearStick();keys.clear();aimInput=null;
  const hash=location.hash.slice(1);
- game=ranchPractice?.game||(launchedFromBakeShed?'pie':(Object.hasOwn(names,hash)?hash:'golf'));state=null;
+ game=(partyHay?'hay':ranchPractice?.game)||(launchedFromBakeShed?'pie':(Object.hasOwn(names,hash)?hash:'golf'));state=null;
  if(launchedFromBakeShed)get('pie-preset').value='guided';
- get('farm-return').hidden=!launchedFromBakeShed&&!ranchPractice;
+ get('farm-return').hidden=!partyHay&&!launchedFromBakeShed&&!ranchPractice;
  screenRanch.hidden=get('farm-return').hidden;
  setText('open-controls',game==='feed'?'Order & controls':'Controls');
  get('title').textContent=names[game];
@@ -547,7 +552,8 @@ function loadMode(){
  get('pie-controls').hidden=game!=='pie';
  get('hay-controls').hidden=game!=='hay';
  get('hay-mode').querySelector('option[value="scored"]').disabled=!!ranchPractice;
- if(ranchPractice?.game==='hay')get('hay-mode').value='relay';
+ if(partyHay)get('hay-mode').value='scored';
+ else if(ranchPractice?.game==='hay')get('hay-mode').value='relay';
  get('ferry-controls').hidden=game!=='ferry';
  get('sack-controls').hidden=game!=='sack';
  get('plant-controls').hidden=game!=='plant';
@@ -930,7 +936,7 @@ function frame(now){
    drawHayRelay(relay);
    stick.hidden=true;
    get('hay-helper').hidden=true;
-   get('hay-mode').disabled=!!state&&!state.done;
+   get('hay-mode').disabled=!!partyHay||!!state&&!state.done;
    setText('instructions','Same two wagons and 45 seconds per team. Toss, catch on the cue, then stack. Most bales wins; two full loads compare times.');
    if(match?.phase==='finished'){
     const {scores,tie,winnerIds}=match.result;
@@ -946,7 +952,7 @@ function frame(now){
    }else{
     const stacked=(relay.wagon-1)*BALES_PER_WAGON+relay.loaded.length;
     setText('score',(match?.turns.length?'Blue':'Red')+' | '+stacked+'/12 stacked | '+Math.max(0,Math.ceil(HAY_TURN_SECONDS-relay.elapsed))+' s');
-    setText('status',match?relay.note:'Red goes first. This is a separate local match.');
+    setText('status',match?relay.note:partyHay?'Red goes first. Return to the wagon after both turns to record the result.':'Red goes first. This is a separate local match.');
     setText('action',relayView(relay).action);
    }
   }else if(game==='feed'||game==='hay'){
@@ -1055,8 +1061,8 @@ function frame(now){
  }
  get('chase-role').disabled=game==='chase'&&!!state&&!state.winner;
  get('action').disabled=!state||(game==='ferry'&&state.finished)||(game==='pie'&&!!(state.flight||state.aim))||(game==='truth'&&state.mode==='choose')||(game==='goat'&&state.cooldown>0)||!!(state.done||state.shot||state.winner);
- get('start').disabled=!!state&&!state.done&&!state.winner;
- setText('start',(state?.done||state?.winner)?'Play again':'Start round');
+ get('start').disabled=!!state&&(!state.done&&!state.winner||!!partyHay);
+ setText('start',partyHay&&state?.done?'Match complete':(state?.done||state?.winner)?'Play again':'Start round');
  get('restart').hidden=!state||!!(state.done||state.winner);
  setText('restart',state?.variant==='scored'?'Cancel match':'Restart round');
  updatePad();
@@ -1090,7 +1096,7 @@ function updatePad(){
   north:fox?[state.stage==='raid'?'Sneak':'Alarm',get(state.stage==='raid'?'fox-sneak':'fox-dash').onclick]:can?['Distract',get('can-distract').onclick]:tower?['Brace',get('tower-brace').onclick]:derby?['Brace',get('derby-brace').onclick]:cow?['Brace',get('cow-brace').onclick]:canPass?['Pass',get('pass-prompt').onclick]:hen?['Knead',get('hen-knead').onclick]:butcher?['Label',get('butcher-label').onclick]:goat?[state.gate?'Close gate':'Open gate',get('goat-gate').onclick]:gopher?['Peek',get('gopher-peek').onclick]:feed?['Ticket',get('feed-ticket').onclick]:junk?['Clamp',get('garage-clamp').onclick]:plant?['Till',get('plant-till').onclick]:spray?['Shut off',get('spray-off').onclick]:sack?['Brace',get('sack-brace').onclick]:ferry?['Brace',get('ferry-brace').onclick]:sheep?['Whistle',get('sheep-whistle').onclick]:hay?[rutAhead(state)?'Brace':'Slow driver',get('hay-helper').onclick]:pie?['Recipe',get('pie-card').onclick]:pull?['Clutch',get('clutch').onclick]:bog?['Winch',get('bog-winch').onclick]:wind?['Oil',get('tool-oil').onclick]:rabbit?['Burrow',get('rabbit-burrow').onclick]:mail?['Paint',get('mail-paint').onclick]:barn?[barnAtBucket(state)?'Refill':'Color',get('refill').onclick]:aim?['Power',()=>{const p=get('power');if(Number(p.value)>=Number(p.max))p.value=String(p.min);else adjust('power',15);}]:['Y'],
   west:fox?['Decoy',get('fox-decoy').onclick]:can?['Hide',get('can-hide').onclick]:tower?['Stairs',get('tower-stairs').onclick]:derby?['Handbrake',get('derby-brake').onclick]:cow?['Rock left',get('cow-left').onclick]:hen?['Milk',get('hen-milk').onclick]:butcher?['Wrap',get('butcher-wrap').onclick]:goat?['Shoo',get('goat-shoo').onclick]:gopher?['Bait',get('gopher-bait').onclick]:feed?['Brace',get('feed-brace').onclick]:junk?['Wrench',get('garage-wrench').onclick]:plant?['Weed',get('plant-weed').onclick]:spray?['Switch fork',get('spray-turn').onclick]:mail?['Sand',get('mail-sand').onclick]:sack?['Recover',get('sack-recover').onclick]:ferry?['Paddle left',get('ferry-left').onclick]:sheep?['Dog left',get('sheep-dog-left').onclick]:pie?['Swap',get('pie-swap').onclick]:bog?['Gear',get('bog-gear').onclick]:wind?['Wrench',get('tool-wrench').onclick]:rabbit?['Feint',get('rabbit-feint').onclick]:choosing?['Truth',get('choose-truth').onclick]:pull?['Throttle −',get('throttle-down').onclick]:hay?['Left',()=>{state.lane=-1;}]:barn?['Row down',get('row-down').onclick]:aim?['Aim left',()=>adjust('aim',-5)]:['X'],
   east:fox&&state.stage==='raid'?['Dash',get('fox-dash').onclick]:can?['Dash',get('can-dash').onclick]:tower?['Ladder',get('tower-ladder').onclick]:derby?['Repair',get('derby-repair').onclick]:cow?['Rock right',get('cow-right').onclick]:hen?['Churn',get('hen-churn').onclick]:butcher?['Ticket',get('butcher-ticket').onclick]:goat?['Whistle',get('goat-whistle').onclick]:gopher?['Cover',get('gopher-cover').onclick]:feed?['Return',get('feed-return').onclick]:junk?['Test',get('garage-test').onclick]:plant?['Sow',get('plant-sow').onclick]:spray?['Dash',get('spray-dash').onclick]:mail?['Fit',get('mail-fit').onclick]:sack?['Big hop',get('sack-big').onclick]:ferry?['Paddle right',get('ferry-right').onclick]:sheep?['Dog right',get('sheep-dog-right').onclick]:pie?['Aim toss',event=>{if(!event?.detail)togglePieAim();}]:bog?['Brake',get('bog-brake').onclick]:wind?['Belt',get('tool-belt').onclick]:rabbit?['Dash',get('rabbit-dash').onclick]:choosing?['Dare',get('choose-dare').onclick]:pull?['Throttle +',get('throttle-up').onclick]:hay?['Right',()=>{state.lane=1;}]:barn?['Row up',get('row-up').onclick]:aim?['Aim right',()=>adjust('aim',5)]:['B'],
-  south:!running?[state?'Replay':'Start',get('start').onclick]:get('action').hidden?['A']:[get('action').textContent,get('action').onclick]
+  south:!running?(partyHay&&state?.done?['Finished']:[state?'Replay':'Start',get('start').onclick]):get('action').hidden?['A']:[get('action').textContent,get('action').onclick]
  };
  for(const [key,[label,fn]] of Object.entries(controls)){
   const button=get('pad-'+key);
