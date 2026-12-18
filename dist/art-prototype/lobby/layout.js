@@ -25,7 +25,8 @@ import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
 import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
 import {gardenBedMesh} from '../garden-beds/beds.js';
-export function createLobbyScene(){
+import {grannyGateProps} from './granny-gate.js';
+export function createLobbyScene({gateCondition='intact'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -45,6 +46,7 @@ export function createLobbyScene(){
  place(crateMesh(),-6,-2.85);place(pieMesh({flavor:'cherry'}),-6,-2.85,.69);
  place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
  place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
+ for(const prop of grannyGateProps(gateCondition))place(prop,...prop.position);
  // Barn, coop, fenced animals and supplies.
  place(barnMesh(),8,-9);place(coopMesh(),3.7,-4.4);place(troughMesh({contents:'water',level:.75}),10.6,-3.7);
  place(cowMesh('holstein','graze'),9.0,-3.5,0,-.65);place(sheepMesh('cream','graze'),11.5,-2,0,.75);place(pigMesh('pink','idle'),10.15,-1.9,0,-.4);
