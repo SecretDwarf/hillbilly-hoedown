@@ -1,5 +1,5 @@
 // Original lightweight world-space particle effects. Visual only; no scoring, collision, or damage.
-export const EFFECT_TYPES=['dust','soil','straw','splash','steam','sparkle','confetti','impact','heart'];
+export const EFFECT_TYPES=['dust','soil','straw','splash','steam','sparkle','confetti','impact','heart','wood','leaf'];
 export const EFFECTS={
  dust:{label:'Footstep dust',count:12,life:[.48,.78],speed:[.30,.85],rise:[.20,.55],gravity:-.65,size:[.055,.115],spread:.19,shape:'puff',colors:[[.76,.65,.46],[.83,.73,.55],[.68,.59,.45]]},
  soil:{label:'Dirt burst',count:17,life:[.40,.76],speed:[.45,1.15],rise:[.65,1.15],gravity:-2.7,size:[.035,.085],spread:.09,shape:'chunk',colors:[[.46,.30,.18],[.57,.38,.22],[.66,.46,.29]]},
@@ -9,6 +9,8 @@ export const EFFECTS={
  sparkle:{label:'Reward sparkles',count:14,life:[.55,1.0],speed:[.35,.85],rise:[.30,.95],gravity:-.55,size:[.055,.12],spread:.12,shape:'spark',colors:[[1,.83,.24],[1,.95,.66],[.95,.70,.19]]},
  confetti:{label:'Victory confetti',count:48,life:[1.2,2.0],speed:[.45,1.55],rise:[.85,1.75],gravity:-1.1,size:[.055,.11],spread:.2,shape:'strip',colors:[[.77,.24,.19],[.20,.61,.82],[.27,.58,.24],[.96,.65,.16],[.95,.87,.62]]},
  impact:{label:'Comic bonk',count:8,life:[.38,.65],speed:[.58,1.1],rise:[.2,.55],gravity:-.50,size:[.07,.15],spread:.03,shape:'star',colors:[[1,.82,.28],[1,.93,.60],[.91,.62,.19]]},
+ wood:{label:'Wood splinters',count:12,life:[.44,.82],speed:[.55,1.20],rise:[.55,1.1],gravity:-2.3,size:[.075,.14],spread:.09,shape:'splinter',colors:[[.56,.34,.15],[.73,.51,.25],[.86,.65,.38]]},
+ leaf:{label:'Harvest leaves',count:12,life:[.60,.95],speed:[.32,.75],rise:[.38,.88],gravity:-1.15,size:[.075,.13],spread:.15,shape:'leaf',colors:[[.37,.54,.20],[.55,.69,.24],[.76,.69,.29]]},
  heart:{label:'Granny gift hearts',count:7,life:[.85,1.25],speed:[.10,.34],rise:[.40,.78],gravity:.03,size:[.07,.13],spread:.09,shape:'heart',colors:[[.88,.28,.36],[.95,.48,.49],[.98,.66,.63]]}
 };
 const PTAU=Math.PI*2,prand=(i,s)=>{const x=Math.sin((i+1)*127.1+(s+13)*73.97)*43758.5453;return x-Math.floor(x);},pmix=(r,t)=>r[0]+(r[1]-r[0])*t;
@@ -56,6 +58,11 @@ export function particleMesh(particles,{yaw=.45,pitch=.70}={}){
    for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%n];tri(top,a,b,tint(cl,.95+.05*Math.sin(i)));tri(bottom,b,a,tint(cl,.84+.08*Math.cos(i)));}
   }else if(p.shape==='strip'){
    const w=p.type==='confetti'?.44:.18;const q=[face(-1,-w),face(1,-w),face(1,w),face(-1,w)];tri(q[0],q[1],q[2],cl);tri(q[0],q[2],q[3],tint(cl,.84));
+  }else if(p.shape==='splinter'){
+   // Broad angular fragments, visually distinct from thin straw.
+   const q=[face(-1,-.24),face(.45,-.42),face(1,.28),face(-.55,.45)];tri(q[0],q[1],q[2],cl);tri(q[0],q[2],q[3],tint(cl,.76));
+  }else if(p.shape==='leaf'){
+   const q=[face(-1,0),face(-.15,-.60),face(1,0),face(.15,.60)],mid=face(0,0);tri(q[0],q[1],mid,cl);tri(mid,q[1],q[2],cl);tri(q[0],mid,q[3],tint(cl,.76));tri(mid,q[2],q[3],tint(cl,.76));
   }else if(p.shape==='drop'){
    const t=[x,y,z+s*1.35],b=[x,y,z-s*.66],pts=Array.from({length:5},(_,i)=>{let a=i*PTAU/5+p.rotation;return [x+s*.56*Math.cos(a),y+s*.56*Math.sin(a),z];});
    for(let i=0;i<5;i++){tri(t,pts[i],pts[(i+1)%5],tint(cl,.88+.10*Math.sin(i)));tri(b,pts[(i+1)%5],pts[i],cl);}
@@ -69,3 +76,4 @@ export function particleMesh(particles,{yaw=.45,pitch=.70}={}){
  }
  return {data:new Float32Array(data),triangles:data.length/18};
 }
+
