@@ -24,9 +24,10 @@ import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
 import {teamItemMesh} from '../branding/items.js';
 import {prepareLightingMesh} from '../lighting/lighting.js';
 import {STOP_INFO,farmSignMesh} from './wayfinding.mjs';
+import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -58,8 +59,9 @@ export function createLobbyScene({gateCondition='intact'}={}){
  // Pond and crop fields.
  place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
  for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]])place(vegetationMesh({type:'reeds'}),x,y);
- place(gardenBedMesh({crop:'corn',state:'ripe',seed:17}),-8.04,7.96);
- place(gardenBedMesh({crop:'wheat',state:'ripe',seed:31}),-12.04,7.96);
+ place(gardenBedMesh({crop:'corn',state:gardenCondition,seed:17}),-8.04,7.96);
+ place(gardenBedMesh({crop:'wheat',state:gardenCondition,seed:31}),-12.04,7.96);
+ for(const prop of harvestProps(gardenCondition))place(prop,...prop.position);
  // Neutral awards stage; all four brands have their own rally pennant.
  place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8,'cup');
  for(let i=0;i<TEAM_IDS.length;i++){
