@@ -29,25 +29,53 @@ const rotateY=(p,o,c,s)=>{
  const x=p[0]-o[0],z=p[2]-o[2];
  p[0]=o[0]+x*c+z*s;p[2]=o[2]-x*s+z*c;
 };
+function armTransform(arm,angles){
+ const [pitch,elbow,spread]=angles;
+ const pc=Math.cos(pitch),ps=Math.sin(pitch),ec=Math.cos(elbow),es=Math.sin(elbow),rc=Math.cos(-arm.side*spread),rs=Math.sin(-arm.side*spread);
+ return (p,lower)=>{
+  if(lower)rotateX(p,arm.elbow,ec,es);
+  rotateY(p,arm.shoulder,rc,rs);
+  rotateX(p,arm.shoulder,pc,ps);
+  return p;
+ };
+}
+function validatePose(model,pose){
+ if(model.armSections?.length!==2)throw new RangeError('Missing farmer arm metadata');
+ for(const arm of ['left','right'])if(pose[arm]?.length!==3||!pose[arm].every(Number.isFinite))throw new RangeError('Invalid arm angles');
+}
+// The authored palm center and its local axes use exactly the same transform
+// as lower-arm vertices. All sockets are farmer-local, not world positions.
+export function farmerHandSockets(model,pose){
+ validatePose(model,pose);
+ const sockets={};
+ for(const arm of model.armSections){
+  const name=arm.side<0?'left':'right',transform=armTransform(arm,pose[name]);
+  const rest=[arm.side*.275,.002,.535],position=transform([...rest],true);
+  const axes=[0,1,2].map(axis=>{
+   const endpoint=[...rest];endpoint[axis]+=1;
+   return transform(endpoint,true).map((v,i)=>v-position[i]);
+  });
+  sockets[name]={position,axes};
+ }
+ return sockets;
+}
 // Writes the posed XYZ/RGB stream into a reusable buffer; does not mutate the
 // original farmer. For action clips, render without applying the wave shader
 // on top. Existing idle, walk and wave remain available separately.
 export function poseFarmerMesh(model,pose,target=new Float32Array(model.data.length)){
  if(!(target instanceof Float32Array)||target.length!==model.data.length||target.buffer===model.data.buffer||model.armSections?.length!==2)
   throw new RangeError('Farmer pose requires its original arm metadata and a separate matching buffer');
- for(const arm of ['left','right'])if(pose[arm]?.length!==3||!pose[arm].every(Number.isFinite))throw new RangeError('Invalid arm angles');
+ validatePose(model,pose);
  target.set(model.data);
  const p=[0,0,0];
  for(const arm of model.armSections){
   const [pitch,elbow,spread]=pose[arm.side<0?'left':'right'];
   if(pitch===0&&elbow===0&&spread===0)continue;
-  const pc=Math.cos(pitch),ps=Math.sin(pitch),ec=Math.cos(elbow),es=Math.sin(elbow),rc=Math.cos(-arm.side*spread),rs=Math.sin(-arm.side*spread);
+  const transform=armTransform(arm,[pitch,elbow,spread]);
   for(const [range,lower] of [[arm.upper,false],[arm.lower,true]]){
    for(let i=range[0]*6;i<range[1]*6;i+=6){
     p[0]=model.data[i];p[1]=model.data[i+1];p[2]=model.data[i+2];
-    if(lower)rotateX(p,arm.elbow,ec,es);
-    rotateY(p,arm.shoulder,rc,rs);
-    rotateX(p,arm.shoulder,pc,ps);
+    transform(p,lower);
     target[i]=p[0];target[i+1]=p[1];target[i+2]=p[2];
    }
   }
