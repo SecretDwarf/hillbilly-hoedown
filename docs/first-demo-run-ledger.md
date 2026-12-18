@@ -10,3 +10,8 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 
 | Ticket | Status | Owner / lease until UTC | Candidate or integrated SHA | Evidence or blocker |
 | --- | --- | --- | --- | --- |
+| P01.01 | accepted | Harvey | 46af8f86 | `git merge-base --is-ancestor 84dcad4 HEAD` succeeded on clean cloud clone. |
+| P01.02 | accepted | Harvey | 46af8f86 | Empty `git status --porcelain`; `git rev-parse HEAD` recorded 46af8f86befbed4b986c39f0cbc125fa954c3fdf. |
+| P02.01 | accepted | Harvey | 46af8f86 | Node check found 44 ordered canonical IDs and 44 unique names in the parent book. Alias and directory checks are separate. |
+| G24-LINK.03 | claimed | Creek candidate worker / 2026-12-19 00:25 UTC | 46af8f86 | Owns Creek pilot, home receipt seam and focused tests only. Related R09.03 reserved until candidate reconciliation; no land. |
+| R09.03 | claimed | Creek candidate worker / 2026-12-19 00:25 UTC | 46af8f86 | Same candidate as G24-LINK.03; do not start overlapping work. Record each pass line separately. |
