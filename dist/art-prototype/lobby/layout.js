@@ -1,0 +1,71 @@
+// Composed from original shared prototype meshes. World is a 7×7 terrain tile farm.
+import {terrainTileMesh} from '../terrain/terrain.js';
+import {farmhouseMesh} from '../farmhouse/farmhouse.js';
+import {barnMesh} from '../barn/barn.js';
+import {coopMesh} from '../coop/coop.js';
+import {windmillMesh} from '../windmill/windmill.js';
+import {wellMesh} from '../well/well.js';
+import {troughMesh} from '../trough/trough.js';
+import {rectangularBaleMesh,roundBaleMesh} from '../hay/hay.js';
+import {fencePanelMesh,gateMesh} from '../fence/fence.js';
+import {cowMesh} from '../cow/cow.js';
+import {pigMesh} from '../pig/pig.js';
+import {sheepMesh} from '../sheep/sheep.js';
+import {chickenMesh} from '../chicken/chicken.js';
+import {duckMesh} from '../duck/duck.js';
+import {dogMesh} from '../dog/dog.js';
+import {grannySceneMesh} from '../granny/granny-scene.js';
+import {pieMesh} from '../pie/pie.js';
+import {crateMesh} from '../crate/crate.js';
+import {vegetationMesh} from '../vegetation/vegetation.js';
+import {landscapeMesh} from '../landscape/landscape.js';
+import {podiumMesh,trophyMesh} from '../trophy/trophy.js';
+import {teamIdentity,TEAM_IDS} from '../scoreboard/scoreboard.js';
+import {teamItemMesh} from '../branding/items.js';
+import {prepareLightingMesh} from '../lighting/lighting.js';
+export function createLobbyScene(){
+ const chunks={ground:[],objects:[],emissive:[],gift:[]},lamps=[],casters=[];
+ function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
+  const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
+  for(let i=0;i<d.length;i+=6){let a=d[i]*scale,b=d[i+1]*scale;d[i]=a*c-b*s+x;d[i+1]=a*s+b*c+y;d[i+2]=d[i+2]*scale+z;}chunks[group].push(d);
+ }
+ // Central crossroad with a route to each district. Paths terminate at outer map edges.
+ for(let x=-12;x<=12;x+=4)for(let y=-12;y<=12;y+=4){
+  let type='grass',ports=0;if(x===0||y===0){type='path';ports=x===0&&y===0?15:x===0?5:10;}
+  else if(x===-8&&y===4)type='pond';
+  else if((x===-8||x===-12)&&y===8)type='field';
+  else if((x===8&&y===8)||(x===8&&y===-4)||(x===-8&&y===-4))type='yard';
+  place(terrainTileMesh({type,ports,seed:x*9+y*3,detail:true}),x,y,0,0,1,'ground');
+ }
+ // Granny's homestead and the little gift/wash stations.
+ place(farmhouseMesh(),-8,-8.3);
+ place(grannySceneMesh({outfit:'lilac',action:'hold'}),-9.65,-5.78,.35);
+ place(wellMesh(),-4.8,-3.35);place(crateMesh(),-11,-3.25);place(pieMesh({flavor:'cherry'}),-11,-3.25,.69,0,1,'gift');
+ place(dogMesh('collie','sit'),-6.75,-4.1,0,.5);
+ // Barn, coop, fenced animals and supplies.
+ place(barnMesh(),8,-9);place(coopMesh(),3.7,-4.4);place(troughMesh({contents:'water',level:.75}),10.6,-3.7);
+ place(cowMesh('holstein','graze'),9.0,-3.5,0,-.65);place(sheepMesh('cream','graze'),11.5,-2,0,.75);place(pigMesh('pink','idle'),10.15,-1.9,0,-.4);
+ for(const [x,y,a] of [[8.65,-4.7,0],[11.75,-4.7,0],[8.65,-.9,0],[11.75,-.9,0],[7.85,-3.75,Math.PI/2],[7.85,-1.85,Math.PI/2],[12.65,-3.75,Math.PI/2],[12.65,-1.85,Math.PI/2]])place(fencePanelMesh({width:1.9}),x,y,0,a);
+ place(gateMesh({width:1.2}),10.2,-.9);place(fencePanelMesh({width:1.2}),10.2,-4.7);
+ for(const [x,y,a] of [[3.1,-2.9,.2],[4.6,-3.0,-.8],[4.8,-5.0,.9]])place(chickenMesh('white','peck'),x,y,0,a);
+ place(rectangularBaleMesh(),5.0,-7.1);place(roundBaleMesh(),11.5,-6.0);
+ // Pond and crop fields.
+ place(windmillMesh(),-12,4);place(duckMesh('mallard','swim'),-8.1,4.12,-.06,.3);place(duckMesh('white','swim'),-8.65,3.6,-.045,-.8);
+ for(const [x,y] of [[-9.2,3.25],[-7.1,4.8],[-8.9,4.95]])place(vegetationMesh({type:'reeds'}),x,y);
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){place(vegetationMesh({type:'corn',seed:17+i+j*7}),-9.2+i*.58,6.8+j*.58,0,0,.78);place(vegetationMesh({type:'wheat',seed:31+i+j*7}),-13.2+i*.58,6.8+j*.58,0,0,.8);}
+ // Neutral awards stage; all four brands have their own rally pennant.
+ place(podiumMesh(),8,8);place(trophyMesh({identity:null}),8,8.45,.78,0,.8);
+ for(let i=0;i<TEAM_IDS.length;i++){
+  const id=TEAM_IDS[i],x=[-3.0,-1.5,1.5,3.0][i];place(teamItemMesh({type:'flag',identity:teamIdentity(id)}),x,5.2);place(teamItemMesh({type:'crate',identity:teamIdentity(id)}),x,6.15);
+ }
+ // Mud puddle made of irregular flat soil facets; interaction controls cosmetic dirt.
+ const mud=[];for(let i=0;i<14;i++){const a=i*Math.PI/7,b=(i+1)*Math.PI/7,r=.88+.10*Math.sin(i*4);for(const [x,y] of [[11,2.8],[11+r*Math.cos(a),2.8+r*.63*Math.sin(a)],[11+(.88+.10*Math.sin((i+1)*4))*Math.cos(b),2.8+(.88+.10*Math.sin((i+1)*4))*.63*Math.sin(b)]])mud.push(x,y,.014,.48,.33,.22);}chunks.ground.push(new Float32Array(mud));
+ for(const [x,y,type] of [[-12.5,-11.5,'oak'],[-4.3,-11.7,'pine'],[12,-11.5,'pine'],[12,11.5,'oak'],[-12,11.4,'oak'],[-4.5,11.6,'apple'],[4.5,11.7,'oak'],[12,5.3,'pine']]){place(vegetationMesh({type,seed:x*5+y}),x,y);casters.push({x,y,radius:.8,height:2.7});}
+ for(const [x,y] of [[-12,-1.8],[5,10.8],[12.25,0.95]])place(landscapeMesh({type:'stones'}),x,y);
+ // Visible lantern poles plus matching warm points, using simple cuboids.
+ function cube(cx,cy,z,w,h,color,group='objects'){const a=[cx-w/2,cy-w/2,z],b=[cx+w/2,cy-w/2,z],c=[cx+w/2,cy+w/2,z],d=[cx-w/2,cy+w/2,z],e=[a[0],a[1],z+h],f=[b[0],b[1],z+h],g=[c[0],c[1],z+h],k=[d[0],d[1],z+h],out=[];for(const q of [[a,b,f,e],[b,c,g,f],[c,d,k,g],[d,a,e,k],[e,f,g,k]])for(const p of [q[0],q[1],q[2],q[0],q[2],q[3]])out.push(...p,...color);chunks[group].push(new Float32Array(out));}
+ for(const [x,y] of [[-6.2,-4.5],[6,-4.55],[-5.3,1.3],[1.55,1.55],[6.2,5.2]]){cube(x,y,0,.13,1.45,[.36,.27,.18]);cube(x,y,1.45,.28,.27,[.96,.71,.30],'emissive');cube(x,y,1.72,.34,.08,[.31,.25,.18]);lamps.push({position:[x,y,1.55],radius:4.0,color:[1,.72,.3],intensity:2.2});}
+ casters.push({x:-8,y:-8.3,radius:2.6,height:3.5},{x:8,y:-9,radius:3,height:4});
+ function merge(list){const a=new Float32Array(list.reduce((s,d)=>s+d.length,0));let i=0;for(const d of list){a.set(d,i);i+=d.length;}return a;}
+ return {meshes:Object.entries(chunks).map(([id,v])=>({id,data:merge(v)})).map(m=>({...m,prepared:prepareLightingMesh(m.data,{ground:m.id==='ground',emissive:m.id==='emissive'})})),lamps,casters};
+}
