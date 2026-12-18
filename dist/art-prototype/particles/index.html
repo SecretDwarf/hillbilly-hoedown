@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Particle Effects · Hillbilly Hoedown</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6efe0;color:#312b20;font:15px system-ui}main{max-width:820px;margin:auto;padding:24px}h1{font:700 32px Georgia;margin:3px 0 8px}p{margin:8px 0;color:#675b48}canvas{display:block;width:100%;height:clamp(300px,55vh,520px);border-radius:18px;background:#a6b88c;touch-action:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}button{border:1px solid #ab9e85;border-radius:8px;padding:11px 16px;color:#3e3429;background:#fffaf0;font:600 14px system-ui;cursor:pointer}button[aria-pressed=true]{background:#375b46;color:white;border-color:#375b46}label{font-weight:700}small{color:#675b48}input{max-width:170px;accent-color:#375b46}</style>
+<main><small>HILLBILLY HOEDOWN / SHARED EFFECTS</small><h1>Particle effects</h1><p>Choose an effect, trigger a burst, or loop it. Drag to rotate the scene.</p><canvas id="view" aria-label="Interactive particle effect demonstration"></canvas>
+<div class="row"><label>Effect</label><button data-effect="dust" aria-pressed="true">Dust</button><button data-effect="soil">Soil</button><button data-effect="straw">Straw</button><button data-effect="splash">Splash</button><button data-effect="steam">Steam</button><button data-effect="sparkle">Sparkles</button><button data-effect="confetti">Confetti</button><button data-effect="impact">Bonk</button><button data-effect="heart">Hearts</button></div>
+<div class="row"><button id="burst">Trigger burst</button><button id="loop" aria-pressed="true">Loop: on</button><button id="reduced" aria-pressed="false">Reduced motion</button><button id="clear">Clear particles</button></div>
+<div class="row"><label for="strength">Intensity</label><input id="strength" type="range" min=".25" max="2" step=".25" value="1"><span id="strengthValue">100%</span><label for="budget">Particle budget</label><select id="budget" style="padding:9px;border:1px solid #ab9e85;border-radius:8px"><option value="40">40 · low</option><option value="120">120 · standard</option><option value="220" selected>220 · high</option></select></div>
+<small id="status"></small></main>
+<script type="module">
+import {createScene} from '../../movement/scene.js';
+import {EFFECTS,createParticleSystem,particleMesh} from './particles.js';
+import {effectDemo} from './demo.js';
+const $=id=>document.getElementById(id),c=$('view'),scene=createScene(c),gl=c.getContext('webgl');
+let kind='dust',strength=1,budget=220,reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,loop=true,seed=19,angle=.45,drag=null,last=null,elapsed=0,demo,model,fx=null,system;
+const pitch=.62;
+function systemReset(){system=createParticleSystem({maxParticles:budget,reducedMotion:reduced});elapsed=0;$('reduced').setAttribute('aria-pressed',String(reduced));}
+function burst(){system.emit(kind,{origin:demo.origin,floor:demo.floor,seed:seed++,strength,teamColor:demo.teamColor});}
+function change(){if(model)gl.deleteBuffer(model.buffer);demo=effectDemo(kind);model=scene.mesh(demo.data);systemReset();burst();}
+for(const b of document.querySelectorAll('[data-effect]'))b.onclick=()=>{kind=b.dataset.effect;for(const q of document.querySelectorAll('[data-effect]'))q.setAttribute('aria-pressed',String(q===b));change();};
+$('burst').onclick=burst;$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',String(loop));$('loop').textContent='Loop: '+(loop?'on':'off');};$('reduced').onclick=()=>{reduced=!reduced;systemReset();burst();};$('clear').onclick=()=>{system.clear();loop=false;$('loop').setAttribute('aria-pressed','false');$('loop').textContent='Loop: off';};
+$('strength').oninput=()=>{strength=Number($('strength').value);$('strengthValue').textContent=Math.round(strength*100)+'%';};$('budget').onchange=()=>{budget=Number($('budget').value);systemReset();burst();};
+const groundData=[];for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;for(const p of [[0,0,-.022],[12*Math.cos(a),12*Math.sin(a),-.022],[12*Math.cos(b),12*Math.sin(b),-.022]])groundData.push(...p,.62,.73,.43);}const ground=scene.mesh(new Float32Array(groundData));
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;}};c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+function draw(t){const dt=last===null?0:Math.min(.09,(t-last)/1000);last=t;system.step(dt);elapsed+=dt;const period=kind==='steam'?.55:kind==='confetti'?2.1:1.25;if(loop&&elapsed>period){burst();elapsed=0;}
+ const m=particleMesh(system.snapshot(),{yaw:angle,pitch});if(fx)gl.deleteBuffer(fx.buffer);fx=scene.mesh(m.data);
+ const dist=demo.viewSize*1.55,h=demo.target+dist*Math.tan(pitch);scene.begin([Math.sin(angle)*dist,Math.cos(angle)*dist,h],[0,0,demo.target],2.65,t/1000);scene.paint(ground);scene.paint(model);scene.paint(fx);
+ $('status').textContent=EFFECTS[kind].label+' · '+system.count+' / '+system.maxParticles+' particles · '+m.triangles+' effect triangles';requestAnimationFrame(draw);}
+ change();requestAnimationFrame(draw);
+</script></html>
