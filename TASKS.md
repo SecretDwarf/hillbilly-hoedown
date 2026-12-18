@@ -7,7 +7,8 @@ Work in 20–40 minute slices on dot/work-2026-12-18. Keep main, secrets, other 
 - [x] Tractor Pull browser pass: reached 13.2 m with Space, verified on-screen Power in 844 x 390 landscape and Advanced help. Physical phone still untested.
 - [x] Buck the Hay: guided two-wagon relay, alternating stack slots, dropped-bale recovery, and role swap. Completed both wagons and returned to the ranch in the Windows browser. Moving wagon stays separate.
 - [x] Feed Store Run: persistent order and missing-sack receipt, recoverable wrong pickup/bay feedback. Verified order and timeout receipt in the Windows browser; partial and full deliveries pass automated tests.
-- [ ] Barn Painting and Ferry: run full rounds, prioritize first blocker in each, distinguish timeouts from completed objectives. Keep return-to-ranch intact.
+- [x] Barn Painting: ranch practice defaults to a guided, untimed red/teal/gold pattern. Painted a panel and verified early return in-browser; all 18 panels and correction tested in code. Timed and Craftsmanship stay available.
+- [ ] Watermelon Ferry: audit solo practice vs. race defaults and make the landing result clear. Play through a full crossing and return to the ranch.
 - [ ] Pie Cookin': make the first recipe, throw and bake timing readable; verify a served pie and an early exit.
 - [ ] End-to-end: recheck Hen Roundup, return, and Goose Cam; package only if justified. Physical phone and real Wi-Fi remain separate from emulation.
 

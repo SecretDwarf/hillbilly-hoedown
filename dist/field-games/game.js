@@ -521,6 +521,7 @@ function loadMode(){
  get('action').removeAttribute('aria-pressed');
  get('chase-roles').hidden=game!=='chase';
  get('paint-controls').hidden=game!=='barn';
+ if(ranchPractice?.game==='barn')get('barn-preset').value='guided';
  get('tractor-controls').hidden=game!=='pull';
  get('bog-controls').hidden=game!=='bog';
  get('workshop-controls').hidden=game!=='mail';
@@ -927,8 +928,11 @@ function frame(now){
    const count=barn?`${state?.painted.filter(Boolean).length??0}/18 panels · ${barnColors[state?.color??0]} · Roller ${state?.coat??6}`:`${state?.caught??0}/${catchGoal} caught`;
    if(barn){
     get('barn-preset').disabled=!!state&&!state.done;
-    const result=state?.mode==='craft'?`Craftsmanship · ${workScore(state.painted,state.flaws)}/100`:`Timed · ${Math.max(0,time)} s`;
-    setText('score',state?`${count} · ${result}`:'Choose a mode or leave it on Random');
+    const selected=state?.mode??get('barn-preset').value;
+    const guided=selected==='guided';
+    setText('instructions',guided?'Bottom row: Red. Middle row: Teal. Top row: Gold. Walk up to a panel. Use Row up/down, then Next color to match it. Refill at the bucket. No time limit.':'Match the color chip on each panel. Use Row up/down to target it, and Next color or Refill at the bucket.');
+    const result=guided?'Guided | No timer':state?.mode==='craft'?`Craftsmanship · ${workScore(state.painted,state.flaws)}/100`:`Timed · ${Math.max(0,time)} s`;
+    setText('score',state?`${count} · ${result}`:guided?'Guided pattern | Red, Teal, Gold | No timer':'Choose a round mode');
    }else setText('score',`${count} · ${time} s`);
    const stencil=barn&&state&&!state.done&&state.y>=.67&&!state.painted[barnPanel(state)]?' · Panel: '+barnColors[state.stencil[barnPanel(state)]]:'';
    setText('status',(state?.note??(barn?'Ready at the barn':'Ready by the gopher holes'))+stencil);
