@@ -1,7 +1,7 @@
 // Composed from original shared prototype meshes. World is a 7×7 terrain tile farm.
 import {CORNHOLE_YARD,cornholeYardMeshes} from '../sports/sports.js';
 import {terrainTileMesh} from '../terrain/terrain.js';
-import {stationMesh,bakeStandMesh,BAKE_STAND_POSITION,BAKE_STAND_LAMP,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
+import {stationMesh,chiliCookOffProps,bakeStandMesh,BAKE_STAND_POSITION,BAKE_STAND_LAMP,SUPPER_TABLE,SUPPER_BELL,SUPPER_BENCHES,supperBellMesh,supperSpreadMesh} from '../stations/stations.js';
 import {fairMesh,feedStoreProps,MIDWAY_POSITION,midwayBoothMeshes} from '../fair/fair.js';
 import {paperRouteProps,PULL_LANE,tractorPullLaneMeshes} from '../vehicles/vehicles.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
@@ -33,7 +33,7 @@ import {STOP_INFO,farmSignMesh,CROSSROADS_SIGN,crossroadsSignMesh} from './wayfi
 import {harvestProps} from '../garden-beds/harvest-props.js';
 import {gardenBedMesh} from '../garden-beds/beds.js';
 import {grannyGateProps} from './granny-gate.js';
-export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings'}={}){
+export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',wagonCondition='loading',supperCondition='waiting',feedStoreCondition='stocked',paperCondition='bundled',paintCondition='bare',henCondition='full',awardsCondition='fair',cornholeCondition='ready',midwayCondition='rings',chiliCondition='covered'}={}){
  const chunks={ground:[],objects:[],emissive:[],gift:[],cup:[]},lamps=[],casters=[];
  function place(model,x,y,z=0,angle=0,scale=1,group='objects'){
   const d=new Float32Array(model.data),c=Math.cos(angle),s=Math.sin(angle);
@@ -86,6 +86,7 @@ export function createLobbyScene({gateCondition='intact',gardenCondition='ripe',
  const pull=tractorPullLaneMeshes();
  place({data:pull.ground},...PULL_LANE,0,1,'ground');
  place({data:pull.objects},...PULL_LANE);
+ for(const prop of chiliCookOffProps(chiliCondition))place(prop,...prop.position);
  const midway=midwayBoothMeshes(midwayCondition);
  place({data:midway.objects},...MIDWAY_POSITION);
  place({data:midway.ground},...MIDWAY_POSITION,0,1,'ground');

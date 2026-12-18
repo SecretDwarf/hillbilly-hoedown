@@ -201,3 +201,53 @@ export function bakeStandMesh(){
  lamp.box(lampX-.048,lampX+.048,.45,.536,1.308,1.422,[.97,.70,.26]);
  return {data:b.finish(),emissive:lamp.finish()};
 }
+
+// Shared cook-off scenery, not a recipe or scoring simulation.
+export const CHILI_LOOKOUT=Object.freeze([10.04,4.85]);
+export const CHILI_STATES=Object.freeze(['covered','tasting']);
+export const CHILI_RANGES=Object.freeze([7.73,9.21].map(x=>Object.freeze([x,5.87,0])));
+export const CHILI_TABLE=Object.freeze([8.47,4.86,0]);
+export const CHILI_COLLIDERS=Object.freeze([
+ ...CHILI_RANGES.map(([x,y])=>({kind:'box',x,y,w:1.03,h:.68})),
+ {kind:'box',x:CHILI_TABLE[0],y:CHILI_TABLE[1],w:1.68,h:1.04},
+].map(Object.freeze));
+const resizeMesh=(data,scale)=>data.map((v,i)=>i%6<3?v*scale:v);
+
+export function chiliCookOffProps(state='covered'){
+ if(!CHILI_STATES.includes(state))throw new RangeError('Unknown chili setup');
+ const tasting=state==='tasting';
+ const entries=CHILI_RANGES.map((position,i)=>{
+  const b=builder(),finish=i===0?'blue':'cream',team=i===0?'blue':'red';
+  b.append(resizeMesh(stationMesh({type:'range',state:tasting?'closed':'hot',finish}).data,.72));
+  b.append(resizeMesh(kitchenMesh({type:'cookingPot',state:tasting?'open':'covered',team}).data,.80),[i===0?-.244:.244,.13,.724]);
+  const spiceX=i===0?.21:-.21;
+  for(const [j,dy] of [-.13,.13].entries()){
+   b.lathe([[0,0],[.053,0],[.057,.014],[.055,.072],[.045,.087],[.036,.087],[.034,.04],[0,.03]],cream,12,[spiceX,dy,.701]);
+   b.lathe([[0,.060],[.030,.069],[.037,.063]],j===0?[.69,.33,.16]:[.49,.56,.27],12,[spiceX,dy,.701]);
+  }
+  return {id:'chili-range-'+team,position,data:b.finish()};
+ });
+ const table=builder(),redCloth=[.61,.24,.19],ivory=[.96,.88,.70],broth=[.64,.26,.12];
+ table.append(stationMesh({type:'diningTable',finish:'oak'}).data);
+ for(let i=0;i<10;i++)for(let j=0;j<3;j++){
+  const x=-.83+i*.166,y=-.193+j*.128;
+  table.box(x,x+.166,y,y+.128,.881,.892,(i+j)%2?redCloth:ivory);
+ }
+ for(const end of [-1,1]){
+  const x=end*.827;
+  table.box(x-.01,x+.01,-.193,.191,.765,.888,redCloth);
+  table.box(x-.013,x+.013,-.193,.191,.778,.799,ivory);
+ }
+ for(const x of [-.48,0,.48]){
+  table.lathe([[0,.893],[.073,.893],[.093,.912],[.126,.972],[.13,.983],[.115,.992],[.102,.971],[.077,.923],[0,.923]],ivory,18,[x,-.07,0]);
+  if(tasting){
+   table.lathe([[0,.958],[.093,.958],[.099,.956]],broth,18,[x,-.07,0]);
+   for(const [dx,dy] of [[-.045,.01],[.033,.03],[.014,-.038]])table.box(x+dx-.011,x+dx+.011,-.07+dy-.01,-.07+dy+.01,.956,.972,[.84,.58,.25]);
+  }
+  const y=.191;
+  table.rod([x-.104,y,.909],[x+.026,y,.916],.014,woodLightForSpoon,7);
+  table.lathe([[0,.903],[.028,.907],[.040,.92],[.026,.923],[0,.908]],woodLightForSpoon,12,[x+.041,y,0]);
+ }
+ return [...entries,{id:'chili-tasting-table',position:CHILI_TABLE,data:table.finish()}];
+}
+const woodLightForSpoon=[.72,.49,.28];

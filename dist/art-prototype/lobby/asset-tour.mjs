@@ -12,6 +12,7 @@ export const TOUR_STOPS=Object.freeze([
  {id:'paint',label:'Barn painting',button:'find-paint',condition:'paint-condition',description:'See the bare boards, primer and finished barn pattern.'},
  {id:'wagon',label:'Hay wagon',button:'find-wagon',condition:'wagon-condition',description:'Compare an empty deck with the cross-laid bale stack.'},
  {id:'pull',label:'Tractor Pull lane',button:'find-pull',description:'See the parked pulling rig, distance markers, and finish pennants.'},
+ {id:'chili',label:'Chili cook-off',button:'find-chili',condition:'chili-condition',description:'See the two covered pots or the shared tasting table laid out for judging.'},
  {id:'midway',label:'Midway booth',button:'find-midway',condition:'midway-condition',description:'Swap the ring rack for a can pyramid, or see the cans scattered.'},
  {id:'awards',label:'Awards stage',button:'find-awards',condition:'awards-condition',description:'See the trophy stage, spectator benches, and four-color bunting.'},
 ].map(Object.freeze));

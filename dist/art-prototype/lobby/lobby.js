@@ -7,7 +7,7 @@ import {BAKE_SHED} from './farm-route.mjs';
 import {STOP_INFO,CROSSROADS_COLLIDERS} from './wayfinding.mjs';
 import {HARVEST_COLLIDERS} from '../garden-beds/harvest-props.js';
 import {FEED_STORE_LOOKOUT,FEED_STORE_COLLIDERS,MIDWAY_COLLIDER} from '../fair/fair.js';
-import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER} from '../stations/stations.js';
+import {SUPPER_COLLIDERS,BAKE_STAND_COLLIDER,CHILI_COLLIDERS} from '../stations/stations.js';
 import {WAGON_COLLIDERS} from '../hay/wagon-loading.js';
 import {AWARDS_LOOKOUT,AWARDS_BENCH_COLLIDERS} from '../trophy/trophy.js';
 import {HEN_STATION_COLLIDER} from '../coop/coop.js';
@@ -39,6 +39,7 @@ export const LOBBY_COLLIDERS=[
  ...BARN_PAINT_COLLIDERS,
  ...WAGON_COLLIDERS,
  ...SUPPER_COLLIDERS,
+ ...CHILI_COLLIDERS,
  ...FEED_STORE_COLLIDERS,
  MIDWAY_COLLIDER,
  {kind:'circle',x:-4.4,y:-6.24,r:.15},
