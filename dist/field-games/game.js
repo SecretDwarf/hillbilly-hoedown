@@ -15,7 +15,7 @@ import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,cat
 
 import {loads,bays,feedNames,feedColors,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
 
-import {mudBounds,muddy,pullStart,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
+import {mudBounds,muddy,pullStart,pullPower,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
 
 import {windmills,mailboxes,tools,paintColors,mailTasks,shiftTime,windStart,mailStart,workTick,station,inspectMill,fixMill,inspectMail,decorate} from './workshop.js';
 
@@ -453,7 +453,7 @@ function drawPieRelay(s){
 const movementGames=new Set(['sheep','chase','ferry','sprinkler','barn','gopher','feed','hay','bog','wind','mail','derby','junk','plant','goat','can','hen','golf','pie',...finaleGames]);
 const createRound={
  golf:newGolf,tower:()=>newTower(performance.now()),chase:()=>newChase(get('chase-role').value),
- ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:hayStart,pull:pullStart,bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
+ ferry:()=>newFerryRound(get('ferry-preset').value),sheep:()=>newFlock(get('sheep-preset').value),sprinkler:()=>gardenStart(Math.random,get('garden-preset').value),sack:()=>sackStart(get('sack-preset').value),barn:()=>barnStart(get('barn-preset').value),gopher:gopherStart,feed:feedStart,hay:hayStart,pull:()=>pullStart(get('pull-mode').value),bog:bogStart,wind:windStart,mail:()=>mailStart(get('mail-preset').value),derby:derbyStart,junk:garageStart,plant:plantStart,goat:goatStart,can:canStart,hen:henStart,fox:foxStart,cow:cowStart,butcher:butcherStart,truth:truthStart,pie:()=>pieStart(get('pie-preset').value)
 };
 get('farm-return').href=ranchPractice?PRACTICE_RETURN_HREF:FARM_RETURN_HREF;
 if(ranchPractice){
@@ -550,7 +550,7 @@ get('start').onclick=()=>{
  if(game==='golf')aimAtCup();
 };
 get('restart').onclick=get('start').onclick;
-get('action').onclick=()=>{
+get('action').onclick=event=>{
  if(!state||state.done||state.winner)return;
  if(game==='sheep'){flockAction(state,'gate');return;}
  if(game==='pie'){pieAction(state);return;}
@@ -563,7 +563,7 @@ get('action').onclick=()=>{
  if(game==='junk'){garageAction(state);return;}
  if(game==='wind'){inspectMill(state);return;}
  if(game==='mail'){inspectMail(state);return;}
- if(game==='pull'){shift(state);return;}
+ if(game==='pull'){if(state.mode==='advanced')shift(state);else if(!event||event.detail===0)pullPower(state,!state.held);return;}
  if(game==='bog'){boost(state);return;}
  if(game==='feed'||game==='hay'){deliveryAction(state);return;}
  if(game==='barn'){paintBoards(state);return;}
@@ -673,7 +673,14 @@ function clearStick(){
 stick.onpointerdown=e=>{if(pointer===null&&e.button===0){pointer=e.pointerId;stick.setPointerCapture(pointer);point(e);}};
 stick.onpointermove=e=>{if(pointer===e.pointerId)point(e);};
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)clearStick();};
-addEventListener('blur',()=>{keys.clear();clearStick();endPieAim(aimInput,true);});
+addEventListener('blur',()=>{pullPower(state,false);keys.clear();clearStick();endPieAim(aimInput,true);});
+const standardPull=()=>game==='pull'&&state?.mode==='standard'&&!state.done;
+for(const id of ['action','pad-south']){
+ const button=get(id);
+ button.addEventListener('pointerdown',e=>{if(standardPull()&&e.button===0){button.setPointerCapture(e.pointerId);pullPower(state,true);}});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>{if(standardPull())pullPower(state,false);});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pullPower(state,false);});
 const faceKeys={Digit1:'west',Digit2:'north',Digit3:'east',Digit4:'south',Space:'south'};
 function pressFace(face){
  if(document.body.classList.contains('drawer'))return;
@@ -682,6 +689,7 @@ function pressFace(face){
 }
 addEventListener('keydown',e=>{
  if(e.target?.matches?.('input,select,textarea,[contenteditable]')||document.body.classList.contains('drawer'))return;
+ if(standardPull()&&e.code==='Space'){e.preventDefault();if(!e.repeat)pullPower(state,true);return;}
  const face=faceKeys[e.code];
  if(game==='pie'&&e.code==='Digit3'){e.preventDefault();if(!e.repeat)startPieAim('keyboard');return;}
  if(face&&!e.repeat&&(e.code!=='Space'||!e.target?.matches?.('button,a'))){
@@ -691,7 +699,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code);e.preventDefault();
  }
 });
-addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Digit3')endPieAim('keyboard');});
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space'&&standardPull())pullPower(state,false);if(e.code==='Digit3')endPieAim('keyboard');});
 addEventListener('hashchange',loadMode);
 function setText(id,value){
  const element=get(id);
@@ -729,9 +737,13 @@ function frame(now){
   drawTractor(now);
   const distance=Math.max(0,(state?.y??-5.6)+5.6);
   const {low,high}=traction(state??pullPreview);
-  setText('score',`${distance.toFixed(1)}/13.2 m · ${state?.throttle??0}% · Gear ${state?.gear??1} · Target ${Math.ceil(low)}–${Math.floor(high)}%`);
-  setText('status',state?.note??'Ready for the pull');
-  setText('action',state?.gear===2?'Shift low':'Shift high');
+  const advanced=(state?.mode??get('pull-mode').value)==='advanced';
+  get('pull-advanced').hidden=!advanced;
+  get('pull-mode').disabled=!!state&&!state.done;
+  const gear=advanced?' | Gear '+(state?.gear??1):'';
+  setText('score',String(distance.toFixed(1))+'/13.2 m | Power '+Math.round(state?.throttle??0)+'% | Grip '+Math.ceil(low)+'-'+Math.floor(high)+'%'+gear);
+  setText('status',state?.note??(advanced?'Ready for the advanced pull':'Hold Power or Space, then release to ease off. Stay in the grip range.'));
+  setText('action',advanced?(state?.gear===2?'Shift low':'Shift high'):'Power');
  }else if(game==='sack'){
   if(state)sackTick(state,elapsed);
   drawSack();
@@ -932,7 +944,7 @@ function updatePad(){
   const input=get(id),next=Number(input.value)+amount;
   input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),next)));
  };
- const barn=game==='barn'&&running,hay=game==='hay'&&running,pull=game==='pull'&&running;
+ const barn=game==='barn'&&running,hay=game==='hay'&&running,pull=game==='pull'&&running&&state.mode==='advanced';
  const choosing=game==='truth'&&running&&state.mode==='choose';
  const wind=game==='wind'&&running,rabbit=game==='chase'&&running&&state.role==='rabbit';
  const bog=game==='bog'&&running;
