@@ -1,6 +1,7 @@
 // Original low-poly championship trophy and rustic podium. +Y front, Z up.
 // Trophy emblem recorded from the EXACT shared scoreboard brand vector.
-import {drawBrand,awardBrand} from '../scoreboard/scoreboard.js';
+import {awardBrand} from '../scoreboard/scoreboard.js';
+import {brandStampMesh,curvedBrandSurface} from '../branding/branding.js';
 export const TROPHY_FINISHES={
  gold:{metal:[.91,.67,.22],light:[1,.83,.39],dark:[.66,.43,.14]},
  silver:{metal:[.67,.72,.74],light:[.90,.92,.91],dark:[.45,.49,.52]},
@@ -29,11 +30,6 @@ function trophyBuilder(){
  }
  return {tri,quad,box,lathe,tube,data};
 }
-function brandPaths(brand){
- const paths=[];let current=[];const ctx={save(){},restore(){},translate(){},scale(){},beginPath(){},stroke(){},moveTo(x,y){current=[[x,y]];paths.push(current);},lineTo(x,y){current.push([x,y]);},quadraticCurveTo(cx,cy,x,y){const a=current.at(-1);for(let i=1;i<=6;i++){let t=i/6,u=1-t;current.push([u*u*a[0]+2*u*t*cx+t*t*x,u*u*a[1]+2*u*t*cy+t*t*y]);}}};
- drawBrand(ctx,brand,0,0,100);
- return paths;
-}
 export function trophyMesh({identity=null,finish='gold'}={}){
  const p=TROPHY_FINISHES[finish];if(!p)throw Error('Unknown trophy finish');
  const b=trophyBuilder(),{box,lathe,tube}=b;
@@ -46,14 +42,17 @@ export function trophyMesh({identity=null,finish='gold'}={}){
  if(identity){
   const col=typeof identity.color==='string'&&/^#[0-9a-f]{6}$/i.test(identity.color)?[1,3,5].map(i=>parseInt(identity.color.slice(i,i+2),16)/255):p.metal;
   box(-.267,.267,.314,.321,.106,.119,col);
-  // The recessed dark mark is modeled, not a texture, so it stays visible offline.
-  const paths=brandPaths(identity.brand);
-  for(const path of paths){const pts=path.map(([x,y])=>[(50-x)*.0020,.318,.184+(50-y)*.00162]);tube(pts,.0067,ink,6);}
+
  }
  // Pedestal cup: separate outer and inner rings form a true hollow bowl.
  lathe([[0,.34],[.27,.34],[.29,.39],[.25,.44],[.16,.48],[.13,.53]],p.metal);
  lathe([[.13,.53],[.10,.61],[.10,.72],[.15,.79],[.19,.80]],p.dark);
- lathe([[.18,.78],[.22,.83],[.29,.92],[.36,1.04],[.41,1.18],[.44,1.35],[.45,1.40]],p.metal);
+ const bowlRings=[[.18,.78],[.22,.83],[.29,.92],[.36,1.04],[.41,1.18],[.44,1.35],[.45,1.40]];
+ lathe(bowlRings,p.metal);
+ if(identity){
+  const stamp=brandStampMesh({brand:identity.brand,surface:curvedBrandSurface({rings:bowlRings,zCenter:1.15,zScale:.0055,angleScale:.0122,offset:.004}),ink:p.dark.map(v=>v*.70),bevel:p.light,width:7.2});
+  for(const v of stamp.data)b.data.push(v);
+ }
  lathe([[.449,1.367],[.472,1.38],[.472,1.42],[.447,1.445],[.416,1.43],[.414,1.40]],p.light);
  lathe([[.414,1.40],[.39,1.23],[.33,1.05],[.20,.91],[.05,.855],[0,.85]],p.dark);
  // Two sweeping handles with a raised ornamental collar.
