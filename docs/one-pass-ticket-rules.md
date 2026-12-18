@@ -1,6 +1,6 @@
 # Hillbilly Hoedown · one-pass ticket rules
 
-Use this with the 510-step build book. The book's checkboxes are **outcomes**, not always safe assignments for a single AI pass. Open child tickets only for the next few outcomes; do not split the entire 44-game plan into thousands of speculative tasks.
+Use this with the 510-step build book. The book's checkboxes are **outcomes**, not always safe assignments for a single AI pass. The [one-pass development book](hillbilly-hoedown-full-demo-one-pass.txt) now breaks down all 510 outcomes for the 44-game demo. Assign only the next unblocked child ticket; the full list is planning coverage, not a completion claim.
 
 ## A ticket is ready to assign when it contains
 
