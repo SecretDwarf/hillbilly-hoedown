@@ -134,11 +134,17 @@ export function createScene(canvas){
  const g={attrs:['pos','color'].map(n=>gl.getAttribLocation(p,n)),
   u:Object.fromEntries(['origin','eye','right','up','ahead','turn','scale','motion','characterPose','tilt','farmerGesture'].map(n=>[n,gl.getUniformLocation(p,n)]))};
 
- function mesh(data,waveSections=[]){
+ function mesh(data,waveSections=[],dynamic=false){
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
   return {buffer,count:data.length/6,waveSections};
+ }
+ // Opt-in replacement of same-size vertex data for animation previews.
+ function updateMesh(m,data){
+  if(!(data instanceof Float32Array)||data.length!==m.count*6)throw new RangeError('Mesh update must match vertex count');
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
  }
  let animationClock=0;
  function begin(eye,target,zoom,time=performance.now()/1000){
@@ -181,5 +187,6 @@ export function createScene(canvas){
    gl.drawArrays(gl.TRIANGLES,next,m.count-next);
   }
  }
- return {mesh,begin,paint};
+ return {mesh,updateMesh,begin,paint};
 }
+
