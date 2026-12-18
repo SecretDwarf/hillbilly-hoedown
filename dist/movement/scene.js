@@ -25,7 +25,29 @@ export function createScene(canvas){
   float side=pos.x<0.0?-1.0:1.0;
   float breathe=sin(characterPose.z*3.3);
   float quiet=1.0-gait;
-  if(motion.x>0.5&&motion.x<1.5){
+  // Negative motion modes are cosmetic environment meshes, bound to local roots.
+  if(motion.x<-.5){
+   if(motion.x> -1.5){
+    // Rotor spins about its original hub on the XZ plane, with a fixed steady speed.
+    vec2 rotor=rotateAround(pos.xz,vec2(0.0,3.30),phase*.48);
+    animated.xz=rotor;
+   }else if(motion.x> -3.5){
+    // Reeds / growing plants: no displacement at the base or on separate static beds.
+    float tall=step(-2.5,motion.x);
+    float sway=smoothstep(.055,mix(.80,.60,tall),pos.z);
+    float wave=sin(phase*1.65+pos.x*1.8+pos.y*1.3+origin.x*.46);
+    animated.x+=wave*sway*gait*.075;
+    animated.y+=sin(phase*1.40+pos.y*2.4+origin.y*.38)*sway*gait*.04;
+   }else if(motion.x> -4.5){
+    // Linear pennant shear keeps the stamped brand on its original cloth plane.
+    float cloth=step(.0,pos.x+.29)*(1.0-step(1.55,pos.z));
+    animated.y+=cloth*max(0.0,pos.x+.29)*gait*.17*sin(phase*1.9+origin.x*.7);
+   }else{
+    // Short existing pond highlights drift in place, not the water or bank.
+    animated.x+=sin(phase*.9+pos.y*2.0)*gait*.026;
+    animated.y+=sin(phase*.7+pos.x*1.4)*gait*.012;
+   }
+  }else if(motion.x>0.5&&motion.x<1.5){
    float front=smoothstep(-.12,.16,pos.y);
    float paws=1.0-smoothstep(.12,.33,pos.z);
    float stride=sin(phase+front*.86)*side*gait;
