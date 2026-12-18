@@ -43,7 +43,7 @@
 <div class="joystick" id="joy" aria-label="Touch movement joystick"><div class="knob" id="knob"></div></div><button id="action" class="action gameBtn">USE</button><div class="prompt panel" id="prompt" role="status"></div><div class="message" id="message"></div>
 <div class="overlay" id="overlay" hidden><div class="dialog"><h2>Lobby paused</h2><p>Take your time.</p><label><input type="checkbox" id="ambient-motion"> Animated scenery and animals</label><button id="resume">Resume</button><button id="reset">Restart lobby</button><button id="leavePaused" hidden>Leave roundup</button></div></div><div class="overlay" id="roundOverlay" hidden><div class="dialog roundDialog"><h2 id="roundTitle"></h2><p id="roundDescription"></p><button id="roundPrimary"></button><button id="roundCancel">Return to farm</button></div></div></div>
 </div><section class="wayboard" id="wayboard" hidden aria-labelledby="way-title"><h2 id="way-title">Ranch map</h2><p class="directions">Pick a sign to follow it on foot. Green-edged signs mark activities you can play.</p><div class="way-map" id="way-map"><span class="way-you" id="way-you" aria-label="Your position on the ranch"></span></div><p class="way-tag" id="way-info" role="status"></p></section>
-<section class="party-card" id="party-card" hidden aria-label="Local party"><strong>Local party · Ranch results</strong><p id="party-summary" role="status"></p><p id="party-hay-result" role="status" hidden></p><button type="button" id="party-hay" hidden>Play scored Buck the Hay</button> <button type="button" id="party-supper" hidden>Go to Granny’s supper</button> <button type="button" id="party-again" hidden>Start another party</button> <button type="button" id="party-broadcast" hidden>Send result to TV room</button><p id="party-broadcast-status" role="status"></p></section>
+<section class="party-card" id="party-card" hidden aria-label="Local party"><strong>Local party · Ranch results</strong><p id="party-summary" role="status"></p><p id="party-hay-result" role="status" hidden></p><button type="button" id="party-hay-walk" hidden>Find scored Hay on the ranch</button> <button type="button" id="party-hay" hidden>Play scored Buck the Hay</button> <button type="button" id="party-supper" hidden>Go to Granny’s supper</button> <button type="button" id="party-again" hidden>Start another party</button> <button type="button" id="party-broadcast" hidden>Send result to TV room</button><p id="party-broadcast-status" role="status"></p></section>
 <details class="condition-preview" id="practice-card" open><summary>Ranch practice stops</summary><p>Walk to a stop and press E / USE, or use a shortcut below. Finish a practice round, or serve a pie at the bake shed, to check off a stop. Practice never changes party scores.</p><div class="row" id="practice-stops"></div><p id="practice-status" role="status"></p></details>
 <div class="scores" id="scores" aria-label="Local team scores"></div><div class="row"><label for="dest">Find</label><select id="dest"></select><span id="guide" class="directions"></span></div>
 <div class="row"><label for="team">Team</label><select id="team"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="gold">Gold</option></select><label for="weather">Weather</label><select id="weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="fog">Fog</option><option value="snow">Snow</option></select><button id="round">Test round lighting</button><button id="visit">Go to hen house</button><button id="visitBake">Go to bake shed</button></div>
@@ -98,7 +98,7 @@ if(partyMode&&['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
  try{if(broadcastFragment)storage?.setItem(broadcastKey,broadcastFragment);broadcastToken=broadcastFragment||storage?.getItem(broadcastKey);}catch{}
 }
 if(broadcastFragment)history.replaceState(history.state,'',location.pathname+location.search);
-let party=partyMode?(savedParty||newParty()):null,returnPoint=null,atSupper=false;
+let party=partyMode?(savedParty||newParty()):null,returnPoint=null,atSupper=false,hayGuide=false;
 if(party){party={...party,returningFromPie:false};saveParty(storage,party);$('party-card').hidden=false;}
 function partyRecap(){
  if(!party)return;
@@ -108,6 +108,7 @@ function partyRecap(){
  $('party-summary').textContent=record?(atSupper?'Granny’s supper bell: ':'Round recorded. ')+summary+'. '+winner:party.active?'Hen Roundup in progress.':'Head to the hen house for the scored round. Pie Cookin’ is still practice.';
  const hay=party.hayCompleted;
  $('party-hay').hidden=!record||roundOpen||!!hay;
+ $('party-hay-walk').hidden=$('party-hay').hidden;
  $('party-hay-result').hidden=!hay;
  if(hay){const {scores,winnerIds,tie}=hay.result;const [red,blue]=hay.turns;const timing=red.full&&blue.full?' ('+(red.elapsedMs/1000).toFixed(3)+' s vs '+(blue.elapsedMs/1000).toFixed(3)+' s)':'';$('party-hay-result').textContent='Buck the Hay: Red '+scores.red+', Blue '+scores.blue+' bales'+timing+'. '+(tie?'Tie.':winnerIds[0]==='red'?'Red wins.':'Blue wins.');}
  $('party-supper').hidden=!record||roundOpen||atSupper;
@@ -119,11 +120,19 @@ function settleParty(){
  party=acceptPartyTerminal(party,roundupTerminal(party.active,roundup));
  saveParty(storage,party);
 }
-$('party-hay').onclick=()=>{
- if(roundOpen||state.paused||!party?.completed||party.hayCompleted)return;
- clearInput();const href=startHayVisit(storage,party,state);
- if(href)location.assign(href);else {$('party-hay-result').hidden=false;$('party-hay-result').textContent='Could not start the scored relay.';}
+const canPlayPartyHay=()=>!!party?.completed&&!party.hayCompleted&&!party.active;
+$('party-hay-walk').onclick=()=>{
+ if(roundOpen||state.paused||!canPlayPartyHay())return;
+ hayGuide=true;setDestination('hay');
+ state={...state,message:'Follow the arrow to the hay wagon. Press E / USE there to start scored Buck the Hay.'};
+ stage.scrollIntoView({block:'center'});
 };
+function playPartyHay(){
+ if(roundOpen||state.paused||!canPlayPartyHay())return;
+ hayGuide=false;clearInput();const href=startHayVisit(storage,party,state);
+ if(href)location.assign(href);else {$('party-hay-result').hidden=false;$('party-hay-result').textContent='Could not start the scored relay.';}
+}
+$('party-hay').onclick=playPartyHay;
 $('party-supper').onclick=()=>{
  if(roundOpen||state.paused||!party?.completed)return;
  clearInput();if(map)$('map').click();
@@ -145,7 +154,7 @@ $('party-broadcast').onclick=async()=>{
 };
 $('party-again').onclick=()=>{
  if(roundOpen||state.paused||!party?.completed)return;
- party=newParty();saveParty(storage,party);$('party-broadcast-status').textContent='';atSupper=false;returnPoint=null;reset();partyRecap();
+ party=newParty();hayGuide=false;saveParty(storage,party);$('party-broadcast-status').textContent='';atSupper=false;returnPoint=null;reset();partyRecap();
 };
 partyRecap();
 if(isHayReturn(location.search)&&party){
@@ -176,6 +185,7 @@ for(const stop of PRACTICE_CARD_STOPS){
   if(roundOpen||state.paused)return;
   if(map)$('map').click();clearInput();
   state={...state,position:[...stop.position],message:'Press E / USE for '+stop.title+' practice.'};
+  if(stop.id==='hay')hayGuide=false;
   setDestination(stop.id);stage.scrollIntoView({block:'center'});
  };
  $('practice-stops').append(button);
@@ -184,7 +194,7 @@ $('practice-status').textContent=practiceDone.length+' of '+PRACTICE_CARD_STOPS.
 $('visitBake').onclick=()=>{if(state.paused||roundOpen)return;if(map)$('map').click();clearInput();state={...state,position:[...BAKE_SHED.position],message:'Bake shed: press USE to play Pie Cookin’.'};dest=BAKE_SHED.id;$('dest').value=dest;};
 for(const q of LOBBY_POINTS){const o=document.createElement('option');o.value=q.id;o.textContent=q.label;$('dest').append(o);}$('dest').value=dest;$('dest').onchange=()=>setDestination($('dest').value);
 const mapStops=availableStops(LOBBY_POINTS);
-function setDestination(id){dest=id;$('dest').value=id;refreshMap();}
+function setDestination(id){if(id!=='hay')hayGuide=false;dest=id;$('dest').value=id;refreshMap();}
 function placePin(el,at){const [left,top]=pinPosition(at);el.style.left=left+'%';el.style.top=top+'%';}
 for(const p of mapStops){
  const pin=document.createElement('button');pin.type='button';pin.className='way-pin';pin.dataset.stop=p.id;pin.dataset.playable=String(p.playable);
@@ -308,7 +318,7 @@ function dialogUpdate(){const playing=roundOpen&&roundup?.phase==='playing';$('r
  $('roundPrimary').textContent=phase==='finished'?'Return to farm':'Start '+team.label;$('roundCancel').hidden=phase==='finished';
 }
 $('roundPrimary').onclick=()=>roundup?.phase==='finished'?leaveRound():startTurn();$('roundCancel').onclick=leaveRound;$('visit').onclick=()=>{if(!state.paused&&!roundOpen){if(map)$('map').click();state={...state,position:[3.7,-2.6],message:'Hen house: press USE to begin a round.'};dest='coop';$('dest').value=dest;}};
-function interact(){if(state.paused)return;if(roundOpen){if(roundup.phase==='playing'){const before=roundup;roundup=catchHen(roundup,state.position);if(roundup!==before){particles.emit('sparkle',{origin:[...state.position,.65],seed:roundup.caught+9});state={...state,message:'Hen caught! '+roundup.caught+' / 6'};renderScores();if(roundup.phase!=='playing')finishTurn();}}return;}if(nearbyLobbyPoint(state)?.id===BAKE_SHED.id){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});saveFarmVisit(storage,state);location.assign(BAKE_SHED.gameHref);return;}if(nearbyLobbyPoint(state)?.id==='coop'){openRound();return;}const practice=practiceStop(nearbyLobbyPoint(state)?.id);if(practice){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});startPracticeVisit(storage,practice,state);location.assign(practice.href);return;}const old=state;state=interactLobby(state);if(old.dirty!==state.dirty)playerRebuild();if(state.event?.type){particles.emit(state.event.type,{origin:state.event.position,seed:Math.floor(clock*200)+9});state={...state,event:null};}}
+function interact(){if(state.paused)return;if(roundOpen){if(roundup.phase==='playing'){const before=roundup;roundup=catchHen(roundup,state.position);if(roundup!==before){particles.emit('sparkle',{origin:[...state.position,.65],seed:roundup.caught+9});state={...state,message:'Hen caught! '+roundup.caught+' / 6'};renderScores();if(roundup.phase!=='playing')finishTurn();}}return;}if(nearbyLobbyPoint(state)?.id===BAKE_SHED.id){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});saveFarmVisit(storage,state);location.assign(BAKE_SHED.gameHref);return;}if(nearbyLobbyPoint(state)?.id==='coop'){openRound();return;}const practice=practiceStop(nearbyLobbyPoint(state)?.id);if(practice?.id==='hay'&&hayGuide&&canPlayPartyHay()){playPartyHay();return;}if(practice){clearInput();if(party)saveParty(storage,{...party,returningFromPie:true});startPracticeVisit(storage,practice,state);location.assign(practice.href);return;}const old=state;state=interactLobby(state);if(old.dirty!==state.dirty)playerRebuild();if(state.event?.type){particles.emit(state.event.type,{origin:state.event.position,seed:Math.floor(clock*200)+9});state={...state,event:null};}}
 $('action').onclick=interact;$('team').onchange=()=>{state={...state,team:$('team').value};playerRebuild();};$('weather').onchange=()=>{state={...state,weather:$('weather').value};lightRebuild();};
 $('round').hidden=partyMode;
 $('round').onclick=()=>{state=completeLobbyRound(state);if(state.event)cowStart=clock;state={...state,event:null};lightRebuild();};
@@ -323,7 +333,7 @@ function draw(t){const realDt=last===null?0:Math.min(.25,(t-last)/1000),dt=Math.
  const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joy[0],y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+joy[1],move=[-Math.cos(yaw)*x+Math.sin(yaw)*y,Math.sin(yaw)*x+Math.cos(yaw)*y];const playing=roundOpen&&roundup?.phase==='playing';if(!map&&(!roundOpen||playing))state=stepLobby(state,{dt,move});
  if(playing&&!state.paused){state={...state,position:roundBounds(state.position)};const previous=roundup;roundup=stepRoundup(roundup,document.hidden?0:realDt,state.position);if(previous.phase!==roundup.phase)finishTurn();}dialogUpdate();
  const q=nearbyLobbyPoint(state),p=LOBBY_POINTS.find(q=>q.id===dest),dx=p.position[0]-state.position[0],dy=p.position[1]-state.position[1],d=Math.hypot(dx,dy),sx=-Math.cos(yaw)*dx+Math.sin(yaw)*dy,sy=Math.sin(yaw)*dx+Math.cos(yaw)*dy,oct=['↓','↘','→','↗','↑','↖','←','↙'][Math.round(Math.atan2(sx,sy)/(Math.PI/4)+8)%8];
- $('guide').textContent=d<1.4?'You’re nearby':oct+' '+Math.round(d)+' units';$('status').textContent=playing?(activeTeam(roundup).label+' · '+Math.ceil(roundup.remaining)+'s · '+roundup.caught+'/6 hens'):state.lighting.name+' · '+(party?partyRoundLabel(party):'Round '+Math.min(state.totalRounds,state.completed+1)+'/'+state.totalRounds)+' · '+(state.dirty?'Muddy boots':'Clean boots')+(state.hasPie?' · Pie carried':state.gifted?' · Gift delivered':'');$('prompt').textContent=playing?(closestHen(roundup,state.position)?'Catch hen':'Get close to a hen'):q?q.action:'Explore the farm';$('action').textContent=playing?'CATCH':'USE';$('message').textContent=state.message;$('action').disabled=state.paused||(playing?!closestHen(roundup,state.position):!q||roundOpen);$('overlay').hidden=!state.paused;
+ $('guide').textContent=d<1.4?'You’re nearby':oct+' '+Math.round(d)+' units';$('status').textContent=playing?(activeTeam(roundup).label+' · '+Math.ceil(roundup.remaining)+'s · '+roundup.caught+'/6 hens'):state.lighting.name+' · '+(party?partyRoundLabel(party):'Round '+Math.min(state.totalRounds,state.completed+1)+'/'+state.totalRounds)+' · '+(state.dirty?'Muddy boots':'Clean boots')+(state.hasPie?' · Pie carried':state.gifted?' · Gift delivered':'');$('prompt').textContent=playing?(closestHen(roundup,state.position)?'Catch hen':'Get close to a hen'):q?(q.id==='hay'&&hayGuide&&canPlayPartyHay()?'Start scored Buck the Hay':q.action):'Explore the farm';$('action').textContent=playing?'CATCH':'USE';$('message').textContent=state.message;$('action').disabled=state.paused||(playing?!closestHen(roundup,state.position):!q||roundOpen);$('overlay').hidden=!state.paused;
  resize(sky);resize(fx);const opts={profile:state.lighting,type:state.weather,time:clock,seed:state.seed,cowAge:cowStart===null?null:clock-cowStart};drawSky(sctx,sky.width,sky.height,opts);drawWeather(fctx,fx.width,fx.height,opts);
  const aspect=view.clientWidth/view.clientHeight,dist=map?33:aspect<1?10.8:9.5,target=map?[0,0,.8]:[state.position[0],state.position[1],.55],zoom=map?(aspect<1?1.78:2.18):aspect<1?2.55:2.65;
  scene.begin([target[0]+Math.sin(yaw)*dist,target[1]+Math.cos(yaw)*dist,map?39:dist*.98],target,zoom,t/1000);for(const q of worldMeshes)if((q.id!=='gift'||(!state.hasPie&&!state.gifted))&&(q.id!=='cup'||!cup))scene.paint(q.mesh);for(const q of ambientMeshes)scene.paint(q.mesh,q.origin,0,ambientMotion(q.type,clock,{weather:state.weather,reducedMotion:!ambientEnabled||ambientPreference.matches}));for(const q of animalMeshes){let tick=animalIdleTick(q.instance,clock,state.position,{enabled:ambientEnabled&&!ambientPreference.matches,map});if(tick>=0&&!animalCache.ready(q.instance.profile)){if(!state.paused&&tick!==animalPrepTick){animalCache.prepare(q.instance.profile);animalPrepTick=tick;}if(!animalCache.ready(q.instance.profile))tick=-1;}if(tick!==q.tick){sampleAnimalIdle(q.instance,tick,q.data,animalCache,q.rest);scene.updateMesh(q.mesh,q.data);q.tick=tick;}scene.paint(q.mesh);}if(cup)scene.paint(cup,[8,8.45,.78]);if(playing)scene.paint(arena);if(playing)for(const h of roundup.hens)if(!h.caught)scene.paint(henMeshes[h.id%3],[h.x,h.y,.03],h.angle);

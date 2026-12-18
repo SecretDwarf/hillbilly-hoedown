@@ -10,7 +10,9 @@ HILLBILLY HOEDOWN — WINDOWS + PHONE PLAYTEST
    Play both teams' turns on that device, return to the ranch, and choose
    Go to Granny's supper to see the actual result. Try cancelling before
    the end as well; it should not record a round. Practice is unscored.
-   After Hen Roundup, choose Play scored Buck the Hay on the party card.
+   After Hen Roundup, choose Find scored Hay on the ranch and follow the
+   marker to the wagon, then press E / USE. Or choose Play scored Buck the Hay
+   on the party card to start immediately.
    Play both turns, then Return to hay wagon. Granny lists both results.
    Early Hay return records nothing. The host can share both results from supper.
    Try the five new routes using the ranch map or Ranch practice stops:
