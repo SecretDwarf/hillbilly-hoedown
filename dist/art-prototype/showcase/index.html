@@ -5,7 +5,7 @@
 <title>Hillbilly Hoedown · Ranch Showcase</title>
 <link rel="stylesheet" href="showcase.css">
 <main class="show">
- <header class="ranch-head"><div><p class="kicker">HILLBILLY HOEDOWN · SHOWCASE PILOT</p><h1 id="title">Granny’s Ranch</h1></div><button id="main-menu" hidden>Main menu</button></header>
+ <header class="ranch-head"><div><p class="kicker">HILLBILLY HOEDOWN · SHOWCASE PILOT</p><h1 id="title">Granny’s Ranch</h1></div><div class="buttons"><a id="my-ranch" href="../homestead/">My Ranch</a><button id="main-menu" hidden>Main menu</button></div></header>
  <div class="stage">
   <canvas id="scene" aria-label="Live 3D ranch and Hen Roundup pen"></canvas>
   <p class="badge" id="round-hud" hidden></p><p class="goose-note" id="goose-note" hidden role="status"></p>
@@ -22,7 +22,7 @@
    <div class="buttons"><button class="primary" id="start">Start round</button><button id="ready-back">Back to ranch</button></div>
   </section>
   <section class="panel" id="paused" hidden aria-labelledby="pause-title"><h2 id="pause-title">Round paused</h2><div class="buttons"><button class="primary" id="resume">Resume</button><button id="leave">Leave round</button></div></section>
-  <section class="panel" id="result" hidden aria-labelledby="result-title"><p class="kicker">THE ROUND IS IN</p><h2 id="result-title">Round results</h2><p id="tally"></p><p id="outcome"></p><div class="buttons"><button class="primary" id="replay">Replay</button><button id="result-back">Back to ranch</button><button id="next-watch" hidden></button></div></section>
+  <section class="panel" id="result" hidden aria-labelledby="result-title"><p class="kicker">THE ROUND IS IN</p><h2 id="result-title">Round results</h2><p id="tally"></p><p id="outcome"></p><p id="trip-note" hidden></p><div class="buttons"><button class="primary" id="replay">Replay</button><button id="result-back">Back to ranch</button><a id="trip-return" href="../homestead/" hidden>Return to My Ranch</a><button id="next-watch" hidden></button></div></section>
   <div class="walk" id="walk" hidden>
    <div class="dpad"><button data-key="arrowup" aria-label="Move up">↑</button><button data-key="arrowleft" aria-label="Move left">←</button><button data-key="arrowdown" aria-label="Move down">↓</button><button data-key="arrowright" aria-label="Move right">→</button></div>
    <button id="action" class="primary">Enter station</button>
@@ -31,7 +31,7 @@
  <section class="directory" id="directory" hidden aria-labelledby="directory-title"><h2 id="directory-title">Ranch stops</h2><div class="buttons" id="stops"></div><p id="route-hint"></p></section>
  <footer>
   <p id="status" role="status"></p>
-  <div class="buttons"><button id="guide" hidden>Walk to Hen House</button><button id="flyover" hidden>Return to flyover</button><button id="pause" hidden>Pause</button></div>
+  <div class="buttons"><button id="guide" hidden>Walk to Hen House</button><button id="approach-hen" hidden>Approach a hen</button><button id="flyover" hidden>Return to flyover</button><button id="pause" hidden>Pause</button></div>
  </footer>
 </main>
 <script type="module" src="showcase.mjs"></script>

@@ -5,13 +5,16 @@ import {barnMesh} from '../barn/barn.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
+import {rewardProps} from '../homestead-effects/reward-props.mjs';
+import {planVenueTrip} from '../travel/home-venue-routes.mjs';
+import {claimHomeSquare,homeProgress} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
-const proof = 'In Solo, catch a hen and finish Hen Roundup. In Buck the Hay, toss a bale and catch and stack one after swapping roles. This preview cannot record skills or unlock tools.';
+const proof = 'In Solo, catch a hen and finish Hen Roundup. In Buck the Hay, toss a bale and catch and stack one after swapping roles. This first trip records an egg and one land claim; the wider mastery unlocks are not connected.';
 const cards = {
   granny: ['Granny’s porch', '“First job, sugar — catch one hen and finish the round. Then try both sides of Buck the Hay.”',
-    '<h3>Learn the base games</h3>From the playtest menu, choose Solo for practice or Watch for a demonstration. No building required.'],
+    '<h3>Learn the base games</h3>Take the road to Hen House, catch a hen yourself, then finish the round. No building required.'],
   barn: ['Barn chests', 'Choose a chest to look inside.',
     ['blueprints','materials','decorations','wardrobe','settings'].map(id =>
       `<button data-card="${id}">${id[0].toUpperCase()+id.slice(1)}</button>`).join(' ')],
@@ -19,7 +22,7 @@ const cards = {
   materials: ['Materials', 'Empty. This chest holds supplies for construction.'],
   decorations: ['Decorations', 'Empty. This chest is for ornaments to place around the yard.'],
   wardrobe: ['Wardrobe', 'Browse farmer looks in the existing outfit demo.',
-    '<a href="../outfits/index.html" target="_blank" rel="noopener">View outfits in a new tab</a>'],
+    '<a href="../player-look/wardrobe.html" target="_blank" rel="noopener">Try on outfits</a>'],
   settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. The camera stays still. Game settings are separate from this preview.'],
   builder: ['Ranch Builder · Locked', proof],
   course: ['Course Workshop · Locked', proof + ' Then play the official sample before editing a course of that type.']
@@ -58,14 +61,34 @@ place(grannySceneMesh(),4,-1.55,.35);
 place(barnMesh(),-4,-4.6);
 ['red','pine','weathered'].forEach((finish,i) => place(crateMesh({finish}),-5.2+i*1.2,-.78));
 const farmer = scene.mesh(simplifiedFarmer().data);
+const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
+const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
+const porchRewards=[0,1].map(count=>rewardProps('egg',count).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[5.3,-.25,.01][i])]));
+if(planVenueTrip('hen-house','noticeboard',['hen-house']))byId('travel-hen').href='../showcase/?trip=hen';
+let progress=homeProgress(),saveIssue='';
+function showProgress(){
+ const claim=progress.claimed==='west'?'barn-side':progress.claimed==='east'?'porch-side':'';
+ byId('home-progress').textContent=saveIssue||(claim?`2 land squares · ${claim} square claimed · 1 egg at the porch`:progress.henRound?'1 egg at the porch · Choose one neighboring square.':'1 starter square · Finish Hen Roundup with a personal catch to bring an egg home.');
+ byId('land-claims').hidden=!progress.henRound||!!claim;
+}
+for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
+ const result=claimHomeSquare(side);saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
+ progress=homeProgress();showProgress();draw();
+};
+showProgress();
 let x = 4, y = .55, angle = 0;
 const use = byId('use');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
-  const zoom = Math.min(2.58,2.38*aspect);
+  const zoom = Math.min(progress.claimed?1.62:2.58, (progress.claimed?1.58:2.38)*aspect);
   scene.begin([0,16,14],[0,-1,0],zoom/Math.min(1,aspect));
+  const left=progress.claimed==='west'?-19.5:-6.5,right=progress.claimed==='east'?19.5:6.5;
+  if(progress.claimed)scene.paint(tileMesh,[progress.claimed==='west'?-19.5:6.5,-7,.005]);
+  for(let x0=left;x0<right;x0+=13){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
+  scene.paint(borderMesh,[left,-7,.017],Math.PI/2);scene.paint(borderMesh,[right,-7,.017],Math.PI/2);
   for (const prop of props) scene.paint(...prop);
+  for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
   for (const [id,worldX] of [['granny',4],['barn',-4]]) {
@@ -118,7 +141,7 @@ function frame(now) {
   if (!dialog.open && Math.hypot(...move)>.03) {
     // Take one displacement from the clear lobby origin, then apply local yard limits.
     const step = stepLobby({position:[0,0],angle},{move,dt});
-    x = Math.max(-6,Math.min(6,x+step.position[0]));
+    x = Math.max(progress.claimed==='west'?-18.7:-6,Math.min(progress.claimed==='east'?18.7:6,x+step.position[0]));
     y = Math.max(.05,Math.min(3.0,y+step.position[1]));
     angle = step.angle;
     draw();

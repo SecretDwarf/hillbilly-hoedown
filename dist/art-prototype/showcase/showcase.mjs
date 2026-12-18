@@ -15,9 +15,12 @@ import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
 import {createShowcaseSession} from './session.mjs';
+import {acceptHomeTrip} from '../homestead/progress.mjs';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
-const session=createShowcaseSession();
+const henTrip=new URLSearchParams(location.search).get('trip')==='hen';
+let tripResult=null,approachHen=false;
+const session=createShowcaseSession({onSoloComplete:proof=>{if(henTrip&&proof.activity==='coop')tripResult=acceptHomeTrip(proof);}});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 let farm=createLobby(),guide=[],flyTime=0,last=null,gl,scene,selected='coop',watchTarget='coop',routeError='';
 const sampleGoose=createGoosePresence();
@@ -33,7 +36,7 @@ for(const s of stops){
  b.onclick=()=>{selected=s.id;guide=[];routeError='';};
  $('stops').append(b);
 }
-const clear=()=>{held.clear();arrows.clear();};
+const clear=()=>{held.clear();arrows.clear();approachHen=false;};
 try{
  gl=canvas.getContext('webgl',{alpha:false});if(!gl)throw Error('WebGL unavailable');
  scene=createScene(canvas);
@@ -80,13 +83,14 @@ $('watch').onclick=()=>enter('watch');
 $('solo').onclick=()=>enter('solo');
 $('main-menu').onclick=()=>{session.menu();clear();guide=[];};
 $('action').onclick=activate;
+$('approach-hen').onclick=()=>{approachHen=!approachHen;};
 $('guide').onclick=()=>{
  if(guide.length){guide=[];return;}
  const path=ranchGuide(farm.position,selected);routeError=path?'':'Move onto the path, then try the walking guide again.';guide=path||[];
 };
 $('flyover').onclick=()=>{flyTime=0;};
 $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':'hay';session.back();flyTime=0;};
-for(const id of ['start','replay'])$(id).onclick=()=>{clear();session.start();};
+for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();session.start();};
 for(const id of ['ready-back','result-back','leave'])$(id).onclick=back;
 for(const id of ['pause','resume'])$(id).onclick=()=>{clear();session.pause();};
 $('calm').checked=media.matches;
@@ -121,6 +125,8 @@ function update(s){
  show('directory',phase==='ranch');show('guide',phase==='ranch'&&!precise(selected));
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-hud',phase==='playing');
+ show('approach-hen',canAct&&!hay);label('approach-hen',approachHen?'Stop approaching':'Approach a hen');
+ show('trip-return',henTrip&&phase==='result');show('trip-note',henTrip&&phase==='result'&&activity==='coop');
  if(phase==='ranch'){
   for(const b of $('stops').children){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
   label('route-hint',stop(selected).hint);
@@ -145,6 +151,7 @@ function update(s){
  }
  if(phase==='result'){
   label('result-title',name+' results');
+  if(henTrip)label('trip-note',tripResult==='earned'?'One egg is waiting at home. Claim your first neighboring square there.':tripResult==='already-earned'?'Your first egg and land reward are already recorded.':tripResult==='unavailable'?'This browser could not save the home reward.':'Catch at least one hen yourself to earn the home reward.');
   label('tally',hay?terminal.stacked+' of 12 bales stacked':'Red: '+terminal.scores.red+' · Blue: '+terminal.scores.blue);
   label('outcome',hay?(terminal.status==='timeout'?'Time’s up. Only stacked bales count.':'Both wagons loaded!'):terminal.result.tie?'Tie round.':terminal.result.winners[0].label+' wins.');
   label('result-back',mode==='watch'?'Back to flyover':'Back to ranch');
@@ -205,7 +212,19 @@ function frame(t){
   }
   farm=stepLobby(farm,{dt,move});
  }
- if(s.phase==='playing'&&!document.hidden){session.tick(dt,move);s=session.view();}
+ if(s.phase==='playing'&&!document.hidden){
+  if(approachHen){
+   if(s.activity!=='coop'||s.round.owner!=='human'||s.paused||Math.hypot(...move)>.05)approachHen=false;
+   else{
+    const [x,y]=s.round.actor.position;
+    const distance=h=>Math.hypot(h.x-x,h.y-y);
+    const h=s.round.hens.filter(h=>!h.caught).sort((a,b)=>distance(a)-distance(b))[0];
+    const d=h?distance(h):0;
+    if(d<.92)approachHen=false;else move=[(h.x-x)/d,(h.y-y)/d];
+   }
+  }
+  session.tick(dt,move);s=session.view();
+ }
  update(s);
  const live=s.phase==='playing'||s.phase==='result',hay=live&&s.activity==='hay';
  const actor=live&&!hay?s.round.actor:farm;
@@ -226,4 +245,5 @@ function frame(t){
  paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
 }
+if(henTrip){enter('solo');farm={...farm,position:stop('coop').arrival.slice(0,2)};session.ready('coop');}
 requestAnimationFrame(frame);

@@ -2,9 +2,9 @@ import {createHenRound,HEN_TICK_SECONDS} from '../bots/hen-roundup.mjs';
 
 import {createHayRound} from '../bots/hay-relay.mjs';
 
-export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17}={}){
+export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{}}={}){
  const partyId=id();
- let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false;
+ let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0;
  const records=new Map();
  const enter=next=>{
   if(!['watch','solo'].includes(next)||active)return false;
@@ -25,7 +25,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17}={}){
    terminal=event;active=null;paused=false;
    phase=event.status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -33,7 +33,10 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17}={}){
   while(phase==='playing'&&lag+1e-9>=HEN_TICK_SECONDS){
    lag-=HEN_TICK_SECONDS;
    const action=press;press=false;
-   driver.tick({move,action});
+   const humanAction=action&&driver.view().owner==='human';
+   const after=driver.tick({move,action});
+   if(humanAction&&activity==='coop'&&after.attempt==='catch')humanCatches++;
+   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,event:terminal,humanCatches});
   }
  };
  const action=()=>{if(phase==='playing'&&!paused&&driver.view().owner==='human')press=true;};
