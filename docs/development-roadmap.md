@@ -1,5 +1,7 @@
 # Hillbilly Hoedown development queue
 
+**Current priority:** [Ranch Flyover Showcase](flyover-showcase-plan.md). Worldbuilding and showable 3D bot rounds come first. The LAN sequence below stays available for private player rollout rather than gating the showcase. The [four-chore Ranch Day demo](ranch-day-demo.md) is the first completed worldbuilding slice.
+
 Audit: December 18, 2026. This is the forward queue for the shared playtest. [TASKS.md](../TASKS.md) remains the record of the earlier solo and same-device work.
 
 ## Verified baseline
