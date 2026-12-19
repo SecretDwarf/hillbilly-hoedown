@@ -8,13 +8,20 @@ const yard = box(-4,-3,4,4);
 const corridor = box(-1.25,yard.maxY,1.25,8);
 const footprint = box(-1.18,-.94,1.60,1.63);
 const radius = .19; // Same clearance as the walkable ranch.
+const entry=Object.freeze([0,footprint.maxY+.4]);
+const seat=(x,y)=>Object.freeze({
+  position:Object.freeze([x,y]),
+  // Match lobby's +Y-forward angle convention. Both roles face the ramp.
+  angle:Math.atan2(x-entry[0],entry[1]-y)
+});
+const seats=Object.freeze({fox:seat(-2.5,3.4),defender:seat(2.4,2.7)});
 export const venue = Object.freeze({
   id:'G01', yard, corridor, radius,
   landmark:Object.freeze({
     name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
   }),
   approach:Object.freeze([0,7.5]),
-  entry:Object.freeze([0,footprint.maxY+.4])
+  entry, seats
 });
 
 // The two shoulders close off everything beside the corridor. Sweeping
@@ -52,4 +59,12 @@ function intersects(from,to,solid) {
 // Omit the destination to check a single standing position.
 export function canWalk(from,to=from) {
   return inside(from) && inside(to) && !solids.some(solid=>intersects(from,to,solid));
+}
+
+// Either controller can occupy either role. A restart copies the original pose
+// instead of inheriting a moved actor's position or letting callers move the map.
+export function freshSeatPose(role){
+  if(!Object.hasOwn(seats,role))return null;
+  const {position,angle}=seats[role];
+  return {position:[...position],angle};
 }

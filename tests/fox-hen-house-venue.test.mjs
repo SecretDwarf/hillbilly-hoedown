@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {venue,canWalk} from '../dist/art-prototype/fox-hen-house/venue.mjs';
+import {venue,canWalk,freshSeatPose} from '../dist/art-prototype/fox-hen-house/venue.mjs';
 import {coopMesh} from '../dist/art-prototype/coop/coop.js';
 
 test('G01 Coop footprint covers the actual roof, ramp and side annex',()=>{
@@ -49,4 +49,34 @@ test('block the coop, ramp and annex even when both endpoints are clear',()=>{
     assert.equal(canWalk(a,b),false);
     assert.equal(canWalk(b,a),false);
   }
+});
+
+test('Fox and defender starts are separated, clear, and face the authored entry',()=>{
+ const poses=['fox','defender'].map(role=>freshSeatPose(role));
+ for(const {position,angle} of poses){
+  assert.equal(canWalk(position),true);
+  const delta=venue.entry.map((coordinate,i)=>coordinate-position[i]);
+  const length=Math.hypot(...delta);
+  const ahead=[-Math.sin(angle),Math.cos(angle)];
+  assert.ok(ahead.every((axis,i)=>Math.abs(axis-delta[i]/length)<1e-12));
+  const firstStep=position.map((axis,i)=>axis+ahead[i]*.15);
+  assert.equal(canWalk(position,firstStep),true);
+ }
+ const distance=Math.hypot(...poses[0].position.map((v,i)=>v-poses[1].position[i]));
+ assert.ok(distance>2*venue.radius);
+});
+
+test('restarting either role restores its own pose without sharing a mutable position',()=>{
+ for(const role of ['fox','defender']){
+  const initial=freshSeatPose(role);
+  const actor=freshSeatPose(role);
+  actor.position[0]=999;
+  actor.angle=0;
+  const restarted=freshSeatPose(role);
+  assert.deepEqual(restarted,initial);
+  assert.notStrictEqual(restarted.position,actor.position);
+  assert.equal(canWalk(restarted.position),true);
+ }
+ assert.equal(freshSeatPose('constructor'),null);
+ assert.equal(freshSeatPose('unknown'),null);
 });
