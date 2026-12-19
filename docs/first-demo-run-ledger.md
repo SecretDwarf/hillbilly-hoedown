@@ -112,3 +112,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P10.02 | accepted | Harvey | 3ee1c06 | Windows status-record tests 2/2. Changed docs/first-demo-windows-smoke-status.json and tests/demo-smoke-status.test.mjs. Verified automatic and localhost passes do not imply browser or physical Wi-Fi coverage. |
 
 25 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H01.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H01.01 | accepted | Harvey | fdd948e | Fresh My Ranch and reload showed exactly one square in Windows Chrome at 1200×800 and 850×475 on runtime 0a31ef6; no claims available, no save write. Starter-square regression passed on both local working tree and playtest candidate. No gameplay changed. |
+
+26 accepted, three staged. Scheduled work remains off.
