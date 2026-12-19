@@ -1181,3 +1181,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | --- | --- | --- | --- | --- |
 | F06.01 | claimed | Starter Homestead chat / 2026-12-19 20:45 | 963562b53f21458d0775af79a3124b8d21a72568 | `tests/fresh-ranch-hen-loop.test.mjs`, `docs/first-demo-fresh-ranch-hen-pass.md` only |
 | G01-MAP.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 20:45 | 963562b53f21458d0775af79a3124b8d21a72568 | `dist/art-prototype/fox-hen-house/venue.mjs`, `tests/fox-hen-house-venue.test.mjs` only |
+
+### G01-MAP.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-MAP.01 | accepted | Harvey | 582755822f492ca82225d4672261259158f63fe7 | 454 automated tests passed, including a 110-step collision walkthrough to the Coop ramp and rejections for the outer boundary, corridor shoulders, diagonal shortcuts, and the real coop mesh footprint. Collision-only basis for canonical G01; no Watch or Solo entry, visual acceptance, or F01.01 checkoff. |
+
+160 accepted. Local receipt for G01-MAP.01 pending readback.
