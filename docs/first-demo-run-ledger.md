@@ -728,3 +728,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T05.03 | accepted | Harvey | 857abb81b31414c95e58c3b6b54a5933a60ad49e | 348 Windows tests passed. Showcase regressions verified neutral movement and no buffered action at the next engine step after either orientation transition or gesture cancellation. Isolated Chrome verified My Ranch movement stops after portrait/landscape rotation and native touch cancellation, while fresh input still works. |
 
 102 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T06.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T06.01 | accepted | Harvey | e943259e2bcbc691a4248ad6c65e92eb6841feed | 349 Windows tests passed. The mesh regression verified three distinct high-contrast stencil silhouettes. In grayscale Chrome, the shape key and current panel and roller names stayed readable, and matching all three shapes painted three guided panels. |
+
+103 accepted, two staged. Scheduled work remains off.
