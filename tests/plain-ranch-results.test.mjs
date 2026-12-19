@@ -27,3 +27,22 @@ test('R12.01: an accepted active Slalom finish adds the real gate count to the r
  assert.equal(storage.getItem('hillbilly:home-owned-tiles:v1'),null);
  assert.equal(storage.getItem('hillbilly:official-slalom:v1:home'),null);
 });
+
+test('R12.02: a completed Slalom entry survives reopening without any saved reward props',()=>{
+ const session=store(),saved=store(),race=makeRace(),key='hillbilly:home-plain-results:v1';
+ assert.ok(armRanchSlalom('reopen',session));
+ const accept=openRanchSlalom('reopen',session,saved);
+ for(let i=0;i<700&&!race.finished;i++)stepRace(race,1/60,i===0?.5:0,false);
+ assert.ok(race.finished);
+ assert.equal(accept(race,true),'recorded');
+ const snapshot=saved.getItem(key);
+ const freshSession=store();
+ const reopened={getItem:k=>k===key?snapshot:null,setItem:()=>assert.fail('reading must not rewrite the save')};
+ assert.equal(openRanchSlalom('reopen',freshSession,reopened),null);
+ const line='Shopping Cart Slalom: '+(gates.length-race.misses)+' of '+gates.length+' gates cleared.';
+ for(let i=0;i<2;i++)assert.deepEqual(plainRanchResults(reopened),[line]);
+ assert.equal(reopened.getItem('hillbilly:home-trip:v1'),null);
+ assert.equal(reopened.getItem('hillbilly:home-owned-tiles:v1'),null);
+ assert.equal(reopened.getItem('storybook.ranch.v1.home'),null);
+ assert.deepEqual(plainRanchResults({getItem:()=>'{'}),[]);
+});
