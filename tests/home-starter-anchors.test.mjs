@@ -39,7 +39,8 @@ test('Home Builder protects the authored path and both fixed fixtures without ch
   assert.match(builder.place(x,y),reason);
   assert.equal(builder.layout,placed);
  }
- assert.equal(builder.previewCoop(0,2.5).reason,null,'the nearest non-overlapping row remains available');
+ const empty=createHomeBuilder({profileId:'home',canEdit:()=>true});
+ assert.equal(empty.previewCoop(0,2.5).reason,null,'the nearest non-overlapping row remains available');
  assert.match(builder.undo(),/Nothing/);
  assert.deepEqual(writes,[]);
  assert.equal(storage.getItem(key),raw);

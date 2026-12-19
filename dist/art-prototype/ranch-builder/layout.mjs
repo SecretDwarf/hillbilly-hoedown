@@ -5,18 +5,18 @@ import {canOpenRanchBuilder,loadMastery} from '../ranch-mastery/mastery.mjs';
 // My Ranch overlays share the authored walking strip and protect every owned join.
 // Water on a different venue's map is not in Home's coordinate space.
 // A Home scene with water supplies its own authored, centered wet bounds.
-export function createHomeBuilder({claims=[],zones=[],waterZones=[],...options}) {
+export function createHomeBuilder({claims=[],zones=[],waterZones=[],personalBuilds=[],...options}) {
   const {left,right}=homeTileEdges(claims);
   return createBuilder({...options,bounds:{x:(left+right)/2,y:-.5,w:right-left,h:13},
     zones:[...STARTER_PROTECTED_ZONES,...homeCrossingZones(claims),STARTER_PATH_ZONE,
-      ...STARTER_ENTRANCE_ZONES,...waterZones.map(zone=>({...zone,label:zone.label??'water'})),...zones]});
+      ...STARTER_ENTRANCE_ZONES,...waterZones.map(zone=>({...zone,label:zone.label??'water'})),...zones],personalBuilds});
 }
 
 // One editor entry for buttons and deep links. Recheck the actual proof
 // before entry and again on every edit; no route flag can grant access.
-export function openHomeBuilderEditor({profileId,storage,claims=[],waterZones=[]}) {
+export function openHomeBuilderEditor({profileId,storage,claims=[],waterZones=[],personalBuilds=[]}) {
   const canEdit=()=>canOpenRanchBuilder(loadMastery(storage,profileId));
-  return canEdit()?createHomeBuilder({profileId,storage,claims,waterZones,canEdit}):null;
+  return canEdit()?createHomeBuilder({profileId,storage,claims,waterZones,personalBuilds,canEdit}):null;
 }
 
 // The authored homestead is supplied as geometry. Only its editable overlay is saved.
@@ -33,14 +33,17 @@ function box({x, y, w, h, label}) {
   return {x, y, w, h, label};
 }
 
+// Collision uses real dimensions, not just the centers or the grid overlay.
+const intersects=(a,b)=>2*Math.abs(a.x-b.x)<a.w+b.w&&2*Math.abs(a.y-b.y)<a.h+b.h;
+
 // Supply protected zones including paths, entrance clearances, terrain and fixed props.
 // canEdit reads current mastery externally, including when saving an existing draft.
-export function createBuilder({profileId, storage, canEdit, bounds, zones, step = 0.5}) {
+export function createBuilder({profileId, storage, canEdit, bounds, zones, personalBuilds = [], step = 0.5}) {
   if (typeof profileId !== 'string' || !profileId.trim() || typeof canEdit !== 'function'
       || !Number.isFinite(step) || step <= 0) throw new TypeError('Invalid builder options');
   const key = 'storybook.ranch.v1.' + profileId;
   const area = box(bounds);
-  const protectedBoxes = zones.map(box);
+  const protectedBoxes = [...zones.map(box),...personalBuilds.map(build=>box({...build,label:build.label??'an existing personal build'}))];
   const history = [];
   let layout = {...DEFAULT_LAYOUT}, hasPersonalCopy = false;
 
@@ -51,9 +54,14 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
     const {x, y, w, h} = coopFootprint(coop);
     if (2 * Math.abs(x - area.x) + w > area.w || 2 * Math.abs(y - area.y) + h > area.h)
       return 'Outside build area';
-    const hit = protectedBoxes.find(b => 2 * Math.abs(x - b.x) < w + b.w &&
-                                         2 * Math.abs(y - b.y) < h + b.h);
+    const hit = protectedBoxes.find(b => intersects({x,y,w,h},b));
     return hit ? 'Blocked by ' + (hit.label || 'protected area') : null;
+  }
+
+  function newPlacementReason(coop) {
+    const existing=layout.coop;
+    if(existing&&intersects(coopFootprint(coop),coopFootprint(existing)))return 'Blocked by your existing hen house';
+    return validate(coop)??(existing?'A hen house is already placed':null);
   }
 
   function commit(coop) {
@@ -92,7 +100,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
         left:Math.floor(footprint.left/step)*step, right:Math.ceil(footprint.right/step)*step,
         top:Math.floor(footprint.top/step)*step, bottom:Math.ceil(footprint.bottom/step)*step
       };
-      return {...point,footprint,cells,reason:validate(point)};
+      return {...point,footprint,cells,reason:newPlacementReason(point)};
     },
     get hasPersonalCopy() { return hasPersonalCopy; },
     // Creating a copy is explicit, idempotent, and never overwrites a slot.
@@ -108,6 +116,12 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
       history.length = 0;
       hasPersonalCopy = true;
       return null;
+    }),
+    // New placement must never replace the occupied slot. Move uses place.
+    placeNew: edit((x,y)=>{
+      const point=snappedCoop(x,y);
+      if(!point)return 'Invalid position';
+      return newPlacementReason(point)??commit(point);
     }),
     place: edit((x, y) => {
       const point=snappedCoop(x,y);

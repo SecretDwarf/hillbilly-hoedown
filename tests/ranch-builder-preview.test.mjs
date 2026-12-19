@@ -27,7 +27,7 @@ test('preview snaps the center and fully encloses the physical footprint in auth
 
 test('preview and placement share snapping, and the saved orientation drives footprint size',()=>{
  const builder=createHomeBuilder({profileId:'home',canEdit:()=>true});
- const x=2.76,y=2.76;
+ const x=.76,y=2.76;
  const preview=builder.previewCoop(x,y);
  assert.equal(builder.place(x,y),null);
  assert.deepEqual(builder.layout.coop,{x:preview.x,y:preview.y,degrees:preview.degrees});
