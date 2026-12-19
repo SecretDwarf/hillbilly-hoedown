@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {venue,canWalk,freshSeatPose} from '../dist/art-prototype/fox-hen-house/venue.mjs';
+import {venue,canWalk,freshSeatPose,resolveFoxStationReturn} from '../dist/art-prototype/fox-hen-house/venue.mjs';
 import {coopMesh} from '../dist/art-prototype/coop/coop.js';
 
 test('G01 Coop footprint covers the actual roof, ramp and side annex',()=>{
@@ -79,4 +79,35 @@ test('restarting either role restores its own pose without sharing a mutable pos
  }
  assert.equal(freshSeatPose('constructor'),null);
  assert.equal(freshSeatPose('unknown'),null);
+});
+
+test('route probes walk both roles through the exit to the original Fox station',()=>{
+ const {approach,entry,exit,station}=venue;
+ const walk=(a,b)=>{
+  let point=a;
+  for(let i=1;i<=160;i++){
+   const next=a.map((v,j)=>v+(b[j]-v)*i/160);
+   assert.ok(canWalk(point,next),`blocked at ${next}`);
+   point=next;
+  }
+ };
+ walk(approach,entry);
+ for(const role of ['fox','defender']){
+  const {position}=freshSeatPose(role);
+  walk(position,exit);
+  walk(exit,station.position);
+  const returned=resolveFoxStationReturn(station.id,exit);
+  assert.deepEqual(returned,{id:station.id,position:approach,angle:Math.PI});
+  assert.notStrictEqual(returned.position,station.position);
+  assert.ok(canWalk(returned.position));
+  assert.ok(canWalk(returned.position,[returned.position[0],returned.position[1]-.15]));
+ }
+});
+test('a crossed station or out-of-range point cannot trigger the Fox return',()=>{
+ const {entry,exit,station}=venue;
+ assert.equal(resolveFoxStationReturn('coop',exit),null);
+ assert.equal(resolveFoxStationReturn('hay',exit),null);
+ assert.equal(resolveFoxStationReturn(station.id,entry),null);
+ assert.equal(resolveFoxStationReturn(station.id,[4.3,3.5]),null);
+ assert.equal(resolveFoxStationReturn(station.id,null),null);
 });

@@ -15,13 +15,15 @@ const seat=(x,y)=>Object.freeze({
   angle:Math.atan2(x-entry[0],entry[1]-y)
 });
 const seats=Object.freeze({fox:seat(-2.5,3.4),defender:seat(2.4,2.7)});
+const approach=Object.freeze([0,7.5]);
+const exit=Object.freeze([0,3.5]);
+const station=Object.freeze({id:'fox-hen-house',position:approach,angle:Math.PI});
 export const venue = Object.freeze({
   id:'G01', yard, corridor, radius,
   landmark:Object.freeze({
     name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
   }),
-  approach:Object.freeze([0,7.5]),
-  entry, seats
+  approach, entry, seats, exit, station
 });
 
 // The two shoulders close off everything beside the corridor. Sweeping
@@ -67,4 +69,12 @@ export function freshSeatPose(role){
   if(!Object.hasOwn(seats,role))return null;
   const {position,angle}=seats[role];
   return {position:[...position],angle};
+}
+
+// This resolves only the venue's own authored station. The directory and
+// browser travel wiring belong to LINK, not to this collision route.
+export function resolveFoxStationReturn(stationId,from){
+  if(stationId!==station.id||!canWalk(from,exit)||
+    Math.hypot(from[0]-exit[0],from[1]-exit[1])>.32)return null;
+  return {id:station.id,position:[...station.position],angle:station.angle};
 }
