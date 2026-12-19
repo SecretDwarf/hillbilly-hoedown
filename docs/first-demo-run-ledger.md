@@ -392,3 +392,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H09.02 | accepted | Harvey | 16862c61506fd6cc1f68f332e4f8eefe2a248948 | 284 Windows Node tests passed. Fresh and expanded ranch saves retained one pending claim without an ownership write over two reloads. Windows Chrome showed one starter square after both reloads; explicit Claim button activation then added the porch-side square. DOM activation verified the handler, not pointer or keyboard targeting. No gameplay change. |
 
 60 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H09.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H09.03 | accepted | Harvey | c4283e035c02545a8db00399a972a25b4e9418e7 | 285 Windows Node tests passed. A qualifying simulator receipt created one pending claim; duplicate receipts and ineligible requests added no writes. Windows Chrome kept one pending after a duplicate receipt and placed only one square despite three DOM button activations. No gameplay code changed. |
+
+61 accepted, three staged. Scheduled work remains off.
