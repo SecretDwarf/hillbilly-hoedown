@@ -888,3 +888,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E02.01 | accepted | Harvey | 43ad1726904183704e9369d45bd51587946ea7af | 397 Windows tests passed. At 667x320 in Chrome an off-grid pointer click snapped the center and aligned the complete outlined footprint to half-unit cells; the keyboard slider moved one cell. The drawing matches the physical hen-house dimensions and wrote no layout data. Valid/invalid preview cues are deferred to E02.02. |
 
 122 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E02.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E02.02 | accepted | Harvey | 3859d0e703d52bc9645d4a7dbbce19636e7b80e4 | 398 Windows tests passed. At 667x320, Chrome hover changed the preview caption and hatched blocked footprints at Granny's porch and the build boundary, then showed allowed ground. No layout writes occurred; saved bytes were unchanged, and reloading reset the preview position. The model uses the same validation as placement. |
+
+123 accepted, two staged. Scheduled work remains off.
