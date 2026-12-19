@@ -1213,3 +1213,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-MAP.03 | accepted | Harvey | 2114810c09806e39c2f14176b688512a9b24ca98 | 458 default tests passed; one existing opt-in Chromium test skipped. Collision probes walked both starts through the exit to the original Fox station and rejected other stations and out-of-range exits. Model only; no directory route or playable kickoff added. |
 
 163 accepted. Local receipt for G01-MAP.03 pending readback.
+
+### G01-LINK.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-LINK.01 | accepted | Harvey | 7eb42439421613a8aa613d82c78de614cdd4a57a | 459 default tests passed; one existing opt-in browser test skipped. The distinct G01 Fox Preview resolves its own station metadata and has no Watch, Solo, or in-ranch navigation. Desktop and phone-landscape Chromium showed one non-launchable Fox card and separate, still-playable Hen Roundup. No F01.01 checkoff. |
+
+164 accepted. Local receipt for G01-LINK.01 pending readback.
