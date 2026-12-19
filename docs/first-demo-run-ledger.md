@@ -800,3 +800,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T09.02 | accepted | Harvey | 2ffda2e27447ddac6ffe65fa53f28eab17dc564b | 365 Windows tests passed. In isolated Chrome, both barn wardrobe choices carried into the actual solo Hen and Hay player meshes. Both outfits stopped at the same Hen pen boundary under identical input, and the Hay farmhand mesh stayed unchanged. No collision, scoring or balance code changed. |
 
 111 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T10.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T10.01 | accepted | Harvey | 7c649629c3d33444f14b853a3547e6f9a5ffada7 | 366 Windows tests passed. Full rotated Goose mesh stayed at least 0.15 world units off the starter path. Isolated Chrome confirmed Goose draws beside Granny, full-speed traversal past Goose in both directions, and the original Talk action remains reachable. No collision or scoring changes. |
+
+112 accepted, two staged. Scheduled work remains off.
