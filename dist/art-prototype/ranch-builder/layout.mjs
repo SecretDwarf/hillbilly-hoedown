@@ -1,19 +1,22 @@
 import {homeCrossingZones,homeTileEdges,STARTER_PATH_ZONE} from '../homestead/walkway.mjs';
-import {STARTER_PROTECTED_ZONES} from '../homestead/starter-anchors.mjs';
+import {STARTER_PROTECTED_ZONES,STARTER_ENTRANCE_ZONES} from '../homestead/starter-anchors.mjs';
 import {canOpenRanchBuilder,loadMastery} from '../ranch-mastery/mastery.mjs';
 
 // My Ranch overlays share the authored walking strip and protect every owned join.
-export function createHomeBuilder({claims=[],zones=[],...options}) {
+// Water on a different venue's map is not in Home's coordinate space.
+// A Home scene with water supplies its own authored, centered wet bounds.
+export function createHomeBuilder({claims=[],zones=[],waterZones=[],...options}) {
   const {left,right}=homeTileEdges(claims);
   return createBuilder({...options,bounds:{x:(left+right)/2,y:-.5,w:right-left,h:13},
-    zones:[...STARTER_PROTECTED_ZONES,...homeCrossingZones(claims),STARTER_PATH_ZONE,...zones]});
+    zones:[...STARTER_PROTECTED_ZONES,...homeCrossingZones(claims),STARTER_PATH_ZONE,
+      ...STARTER_ENTRANCE_ZONES,...waterZones.map(zone=>({...zone,label:zone.label??'water'})),...zones]});
 }
 
 // One editor entry for buttons and deep links. Recheck the actual proof
 // before entry and again on every edit; no route flag can grant access.
-export function openHomeBuilderEditor({profileId,storage,claims=[]}) {
+export function openHomeBuilderEditor({profileId,storage,claims=[],waterZones=[]}) {
   const canEdit=()=>canOpenRanchBuilder(loadMastery(storage,profileId));
-  return canEdit()?createHomeBuilder({profileId,storage,claims,canEdit}):null;
+  return canEdit()?createHomeBuilder({profileId,storage,claims,waterZones,canEdit}):null;
 }
 
 // The authored homestead is supplied as geometry. Only its editable overlay is saved.

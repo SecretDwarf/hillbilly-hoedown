@@ -1,4 +1,5 @@
 import {isHomeReturnTarget} from '../travel/home-venue-routes.mjs';
+import {homeWalkBounds} from './walkway.mjs';
 
 // Authored geometry: these starter features are never read from the save.
 function anchor(id, label, x, y, z, w, h) {
@@ -14,6 +15,17 @@ export const STARTER_HOME = Object.freeze({
 });
 export const STARTER_PROTECTED_ZONES = Object.freeze(
   Object.values(STARTER_HOME).map(feature => feature.protectedZone),
+);
+
+export const STARTER_INTERACTION_RANGE=Object.freeze({reach:1.8,minY:homeWalkBounds([]).minY,maxY:1.55});
+// Keep a clear approach from the walking lane to each entrance. The extra
+// clearance keeps a build from stopping just at the interaction boundary.
+const approachFar=STARTER_INTERACTION_RANGE.maxY+.35;
+export const STARTER_ENTRANCE_ZONES=Object.freeze(
+ Object.entries(STARTER_HOME).map(([kind,{position:[x]}])=>{
+  const near=STARTER_INTERACTION_RANGE.minY;
+  return Object.freeze({x,y:(near+approachFar)/2,w:STARTER_INTERACTION_RANGE.reach*2,h:approachFar-near,label:kind+' entrance'});
+ })
 );
 
 // Fixed points in the starter walking strip. They never accept external coordinates.
