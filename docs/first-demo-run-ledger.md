@@ -1261,3 +1261,10 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-RULE.01 | accepted | Harvey | 932b5833e0d689d212019cf2bf1e3654b0e45ee9 | 470 default tests passed; one opt-in browser test skipped. The pure standard scoring predicate counted a real deposit at each authored destination once and ignored carrying, releases just outside, unknown IDs and contradictory or duplicated terminal evidence. No terminal clock or launch wiring. |
 
 169 accepted. Local receipt for G01-RULE.01 pending readback.
+
+### 13:30 Mountain sprint claims
+
+| Ticket | Status | Owner / lease expiry UTC | Starting SHA | Owned paths |
+| --- | --- | --- | --- | --- |
+| F06.02 | claimed | Starter Homestead chat / 2026-12-19 21:15 | 96b4b19d9b1a8a8c6ec38173c87f5d3fab02a6dd | `tests/fresh-ranch-hay-loop.test.mjs`, `docs/first-demo-fresh-ranch-hay-pass.md` only |
+| G01-WATCH.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 21:15 | 96b4b19d9b1a8a8c6ec38173c87f5d3fab02a6dd | `dist/art-prototype/fox-hen-house/bot-intent.mjs`, `tests/fox-bot-intent.test.mjs` only |
