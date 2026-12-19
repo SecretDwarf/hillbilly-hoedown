@@ -1268,3 +1268,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | --- | --- | --- | --- | --- |
 | F06.02 | claimed | Starter Homestead chat / 2026-12-19 21:15 | 96b4b19d9b1a8a8c6ec38173c87f5d3fab02a6dd | `tests/fresh-ranch-hay-loop.test.mjs`, `docs/first-demo-fresh-ranch-hay-pass.md` only |
 | G01-WATCH.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 21:15 | 96b4b19d9b1a8a8c6ec38173c87f5d3fab02a6dd | `dist/art-prototype/fox-hen-house/bot-intent.mjs`, `tests/fox-bot-intent.test.mjs` only |
+
+### G01-RULE.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-RULE.02 | accepted | Harvey | 8b6b766a69e5e53514cf973ffe68af382e8d4831 | 473 default tests passed; one existing opt-in browser test skipped. The actual round simulator used ordinary Fox and defender inputs to save two and steal one; it finalized only at the last legal deposit. The exact deadline rejected a held hen and retained the one confirmed steal. Repeated clock and input events returned the same frozen result; a clock-only timeout also passed. No UI or kickoff changes. |
+
+170 accepted. Local receipt for G01-RULE.02 pending readback.
