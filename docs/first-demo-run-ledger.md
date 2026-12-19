@@ -752,3 +752,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T07.01 | accepted | Harvey | af531fa9a668a5d7e30b8699a6ac9c0324571f47 | 354 Windows tests passed. Chrome native inset overrides at 844x390 and 667x320 verified at least 44x44 px, hit-testable controls clear of left and right cutouts plus bottom safe areas in My Ranch, the Hen Showcase, Shared Ranch, and a live loopback Shared Hen Roundup round. No physical handset test. |
 
 105 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T07.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T07.02 | accepted | Harvey | 4cc02f6dcd1f121fb82a73502b6f010de00d60a0 | 356 Windows tests passed. Chrome at 844x390 and 667x320 with native simulated cutouts verified readable objectives and timers without control overlap in live solo and shared Hen Roundup and Buck the Hay. Also verified hit-testable controls remain within the safe insets. |
+
+106 accepted, two staged. Scheduled work remains off.
