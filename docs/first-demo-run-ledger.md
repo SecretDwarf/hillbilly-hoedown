@@ -1376,3 +1376,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-ART.02 | accepted | Harvey | f43f38a9bb630af4aa2b563dbc1f6919bd3ceb99 | 496 default tests passed; one existing opt-in browser test skipped. Controlled Ready and Busy fixtures use the existing pig range/grip rules and show different text, symbols and pig poses without a catch result or score. Actual Preview radio choices worked by keyboard in desktop Chromium 1080 by 800 and by emulated touch in landscape 740 by 360; both cues remained readable in grayscale without hiding the pig. Not a playable kickoff. |
 
 182 accepted. Local receipt for G02-ART.02 pending readback.
+
+### G02-INPUT.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-INPUT.01 | accepted | Harvey | 73a121fa3e62beac2ea77342d6def1e5a1ee80e0 | 498 default tests passed; one existing opt-in browser test skipped. The player and farmhand followed a continuously moving pig for 360 bounded simulation steps. Swept movement rejected the open travel exit during play, diagonal overstep, and non-finite inputs while retaining legal motion and preserving restart state. Simulation only; no grab, scoring or browser entry. |
+
+183 accepted. Local receipt for G02-INPUT.01 pending readback.
