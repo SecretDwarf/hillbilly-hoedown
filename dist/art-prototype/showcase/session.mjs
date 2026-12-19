@@ -23,7 +23,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
- let readySource='practice',roundSource='practice',hayTossToken=null,hayStackToken=null;
+ let readySource='practice',roundSource='practice',hayTossToken=null,hayStackToken=null,henOutcome=null;
  const mintRoundId=()=>{
   let roundId=id();
   // Never reuse an ID within the party, including cancelled rounds.
@@ -60,7 +60,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    terminal=event;paused=false;
    phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();hayTossToken=null;hayStackToken=null;return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();hayTossToken=null;hayStackToken=null;henOutcome=null;return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -68,9 +68,14 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   while(phase==='playing'&&lag+1e-9>=HEN_TICK_SECONDS){
    lag-=HEN_TICK_SECONDS;
    const action=press;press=false;
-   driver.tick({move,action});
+   const step=driver.tick({move,action});
    // Count simulator outcomes, not the presentation's attempt/phase indicators.
-   const confirmed=action&&driver.lastActionOwner?.()==='human'?driver.lastConfirmedAction?.():null;
+   const humanAttempt=action&&driver.lastActionOwner?.()==='human';
+   const confirmed=humanAttempt?driver.lastConfirmedAction?.():null;
+   if(activity==='coop'&&humanAttempt){
+    if(confirmed==='hen-catch')henOutcome='success';
+    else if(step?.attempt==='miss')henOutcome='miss';
+   }
    if(activity==='coop'&&confirmed==='hen-catch')confirmedCounts.henCaught++;
    if(activity==='hay'&&confirmed==='hay-toss-first')confirmedCounts.hayTossed++;
    if(activity==='hay'&&confirmed==='hay-stack-second')confirmedCounts.hayStacked++;
@@ -94,6 +99,10 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   phase=mode==='watch'?'flyover':'ranch';paused=false;press=false;driver=null;terminal=null;
  };
  const menu=()=>{if(active)driver.cancel();phase='menu';mode=null;paused=false;press=false;driver=null;terminal=null;};
- const view=()=>({phase,mode,activity,paused,round:driver?.view()??null,terminal,recorded:records.size});
+ const view=()=>{
+  const round=driver?.view()??null;
+  return {phase,mode,activity,paused,round,terminal,recorded:records.size,
+   henOutcome:phase==='playing'&&!paused&&round?.owner==='human'?henOutcome:null};
+ };
  return {enter,ready,start,tick,action,pause,back,menu,view};
 }
