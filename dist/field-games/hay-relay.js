@@ -1,10 +1,12 @@
+import {ownerOf,tryCarry} from './carry.js';
 import {actionPrompt,hayActionId} from '../action-labels.js';
 
 export const BALES_PER_WAGON=6;
 export const WAGONS_PER_RELAY=2;
 export const CATCH_OPEN=.72,CATCH_CLOSE=2.55;
+const currentBale=s=>'hay:'+s.wagon+':'+s.loaded.length;
 export function hayRelayStart(){
- return {game:'hay',variant:'relay',phase:'ready',elapsed:0,flight:0,wagon:1,thrower:1,catcher:2,loaded:[],stackSides:[],drops:0,done:false,note:'Player 1: Toss a bale. Player 2: watch for the catch cue.'};
+ return {game:'hay',variant:'relay',phase:'ready',elapsed:0,flight:0,wagon:1,thrower:1,catcher:2,held:[],loaded:[],stackSides:[],drops:0,done:false,note:'Player 1: Toss a bale. Player 2: watch for the catch cue.'};
 }
 export function relayView(s){
  const index=s.loaded.length;
@@ -25,11 +27,16 @@ export function hayRelayAction(s){
  switch(s.phase){
   case 'ready':
    s.flight=0;s.phase='flight';s.note='Bale incoming. Wait for CATCH NOW.';break;
-  case 'flight':
+  case 'flight': {
    if(!relayView(s).canCatch){s.note='Not yet. Watch the catch marker.';break;}
+   const pickup=tryCarry(s.held,s.catcher,currentBale(s));
+   if(pickup.status!=='picked-up')break;
+   s.held=pickup.held;
    s.phase='carrying';s.note='Caught! Stack in the highlighted '+(relayView(s).side<0?'left':'right')+' slot.';break;
+  }
   case 'carrying':
-   s.stackSides.push(relayView(s).side);s.loaded.push(s.loaded.length);
+   if(ownerOf(s.held,currentBale(s))!==s.catcher)break;
+   s.stackSides.push(relayView(s).side);s.loaded.push(s.loaded.length);s.held=[];
    if(s.loaded.length===BALES_PER_WAGON){
     if(s.wagon===WAGONS_PER_RELAY){s.phase='done';s.done=true;s.note='Both wagons loaded! '+s.drops+' dropped bale'+(s.drops===1?'':'s')+' recovered.';}
     else{s.phase='swap';s.note='First wagon loaded. Swap thrower and catcher for wagon 2.';}

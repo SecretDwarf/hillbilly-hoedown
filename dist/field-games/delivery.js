@@ -1,3 +1,11 @@
+import {itemHeldBy,tryCarry} from './carry.js';
+
+const player='player';
+function pickup(state,item){
+ const result=tryCarry(state.held,player,item);
+ if(result.status!=='picked-up')return false;
+ state.held=result.held;return true;
+}
 export const loads=[[-2.5,1.5,0],[-.94,1.79,1],[.94,1.79,0],[2.5,1.5,1]];
 export const bays=[[-2.15,-1.94],[2.15,-1.94]];
 export const swath=[[-.94,-3.1],[.94,-.95],[-.94,1.21],[.94,3.43],[-.94,5.57],[.94,7.83]];
@@ -11,7 +19,7 @@ export function feedStart(random=Math.random){
   const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
  }
  const first=random()<.5?0:1;
- return {game:'feed',x:0,y:-1.3,angle:0,gait:0,phase:0,elapsed:0,carrying:null,delivered:[],done:false,
+ return {game:'feed',x:0,y:-1.3,angle:0,gait:0,phase:0,elapsed:0,held:[],get carrying(){return itemHeldBy(this.held,player);},delivered:[],done:false,
   order,dest:order.map((_,i)=>(i+first)%2),heavy:order[1],braceUntil:0,note:'Read the order, then bring sacks to the truck'};
 }
 export function feedOrder(s){
@@ -29,10 +37,10 @@ export function braceFeed(s){
 }
 export function returnFeed(s){
  if(!s||s.done||s.carrying===null)return;
- s.carrying=null;s.note='Sack returned to the rack';
+ s.held=[];s.note='Sack returned to the rack';
 }
 export function hayStart(){
- return {game:'hay',elapsed:0,y:-5.1,lane:-1,loaded:[],stackSides:[],missed:[],carrying:null,slow:0,signals:3,brace:0,rut:0,done:false,note:'The tractor is rolling. Grab a bale when it gets close.'};
+ return {game:'hay',elapsed:0,y:-5.1,lane:-1,loaded:[],stackSides:[],missed:[],held:[],get carrying(){return itemHeldBy(this.held,player);},slow:0,signals:3,brace:0,rut:0,done:false,note:'The tractor is rolling. Grab a bale when it gets close.'};
 }
 export function wagonBalance(s){
  return s.stackSides.reduce((sum,side)=>sum+side,0);
@@ -80,13 +88,14 @@ export function deliveryAction(s){
  if(s.done)return;
  if(s.game==='hay'){
   if(s.carrying!==null){
-   s.loaded.push(s.carrying);s.stackSides.push(s.lane);s.carrying=null;
+   s.loaded.push(s.carrying);s.stackSides.push(s.lane);s.held=[];
    s.note='Bale stacked '+(s.lane<0?'left':'right');
    return;
   }
   const i=swath.findIndex(([x,y],i)=>Math.sign(x)===s.lane&&Math.abs(y-s.y)<.83&&!s.loaded.includes(i)&&!s.missed.includes(i));
   if(i<0){s.note='Wait until a bale is beside the wagon';return;}
-  s.carrying=i;s.note='Bale grabbed! Tap Load to stack it';
+  if(!pickup(s,i))return;
+  s.note='Bale grabbed! Tap Load to stack it';
   return;
  }
  if(s.carrying===null){
@@ -94,11 +103,12 @@ export function deliveryAction(s){
   if(i<0){s.note='Get closer to a feed sack';return;}
   if(i!==s.order[s.delivered.length]){s.note='That is '+feedNames[i]+'. Pick up '+feedNames[s.order[s.delivered.length]]+' first.';return;}
   if(i===s.heavy&&s.elapsed>=s.braceUntil){s.note='Heavy sack. Brace, then pick up.';return;}
-  s.carrying=i;s.note='Deliver '+feedNames[i]+' to the '+feedColors[s.dest[i]]+' bay';return;
+  if(!pickup(s,i))return;
+  s.note='Deliver '+feedNames[i]+' to the '+feedColors[s.dest[i]]+' bay';return;
  }
  const [bx,by]=bays[s.dest[s.carrying]];
  if(Math.hypot(bx-s.x,by-s.y)>.75){s.note='Take '+feedNames[s.carrying]+' to the '+feedColors[s.dest[s.carrying]]+' bay. Your sack is still safe.';return;}
- s.delivered.push(s.carrying);s.carrying=null;
+ s.delivered.push(s.carrying);s.held=[];
  if(s.delivered.length===loads.length){s.done=true;s.note='All four sacks delivered!';}
  else feedTicket(s);
 }
