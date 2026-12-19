@@ -496,3 +496,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R06.01 | accepted | Harvey | 1fde69d9cdcfffd459ea50f819feedd14561869d | 308 Windows Node tests passed. Both human-seat configurations produced frozen toss evidence only on a real human launch; farmhand tosses and bot-only runs produced none. Solo receipts carry the first token for the active round and a replay starts without it. No stack token or mastery unlock was added. |
 
 73 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R06.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R06.02 | accepted | Harvey | 931075d7f570c2f19c9075d5b8855c0801b56927 | 310 Windows Node tests passed. Catching and carrying a bale did not generate stack evidence, including on a timed-out receipt. Seating a bale generated a human token with the actual round, wagon, seat and slot. Farmhand stacks generated no human token. Pairing toss and stack for mastery remains separate. |
+
+74 accepted, three staged. Scheduled work remains off.
