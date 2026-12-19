@@ -56,3 +56,11 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | G24-INPUT.01 | staged | Harvey | b89e1b9 | Guided Solo now has one recoverable farmhand pass. The 850×475 browser verified flight, unscored recovery, normal loading, and genuine far-bank save. All 225 checks passed. Full ticket sign-off still needs recorded G24-MAP.02 and T01; Watch and LAN are separate. |
 
 The local two-physical-device Verify item remains open by Jacob’s instruction. Scheduled work remains off.
+
+### Manual pass — P08.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P08.01 | accepted | Harvey | 8794fff | Windows: `node --test tests/demo-districts.test.mjs` 1/1, all 44 canonical route IDs and titles retained exactly once across nine districts. No runtime routes changed. |
+
+19 accepted, three staged. Scheduled work remains off.
