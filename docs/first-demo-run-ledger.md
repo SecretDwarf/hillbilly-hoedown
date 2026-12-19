@@ -736,3 +736,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T06.01 | accepted | Harvey | e943259e2bcbc691a4248ad6c65e92eb6841feed | 349 Windows tests passed. The mesh regression verified three distinct high-contrast stencil silhouettes. In grayscale Chrome, the shape key and current panel and roller names stayed readable, and matching all three shapes painted three guided panels. |
 
 103 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T06.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T06.02 | accepted | Harvey | a0d868a4ea1bcf2685b77ba1311dab4e7eb12a2a | 351 Windows tests passed. Visual prompts use the same timing window as scoring. Muted Chrome with Web Audio unavailable completed all 16 beats using only the visible play-now instrument prompts and confirmed visible per-instrument feedback. |
+
+104 accepted, two staged. Scheduled work remains off.
