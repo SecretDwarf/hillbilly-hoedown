@@ -1126,3 +1126,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F03.01 | accepted | Harvey | 3cb18b27eea7bfd93e41a7242ce437b13d233c00 | 441 automated tests passed. For Hen and Hay, every reduced-motion flyover sample stayed at the final pose and normal motion still changed pose. Chromium at 1080×800 and 740×360 confirmed the device setting overrides and preserves the manual preference, updates the control live, and Watch reaches play. |
 
 153 accepted. Local receipt for F03.01 pending readback.
+
+### F04.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F04.02 | accepted | Harvey | 51674acc38c08a4490765fd8b3d2aa239b9d4e7a | 441 automated tests passed on exact integration. Candidate Chromium verified four pre-round round trips at 1080×800 and 740×360: both destinations showed the correct ready screen and return restored the captured porch approach. Storyboard specifies two-second arrival and return shots with still and Skip equivalents; no runtime changes or physical phone test. |
+
+154 accepted. Local receipt for F04.02 pending readback.
