@@ -16,7 +16,7 @@ function storage() {
   return {getItem: k => map.get(k) ?? null, setItem: (k,v) => map.set(k,v)};
 }
 
-test('assisted proofs in either order survive reload and unlock both editors once', () => {
+test('assisted proofs in either order survive reload and qualify for Builder once', () => {
   for (const [first, second] of [[hen, hay], [hay, hen]]) {
     const store = storage();
     assert.deepEqual(loadMastery(store, 'p1'), {state: fresh, status: 'new'});
@@ -24,7 +24,6 @@ test('assisted proofs in either order survive reload and unlock both editors onc
     const one = reduceMastery(fresh, first);
     assert.equal(masteryProgress(one).next.length, 1);
     assert.equal(masteryProgress(one).ranchBuilder, false);
-    assert.equal(masteryProgress(one).courseWorkshop, false);
     assert.equal(saveMastery(store, one), true);
     const loaded = loadMastery(store, 'p1').state;
     assert.equal(reduceMastery(loaded, first), loaded);
@@ -34,7 +33,7 @@ test('assisted proofs in either order survive reload and unlock both editors onc
     assert.equal(saveMastery(store, both), true);
     assert.deepEqual(loadMastery(store, 'p1'), {status: 'loaded', state: both});
     assert.deepEqual(masteryProgress(loadMastery(store, 'p1').state),
-      {hen: true, hay: true, ranchBuilder: true, courseWorkshop: true, next: []});
+      {hen: true, hay: true, ranchBuilder: true, next: []});
     assert.equal(loadMastery(store, 'p2').status, 'new');
     assert.equal(fresh.proofs.length, 0);
   }

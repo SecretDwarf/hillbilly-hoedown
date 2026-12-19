@@ -41,7 +41,7 @@ export function masteryProgress(state) {
   const next = [];
   if (!hen) next.push('In Solo, catch a hen yourself and finish the official Hen Roundup.');
   if (!hay) next.push('In Solo Buck the Hay, toss a bale, then catch and stack a bale after swapping roles. Finish the official relay.');
-  return {hen, hay, next, ranchBuilder: hen && hay, courseWorkshop: hen && hay};
+  return {hen, hay, next, ranchBuilder: hen && hay};
 }
 
 export function canOpenRanchBuilder({state, status}) {

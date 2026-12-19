@@ -18,15 +18,17 @@ import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeProgress,pendingHomeSq
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
 import {createHomeBuilder} from '../ranch-builder/layout.mjs';
+import {workshopAccess} from '../course-workshop/access.mjs';
+import {openWorkshop,sample} from '../course-workshop/model.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
 const editorNote = 'Editor access is not available in this prototype yet.';
-function readHomeMastery(){
- let storage;
- try{storage=globalThis.localStorage;}catch{/* loadMastery handles unavailable storage */}
- return loadMastery(storage,'home');
+function homeStorage(){
+ try{return globalThis.localStorage;}catch{return undefined;}
 }
+function readHomeMastery(){return loadMastery(homeStorage(),'home');}
+function homeWorkshopAccess(){return workshopAccess(readHomeMastery(),homeStorage());}
 function currentMasteryGoal(){return nextMasteryGoal(readHomeMastery());}
 function builderUnlocked(){return canOpenRanchBuilder(readHomeMastery());
 }
@@ -42,7 +44,7 @@ const cards = {
   settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. Your camera preference applies in the ranch showcase. Device reduced-motion settings are always respected.',
     '<label><input id="still-camera" type="checkbox"> Use still camera cuts</label><p id="camera-status" role="status" hidden></p>'],
   builder: ['Ranch Builder · Locked', editorNote],
-  course: ['Course Workshop · Locked', editorNote + ' Course editing will also require its official sample.']
+  course: ['Course Workshop · Locked', '']
 };
 function wardrobeControls(){
  const selected=readLook();
@@ -53,7 +55,8 @@ function wardrobeControls(){
 function show(id) {
   const [title, description, options = ''] = cards[id];
   const builderOpen=id==='builder'&&builderUnlocked();
-  dialog.querySelector('h2').textContent = builderOpen?'Ranch Builder':title;
+  const courseAccess=id==='course'?homeWorkshopAccess():null;
+  dialog.querySelector('h2').textContent = builderOpen?'Ranch Builder':courseAccess?.sampleCompleted?'Course Workshop':title;
   byId('details').innerHTML = `${description&&id!=='builder' ? '<p>'+description+'</p>' : ''}${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
@@ -66,7 +69,17 @@ function show(id) {
     const info=document.createElement('p');
     info.textContent='Mastery complete. Placement and editing controls are not available in this playtest yet.';
     byId('details').append(info,view);
-  }else if(id==='granny'||id==='builder'||id==='course'){
+  }else if(courseAccess){
+    const line=document.createElement('p');
+    if(!courseAccess.mastered)line.textContent=currentMasteryGoal().text+' Course Workshop also requires the official Shopping Cart Slalom sample.';
+    else if(!courseAccess.sampleCompleted)line.textContent='Finish the official Shopping Cart Slalom sample to unlock Course Workshop.';
+    else{
+      const workshop=openWorkshop({access:homeWorkshopAccess,storage:homeStorage()});
+      try{line.textContent=(workshop.load()?.name??sample.name)+' is ready. Editing controls are not available in this playtest yet.';}
+      catch{line.textContent='Course Workshop is unlocked, but this browser could not read your saved course.';}
+    }
+    byId('details').append(line);
+  }else if(id==='granny'||id==='builder'){
     const line=document.createElement('p');
     line.textContent=currentMasteryGoal().text;
     byId('details').prepend(line);
@@ -156,6 +169,7 @@ function showMasteryGoal(){
  const goal=nextMasteryGoal(mastery);
  const builder=byId('builder');
  builder.textContent=canOpenRanchBuilder(mastery)?'Ranch Builder':cards.builder[0];
+ byId('course').textContent=workshopAccess(mastery,homeStorage()).sampleCompleted?'Course Workshop':cards.course[0];
  byId('mastery-heading').textContent=goal.activity==='coop'?"Granny's first job:":goal.activity==='hay'?"Granny's next job:":'Ranch mastery:';
  byId('mastery-goal').textContent=goal.text;
  const hen=byId('granny-job'),hay=byId('granny-hay-job');
