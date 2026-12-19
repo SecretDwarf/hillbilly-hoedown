@@ -1,0 +1,55 @@
+import {coopMesh} from '../coop/coop.js';
+
+// G01 local ground plane [x,y]. The unrotated coop at the origin faces +Y.
+// Keep the ramp and nesting annex inside the solid footprint. Walk up to
+// the foot of the ramp, without treating the hatch as a walkable interior.
+const box = (minX,minY,maxX,maxY) => Object.freeze({minX,minY,maxX,maxY});
+const yard = box(-4,-3,4,4);
+const corridor = box(-1.25,yard.maxY,1.25,8);
+const footprint = box(-1.18,-.94,1.60,1.63);
+const radius = .19; // Same clearance as the walkable ranch.
+export const venue = Object.freeze({
+  id:'G01', yard, corridor, radius,
+  landmark:Object.freeze({
+    name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
+  }),
+  approach:Object.freeze([0,7.5]),
+  entry:Object.freeze([0,footprint.maxY+.4])
+});
+
+// The two shoulders close off everything beside the corridor. Sweeping
+// against expanded boxes also catches diagonals that cut across a corner.
+const solids = [
+  footprint,
+  box(yard.minX,yard.maxY,corridor.minX,corridor.maxY),
+  box(corridor.maxX,yard.maxY,yard.maxX,corridor.maxY)
+];
+
+function inside(point) {
+  if (!Array.isArray(point) || point.length !== 2) return false;
+  const [x,y] = point;
+  return Number.isFinite(x) && Number.isFinite(y) &&
+    x >= yard.minX+radius && x <= yard.maxX-radius &&
+    y >= yard.minY+radius && y <= corridor.maxY-radius;
+}
+
+function intersects(from,to,solid) {
+  let enter=0, leave=1;
+  for (const [axis,min,max] of [[0,solid.minX,solid.maxX],[1,solid.minY,solid.maxY]]) {
+    const start=from[axis], delta=to[axis]-start;
+    if (delta===0) {
+      if (start<min-radius || start>max+radius) return false;
+      continue;
+    }
+    const a=(min-radius-start)/delta, b=(max+radius-start)/delta;
+    enter=Math.max(enter,Math.min(a,b));
+    leave=Math.min(leave,Math.max(a,b));
+    if (enter>leave) return false;
+  }
+  return true;
+}
+
+// Omit the destination to check a single standing position.
+export function canWalk(from,to=from) {
+  return inside(from) && inside(to) && !solids.some(solid=>intersects(from,to,solid));
+}
