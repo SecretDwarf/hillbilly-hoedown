@@ -760,3 +760,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T07.02 | accepted | Harvey | 4cc02f6dcd1f121fb82a73502b6f010de00d60a0 | 356 Windows tests passed. Chrome at 844x390 and 667x320 with native simulated cutouts verified readable objectives and timers without control overlap in live solo and shared Hen Roundup and Buck the Hay. Also verified hit-testable controls remain within the safe insets. |
 
 106 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T07.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T07.03 | accepted | Harvey | a2a7629eed1fe6e5ade1fbdc82946f86c5429d93 | 358 Windows tests passed. The opposite-corner final hen and fixed three-dimensional Hay action envelope fit the narrow camera bounds. Isolated Chrome at 320x760 and 360x780 verified actual WebGL positions for the nearest live hen, player, airborne bale and wagon bed; one real hen was caught. |
+
+107 accepted, two staged. Scheduled work remains off.
