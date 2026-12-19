@@ -63,8 +63,9 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    lag-=HEN_TICK_SECONDS;
    const action=press;press=false;
    const before=action?driver.view():null;
-   const humanAction=before?.owner==='human';
    const after=driver.tick({move,action});
+   // The simulator attributes the action when it consumes input, including on role changes.
+   const humanAction=action&&driver.lastActionOwner?.()==='human';
    if(humanAction&&activity==='coop'&&after.attempt==='catch')humanCatches++;
    if(humanAction&&activity==='hay'){
     if(before.wagon===1&&before.phase==='ready'&&after.phase==='flight')humanHay.tossed=true;
