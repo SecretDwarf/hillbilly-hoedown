@@ -2,7 +2,7 @@ import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
-import {HOME_TILE_SIZE,homeTileEdges,homeWalkBounds} from './walkway.mjs';
+import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {resolvePlotPreview} from './plot-preview.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
@@ -10,6 +10,7 @@ import {barnMesh} from '../barn/barn.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
+import {FARMHOUSE_ORIGIN,HOME_REWARD_ANCHORS} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
@@ -126,8 +127,8 @@ function patch(x,y,w,h,z,color) {
   place({data:new Float32Array(vertices.flatMap(([a,b]) => [a*w,b*h,0,...color]))},x,y,z);
 }
 patch(-60,-60,120,120,0,[.48,.68,.32]);
-patch(-6.4,-.65,12.8,2,.012,[.87,.71,.45]);
-place(farmhouseMesh(),4,-4.3);
+patch(STARTER_PATH.x,STARTER_PATH.y,STARTER_PATH.w,STARTER_PATH.h,.012,[.87,.71,.45]);
+place(farmhouseMesh(),...FARMHOUSE_ORIGIN);
 place(grannySceneMesh(),...STARTER_HOME.porch.position);
 place(barnMesh(),...STARTER_HOME.barn.position);
 ['red','pine','weathered'].forEach((finish,i) => place(crateMesh({finish}),-5.2+i*1.2,-.78));
@@ -135,7 +136,11 @@ const farmer = scene.mesh(simplifiedFarmer().data);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
 const previewFill=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.77,.81,.45])));
-const porchRewards=[0,1].map(count=>rewardProps('egg',count).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[5.3,-.25,.01][i])]));
+const makeHomeReward=(kind,count)=>rewardProps(kind,count).map(part=>[
+ scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),
+ part.position.map((p,i)=>p+HOME_REWARD_ANCHORS[kind].origin[i])
+]);
+const porchRewards=[0,1].map(count=>makeHomeReward('egg',count));
 const connected=['hen-house','hay-yard'];
 if(planVenueTrip('hen-house','noticeboard',connected)){
  const henTrip='../showcase/?trip=hen';
@@ -154,8 +159,8 @@ byId('travel-creek').onclick=()=>{
 };
 const westCount=()=>progress.claims.filter(side=>side==='west').length;
 const eastCount=()=>progress.claims.length-westCount();
-const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
-const melonReward=rewardProps('melon',Number(progress.creekMelons>0)).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[2.6,-1.35,.02][i])]);
+const hayReward=makeHomeReward('hay',progress.hayBales);
+const melonReward=makeHomeReward('melon',Number(progress.creekMelons>0));
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
 function updatePlotPreview(){

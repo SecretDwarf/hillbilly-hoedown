@@ -1,5 +1,6 @@
 // One authored horizontal strip. Geometry is shared by movement and placement.
 export const HOME_TILE_SIZE=13;
+export const STARTER_PATH=Object.freeze({x:-6.4,y:-.65,w:12.8,h:2});
 const half=HOME_TILE_SIZE/2;
 const edgeInset=.5;
 const minY=.05,maxY=3;
