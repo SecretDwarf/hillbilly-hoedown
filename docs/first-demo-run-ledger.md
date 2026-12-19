@@ -64,3 +64,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P08.01 | accepted | Harvey | 8794fff | Windows: `node --test tests/demo-districts.test.mjs` 1/1, all 44 canonical route IDs and titles retained exactly once across nine districts. No runtime routes changed. |
 
 19 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P08.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P08.02 | accepted | Harvey | 8a0646e | Windows district/asset tests 3/3. Nine named art packages match nine districts. The art-only handoff CLI accepted its own scenery and rejected Ferry rules, other packages and executable files. No runtime or assets changed. |
+
+20 accepted, three staged. Scheduled work remains off.
