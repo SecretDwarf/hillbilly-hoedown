@@ -33,11 +33,20 @@ const held=new Set(),arrows=new Map(),hens=new Map(),farmers=new Map();
 const stop=id=>stops.find(s=>s.id===id);
 const precise=id=>{const [x,y]=stop(id).arrival;return Math.hypot(farm.position[0]-x,farm.position[1]-y)<=1.25;};
 const nearby=()=>stops.find(s=>s.play&&precise(s.id));
+const watchNames={coop:'Hen Roundup',hay:'Buck the Hay'};
 for(const s of stops){
+ const group=document.createElement('div');group.className='station-controls';
  const b=document.createElement('button');b.type='button';b.dataset.stop=s.id;b.append(s.label+' ');
  const badge=document.createElement('small');badge.textContent=s.badge;b.append(badge);
  b.onclick=()=>{selected=s.id;guide=[];routeError='';};
- $('stops').append(b);
+ group.append(b);
+ if(s.watch){
+  const watch=document.createElement('button');watch.type='button';watch.dataset.watch=s.id;
+  watch.textContent='Watch';watch.setAttribute('aria-label','Watch '+(watchNames[s.id]??s.label));
+  watch.onclick=()=>enter('watch',s.id);
+  group.append(watch);
+ }
+ $('stops').append(group);
 }
 for(const {id,title,badge} of previewCatalog()){
  const row=document.createElement('li');row.dataset.game=id;row.append(title);
@@ -84,8 +93,10 @@ function back(){
  session.back();clear();
  if(mode==='watch')flyTime=-3; // Scenic view until the user selects Watch Hen Roundup.
 }
-function enter(mode){
- clear();guide=[];farm=createLobby();flyTime=0;selected='coop';watchTarget='coop';routeError='';session.enter(mode);
+function enter(mode,target='coop'){
+ if(mode==='watch'&&!stop(target)?.watch)return;
+ if(!session.enter(mode))return;
+ clear();guide=[];farm=createLobby();flyTime=0;selected='coop';watchTarget=target;routeError='';
 }
 $('watch').onclick=()=>enter('watch');
 $('solo').onclick=()=>enter('solo');
@@ -140,7 +151,7 @@ function update(s){
  show('approach-hen',canAct&&!hay);label('approach-hen',approachHen?'Stop approaching':'Approach a hen');
  show('trip-return',!!tripActivity&&phase==='result');show('trip-note',tripActivity===activity&&phase==='result');
  if(phase==='ranch'){
-  for(const b of $('stops').children){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
+  for(const b of $('stops').querySelectorAll('[data-stop]')){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
   label('route-hint',stop(selected).hint);
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
