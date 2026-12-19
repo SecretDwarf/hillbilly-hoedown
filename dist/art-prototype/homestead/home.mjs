@@ -29,7 +29,7 @@ import {readRanchLayoutView} from '../ranch-builder/layout-view.mjs';
 import {makeFootprintPreview} from '../ranch-builder/preview.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
-import {renderRoutePreview} from '../course-workshop/route-preview.mjs';
+import {renderGateMove} from '../course-workshop/gate-move.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -131,8 +131,8 @@ function show(id) {
       const workshop=openWorkshop({access:homeWorkshopAccess,storage:homeStorage()});
       try{
         const course=workshop.load()??sample;
-        line.textContent=course.name+' route preview. Editing controls are not available in this playtest yet.';
-        route=renderRoutePreview(course);
+        line.textContent=course.name+' route preview. Choose one gate to move.';
+        route=renderGateMove(workshop);
       }
       catch{line.textContent='Course Workshop is unlocked, but this browser could not read your saved course.';}
     }
