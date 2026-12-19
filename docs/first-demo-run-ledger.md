@@ -1134,3 +1134,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F04.02 | accepted | Harvey | 51674acc38c08a4490765fd8b3d2aa239b9d4e7a | 441 automated tests passed on exact integration. Candidate Chromium verified four pre-round round trips at 1080×800 and 740×360: both destinations showed the correct ready screen and return restored the captured porch approach. Storyboard specifies two-second arrival and return shots with still and Skip equivalents; no runtime changes or physical phone test. |
 
 154 accepted. Local receipt for F04.02 pending readback.
+
+### F03.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F03.02 | accepted | Harvey | 7d3c4bf4af7d23955651da94b36c459990d16f9b | 444 automated tests passed. Hen and Hay skipped intros entered the same authored state as normal kickoff, and duplicate or out-of-phase calls had no effect. Chromium verified keyboard Skip at 1080×800 and touch Skip at 740×360; both reached the bot round, and Solo Ready kept Skip hidden. No new ceremony cutscenes. |
+
+155 accepted. Local receipt for F03.02 pending readback.
