@@ -21,6 +21,7 @@ import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 import {acceptHenMastery} from '../ranch-mastery/hen-completion.mjs';
+import {acceptHayMastery} from '../ranch-mastery/hay-completion.mjs';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
 const tripParams=new URLSearchParams(location.search);
@@ -38,6 +39,7 @@ const session=createShowcaseSession({onSoloComplete:proof=>{
  if(tripActivity&&proof.activity===tripActivity){
   tripResult=proof.source==='official'?acceptHomeTrip(proof):'practice';
   if(proof.activity==='coop')acceptHenMastery(proof);
+  if(proof.activity==='hay')acceptHayMastery(proof);
   $('trip-return').href=completedHomeReturnHref(venueTrip.returnTarget,departureId,tripVenue)??tripHomeHref;
  }
 }});
