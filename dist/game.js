@@ -2,7 +2,7 @@ import {decodePigMotion,poseAt} from './pig-motion.js';
 import {moveFarmer,chaseFarmer} from './pig-movement.js';
 import {canGrab,holdTimes,grabReach,roundLength,beginGrip,shiftGrip,braceGrip,pigScore,setCarrierScore,tickPigScore,takePigBonus,winningTeam,bonusReach} from './pig-rules.js';
 import {drawModel} from './game-models.js';
-import { makeRace, cartMove, stepRace, drawRace, raceGateCount } from './slalom.js';
+import { makeRace, cartMove, stepRace, drawRace, raceGateCount, workshopRaceResult } from './slalom.js';
 import {takeWorkshopDrive} from './art-prototype/course-workshop/test-drive.mjs';
 import {workshopAccess} from './art-prototype/course-workshop/access.mjs';
 import {loadMastery} from './art-prototype/ranch-mastery/mastery.mjs';
@@ -125,7 +125,10 @@ function frame(now) {
             'This browser could not save the result.':'No result recorded. Use a driving control during the trial.';
         }
         const penalty = race.misses * 2;
-        find('status').textContent = (race.elapsed + penalty).toFixed(1) + ' s final · +' + penalty + ' s penalties';
+        const time=(race.elapsed+penalty).toFixed(1)+' s final · +'+penalty+' s penalties';
+        const draftResult=workshopRaceResult(race);
+        find('status').textContent=draftResult?
+          (draftResult.complete?'Route complete':'Route incomplete')+' · '+draftResult.cleared+' / '+draftResult.total+' gates cleared · '+time:time;
         find('start').textContent = 'Race again';
         find('start').disabled = false;
       } else {

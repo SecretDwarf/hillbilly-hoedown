@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stageWorkshopDrive,takeWorkshopDrive} from '../dist/art-prototype/course-workshop/test-drive.mjs';
 import {sample,openWorkshop} from '../dist/art-prototype/course-workshop/model.mjs';
-import {makeRace,stepRace,clearedSlalom,raceGateCount} from '../dist/slalom.js';
+import {makeRace,stepRace,clearedSlalom,raceGateCount,workshopRaceResult} from '../dist/slalom.js';
 
 const flags={mastered:true,sampleCompleted:true};
 function session(){
@@ -41,4 +41,25 @@ test('custom drives cannot award an official finish and a locked or invalid hand
   assert.equal(race.finished,true);
   assert.equal(clearedSlalom(race),course===null);
  }
+});
+
+test('E10.02: the old opening cannot complete a custom route even after the finish line',()=>{
+ const course=structuredClone(sample);
+ course.gates=[{...course.gates[0],x:440}];
+ const drive=target=>{
+  const race=makeRace(course);
+  assert.equal(workshopRaceResult(race),null);
+  const dt=1/60;
+  for(let i=0;i<900&&!race.finished;i++){
+   // Use the same steering and checkpoint progression as the live cart.
+   const steer=Math.max(-1,Math.min(1,(target-race.x)/(175*dt)));
+   stepRace(race,dt,steer,false);
+  }
+  assert.equal(race.finished,true);
+  assert.equal(race.y,course.finish.y);
+  assert.equal(clearedSlalom(race),false);
+  return workshopRaceResult(race);
+ };
+ assert.deepEqual(drive(sample.gates[0].x),{cleared:0,total:1,complete:false});
+ assert.deepEqual(drive(course.gates[0].x),{cleared:1,total:1,complete:true});
 });

@@ -21,6 +21,13 @@ const customGates = new WeakMap();
 const gatesFor = race => customGates.get(race) ?? gates;
 export const raceGateCount = race => gatesFor(race).length;
 
+export function workshopRaceResult(race) {
+  if(!customGates.has(race)||!race.finished)return null;
+  const total=raceGateCount(race);
+  const cleared=race.next-race.misses;
+  return {cleared,total,complete:cleared===total};
+}
+
 export function makeRace(course = null) {
   const race = { x: 300, y: startingLine, speed: 0, heading: 0, cameraX: 300, elapsed: 0, next: 0, misses: 0, pushUntil:0, pushReady:0, lean:0, leanUntil:0, finished: false };
   if(course)customGates.set(race,course.gates.map(({x,y,width})=>({x,y,width})));
