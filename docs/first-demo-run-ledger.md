@@ -832,3 +832,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T11.02 | accepted | Harvey | f44cbec0c9217181f98a0ac68ea0c58bfbbdfa33 | 370 Windows tests passed. Chrome desktop and 667x320 phone landscape both showed Docked at the far bank only after arrival, with one audio trigger when enabled and none when disabled. Delivered stayed at 0 until unloading, then reached 2. |
 
 115 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T11.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T11.03 | accepted | Harvey | 95b2acec233d0c094d5edd41506860778c260d0a | 372 Windows tests passed. Muted 667x320 Chrome showed Now catching only after the Buck the Hay handoff, without overlapping the action control. The player caught and stacked bale seven. Unit tests verify one optional sound per swap and no repeat on pause. |
+
+116 accepted, two staged. Scheduled work remains off.
