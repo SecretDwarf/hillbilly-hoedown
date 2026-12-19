@@ -1103,3 +1103,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F02.02 | accepted | Harvey | d3c83b45d51dd6c99e5c3da31228a31c4dc813f5 | 440 automated tests passed. Real Hen Roundup completion, Hay completion, and Hay timeout each produced exactly one driver result and one progress callback, despite camera projection changes during and after the finish and repeated simulated frames. No runtime changes. |
 
 151 accepted. Local receipt for F02.02 pending readback.
+
+### F04.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F04.01 | accepted | Harvey | 867d7a2f964dd08f01cbc6c3be576870c3c8b81d | 440 automated tests passed on the exact integration. Candidate Chromium at 1080×800 and 740×360 verified that Granny, the starter path, barn, and chests fit a single existing layout. Storyboard only: four seconds, identical still-cut and Skip handoff, existing Hen Roundup entry. No runtime cutscene changes. |
+
+152 accepted. Local receipt for F04.01 pending readback.
