@@ -560,3 +560,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R10.01 | accepted | Harvey | 982ae842480efa552ea0fe87866cb6fe081ab7a9 | All 318 Windows Node tests passed. Every vertex of the maximum-size egg, hay and melon displays fit distinct reserved spots outside the painted path and movement lane. Windows Chrome at 850x475 loaded all rewards from a test fixture and walked from the porch to the barn chests. R10.02 collision suggestions and R09.01 reward attribution remain separate. |
 
 81 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R10.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R10.02 | accepted | Harvey | 703b8fddf4598710b25f5090ab8c87af75f949cd | All 319 Windows Node tests passed. Chrome loaded a saved coop on the hay anchor, kept all twelve bales earned, suggested a clear alternate spot, and preserved the exact layout and reward records. |
+
+82 accepted, three staged. Scheduled work remains off.
