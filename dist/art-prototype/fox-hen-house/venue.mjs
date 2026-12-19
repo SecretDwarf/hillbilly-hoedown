@@ -18,12 +18,21 @@ const seats=Object.freeze({fox:seat(-2.5,3.4),defender:seat(2.4,2.7)});
 const approach=Object.freeze([0,7.5]);
 const exit=Object.freeze([0,3.5]);
 const station=Object.freeze({id:'fox-hen-house',position:approach,angle:Math.PI});
+const fenceY=-1.7,thickness=.08;
+const fencePanel=(id,minX,maxX,tagged=false)=>Object.freeze({
+  id,tagged,bounds:box(minX,fenceY-thickness,maxX,fenceY+thickness)
+});
+const fence=Object.freeze([
+  fencePanel('rear-fence',yard.minX,1.85),
+  fencePanel('fox-gap',1.85,2.95,true),
+  fencePanel('right-fence',2.95,yard.maxX)
+]);
 export const venue = Object.freeze({
   id:'G01', yard, corridor, radius,
   landmark:Object.freeze({
     name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
   }),
-  approach, entry, seats, exit, station
+  approach, entry, seats, exit, station, fence
 });
 
 // The two shoulders close off everything beside the corridor. Sweeping
@@ -77,4 +86,11 @@ export function resolveFoxStationReturn(stationId,from){
   if(stationId!==station.id||!canWalk(from,exit)||
     Math.hypot(from[0]-exit[0],from[1]-exit[1])>.32)return null;
   return {id:station.id,position:[...station.position],angle:station.angle};
+}
+
+// Leave the map traversal used by the preview intact. Gameplay uses this
+// layer so only the single explicitly opened panel stops blocking movement.
+export function canWalkFoxRound(from,to=from,state){
+  return canWalk(from,to)&&!fence.some(panel=>
+    !(panel.tagged&&state?.openGap===panel.id)&&intersects(from,to,panel.bounds));
 }
