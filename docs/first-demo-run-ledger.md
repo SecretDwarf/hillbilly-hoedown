@@ -1426,3 +1426,5 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-INPUT.04 | accepted | Harvey | 582104992dc02340ce95aedf172d2d93ecd6b730 | Keyboard events chased the moving pig with Arrows/WASD, used Space/4 for Grab and 1/3 through the real escape cue, and produced one catch via the same simulator callable by the farmhand. Tested out-of-range grab, repeat suppression, other-seat isolation, blur, and disposal. Seven focused checks and 505 default tests passed; three opt-in browser cases skipped. Keyboard scenario only; no browser kickoff or touch claim. |
 
 188 accepted. Local receipt for G02-INPUT.04 pending readback; laptop was offline.
+
+| G02-INPUT.05 | claimed | Harvey / 2026-12-20 00:00 UTC | e094b38057f2489c128d9bfb6d27fdc3eca1a537 | `dist/art-prototype/greased-pig/touch-controls.mjs` and `tests/greased-pig-touch.test.mjs` only. |
