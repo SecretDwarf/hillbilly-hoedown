@@ -21,7 +21,7 @@ test('Hen completion evidence counts real human catches, not bot catches or miss
    }};
   }
  });
- assert.ok(s.enter('solo') && s.ready('coop') && s.start());
+ assert.ok(s.enter('solo') && s.ready('coop',{source:'official'}) && s.start());
  for(let i=0;i<4200&&s.view().phase==='playing';i++){
   s.action(); // Even repeated presses during the bot turn cannot claim its catches.
   s.tick(1/60);

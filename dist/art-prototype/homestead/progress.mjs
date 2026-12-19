@@ -33,8 +33,9 @@ function save(storage,state){
 }
 export const pendingHomeSquares=state=>Number(!!state.henRound)+Number(!!state.hayRound)-state.claims.length;
 export function acceptHomeTrip(proof,storage=localStorageSafe()){
- const state=homeProgress(storage),e=proof?.event;
- if(proof?.mode!=='solo'||!id(e?.roundId))return 'ineligible';
+ const e=proof?.event;
+ if(proof?.mode!=='solo'||proof.source!=='official'||!id(e?.roundId))return 'ineligible';
+ const state=homeProgress(storage);
  if(proof.activity==='coop'){
   if(e.status!=='completed'||e.result?.complete!==true||!Number.isInteger(proof.humanCatches)||proof.humanCatches<1)return 'ineligible';
   if(state.henRound)return 'already-earned';

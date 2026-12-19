@@ -22,6 +22,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
+ let readySource='practice',roundSource='practice';
  const mintRoundId=()=>{
   let roundId=id();
   // Never reuse an ID within the party, including cancelled rounds.
@@ -35,13 +36,17 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   if(!['watch','solo'].includes(next)||active)return false;
   mode=next;phase=next==='watch'?'flyover':'ranch';terminal=null;return true;
  };
- const ready=(next=activity)=>{
+ const ready=(next=activity,{source}={})=>{
   if(!['flyover','ranch'].includes(phase)||!['coop','hay'].includes(next))return false;
+  readySource=source==='official'||source==='custom'?source:'practice';
   activity=next;phase='ready';return true;
  };
  const start=()=>{
   if(!['ready','result'].includes(phase)||active)return false;
   const roundId=mintRoundId();
+  // A trip can authorize its initial round only; replay is always practice.
+  roundSource=mode==='solo'&&phase==='ready'?readySource:'practice';
+  readySource='practice';
   const humanSeat=mode==='solo'?(activity==='hay'?1:0):null;
   active=Object.freeze({partyId,roundId,activity,humanSeat});
   driver=makeRound(activity,{partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
@@ -71,7 +76,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
     if(before.wagon===1&&before.phase==='ready'&&after.phase==='flight')humanHay.tossed=true;
     if(before.wagon===2&&before.phase==='carrying'&&after.stacked>before.stacked)humanHay.stacked=true;
    }
-   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,event:terminal,humanCatches,humanHay:{...humanHay}});
+   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,source:roundSource,event:terminal,humanCatches,humanHay:{...humanHay}});
   }
  };
  const action=()=>{if(phase==='playing'&&!paused&&driver.view().owner==='human')press=true;};

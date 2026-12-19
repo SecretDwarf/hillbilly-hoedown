@@ -17,6 +17,12 @@ export function readHomeDeparture(id, venue, storage) {
  } catch {return null;}
 }
 
+// A URL or a completed/cancelled return marker alone does not authorize official play.
+export function homeTripRoundSource(id,venue,storage) {
+ const marker=readHomeDeparture(id,venue,storage);
+ return marker&&!marker.completed&&!marker.cancelled?'official':'practice';
+}
+
 export function recordHomeDeparture(id, venue, pose, storage) {
  if(!validId(id)||!validVenue(venue)||!validPose(pose))return false;
  try {

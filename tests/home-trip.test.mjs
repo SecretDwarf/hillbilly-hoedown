@@ -10,7 +10,7 @@ function storage(){
 test('a real human catch and accepted completion return the first egg and one adjacent claim',()=>{
  const local=storage();let seq=0;const accepted=[];
  const s=createShowcaseSession({id:()=>String(++seq),onSoloComplete:proof=>accepted.push(acceptHomeTrip(proof,local))});
- s.enter('solo');s.ready('coop');s.start();
+ s.enter('solo');s.ready('coop',{source:'official'});s.start();
  for(let i=0;i<60&&!s.view().round.caught;i++){s.action();s.tick(1/60,[0,1]);}
  assert.ok(s.view().round.caught>=1);
  assert.equal(homeProgress(local).henRound,null);
@@ -21,7 +21,7 @@ test('a real human catch and accepted completion return the first egg and one ad
  assert.equal(claimHomeSquare('west',local),'claimed');
  assert.equal(claimHomeSquare('east',local),'ineligible');
  assert.equal(homeProgress(local).claims[0],'west');
- assert.equal(acceptHomeTrip({mode:'solo',activity:'coop',event:s.view().terminal,humanCatches:1},local),'already-earned');
+ assert.equal(acceptHomeTrip({mode:'solo',source:'official',activity:'coop',event:s.view().terminal,humanCatches:1},local),'already-earned');
 });
 test('watch, cancelled, idle and failed storage cannot fabricate a square',()=>{
  const local=storage();const out=[];let seq=0;
@@ -33,17 +33,17 @@ test('watch, cancelled, idle and failed storage cannot fabricate a square',()=>{
  assert.deepEqual(out,['ineligible']);
  assert.equal(homeProgress(local).henRound,null);assert.equal(claimHomeSquare('east',local),'ineligible');
  const bad={getItem:()=>null,setItem(){throw Error('blocked');}};
- assert.equal(acceptHomeTrip({mode:'solo',activity:'coop',event:s.view().terminal,humanCatches:1},bad),'unavailable');
+ assert.equal(acceptHomeTrip({mode:'solo',source:'official',activity:'coop',event:s.view().terminal,humanCatches:1},bad),'unavailable');
 });
 
 test('a qualified Hay trip earns a second adjoining square, separate from the hen',()=>{
  const local=storage();let seq=0;const accepted=[];
  const s=createShowcaseSession({id:()=>String(++seq),onSoloComplete:proof=>accepted.push([acceptHomeTrip(proof,local),proof])});
- s.enter('solo');s.ready('coop');s.start();
+ s.enter('solo');s.ready('coop',{source:'official'});s.start();
  for(let i=0;i<60&&!s.view().round.caught;i++){s.action();s.tick(1/60,[0,1]);}
  for(let i=0;i<650&&s.view().phase==='playing';i++)s.tick(.1);
  assert.equal(claimHomeSquare('west',local),'claimed');
- s.back();s.ready('hay');s.start();
+ s.back();s.ready('hay',{source:'official'});s.start();
  for(let i=0;i<2701&&s.view().phase==='playing';i++){
   const r=s.view().round;
   if(r.owner==='human'&&(r.phase!=='flight'||r.canCatch))s.action();
@@ -62,7 +62,7 @@ test('legacy claims remain valid and partial Hay cannot earn land',()=>{
  const local=storage();
  local.setItem('hillbilly:home-trip:v1',JSON.stringify({version:1,henRound:'old-hen',claimed:'east'}));
  assert.deepEqual(homeProgress(local).claims,['east']);
- const partial={mode:'solo',activity:'hay',event:{status:'timeout',roundId:'partial',stacked:7},humanHay:{tossed:true,stacked:false}};
+ const partial={mode:'solo',source:'official',activity:'hay',event:{status:'timeout',roundId:'partial',stacked:7},humanHay:{tossed:true,stacked:false}};
  assert.equal(acceptHomeTrip(partial,local),'partial');
  assert.equal(homeProgress(local).hayBales,7);
  assert.equal(acceptHomeTrip(partial,local),'no-change');

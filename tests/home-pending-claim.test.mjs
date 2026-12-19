@@ -11,7 +11,7 @@ test('H09.01 pilot evidence: first qualified Buck the Hay result creates exactly
  const session=createShowcaseSession({id:()=>String(++id),onSoloComplete:proof=>outcomes.push(acceptHomeTrip(proof,storage))});
  assert.equal(pendingHomeSquares(homeProgress(storage)),0);
  assert.equal(session.enter('solo'),true);
- assert.equal(session.ready('hay'),true);
+ assert.equal(session.ready('hay',{source:'official'}),true);
  assert.equal(session.start(),true);
  for(let i=0;i<2701&&session.view().phase==='playing';i++){
   const round=session.view().round;

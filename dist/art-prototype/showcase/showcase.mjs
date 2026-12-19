@@ -3,7 +3,7 @@ import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
-import {cancelledHomeReturnHref,completedHomeReturnHref} from '../travel/home-departure.mjs';
+import {cancelledHomeReturnHref,completedHomeReturnHref,homeTripRoundSource} from '../travel/home-departure.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
@@ -35,7 +35,7 @@ if(tripHomeHref)$('trip-return').href=tripHomeHref;
 let tripResult=null,approachHen=false,homeLeaving=false;
 const session=createShowcaseSession({onSoloComplete:proof=>{
  if(tripActivity&&proof.activity===tripActivity){
-  tripResult=acceptHomeTrip(proof);
+  tripResult=proof.source==='official'?acceptHomeTrip(proof):'practice';
   $('trip-return').href=completedHomeReturnHref(venueTrip.returnTarget,departureId,tripVenue)??tripHomeHref;
  }
 }});
@@ -230,7 +230,7 @@ function update(s){
   label('result-title',name+' results');
   if(tripActivity===activity){
    const messages=hay?{earned:'Both wagons are in. See your hay at home and claim another neighboring square.',partial:'The barn will show the bales you actually stacked. Finish both wagons across the role swap to earn a square.','no-change':'Your barn already shows a result this good. Finish both wagons to earn the square.','already-earned':'The hay and its land reward are already recorded.'}:{earned:'One egg is waiting at home. Claim your first neighboring square there.','already-earned':'Your first egg and land reward are already recorded.'};
-   label('trip-note',tripResult==='unavailable'?'This browser could not save the home reward.':messages[tripResult]??(hay?'Take a turn yourself and stack bales to leave a hay trace at home.':'Catch at least one hen yourself to earn the home reward.'));
+   label('trip-note',tripResult==='practice'?'Practice rounds do not earn home rewards.':tripResult==='unavailable'?'This browser could not save the home reward.':messages[tripResult]??(hay?'Take a turn yourself and stack bales to leave a hay trace at home.':'Catch at least one hen yourself to earn the home reward.'));
   }
   label('tally',hay?terminal.stacked+' of 12 bales stacked':'Red: '+terminal.scores.red+' · Blue: '+terminal.scores.blue);
   label('outcome',hay?(terminal.status==='timeout'?'Time’s up. Only stacked bales count.':'Both wagons loaded!'):terminal.result.tie?'Tie round.':terminal.result.winners[0].label+' wins.');
@@ -326,5 +326,5 @@ function frame(t){
  paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
 }
-if(tripActivity){enter('solo');selected=tripActivity;farm={...farm,position:tripArrival.slice(0,2)};session.ready(tripActivity);}
+if(tripActivity){enter('solo');selected=tripActivity;farm={...farm,position:tripArrival.slice(0,2)};session.ready(tripActivity,{source:homeTripRoundSource(departureId,tripVenue)});}
 requestAnimationFrame(frame);

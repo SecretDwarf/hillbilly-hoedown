@@ -10,8 +10,8 @@ const fixture=()=>{
  const storage={getItem:k=>entries.get(k)??null,setItem:(k,v)=>{writes.push(k);entries.set(k,v);}};
  return {storage,writes};
 };
-const hen={mode:'solo',activity:'coop',humanCatches:1,event:{status:'completed',roundId:'hen-1',result:{complete:true}}};
-const hay={mode:'solo',activity:'hay',humanHay:{tossed:true,stacked:true},event:{status:'completed',roundId:'hay-1',stacked:12}};
+const hen={mode:'solo',source:'official',activity:'coop',humanCatches:1,event:{status:'completed',roundId:'hen-1',result:{complete:true}}};
+const hay={mode:'solo',source:'official',activity:'hay',humanHay:{tossed:true,stacked:true},event:{status:'completed',roundId:'hay-1',stacked:12}};
 
 test('an earned land claim writes only ownership; layout save and reset cannot change it',()=>{
  const {storage,writes}=fixture();
