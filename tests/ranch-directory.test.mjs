@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ranchDirectory, ranchGuide} from '../dist/art-prototype/lobby/ranch-directory.mjs';
+import {ranchDirectory, ranchGuide, ranchVenuePreview} from '../dist/art-prototype/lobby/ranch-directory.mjs';
 import {RANCH_STATION_ROUTE} from '../dist/art-prototype/lobby/ranch-station-route.mjs';
 import {SUPPER_LOOKOUT, SUPPER_BELL} from '../dist/art-prototype/stations/stations.js';
 import {createLobby, stepLobby, lobbyBlocked} from '../dist/art-prototype/lobby/lobby.js';
@@ -50,4 +50,20 @@ test('showcase stepping reaches every destination from each stop', () => {
     assert.equal(guide.length,0,from.id+' to '+to.id);
     assert.ok(Math.hypot(...farm.position.map((v,i)=>v-to.arrival[i])) < .045);
   }
+});
+
+test('canonical Fox preview resolves its own venue and cannot be launched or walked from ranch',()=>{
+  const fox=ranchVenuePreview('G01');
+  assert.deepEqual(fox,{
+    id:'G01',stationId:'fox-hen-house',landmark:'Coop',
+    badge:'Preview',play:false,watch:false,note:'Separate Coop venue. Not playable yet.'
+  });
+  assert.equal(ranchVenuePreview('coop'),null);
+  assert.equal(ranchVenuePreview('hen-roundup'),null);
+  assert.equal(ranchVenuePreview('G02'),null);
+  assert.equal(ranchGuide([0,0],fox.stationId),null);
+  assert.equal(ranchGuide([0,0],fox.id),null);
+  const ready=ranchDirectory({G01:{play:true,watch:true}});
+  assert.equal(ready.some(r=>r.id===fox.id||r.id===fox.stationId),false);
+  assert.equal(ready.find(r=>r.id==='coop').play,false);
 });

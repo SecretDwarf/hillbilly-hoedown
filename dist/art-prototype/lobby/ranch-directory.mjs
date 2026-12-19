@@ -2,6 +2,7 @@ import {RANCH_STATION_ROUTE} from './ranch-station-route.mjs';
 import {SUPPER_LOOKOUT, SUPPER_BELL} from '../stations/stations.js';
 import {lobbyBlocked} from './lobby.js';
 import {CROSSROADS_ARROWS} from './wayfinding.mjs';
+import {venue as foxVenue} from '../fox-hen-house/venue.mjs';
 
 const supper = {
   id:'supper', landmark:SUPPER_BELL, arrival:Object.freeze([...SUPPER_LOOKOUT,0])
@@ -29,6 +30,15 @@ export function ranchDirectory(readiness = {coop:{play:true, watch:true}}) {
       badge:play ? 'Play' : watch ? 'Watch' : roundStops.has(id) ? 'Preview' : 'Scenery'};
   });
 }
+
+// Canonical off-ranch previews are indexed separately from walkable ranch
+// stops: G01 coordinates belong to its own venue, not to the Hen Roundup pilot.
+const venuePreviews=new Map([[foxVenue.id,Object.freeze({
+  id:foxVenue.id,stationId:foxVenue.station.id,landmark:foxVenue.landmark.name,
+  badge:'Preview',play:false,watch:false,
+  note:'Separate Coop venue. Not playable yet.'
+})]]);
+export const ranchVenuePreview=id=>venuePreviews.get(id)??null;
 
 // Follow the shared walk in either direction. Supper branches off at spawn.
 const trail = [supper.arrival, ...RANCH_STATION_ROUTE.flatMap(s => [...s.via, s.arrival])];

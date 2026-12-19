@@ -8,7 +8,7 @@ import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {cancelledHomeReturnHref,completedHomeReturnHref,homeTripRoundSource} from '../travel/home-departure.mjs';
-import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
+import {ranchDirectory,ranchGuide,ranchVenuePreview} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
 import {readLook,saveLook,wardrobe,cosmeticSeatLook} from '../player-look/wardrobe.mjs';
@@ -88,8 +88,14 @@ for(const s of stops){
  $('stops').append(group);
 }
 for(const {id,title,badge} of previewCatalog()){
- const row=document.createElement('li');row.dataset.game=id;row.append(title);
- const tag=document.createElement('small');tag.textContent=badge;row.append(tag);
+ const row=document.createElement('li');row.dataset.game=id;
+ const name=document.createElement('span');name.textContent=title;row.append(name);
+ const venue=ranchVenuePreview(id);
+ if(venue){
+  row.dataset.venue=venue.stationId;
+  const note=document.createElement('span');note.className='catalog-venue-note';note.textContent=venue.note;name.append(note);
+ }
+ const tag=document.createElement('small');tag.textContent=venue?.badge??badge;row.append(tag);
  $('catalog-rows').append(row);
 }
 const roundAudio=createGameAudio({volume:.38,maxVoices:2});
