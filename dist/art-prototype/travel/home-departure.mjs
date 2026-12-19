@@ -1,4 +1,4 @@
-import {planVenueTrip} from './home-venue-routes.mjs';
+import {homeReturnHref,planVenueTrip} from './home-venue-routes.mjs';
 
 const key='hillbilly:home:departure:v1';
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]{8,80}$/i.test(id);
@@ -13,7 +13,7 @@ export function readHomeDeparture(id, venue, storage) {
  try {
   const marker=JSON.parse((storage??browserStorage()).getItem(key));
   if(marker?.id!==id||marker.venue!==venue||!validPose(marker.pose))return null;
-  return Object.freeze({id,venue,pose:Object.freeze({x:marker.pose.x,y:marker.pose.y,angle:marker.pose.angle})});
+  return Object.freeze({id,venue,completed:marker.completed===true,pose:Object.freeze({x:marker.pose.x,y:marker.pose.y,angle:marker.pose.angle})});
  } catch {return null;}
 }
 
@@ -30,3 +30,27 @@ export function recordHomeDeparture(id, venue, pose, storage) {
  } catch {return false;}
 }
 
+
+// Called by the matching terminal round. A normal home link remains the fallback.
+export function completedHomeReturnHref(target,id,venue,storage) {
+ const href=homeReturnHref(target);
+ if(!href)return null;
+ try {
+  const tab=storage??browserStorage();
+  const marker=readHomeDeparture(id,venue,tab);
+  if(!marker)return href;
+  if(!marker.completed)tab.setItem(key,JSON.stringify({...marker,completed:true}));
+  if(!readHomeDeparture(id,venue,tab)?.completed)return href;
+  return href+'&returnTrip='+encodeURIComponent(id)+'&venue='+encodeURIComponent(venue);
+ } catch {return href;}
+}
+
+export function takeCompletedHomeDeparture(id,venue,storage) {
+ try {
+  const tab=storage??browserStorage();
+  const marker=readHomeDeparture(id,venue,tab);
+  if(!marker?.completed)return null;
+  tab.removeItem(key);
+  return tab.getItem(key)===null ? marker.pose : null;
+ } catch {return null;}
+}

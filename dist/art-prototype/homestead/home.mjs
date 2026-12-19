@@ -10,7 +10,7 @@ import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
-import {recordHomeDeparture} from '../travel/home-departure.mjs';
+import {recordHomeDeparture,takeCompletedHomeDeparture} from '../travel/home-departure.mjs';
 import {armCreekTrip,claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
@@ -128,10 +128,13 @@ for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
  progress=homeProgress();showProgress();draw();
 };
 showProgress();
-const returnAnchor = new URLSearchParams(location.search).get('arrival');
+const homeParams = new URLSearchParams(location.search);
+const returnAnchor = homeParams.get('arrival');
 const homeArrival = resolveHomeReturn({scene:'home',anchor:returnAnchor});
-if (homeArrival) canvas.dataset.arrival = returnAnchor;
-let [x,y] = homeArrival ?? [4,.55], angle = 0;
+const returned = homeArrival ? takeCompletedHomeDeparture(homeParams.get('returnTrip'),homeParams.get('venue')) : null;
+const captured = returned && returned.x >= -6-13*westCount() && returned.x <= 6+13*eastCount() && returned.y >= .05 && returned.y <= 3 ? returned : null;
+if (homeArrival) canvas.dataset.arrival = captured ? 'captured' : returnAnchor;
+let [x,y] = captured ? [captured.x,captured.y] : homeArrival ?? [4,.55], angle = captured?.angle ?? 0;
 let departing=false;
 window.addEventListener('pageshow',()=>{departing=false;});
 for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard']]){

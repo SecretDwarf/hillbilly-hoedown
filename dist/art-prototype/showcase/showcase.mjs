@@ -3,6 +3,7 @@ import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
+import {completedHomeReturnHref} from '../travel/home-departure.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
@@ -21,7 +22,9 @@ import {createShowcaseSession} from './session.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
-const requestedTrip=new URLSearchParams(location.search).get('trip');
+const tripParams=new URLSearchParams(location.search);
+const requestedTrip=tripParams.get('trip');
+const departureId=tripParams.get('departure');
 const tripVenue=requestedTrip==='hen'?'hen-house':requestedTrip==='hay'?'hay-yard':null;
 const venueTrip=tripVenue?planVenueTrip(tripVenue,'noticeboard',['hen-house','hay-yard']):null;
 const tripArrival=venueTrip?resolveShowcaseArrival(venueTrip.activity,venueTrip.entryTarget):null;
@@ -30,7 +33,12 @@ const tripHomeHref=tripActivity?homeReturnHref(venueTrip.returnTarget):null;
 const stationReturn=tripActivity?resolveShowcaseReturn(tripActivity,{scene:tripVenue,anchor:'return'}):null;
 if(tripHomeHref)$('trip-return').href=tripHomeHref;
 let tripResult=null,approachHen=false;
-const session=createShowcaseSession({onSoloComplete:proof=>{if(tripActivity&&proof.activity===tripActivity)tripResult=acceptHomeTrip(proof);}});
+const session=createShowcaseSession({onSoloComplete:proof=>{
+ if(tripActivity&&proof.activity===tripActivity){
+  tripResult=acceptHomeTrip(proof);
+  $('trip-return').href=completedHomeReturnHref(venueTrip.returnTarget,departureId,tripVenue)??tripHomeHref;
+ }
+}});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 let farm=createLobby(),guide=[],flyTime=0,last=null,gl,scene,selected='coop',watchTarget='coop',routeError='';
 const sampleGoose=createGoosePresence();
