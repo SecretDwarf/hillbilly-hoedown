@@ -224,3 +224,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H06.01 | accepted | Harvey | e8da6fcf99fa6a8c6656f450dc78f704afcb5919 | Eleven focused Windows Node tests passed. The trip planner recognizes the four authored IDs, refuses unknown IDs even if supplied as connected, and leaves parked Creek closed to official travel. Arrival and return anchors are unchanged. |
 
 39 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H06.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H06.02 | accepted | Harvey | fe9dd740880cfbfd44e7a95a7222370e29d2aadf | Twelve focused Node tests passed, including crossed targets and walkable distinct starts. Actual Windows Chrome from My Ranch landed at Hen House (1200x800) and Hay Wagon (850x475), confirmed after leaving Ready for the ranch. No return anchor changes. |
+
+40 accepted, three staged. Scheduled work remains off.
