@@ -1071,3 +1071,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | E11.02 | accepted | Harvey | 2ce7274a5399615214472b94a59a614a70320295 | 432 repository tests passed. A full cart run cleared all five gates of the reopened custom course with the official course and engine gate hashes unchanged. Desktop and phone-landscape Chromium saved a route, reloaded its name and coordinates, then drove to a real result with saved bytes unchanged. Regression only; no runtime edits. |
 
 147 accepted. Local receipt for E11.02 pending readback.
+
+### E12.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E12.01 | accepted | Harvey | 4eaf2aebc73f12be462851133c2e4edbb94834aa | 433 repository tests passed. Desktop and phone-landscape Chromium showed Practice result, the actual tally, and the no-official-progress notice after a real cart finish; replay hid the old notice. Formatter tests verify both complete and incomplete labels. Official result formatting is unchanged. |
+
+148 accepted. Local receipt for E12.01 pending readback.
