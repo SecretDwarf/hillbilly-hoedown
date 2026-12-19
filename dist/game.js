@@ -3,6 +3,7 @@ import {moveFarmer,chaseFarmer} from './pig-movement.js';
 import {canGrab,holdTimes,grabReach,roundLength,beginGrip,shiftGrip,braceGrip,pigScore,setCarrierScore,tickPigScore,takePigBonus,winningTeam,bonusReach} from './pig-rules.js';
 import {drawModel} from './game-models.js';
 import { makeRace, cartMove, stepRace, drawRace } from './slalom.js';
+import {openRanchSlalom} from './art-prototype/homestead/plain-results.mjs';
 const find = id => document.getElementById(id);
 const canvas = find('arena');
 const ctx = canvas.getContext('2d');
@@ -27,6 +28,8 @@ const stickInput = { pointer: null, x: 0, y: 0 };
 const clamp = (n, min = 5, max = 95) => Math.min(max, Math.max(min, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 let mode = "pig", race = makeRace(), racing = false, brakePointer = null, keyBrake = false;
+let ranchTrial=openRanchSlalom(new URLSearchParams(location.search).get('home-slalom'));
+let activeRanchTrial=null, raceInput=false;
 let end = 0, owner = null, slip = 0, safe = 0, last = 0, botsAfter = 0, pigAngle = -.7;
 let grip=null,gripNotice='',gripNoticeUntil=0,score=pigScore(),bonusUntil=0;
 let grabPointer = null, keyGrab = false, grabQueuedUntil = 0;
@@ -73,7 +76,7 @@ function gripAction(side){
 }
 for(const [id,side] of [['grip-left','left'],['grip-right','right'],['grip-brace','brace']])
  find(id).onclick=()=>{
-  if(mode==='cart'&&racing)cartMove(race,side==='brace'?'push':side);
+  if(mode==='cart'&&racing){raceInput=true;cartMove(race,side==='brace'?'push':side);}
   else gripAction(side);
  };
 function showGrip(now){
@@ -97,10 +100,21 @@ function frame(now) {
   const x = active('right') - active('left');
   if (mode === 'cart') {
     if (racing) {
-      stepRace(race, dt, x || stickInput.x, keyBrake || brakePointer !== null);
+      const steer=x||stickInput.x, brake=keyBrake||brakePointer!==null;
+      if(dt>0&&(Math.abs(steer)>.12||brake))raceInput=true;
+      stepRace(race,dt,steer,brake);
       find('time').textContent = race.elapsed.toFixed(1) + ' s';
       if (race.finished) {
         racing = false;
+        if(activeRanchTrial){
+          const result=activeRanchTrial(race,raceInput);
+          activeRanchTrial=null;
+          const notice=find('ranch-slalom-status');
+          notice.hidden=false;
+          notice.textContent=result==='recorded'?'Result recorded in My Ranch.':result==='already-recorded'?
+            'My Ranch already has a result this good.':result==='unavailable'?
+            'This browser could not save the result.':'No result recorded. Use a driving control during the trial.';
+        }
         const penalty = race.misses * 2;
         find('status').textContent = (race.elapsed + penalty).toFixed(1) + ' s final · +' + penalty + ' s penalties';
         find('start').textContent = 'Race again';
@@ -224,6 +238,7 @@ function draw() {
 
 function selectMode(next) {
   if (next === mode) return;
+  if(mode==='cart'){ranchTrial=null;activeRanchTrial=null;}
   mode = next;
   end = 0;
   owner = null;grip=null;showGrip(performance.now());
@@ -273,6 +288,8 @@ find('cart-mode').onclick = () => selectMode('cart');
 find('start').onclick = () => {
   if (mode === 'cart') {
     race = makeRace();
+    raceInput=false;
+    activeRanchTrial=ranchTrial;ranchTrial=null;
     racing = true;
     find('start').disabled = true;
     return;
@@ -348,7 +365,7 @@ addEventListener('keydown',event=>{
   const gripSide={Digit1:'left',Digit2:'brace',Digit3:'right'}[event.code];
   if(gripSide&&!event.repeat){
    event.preventDefault();
-   if(mode==='cart'&&racing)cartMove(race,gripSide==='brace'?'push':gripSide);
+   if(mode==='cart'&&racing){raceInput=true;cartMove(race,gripSide==='brace'?'push':gripSide);}
    else if(mode==='pig')gripAction(gripSide);
   }
   const dir=directions[event.code];
@@ -360,4 +377,10 @@ addEventListener('keyup',event=>{
   if(directions[event.code]) held.delete(event.code+':'+directions[event.code]);
 });
 addEventListener('blur', () => { held.clear(); resetStick(); brakePointer=null; keyBrake=false; grabPointer=null; keyGrab=false; grabQueuedUntil=0; });
+if(ranchTrial){
+ selectMode('cart');
+ find('status').textContent='Ranch Slalom trial';
+ find('return-ranch').hidden=false;
+ addEventListener('pagehide',()=>{ranchTrial=null;activeRanchTrial=null;});
+}
 requestAnimationFrame(frame);

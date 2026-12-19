@@ -18,6 +18,7 @@ import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,
 
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
+import {armRanchSlalom,plainRanchResults} from './plain-results.mjs';
 import {createHomeBuilder} from '../ranch-builder/layout.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
@@ -151,6 +152,11 @@ if(planVenueTrip('hay-yard','noticeboard',connected)){
  byId('travel-hay').href=byId('granny-hay-job').href='../showcase/?trip=hay';
 }
 let progress=homeProgress(),saveIssue='';
+byId('travel-slalom').onclick=()=>{
+ const id=globalThis.crypto?.randomUUID?.()??('slalom-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ if(armRanchSlalom(id))location.href='../../index.html?home-slalom='+encodeURIComponent(id);
+ else{saveIssue='This browser could not start a recorded Slalom trial.';showProgress();}
+};
 byId('travel-creek').onclick=()=>{
  const roundId=globalThis.crypto?.randomUUID?.()??('creek-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  if(armCreekTrip(roundId))location.href='../creek-venue/play.html?trip=home';
@@ -190,6 +196,9 @@ function showProgress(){
  showMasteryGoal();
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
+ const plain=byId('plain-results');
+ plain.replaceChildren(...plainRanchResults().map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+ plain.hidden=!plain.childElementCount;
  const hayNote=byId('hay-trace');
  hayNote.hidden=hayTrace.status==='none';
  hayNote.textContent=hayTrace.message;
