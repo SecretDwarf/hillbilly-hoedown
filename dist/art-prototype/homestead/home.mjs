@@ -79,13 +79,13 @@ const eastCount=()=>progress.claims.length-westCount();
 const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
 const melonReward=rewardProps('melon',Number(progress.creekMelons>0)).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[2.6,-1.35,.02][i])]);
 function showProgress(){
+ byId('granny-first-job').hidden=Boolean(progress.henRound);
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
  if(progress.henRound)terms.push('1 egg at the porch');
  if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+' by the barn');
  if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
- else if(!progress.henRound&&!progress.hayBales&&!progress.creekMelons)terms.push('Finish an off-property job to bring something home.');
  byId('home-progress').textContent=saveIssue||terms.join(' · ');
  byId('land-claims').hidden=pending<1;
 }
