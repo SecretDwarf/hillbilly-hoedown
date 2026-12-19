@@ -66,7 +66,12 @@ const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
 const porchRewards=[0,1].map(count=>rewardProps('egg',count).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[5.3,-.25,.01][i])]));
 const connected=['hen-house','hay-yard'];
-if(planVenueTrip('hen-house','noticeboard',connected))byId('travel-hen').href='../showcase/?trip=hen';
+if(planVenueTrip('hen-house','noticeboard',connected)){
+ const henTrip='../showcase/?trip=hen';
+ byId('travel-hen').href=henTrip;
+ const firstJob=byId('granny-job');
+ firstJob.href=henTrip;firstJob.hidden=false;
+}
 if(planVenueTrip('hay-yard','noticeboard',connected))byId('travel-hay').href='../showcase/?trip=hay';
 let progress=homeProgress(),saveIssue='';
 byId('travel-creek').onclick=()=>{

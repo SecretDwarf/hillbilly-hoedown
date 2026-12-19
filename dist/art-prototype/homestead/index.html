@@ -12,6 +12,7 @@ header,nav{display:flex;align-items:center;justify-content:space-between;gap:6px
 h1,h2{font-family:Georgia;margin:4px 0}
 button,a{color:#fff6dc;background:#31563e;border:2px solid #fff2c7;border-radius:10px;min-height:44px;padding:6px 10px;font:bold 14px system-ui;cursor:pointer;box-shadow:0 2px 0 #483421}
 a{display:inline-block;margin-top:6px}
+#granny-job[hidden]{display:none}
 section{position:relative;height:clamp(240px,min(59vw,72dvh),620px);margin:8px 0}
 canvas{display:block;width:100%;height:100%;border-radius:16px}
 section button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
@@ -28,7 +29,7 @@ p{line-height:1.45;margin:8px 0}
 </style>
 <main>
 <header><h1>My Ranch</h1><button id="settings">Settings &amp; access</button></header>
-<p id="granny-first-job" hidden><strong>Granny’s first job:</strong> Go to the Hen House, catch a hen yourself, and finish Hen Roundup.</p>
+<p id="granny-first-job" hidden><strong>Granny’s first job:</strong> Go to the Hen House, catch a hen yourself, and finish Hen Roundup. <a id="granny-job" hidden>Play Hen Roundup</a></p>
 <section>
 <canvas aria-label="Granny’s porch on the left, barn on the right, connected by a dirt path"></canvas>
 <button id="granny">Granny</button>
