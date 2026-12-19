@@ -2,6 +2,12 @@ import {createHenRound,HEN_TICK_SECONDS} from '../bots/hen-roundup.mjs';
 
 import {createHayRound} from '../bots/hay-relay.mjs';
 
+// Drivers report their actual activity and configured human seat separately from scores.
+export function matchesShowcaseTerminal(active,event,actor){
+ return Boolean(active&&event&&actor&&event.partyId===active.partyId&&event.roundId===active.roundId&&
+  actor.activity===active.activity&&actor.humanSeat===active.humanSeat);
+}
+
 export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{}}={}){
  const partyId=id();
  let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
@@ -28,10 +34,11 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const start=()=>{
   if(!['ready','result'].includes(phase)||active)return false;
   const roundId=mintRoundId();
-  active={partyId,roundId};
+  const humanSeat=mode==='solo'?(activity==='hay'?1:0):null;
+  active=Object.freeze({partyId,roundId,activity,humanSeat});
   const make=activity==='hay'?createHayRound:createHenRound;
-  driver=make({partyId,roundId,seed,humanSeat:mode==='solo'?(activity==='hay'?1:0):null,onTerminal:event=>{
-   if(event.partyId!==active?.partyId||event.roundId!==active?.roundId)return;
+  driver=make({partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
+   if(!matchesShowcaseTerminal(active,event,actor))return;
    if(event.status!=='cancelled'&&mode==='solo')records.set(event.roundId,event);
    terminal=event;active=null;paused=false;
    phase=event.status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';

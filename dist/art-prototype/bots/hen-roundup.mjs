@@ -38,6 +38,7 @@ export function createHenRound({
   if (!partyId || !roundId || typeof onTerminal !== 'function') throw Error('Missing round identity or callback');
   if (![null,0,1].includes(humanSeat) || !Number.isInteger(seed)) throw Error('Invalid seat or seed');
   const active = {activity:HEN_ACTIVITY, partyId, roundId};
+  const actorContext = Object.freeze({activity:HEN_ACTIVITY,humanSeat});
   const spawn = () => ({position:[...ROUNDUP_SPAWN], angle:0});
   let round = beginRoundup(createRoundup(...teams)), actor = spawn();
   let early = recovery, terminal = null, attempt = null;
@@ -55,7 +56,7 @@ export function createHenRound({
   function stop() {
     if (!terminal) {
       terminal = freezeView(roundupTerminal(active, round));
-      onTerminal(terminal);
+      onTerminal(terminal,actorContext);
     }
     return view();
   }

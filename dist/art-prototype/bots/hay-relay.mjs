@@ -11,6 +11,7 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
   if (!partyId || !roundId || typeof onTerminal !== 'function') throw Error('Missing round identity or callback');
   if (![null,1,2].includes(humanSeat) || !Number.isInteger(seed)) throw Error('Invalid seat or seed');
 
+  const actorContext = Object.freeze({activity:'hay',humanSeat});
   const relay = hayRelayStart();
   const stacked = () => (relay.wagon - 1) * BALES_PER_WAGON + relay.loaded.length;
   // The thrower retrieves drops. The current catcher starts the next wagon.
@@ -39,7 +40,7 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
       status = reason;
       const event = {partyId, roundId, status};
       if (status !== 'cancelled') event.stacked = stacked();
-      onTerminal(Object.freeze(event));
+      onTerminal(Object.freeze(event),actorContext);
     }
     return view();
   }
