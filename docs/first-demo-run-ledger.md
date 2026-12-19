@@ -360,3 +360,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R04.01 | accepted | Harvey | 6468145a98075f48fe54ceb87513d6c05b7a47a2 | 277 Windows Node tests passed. Completed bot-only Hen and Hay rounds produced real scoreboard results without emitting Solo reward callbacks or changing saved ranch progress or ownership. The persistence guard also rejected Watch results before any reads or writes. No gameplay change. |
 
 56 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R04.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R04.02 | accepted | Harvey | 101e863d7737bd84b9e5688160aa4489a1c3dc91 | 279 Windows Node tests passed. The harness supplied farmhand control to a reserved Solo seat with real Hen and Hay drivers. Full results had zero human counts, were ineligible for rewards, and made no save writes. No live auto-takeover feature was added. |
+
+57 accepted, three staged. Scheduled work remains off.
