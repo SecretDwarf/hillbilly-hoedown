@@ -43,3 +43,50 @@ test('an ordinary farmhand grab also opens a grip only after closing its shorter
   assert.deepEqual(held.grip.pattern,['right','right']);
   assert.deepEqual(held.catchLedger,[]);
 });
+
+const shift=side=>({kind:'shift',side});
+function waitUntil(sim,key){
+  for(let i=0;i<240;i++){
+    const {now,grip}=sim.snapshot();
+    if(now>=grip[key])return;
+    sim.move({});
+  }
+  assert.fail('Expected the simulator clock to reach '+key);
+}
+
+for(const [role,other,radius] of [['human','farmhand',PIG_GRAB_RADIUS],['farmhand','human',.34]]){
+  test(role+' confirms exactly one catch by resolving the live escape cue',()=>{
+    const rolls=[.25,.75];
+    const sim=createGreasedPigInput({random:()=>rolls.shift()??.25});
+    assert.ok(chase(sim,role,radius));
+    assert.equal(sim.input(role,grab),true);
+    const initial=sim.snapshot();
+    assert.equal(sim.input(role,{...shift('left'),now:initial.grip.showAt}),false);
+    waitUntil(sim,'showAt');
+    assert.equal(sim.input(other,shift('left')),false);
+    assert.equal(sim.input(role,shift('right')),false);
+    assert.equal(sim.input(role,shift('left')),true);
+    assert.equal(sim.snapshot().grip.index,1);
+    assert.deepEqual(sim.snapshot().catchLedger,[]);
+    assert.equal(sim.input(role,shift('right')),true);
+    const {catchLedger,now}=sim.snapshot();
+    assert.deepEqual(catchLedger,[{kind:'catch',role,at:now}]);
+    assert.ok(Object.isFrozen(catchLedger)&&Object.isFrozen(catchLedger[0]));
+    assert.equal(sim.input(role,shift('right')),false);
+    waitUntil(sim,'showAt');
+    assert.equal(sim.input(role,shift('left')),true);
+    assert.equal(sim.input(role,shift('left')),true);
+    assert.strictEqual(sim.snapshot().catchLedger,catchLedger);
+    assert.deepEqual(initial.catchLedger,[]);
+  });
+}
+test('an expired incomplete cue cannot confirm a catch',()=>{
+  const sim=createGreasedPigInput({random:()=>.25});
+  assert.ok(chase(sim,'human',PIG_GRAB_RADIUS));
+  assert.equal(sim.input('human',grab),true);
+  waitUntil(sim,'showAt');
+  assert.equal(sim.input('human',shift('left')),true);
+  waitUntil(sim,'slipAt');
+  assert.equal(sim.input('human',shift('left')),false);
+  assert.deepEqual(sim.snapshot().catchLedger,[]);
+});

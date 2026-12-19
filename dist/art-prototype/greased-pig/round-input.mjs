@@ -1,4 +1,4 @@
-import {beginGrip,canGrab,grabReach} from '../../pig-rules.js';
+import {beginGrip,canGrab,grabReach,shiftGrip} from '../../pig-rules.js';
 import {canMoveInMudPen,createGreasedPigMovement,GREASED_PIG_STEP_MS} from './movement.mjs';
 
 export const PIG_GRAB_RADIUS=.75;
@@ -11,12 +11,12 @@ function grabAllowed(role,distance,now){
     hasOwner:false,sameOwner:false,now,safeUntil:0,botsAfter:0});
 }
 
-// This slice only begins a grip: the next ticket owns the cue, slip and
-// confirmed catch transitions. A successful press is not a catch.
+// One catch is confirmed per uninterrupted possession. The legacy rule
+// continues to issue escape cues; clearing them does not add more catches.
 export function createGreasedPigInput({random=Math.random}={}){
   const movement=createGreasedPigMovement();
   let now=0, grip=null, carrier=null;
-  const ledger=Object.freeze([]);
+  let ledger=Object.freeze([]), confirmed=false;
   function snapshot(){
     return {...movement.snapshot(),now,carrier,catchLedger:ledger,
       grip:grip?Object.freeze({...grip,pattern:Object.freeze([...grip.pattern])}):null};
@@ -27,12 +27,25 @@ export function createGreasedPigInput({random=Math.random}={}){
     return snapshot();
   }
   function input(role,action){
-    if(!roles.includes(role)||action?.kind!=='grab'||carrier!==null)return false;
+    if(!roles.includes(role))return false;
+    if(action?.kind==='shift'){
+      if(role!==carrier||!['left','right'].includes(action.side))return false;
+      const next=shiftGrip(grip,action.side,now,random);
+      if(next.result!=='step'&&next.result!=='saved')return false;
+      grip=next.grip;
+      if(next.result==='saved'&&!confirmed){
+        confirmed=true;
+        ledger=Object.freeze([...ledger,Object.freeze({kind:'catch',role,at:now})]);
+      }
+      return true;
+    }
+    if(action?.kind!=='grab'||carrier!==null)return false;
     const {positions,pig}=movement.snapshot();
     const from=positions[role];
     if(!canMoveInMudPen(from,pig)||
        !grabAllowed(role,Math.hypot(...from.map((axis,i)=>axis-pig[i])),now))return false;
     carrier=role;
+    confirmed=false;
     grip=beginGrip(now,random);
     return true;
   }
