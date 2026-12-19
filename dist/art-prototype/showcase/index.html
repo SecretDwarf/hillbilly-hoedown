@@ -9,13 +9,13 @@
  <header class="ranch-head"><div><p class="kicker">HILLBILLY HOEDOWN · SHOWCASE PILOT</p><h1 id="title">Granny’s Ranch</h1></div><div class="buttons"><a id="my-ranch" href="../homestead/">My Ranch</a><button id="main-menu" hidden>Main menu</button></div></header>
  <div class="stage">
   <canvas id="scene" aria-label="Live 3D ranch and Hen Roundup pen"></canvas>
-  <div class="round-strip" id="round-strip" hidden><div class="badge"><p id="round-objective"></p><p id="round-hud"></p></div><p class="catch-feedback" id="catch-feedback" role="status" aria-atomic="true"></p></div><p class="goose-note" id="goose-note" hidden role="status"></p>
+  <div class="round-strip" id="round-strip" hidden><div class="badge"><div class="round-objective-line"><p id="round-objective"></p><strong id="catch-window" role="status" hidden>Catch now</strong></div><p id="round-hud"></p></div><p class="catch-feedback" id="catch-feedback" role="status" aria-atomic="true"></p></div><p class="goose-note" id="goose-note" hidden role="status"></p>
   <section class="panel" id="menu" aria-labelledby="menu-title">
    <p class="kicker">WELCOME TO THE HOEDOWN</p>
    <h2 id="menu-title">Pick your seat</h2>
    <p>Fly over the ranch and watch a real round, or pull on your boots and play against a farmhand.</p>
    <div class="buttons"><button class="primary" id="watch">Watch the ranch</button><button id="solo">Play solo</button> <a id="menu-settings" href="../homestead/?panel=settings">Settings &amp; access</a></div>
-   <details><summary>How to play &amp; settings</summary><p>Move with WASD or arrows. Press E to enter a station or catch a nearby hen. On a phone, use the arrow buttons in landscape.</p><label for="outfit">Your outfit</label> <select id="outfit"><option value="field">Field work</option><option value="pond">Pond work</option></select><a class="wardrobe-link" href="../player-look/wardrobe.html">Try on outfits</a><label class="motion"><input id="calm" type="checkbox"> Use still camera cuts</label></details>
+   <details><summary>How to play &amp; settings</summary><p>Move with WASD or arrows. Press E to enter a station or catch a nearby hen. On a phone, use the arrow buttons in landscape.</p><label for="outfit">Your outfit</label> <select id="outfit"><option value="field">Field work</option><option value="pond">Pond work</option></select><a class="wardrobe-link" href="../player-look/wardrobe.html">Try on outfits</a><label class="motion"><input id="calm" type="checkbox"> Use still camera cuts</label><label class="motion"><input id="catch-sound" type="checkbox" checked> Catch sound</label></details>
   </section>
   <section class="panel" id="ready" hidden aria-labelledby="ready-title">
    <p class="kicker">RANCH ACTIVITY</p><h2 id="ready-title">Hen Roundup</h2>

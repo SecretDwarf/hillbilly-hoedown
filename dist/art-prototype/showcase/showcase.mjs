@@ -1,4 +1,6 @@
 import {bindInputInterruptions} from '../travel/input-interruptions.mjs';
+import {createGameAudio} from '../audio/audio.js';
+import {createCatchCue} from './catch-cue.mjs';
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
@@ -14,7 +16,7 @@ import {createCapturedDirections} from './captured-directions.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
 import {rectangularBaleMesh,RECT_BALE_SIZE} from '../hay/hay.js';
-import {closestHen,roundupBoundaryMesh} from '../lobby/roundup.js';
+import {roundupBoundaryMesh} from '../lobby/roundup.js';
 import {chickenMesh} from '../chicken/chicken.js';
 import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
@@ -87,6 +89,8 @@ for(const {id,title,badge} of previewCatalog()){
  const tag=document.createElement('small');tag.textContent=badge;row.append(tag);
  $('catalog-rows').append(row);
 }
+const roundAudio=createGameAudio({volume:.38,maxVoices:2});
+const showCatchCue=createCatchCue(()=>roundAudio.play('select').catch(()=>{}));
 const clear=()=>{held.clear();arrows.clear();approachHen=false;session.clearInput();};
 try{
  gl=canvas.getContext('webgl',{alpha:false});if(!gl)throw Error('WebGL unavailable');
@@ -172,7 +176,7 @@ $('guide').onclick=()=>{
 };
 $('flyover').onclick=()=>{flyTime=0;};
 $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':'hay';session.back();flyTime=0;};
-for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();session.start();};
+for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();if($('catch-sound').checked)roundAudio.unlock().catch(()=>{});session.start();};
 for(const id of ['ready-back','result-back'])$(id).onclick=back;
 $('leave').onclick=()=>{if(!leaveForHome())back();};
 // The first frame after either toggle must not charge a wall-clock gap to the round.
@@ -230,7 +234,9 @@ function update(s){
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
  label('flyover','Watch '+stop(watchTarget).label);
- const actionId=canAct?(hay?hayActionId(round.phase,round.canCatch):closestHen(round,round.actor.position)?'catchNow':'catch'):'enter';
+ const readyToCatch=showCatchCue(s,{sound:$('catch-sound').checked&&!document.hidden});
+ show('catch-window',readyToCatch);
+ const actionId=canAct?(hay?hayActionId(round.phase,readyToCatch):readyToCatch?'catchNow':'catch'):'enter';
  const prompt=actionPrompt(actionId)??actionPrompt('enter');
  const keyboardAvailable=canAct||(phase==='ranch'&&Boolean(at));
  label('action',prompt.label);
