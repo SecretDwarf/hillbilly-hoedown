@@ -472,3 +472,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H12.04 | accepted | Harvey | 641dcecc3aacde629d5b4b5b44d9f510956e7f53 | 303 Windows Node tests passed. Denied or silently discarded storage writes did not report a saved reward, consume pending land, or change previous saves. Windows Chrome displayed a failure rather than a success when a claim write was blocked; when both storage APIs were unavailable, the ranch and Settings still loaded. No gameplay code change. |
 
 70 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R05.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R05.01 | accepted | Harvey | caae93772a8ae9a41090b1e215a7d8e7983d9ff7 | 304 Windows Node tests passed. Identical player movement displaced a hen in catch range in two real simulator runs. Movement alone emitted zero personal catches; adding a successful catch emitted exactly one. Farmhand scores did not become player evidence. No gameplay code change. |
+
+71 accepted, three staged. Scheduled work remains off.
