@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {stageWorkshopDrive,takeWorkshopDrive} from '../dist/art-prototype/course-workshop/test-drive.mjs';
+import {stageWorkshopDrive,takeWorkshopDrive,workshopPracticeLabel} from '../dist/art-prototype/course-workshop/test-drive.mjs';
 import {sample,openWorkshop} from '../dist/art-prototype/course-workshop/model.mjs';
 import {gates,makeRace,stepRace,clearedSlalom,raceGateCount,workshopRaceResult} from '../dist/slalom.js';
 
@@ -89,4 +89,12 @@ test('E11.02: a reopened local course drives the saved layout without changing t
  assert.equal(clearedSlalom(race),false);
  assert.deepEqual(open().load(),saved);
  assert.equal(officialFingerprint(),official);
+});
+
+test('E12.01: both outcomes are visibly labeled practice and retain the real tally',()=>{
+ const time='8.2 s final';
+ assert.equal(workshopPracticeLabel({complete:true,cleared:2,total:2},time),
+  'Practice result: Route complete · 2 / 2 gates cleared · 8.2 s final');
+ assert.equal(workshopPracticeLabel({complete:false,cleared:1,total:2},time),
+  'Practice result: Route incomplete · 1 / 2 gates cleared · 8.2 s final');
 });

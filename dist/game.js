@@ -3,7 +3,7 @@ import {moveFarmer,chaseFarmer} from './pig-movement.js';
 import {canGrab,holdTimes,grabReach,roundLength,beginGrip,shiftGrip,braceGrip,pigScore,setCarrierScore,tickPigScore,takePigBonus,winningTeam,bonusReach} from './pig-rules.js';
 import {drawModel} from './game-models.js';
 import { makeRace, cartMove, stepRace, drawRace, raceGateCount, workshopRaceResult } from './slalom.js';
-import {takeWorkshopDrive} from './art-prototype/course-workshop/test-drive.mjs';
+import {takeWorkshopDrive,workshopPracticeLabel} from './art-prototype/course-workshop/test-drive.mjs';
 import {workshopAccess} from './art-prototype/course-workshop/access.mjs';
 import {loadMastery} from './art-prototype/ranch-mastery/mastery.mjs';
 import {openRanchSlalom} from './art-prototype/homestead/plain-results.mjs';
@@ -127,8 +127,12 @@ function frame(now) {
         const penalty = race.misses * 2;
         const time=(race.elapsed+penalty).toFixed(1)+' s final · +'+penalty+' s penalties';
         const draftResult=workshopRaceResult(race);
-        find('status').textContent=draftResult?
-          (draftResult.complete?'Route complete':'Route incomplete')+' · '+draftResult.cleared+' / '+draftResult.total+' gates cleared · '+time:time;
+        find('status').textContent=draftResult?workshopPracticeLabel(draftResult,time):time;
+        if(draftResult){
+          const notice=find('ranch-slalom-status');
+          notice.hidden=false;
+          notice.textContent='Practice only. This result does not count toward official Ranch progress.';
+        }
         find('start').textContent = 'Race again';
         find('start').disabled = false;
       } else {
@@ -303,6 +307,7 @@ find('start').onclick = () => {
     race = makeRace(workshopCourse);
     raceInput=false;
     activeRanchTrial=ranchTrial;ranchTrial=null;
+    if(workshopCourse)find('ranch-slalom-status').hidden=true;
     racing = true;
     find('start').disabled = true;
     return;

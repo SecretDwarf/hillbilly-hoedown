@@ -24,3 +24,8 @@ export function takeWorkshopDrive(flags,session){
   return course;
  }catch{return null;}
 }
+
+export function workshopPracticeLabel(result,time){
+ const outcome=result.complete?'Route complete':'Route incomplete';
+ return 'Practice result: '+outcome+' · '+result.cleared+' / '+result.total+' gates cleared · '+time;
+}
