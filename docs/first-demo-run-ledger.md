@@ -1276,3 +1276,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-RULE.02 | accepted | Harvey | 8b6b766a69e5e53514cf973ffe68af382e8d4831 | 473 default tests passed; one existing opt-in browser test skipped. The actual round simulator used ordinary Fox and defender inputs to save two and steal one; it finalized only at the last legal deposit. The exact deadline rejected a held hen and retained the one confirmed steal. Repeated clock and input events returned the same frozen result; a clock-only timeout also passed. No UI or kickoff changes. |
 
 170 accepted. Local receipt for G01-RULE.02 pending readback.
+
+### G01-WATCH.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-WATCH.01 | accepted | Harvey | b85b2bb8c376c9bb37b4eeb47d6ab9ec913a21c3 | Candidate d5362d58cb4360012a994a4a40ca415e2d8aa425 from 3D Maps & Ranch, limited to the two reserved paths. Reapplied to the latest result-driver base and verified 476 default tests passed with one existing opt-in browser skip. The Fox can decide to breach and then grab; the defender can decide to gather a loose hen. Both actions commit through the same ordinary input reducer and reject blocked or out-of-range attempts. No seeded complete Watch round or browser launch. |
+
+171 accepted. Local receipt for G01-WATCH.01 pending readback.
