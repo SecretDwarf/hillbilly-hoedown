@@ -5,7 +5,7 @@ const defaultHens=Object.freeze([
  Object.freeze({id:'hen-2',position:Object.freeze([.8,-2.48]),carrier:null}),
  Object.freeze({id:'hen-3',position:Object.freeze([-2,-2.36]),carrier:null})
 ]);
-export const createFoxInputState=()=>Object.freeze({openGap:null,hens:defaultHens});
+export const createFoxInputState=()=>Object.freeze({openGap:null,hens:defaultHens,foxReaction:null});
 
 function breach(state,actor,action){
  if(state.openGap!==null)return state;
@@ -30,10 +30,30 @@ function grab(state,actor,action){
  return Object.freeze({...state,hens});
 }
 
-// Role and pose come from the round, not from an action envelope. Human
+function shoo(state,defender,fox,action){
+ if(defender?.role!=='defender'||fox?.role!=='fox'||action.targetId!=='fox')return state;
+ const from=defender.position,target=fox.position;
+ if(!target||!canWalkFoxRound(from,target,state))return state;
+ const offset=target.map((value,i)=>value-from[i]);
+ const distance=Math.hypot(...offset);
+ if(distance>.95)return state;
+ const retreat=distance>0?target.map((value,i)=>value+.38*offset[i]/distance):null;
+ const stepped=retreat!==null&&canWalkFoxRound(target,retreat,state);
+ // When boxed in, the Fox startles in place rather than clipping a fence.
+ // Dropping, saving and awarding a hen are separate simulation events.
+ const foxReaction=Object.freeze({
+  kind:stepped?'retreat':'startled',
+  position:Object.freeze(stepped?retreat:[...target])
+ });
+ return Object.freeze({...state,foxReaction});
+}
+
+// Roles and poses come from the round, not from an action envelope. Human
 // and farmhand adapters can submit the same ordinary input.
-export function applyFoxInput(state,actor,action){
- if(!state||actor?.role!=='fox')return state;
+export function applyFoxInput(state,actor,action,{fox}={}){
+ if(!state)return state;
+ if(action?.kind==='shoo')return shoo(state,actor,fox,action);
+ if(actor?.role!=='fox')return state;
  if(action?.kind==='breach')return breach(state,actor,action);
  if(action?.kind==='grab')return grab(state,actor,action);
  return state;
