@@ -1384,3 +1384,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-INPUT.01 | accepted | Harvey | 73a121fa3e62beac2ea77342d6def1e5a1ee80e0 | 498 default tests passed; one existing opt-in browser test skipped. The player and farmhand followed a continuously moving pig for 360 bounded simulation steps. Swept movement rejected the open travel exit during play, diagonal overstep, and non-finite inputs while retaining legal motion and preserving restart state. Simulation only; no grab, scoring or browser entry. |
 
 183 accepted. Local receipt for G02-INPUT.01 pending readback.
+
+### G02-INPUT.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-INPUT.02 | accepted | Harvey | 8a3109097bd874c4ad95c562b720c7e1a313f47f | 500 default tests passed; one existing opt-in browser test skipped. Both seats pursued the moving pig with normal movement and opened a live grip only after reaching their role-specific distance. Remote attempts, unknown roles and repeat grabs had no effect; the carried pig followed its holder and the catch ledger stayed empty. No cue completion, scoring, or browser kickoff. |
+
+184 accepted. Local receipt for G02-INPUT.02 pending readback.
