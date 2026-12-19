@@ -1063,3 +1063,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | E11.01 | accepted | Harvey | 8df6d211a58d1cb203c22c1d24003bbc5bbeac28 | 431 repository tests passed. Desktop and phone-landscape Chromium explicitly saved a named course with the moved/reordered draft geometry in the personal slot. The model test confirms no pre-save write, one named save, rejection of a blank name without a second write, and unchanged official geometry. |
 
 146 accepted. Local receipt for E11.01 pending readback.
+
+### E11.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E11.02 | accepted | Harvey | 2ce7274a5399615214472b94a59a614a70320295 | 432 repository tests passed. A full cart run cleared all five gates of the reopened custom course with the official course and engine gate hashes unchanged. Desktop and phone-landscape Chromium saved a route, reloaded its name and coordinates, then drove to a real result with saved bytes unchanged. Regression only; no runtime edits. |
+
+147 accepted. Local receipt for E11.02 pending readback.
