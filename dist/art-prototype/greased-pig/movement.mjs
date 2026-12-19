@@ -35,8 +35,12 @@ export function createGreasedPigMovement(){
   function snapshot(){
     return {pig:[...pig],positions:Object.fromEntries(roles.map(role=>[role,[...positions[role]]]))};
   }
-  function step(directions={}){
+  function step(directions={},{carrier=null}={}){
     for(const role of roles)positions[role]=stepRole(positions[role],directions?.[role]);
+    if(roles.includes(carrier)){
+      pig=[...positions[carrier]];
+      return snapshot();
+    }
     const goal=lane[target],delta=goal.map((axis,i)=>axis-pig[i]),distance=Math.hypot(...delta);
     const next=distance<=.13?[...goal]:pig.map((axis,i)=>axis+.13*delta[i]/distance);
     if(canMoveInMudPen(pig,next)){
