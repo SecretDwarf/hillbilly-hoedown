@@ -280,3 +280,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H08.02 | accepted | Harvey | 39da62c46181634616fe8b867517dd65b7a01789 | 257 Node tests passed, including V1-V3, split same-side claims, failed writes, and idempotence. Windows Chrome on a V1 fixture: exactly one import over three loads, two squares remained, and original save bytes stayed intact. No changes to layout controls. |
 
 46 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H08.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H08.03 | accepted | Harvey | 5184bb67d62d0631457736af654fb81ddb769a86 | 259 Windows Node tests passed. New shared-backend regression verified each model only writes its own key, both reload, layout reset preserves accepted mastery and land, and corruption of either key does not overwrite the other. Existing save code already met the contract; no new UI wiring. |
+
+47 accepted, three staged. Scheduled work remains off.
