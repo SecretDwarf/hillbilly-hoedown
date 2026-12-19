@@ -128,3 +128,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H01.02 | accepted | Harvey | a6abe9f | Windows Chrome 1200×800 and 850×475 kept both coordinates stable and opened the correct porch and barn panels after reload. Three focused tests passed, including pre/post-reload overlap rejection with supplied protected zones. Full editor wiring stays separate. |
 
 27 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H01.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H01.03 | accepted | Harvey | 07df4af | Windows Chrome 1200×800 and 850×475: actual keyboard walk Porch → Barn → held against west yard edge → Porch; both E interactions worked. SHA f9d22bb for gameplay, committed smoke script above. No runtime or physical Wi-Fi changes. |
+
+28 accepted, three staged. Scheduled work remains off.
