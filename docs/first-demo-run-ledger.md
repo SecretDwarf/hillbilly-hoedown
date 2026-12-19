@@ -1253,3 +1253,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-INPUT.04 | accepted | Harvey | 09074eae6efe6521e551cfa2cc7db26920b567e2 | 468 default tests passed; one opt-in browser test skipped. Ordinary defender gather and in-pen release move the same carried hen into a clear authored slot. Outside inputs, wrong role or target, repeat release and grabs of secured hens have no effect. No score or UI wiring added. |
 
 168 accepted. Local receipt for G01-INPUT.04 pending readback.
+
+### G01-RULE.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-RULE.01 | accepted | Harvey | 932b5833e0d689d212019cf2bf1e3654b0e45ee9 | 470 default tests passed; one opt-in browser test skipped. The pure standard scoring predicate counted a real deposit at each authored destination once and ignored carrying, releases just outside, unknown IDs and contradictory or duplicated terminal evidence. No terminal clock or launch wiring. |
+
+169 accepted. Local receipt for G01-RULE.01 pending readback.
