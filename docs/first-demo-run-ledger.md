@@ -424,3 +424,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H10.01 | accepted | Harvey | 93eff9559f9aff13f622548b8beff126ab1af93d | 291 Windows Node tests passed. My Ranch shows no choices without pending credit. With credit, it uses actual outer-edge coordinates. Windows Chrome verified starter choices at -1/+1 and choices at -1/+2 after one east expansion, without placing a second tile. Hover/focus preview remains separate. |
 
 64 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H10.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H10.02 | accepted | Harvey | 309abab0e2ec78b410d25a6cb47acf1f9422cfce | 293 Windows Node tests passed. Landscape Windows Chrome pointer hit each claim button separately; hover and focus selected and cleared the correct preview. Both browser stores and the land ledger remained byte-for-byte unchanged. Claim controls no longer overlapped in this check. No claim confirmation change. |
+
+65 accepted, three staged. Scheduled work remains off.
