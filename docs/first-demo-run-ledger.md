@@ -48,3 +48,11 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | P06.02 | accepted | Harvey | 01ba8ec | Existing guard verified: browser (850×475) followed My Ranch → Creek map → practice, delivered two actual melons, returned and reloaded with no saved ranch reward. New regression asserts zero writes and an existing save unchanged. Combined suite: 224/224. |
 
 18 total accepted, two staged. Scheduled work remains off.
+
+### Manual Watermelon Ferry slice
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G24-INPUT.01 | staged | Harvey | b89e1b9 | Guided Solo now has one recoverable farmhand pass. The 850×475 browser verified flight, unscored recovery, normal loading, and genuine far-bank save. All 225 checks passed. Full ticket sign-off still needs recorded G24-MAP.02 and T01; Watch and LAN are separate. |
+
+The local two-physical-device Verify item remains open by Jacob’s instruction. Scheduled work remains off.
