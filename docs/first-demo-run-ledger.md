@@ -1095,3 +1095,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F02.01 | accepted | Harvey | 5253b16e2af9910db3a867d04e440cea4620dfd0 | 437 automated tests passed. The selector reads a game snapshot and returns only camera parameters. Still and moving views share the same Watch kickoff time. Hen Roundup and Buck the Hay snapshots stayed identical to unobserved control runs while changing framing for 120 ticks each. |
 
 150 accepted. Local receipt for F02.01 pending readback.
+
+### F02.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F02.02 | accepted | Harvey | d3c83b45d51dd6c99e5c3da31228a31c4dc813f5 | 440 automated tests passed. Real Hen Roundup completion, Hay completion, and Hay timeout each produced exactly one driver result and one progress callback, despite camera projection changes during and after the finish and repeated simulated frames. No runtime changes. |
+
+151 accepted. Local receipt for F02.02 pending readback.
