@@ -1022,3 +1022,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E09.03 | accepted | Harvey | f485ff217bb24ab00af38ff6a939940944cdf2e8 | 425 repository tests passed. Chromium desktop and phone landscape rejected road overflow and protected end-line overlap without changing preview or saved bytes. A supplied protected-area fixture also rejected an overlapping move and preserved the saved course. No new terrain was invented. |
 
 142 accepted. Local receipt for E09.03 pending readback.
+
+### E09.04 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E09.04 | accepted | Harvey | 3ac442d81c8e5b197a175f13f9d3306f9cccc791 | 427 repository tests passed. The Workshop checks the sequence using the cart's braking/steering limits. In Chromium at desktop and phone-landscape, an unreachable move was refused while the prior valid route and stored bytes stayed the same. A model test rejects an unreachable stored route. Custom test-drive is a separate ticket. |
+
+143 accepted. Local receipt for E09.04 pending readback.
