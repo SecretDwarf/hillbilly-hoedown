@@ -81,7 +81,12 @@ export function connectSharedHen({api,mode,token,enabled}){
    state.phase==='finished'?'Round complete. '+state.total+'/6 hens caught together. '+tally:
    seated+Math.ceil(state.remaining)+' s | '+state.total+'/6 hens | '+tally;
   const line=hay?(state.phase==='finished'?'Round complete. '+state.total+'/12 bales stacked.':seated+Math.ceil(state.remaining)+' s | Wagon '+state.hay.wagon+'/2 | '+state.total+'/12 stacked. '+(state.hay.phase==='swap'?'Swap roles for wagon two.':names[state.hay.thrower]+' tosses; '+names[state.hay.catcher]+' catches.')+(state.hay.canCatch?' Catch now!':'')):message;
-  if(by('shared-status').textContent!==line)by('shared-status').textContent=line;
+  const objective=by('shared-objective');
+  objective.hidden=state.phase!=='playing'||!!state.ranch;
+  const goal=objective.hidden?'':hay?'Stack 12 bales together':'Catch 6 hens together';
+  if(objective.textContent!==goal)objective.textContent=goal;
+  const roundLine=by('shared-round-line');
+  if(roundLine.textContent!==line)roundLine.textContent=line;
   canvas.hidden=(state.phase==='waiting'&&!state.ranch)||(mode==='seat'&&(state.ranch||state.you>=0)&&!landscape());
   canvas.setAttribute('aria-label',state.ranch?'Granny’s Ranch: shared overhead map':hay?'Shared hay wagon':'Shared hen pen');
   if(!canvas.hidden&&ctx){if(state.ranch)drawRanch(ctx,state.ranch);else (hay?drawHay:draw)();}

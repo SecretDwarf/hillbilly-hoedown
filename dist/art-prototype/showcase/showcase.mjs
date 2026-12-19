@@ -215,7 +215,7 @@ function update(s){
  show('pause',phase==='playing'&&!paused);show('walk',canAct||phase==='ranch');
  show('directory',phase==='ranch');show('guide',phase==='ranch'&&!precise(selected));
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
- show('round-hud',phase==='playing'&&!paused);
+ show('round-strip',phase==='playing'&&!paused);
  const feedback=$('catch-feedback');
  feedback.dataset.outcome=actionFeedback?.state??'';
  label('catch-feedback',actionFeedback?.message??'');
@@ -246,6 +246,7 @@ function update(s){
   const hud=roundHud({activity,phase:hay?'running':round.phase,remaining:round.remaining,owner:round.owner,team:round.team,caught:round.caught,stacked:round.stacked,relay:round},{paused,humanSeat:mode==='solo'?0:null,showHandoffClock:true});
   const time=hud?.clock??'--:--';
   if(paused)label('paused-clock','Time remaining: '+time);
+  label('round-objective',hay?'Fill both wagons':'Catch the most hens');
   label('round-hud',hay?'Wagon '+round.wagon+'/2 · '+time+' · '+round.stacked+'/12 bales':(round.team==='red'?'Red':'Blue')+' · '+time+' · '+round.caught+'/6 hens');
   label('status',paused?'Paused':hay?(hud?.roles??'')+' · '+round.note:round.owner==='human'?'Your turn. Get close to a hen and catch.':mode==='watch'?'Watch mode · The farmhand follows the same rules.':'Farmhand’s turn.');
  }
