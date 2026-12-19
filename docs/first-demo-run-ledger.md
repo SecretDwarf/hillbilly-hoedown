@@ -1006,3 +1006,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E09.01 | accepted | Harvey | 422e9ec999346b346f21dac5dc9eead137b5610e | 422 repository tests passed. Chromium at 667x320 and 1280x800 used the new Move gate control: only Gate 2 coordinates changed, route order and other checkpoints were the same, and no course was written. Official route remains unchanged. Reorder and saving remain separate. |
 
 140 accepted. Local receipts confirmed through E08.03; E09.01 pending local readback.
+
+### E09.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E09.02 | accepted | Harvey | b22ed1ed0d8fad29697582c57d64194fa432b7a6 | 424 repository tests passed. Desktop and phone-landscape Chromium moved Gate 2 into position 1, verified it now comes first and the checkpoints retain downhill driving order, and confirmed no saved course was written. |
+
+141 accepted. Local receipt for E09.02 pending readback.
