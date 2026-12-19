@@ -504,3 +504,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R06.02 | accepted | Harvey | 931075d7f570c2f19c9075d5b8855c0801b56927 | 310 Windows Node tests passed. Catching and carrying a bale did not generate stack evidence, including on a timed-out receipt. Seating a bale generated a human token with the actual round, wagon, seat and slot. Farmhand stacks generated no human token. Pairing toss and stack for mastery remains separate. |
 
 74 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R06.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R06.03 | accepted | Harvey | f67ef55972dd5b7d55629f0f4761f8ac5568b20e | 311 Windows Node tests passed. One completed official relay must contain a human toss and seated stack from the same party, round and seat, on opposite wagons. Different rounds, cancelled or timed-out rounds, and a catch without placement were rejected. Windows Chrome completed 12 of 12 bales via the real controls and saved one matching Hay proof. Editor gating was not changed. |
+
+75 accepted, three staged. Scheduled work remains off.
