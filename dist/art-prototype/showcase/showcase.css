@@ -18,3 +18,7 @@ button,select{font:650 .94rem system-ui;min-height:44px;border-radius:7px;paddin
 .directory small{display:inline-block;margin-left:.38rem;border:1px solid #75633c;border-radius:4px;padding:.08rem .24rem;font-size:.71rem}
 .buttons a{align-content:center;min-height:44px;color:#fff3d2;padding:.35rem .65rem;border-radius:7px;border:1px solid #eacc8c}.wardrobe-link{color:#f3d68f;margin-left:.4rem}.goose-note{position:absolute;top:13%;left:12%;background:#fff2ce;color:#352f21;padding:.45rem .65rem;border-radius:7px;font-weight:700}
 @media (orientation:landscape) and (max-height:550px){.directory .buttons{flex-wrap:nowrap;overflow:auto;padding:.15rem 0}.directory button{white-space:nowrap}}
+
+.catalog-rows{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.4rem;padding:0;margin:.6rem 0}
+.catalog-rows li{display:flex;align-items:center;justify-content:space-between;gap:.4rem;border:1px solid #826e46;border-radius:6px;padding:.35rem .5rem}
+.catalog-rows small{background:#3c3829;color:#fff0c3;flex-shrink:0}

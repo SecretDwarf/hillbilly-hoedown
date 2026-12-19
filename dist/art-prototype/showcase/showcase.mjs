@@ -15,6 +15,7 @@ import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
 import {readStillCamera,saveStillCamera} from './access-preferences.mjs';
+import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 
@@ -37,6 +38,11 @@ for(const s of stops){
  const badge=document.createElement('small');badge.textContent=s.badge;b.append(badge);
  b.onclick=()=>{selected=s.id;guide=[];routeError='';};
  $('stops').append(b);
+}
+for(const {id,title,badge} of previewCatalog()){
+ const row=document.createElement('li');row.dataset.game=id;row.append(title);
+ const tag=document.createElement('small');tag.textContent=badge;row.append(tag);
+ $('catalog-rows').append(row);
 }
 const clear=()=>{held.clear();arrows.clear();approachHen=false;};
 try{
