@@ -39,7 +39,7 @@ export function renderGateMove(workshop, document = globalThis.document, onTestD
  form.append(reorder);
  const feedback=document.createElement('p');
  feedback.setAttribute('role','status');
- feedback.textContent='Changes are preview-only in this playtest.';
+ feedback.textContent='Gate changes stay in the preview until you save the course.';
  const preview=document.createElement('div');
  function selectGate(){
   const current=workshop.read().gates.find(g=>g.number===Number(gate.value));
@@ -85,6 +85,26 @@ export function renderGateMove(workshop, document = globalThis.document, onTestD
   };
   form.append(drive);
  }
- panel.append(form,feedback,preview);
+ const saveForm=document.createElement('form');
+ saveForm.className='workshop-gate-move';
+ const name=document.createElement('input');
+ name.id='workshop-course-name';name.type='text';name.maxLength=32;name.required=true;
+ name.value=workshop.read().name;
+ const nameLabel=document.createElement('label');
+ nameLabel.textContent='Course name';nameLabel.append(name);
+ const save=document.createElement('button');
+ save.id='workshop-save-course';save.type='submit';save.textContent='Save course';
+ saveForm.append(nameLabel,save);
+ saveForm.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const saved=workshop.save(name.value.trim());
+   name.value=saved.name;
+   feedback.textContent='Saved '+saved.name+' on this browser.';
+  }catch(error){
+   feedback.textContent='Could not save the course: '+error.message;
+  }
+ };
+ panel.append(form,feedback,preview,saveForm);
  return panel;
 }

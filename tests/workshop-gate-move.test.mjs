@@ -57,3 +57,28 @@ test('choosing the same position or losing Workshop access does not change gate 
  assert.match(status.textContent,/official slalom/);
  assert.deepEqual(workshop.read(),sample);
 });
+
+test('E11.01: Save course stores one named personal layout and leaves official geometry alone',()=>{
+ const flags={mastered:true,sampleCompleted:true};
+ const data=new Map(),writes=[];
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{data.set(k,v);writes.push(k);}};
+ const workshop=openWorkshop({access:()=>flags,storage});
+ const official=JSON.stringify(sample);
+ workshop.move(2,350,390);
+ const [,status,,saveForm]=renderGateMove(workshop,document).children;
+ const name=saveForm.children[0].children[0];
+ assert.equal(writes.length,0);
+ name.value='Creek Cart';
+ saveForm.onsubmit({preventDefault(){}});
+ assert.match(status.textContent,/Saved Creek Cart/);
+ assert.deepEqual(writes,['hillbilly-hoedown.course-workshop.slalom.v1']);
+ const stored=JSON.parse(data.get(writes[0]));
+ assert.equal(stored.name,'Creek Cart');
+ assert.equal(stored.gates[1].x,350);
+ assert.equal(stored.gates[1].y,390);
+ assert.equal(JSON.stringify(sample),official);
+ name.value=' ';
+ saveForm.onsubmit({preventDefault(){}});
+ assert.match(status.textContent,/Could not save/);
+ assert.equal(writes.length,1);
+});
