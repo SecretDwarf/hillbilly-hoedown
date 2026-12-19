@@ -1205,3 +1205,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-MAP.02 | accepted | Harvey | 177cbc2395e4c40363cfadede4e16ad060427397 | 456 default tests passed; one existing opt-in browser test skipped. Fox and defender starts face the existing Coop ramp, stand outside collisions, and take a first step with clearance. Restart restores a fresh copy of the correct role pose. No browser start, game wiring, or F01.01 checkoff. |
 
 162 accepted. Local receipt for G01-MAP.02 pending readback.
+
+### G01-MAP.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-MAP.03 | accepted | Harvey | 2114810c09806e39c2f14176b688512a9b24ca98 | 458 default tests passed; one existing opt-in Chromium test skipped. Collision probes walked both starts through the exit to the original Fox station and rejected other stations and out-of-range exits. Model only; no directory route or playable kickoff added. |
+
+163 accepted. Local receipt for G01-MAP.03 pending readback.
