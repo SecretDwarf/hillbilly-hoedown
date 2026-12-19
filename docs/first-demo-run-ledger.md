@@ -464,3 +464,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H12.03 | accepted | Harvey | 2cfcb0b9770c7e4296e4168afd61453c4e344e7c | 300 Windows Node tests passed. Legacy v1, v2 and v3 saves retained older rewards and ownership after a new Hay reward and land confirmation. Reopening twice caused no extra writes and preserved the separate layout. Windows Chrome reloaded the legacy west claim and new east claim with both rewards intact. No gameplay code change. |
 
 69 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H12.04
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H12.04 | accepted | Harvey | 641dcecc3aacde629d5b4b5b44d9f510956e7f53 | 303 Windows Node tests passed. Denied or silently discarded storage writes did not report a saved reward, consume pending land, or change previous saves. Windows Chrome displayed a failure rather than a success when a claim write was blocked; when both storage APIs were unavailable, the ranch and Settings still loaded. No gameplay code change. |
+
+70 accepted, three staged. Scheduled work remains off.
