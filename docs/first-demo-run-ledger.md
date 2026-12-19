@@ -96,3 +96,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P09.03 | accepted | Harvey | 8a0646e | Exact P09.02 candidate in detached Windows checkout: combined suite 228/228, including launcher, local HTTP seats and return, spectator privacy and reconnect, and asset boundaries. No physical Wi-Fi tested or new candidate applied. |
 
 23 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P10.01
+
+| Ticket | Status | Owner | Tested SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P10.01 | accepted | Harvey | 8a0646e | Exact [Windows PowerShell replay](first-demo-windows-smoke-replay.md) recorded at 5d704f0. Fresh detached replay on Node v26.13.0 returned 228/228. |
+
+24 accepted, three staged. Scheduled work remains off.
