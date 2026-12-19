@@ -9,6 +9,7 @@ import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
+import {HAY_ACTORS,actionFrameZoom} from './action-framing.mjs';
 import {createCapturedDirections} from './captured-directions.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
@@ -98,7 +99,7 @@ const layout=createLobbyScene({wagonCondition:'empty',porchGoose:false}),light=r
 const world=layout.meshes.map(m=>scene.mesh(shadeLightingMesh(m.prepared,light,layout)));
 const arena=scene.mesh(roundupBoundaryMesh());
 const bale=scene.mesh(shadeLightingMesh(prepareLightingMesh(rectangularBaleMesh().data),light));
-const [wx,wy]=WAGON_POSITION,hayActors=[[wx-2.55,wy+.9],[wx-1.1,wy+.15]];
+const [wx,wy]=WAGON_POSITION,hayActors=HAY_ACTORS;
 const meshFor=(team,look)=>{
  const key=team+':'+look;
  if(!farmers.has(key)){
@@ -332,7 +333,8 @@ function frame(t){
  const target=wide?[sx*f,sy*f,.55]:hay?[wx-.8,wy+.6,.7]:[actor.position[0],actor.position[1],.5];
  const zoom=wide?1.8:2.4,dist=wide?27-f*11:hay?6.2:live&&s.mode==='watch'?8.6:9.5;
  const eye=hay?[target[0]-dist*.82,target[1]+dist,dist*.92]:[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*(wide?1.28:1.03)];
- scene.begin(eye,target,zoom,t/1000);
+ const fitted=live?actionFrameZoom(s.activity,s.round,{eye,target,zoom,aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight)}):zoom;
+ scene.begin(eye,target,fitted,t/1000);
  for(const m of world)scene.paint(m);
  const look=$('outfit').value;
  if(hay)paintHay(s.round,look,t/1000);
