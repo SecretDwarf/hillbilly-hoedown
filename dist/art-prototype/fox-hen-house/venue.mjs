@@ -31,12 +31,16 @@ const safePen=Object.freeze({
   id:'safe-pen',bounds:box(1.95,1.9,3.65,2.95),
   slots:Object.freeze([2.15,2.8,3.4].map(x=>Object.freeze([x,2.35])))
 });
+const foxDen=Object.freeze({
+  id:'fox-den',bounds:box(-.95,-2.8,.95,-2.15),
+  slots:Object.freeze([-.65,0,.65].map(x=>Object.freeze([x,-2.55])))
+});
 export const venue = Object.freeze({
   id:'G01', yard, corridor, radius,
   landmark:Object.freeze({
     name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
   }),
-  approach, entry, seats, exit, station, fence, safePen
+  approach, entry, seats, exit, station, fence, safePen, foxDen
 });
 
 // The two shoulders close off everything beside the corridor. Sweeping
