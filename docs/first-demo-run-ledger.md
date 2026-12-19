@@ -1221,3 +1221,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-LINK.01 | accepted | Harvey | 7eb42439421613a8aa613d82c78de614cdd4a57a | 459 default tests passed; one existing opt-in browser test skipped. The distinct G01 Fox Preview resolves its own station metadata and has no Watch, Solo, or in-ranch navigation. Desktop and phone-landscape Chromium showed one non-launchable Fox card and separate, still-playable Hen Roundup. No F01.01 checkoff. |
 
 164 accepted. Local receipt for G01-LINK.01 pending readback.
+
+### G01-INPUT.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.01 | accepted | Harvey | 8c2bc3508579eb24bbdb9e30a802087e0f750b6d | 461 default tests passed; one opt-in browser test skipped. The fox can walk from its authored spawn to the marked fence and make exactly that gap traversable. Wrong role, wrong panel, out of range, collisions and duplicate presses cannot open another panel. Simulation input only, no browser kickoff. |
+
+165 accepted. Local receipt for G01-INPUT.01 pending readback.
