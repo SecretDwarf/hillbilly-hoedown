@@ -1412,3 +1412,9 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 ### Scheduled Greased Pig grip pass
 
 | G02-INPUT.03 | claimed | Harvey / 2026-12-19 23:00 UTC | 266704eafa136908ef2970a7352ce75ace819d2e | `dist/art-prototype/greased-pig/round-input.mjs` and `tests/greased-pig-grab.test.mjs` only. |
+
+### G02-INPUT.03 verified playtest integration
+
+| G02-INPUT.03 | accepted | Harvey | bfae9ea34a04011bc031790ed2dab0d668f46531 | Five focused checks and 503 default tests passed; three opt-in browser cases skipped. From a real chase and grab, human and farmhand each confirmed exactly one catch using the live two-step cue. Early, expired, wrong and other-seat input adds nothing; later cues during the same possession do not score again. Simulator only; keyboard and touch binding are separate. |
+
+187 accepted. Local receipt for G02-INPUT.03 pending readback; laptop was offline.
