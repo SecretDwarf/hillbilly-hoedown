@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {RANCH_DAY,ranchDayPath,ranchDayReady,doRanchChore,ranchDayScenery,ranchDayCheckpoint} from '../dist/art-prototype/lobby/ranch-day.mjs';
+import {RANCH_DAY,ranchDayPath,ranchDayReady,doRanchChore,ranchDayScenery,ranchDayCheckpoint,ranchDayBell} from '../dist/art-prototype/lobby/ranch-day.mjs';
 import {createLobby,lobbyBlocked,stepLobby} from '../dist/art-prototype/lobby/lobby.js';
 
 test('the chore card leads through four reachable places using ordinary ranch movement',()=>{
@@ -34,6 +34,19 @@ test('only completed chores change the existing props and the end is not skippab
  for(const value of [-1,5,.5,NaN])assert.equal(ranchDayCheckpoint(value),0);
  assert.equal(doRanchChore(0,RANCH_DAY.at(-1).position),0);
 });
+test('only a valid supper chore rings the bell; the result remains readable without sound',()=>{
+ const end=RANCH_DAY.length,last=end-1,position=RANCH_DAY[last].position;
+ const first=ranchDayBell(last);
+ assert.match(first.label,/not rung/);
+ assert.equal(first.sound,null);
+ assert.deepEqual(ranchDayBell(last,doRanchChore(last,createLobby().position)),first);
+ assert.deepEqual(ranchDayBell(0,doRanchChore(0,position)),{label:null,sound:null});
+ const done=doRanchChore(last,position);
+ assert.deepEqual(ranchDayBell(last,done),{label:'Supper bell rung. Supper is served!',sound:'finish'});
+ assert.deepEqual(ranchDayBell(done,doRanchChore(done,position)),{label:'Supper bell rung. Supper is served!',sound:null});
+ assert.equal(ranchDayBell(ranchDayCheckpoint(done)).sound,null);
+});
+
 test('the Windows landing page advertises the playable ranch day separately from LAN and local party',async()=>{
  const hub=await readFile(new URL('../tools/windows-playtest/start.html',import.meta.url),'utf8');
  assert.match(hub,/lobby\/\?demo=ranch/);

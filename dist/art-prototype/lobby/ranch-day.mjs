@@ -24,6 +24,16 @@ export function ranchDayScenery(step){
  return {gate:step>=1?'repaired':'damaged',garden:step>=2?'harvested':'ripe',hen:step>=3?'collected':'full',supper:step===RANCH_DAY.length?'served':'waiting'};
 }
 
+// The bell follows the same checkpoint that serves the table. Loading a
+// completed checkpoint restores its caption without replaying the sound.
+export function ranchDayBell(previous,step=previous){
+ const end=RANCH_DAY.length;
+ return {
+  label:step===end?'Supper bell rung. Supper is served!':step===end-1?'Supper bell not rung. Ring it at the table.':null,
+  sound:previous===end-1&&step===end?'finish':null
+ };
+}
+
 // Guide uses the same walkable footprints as keyboard/joystick. It does not teleport.
 export function ranchDayPath(position,step){
  const target=RANCH_DAY[step];
