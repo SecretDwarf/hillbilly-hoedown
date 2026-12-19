@@ -14,6 +14,7 @@ import {chickenMesh} from '../chicken/chicken.js';
 import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
+import {readStillCamera,saveStillCamera} from './access-preferences.mjs';
 import {createShowcaseSession} from './session.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 
@@ -94,7 +95,11 @@ $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':
 for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();session.start();};
 for(const id of ['ready-back','result-back','leave'])$(id).onclick=back;
 for(const id of ['pause','resume'])$(id).onclick=()=>{clear();session.pause();};
-$('calm').checked=media.matches;
+const calm=$('calm');
+const restoreStillCamera=()=>{calm.checked=readStillCamera(media.matches);};
+restoreStillCamera();
+window.addEventListener('pageshow',event=>{if(event.persisted)restoreStillCamera();});
+calm.addEventListener('change',()=>saveStillCamera(calm.checked));
 $('outfit').value=readLook();
 for(const option of $('outfit').options)option.textContent=wardrobe[option.value]+' outfit';
 $('outfit').onchange=()=>saveLook($('outfit').value);

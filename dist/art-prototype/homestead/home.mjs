@@ -1,5 +1,6 @@
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
+import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
 import {STARTER_HOME} from './starter-anchors.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
@@ -24,7 +25,8 @@ const cards = {
   materials: ['Materials chest', 'Empty. This chest holds supplies for construction.'],
   decorations: ['Decorations', 'Empty. This chest is for ornaments to place around the yard.'],
   wardrobe: ['Wardrobe', 'Pick a look for your farmer in the ranch showcase. Opening the wardrobe does not change it.'],
-  settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. The camera stays still. Game settings are separate from this preview.'],
+  settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. Your camera preference applies in the ranch showcase. Device reduced-motion settings are always respected.',
+    '<label><input id="still-camera" type="checkbox"> Use still camera cuts</label><p id="camera-status" role="status" hidden></p>'],
   builder: ['Ranch Builder · Locked', proof],
   course: ['Course Workshop · Locked', proof + ' Then play the official sample before editing a course of that type.']
 };
@@ -40,6 +42,15 @@ function show(id) {
   byId('details').innerHTML = `<p>${description}</p>${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
+  if (id==='settings') {
+    const control=byId('still-camera');
+    control.checked=readStillCamera(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    control.onchange=()=>{
+      const status=byId('camera-status');
+      status.hidden=saveStillCamera(control.checked);
+      status.textContent=status.hidden ? '' : 'This browser could not save your camera preference.';
+    };
+  }
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('button').focus();
   reset();
