@@ -1392,3 +1392,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-INPUT.02 | accepted | Harvey | 8a3109097bd874c4ad95c562b720c7e1a313f47f | 500 default tests passed; one existing opt-in browser test skipped. Both seats pursued the moving pig with normal movement and opened a live grip only after reaching their role-specific distance. Remote attempts, unknown roles and repeat grabs had no effect; the carried pig followed its holder and the catch ledger stayed empty. No cue completion, scoring, or browser kickoff. |
 
 184 accepted. Local receipt for G02-INPUT.02 pending readback.
+
+### F06.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F06.02 | accepted | Harvey | 46619ae3b47d222e01e8ad278efc6077f8df550c | 500 default tests passed with both opt-in Chromium checks skipped by default. An explicit desktop Chromium 960 by 640 run of F06.02 restored the original unclaimed F06.01 save, used normal inputs to claim west, tossed and stacked across the real role swap for 12 of 12 bales, returned to the captured home position and claimed east. Three land squares, one porch egg, twelve bales and both distinct human proofs persisted byte-for-byte after reload. Reusable documented save for Creek; no runtime changes or physical-device claims. |
+
+185 accepted. Local receipt for F06.02 pending readback.
