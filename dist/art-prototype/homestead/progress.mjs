@@ -6,6 +6,9 @@ const KEY='hillbilly:home-trip:v1';
 const CREEK_START='hillbilly:creek-pending:v1';
 const empty=()=>({version:3,henRound:null,hayRound:null,hayBales:0,creekRound:null,creekMelons:0,claims:[]});
 const id=v=>typeof v==='string'&&v.length>0&&v.length<=128;
+const eggs=v=>Number.isInteger(v)&&v>=1&&v<=6;
+// Pre-count saves only prove the first egg; keep that display intact.
+export const homeEggCount=state=>state.henRound?(eggs(state.henEggs)?state.henEggs:1):0;
 const bales=v=>Number.isInteger(v)&&v>=0&&v<=12;
 const melons=v=>Number.isInteger(v)&&v>=0&&v<=2;
 function sessionStorageSafe(){try{return globalThis.sessionStorage;}catch{return null;}}
@@ -19,6 +22,7 @@ function legacyProgress(storage){
      v.claims.length>Number(!!v.henRound)+Number(!!v.hayRound)||v.claims.some(side=>!isClaimSide(side)))return empty();
   if(v.version===3&&(!melons(v.creekMelons)||(v.creekMelons===0?v.creekRound!==null:!id(v.creekRound))))return empty();
   return {...empty(),henRound:v.henRound,hayRound:v.hayRound,hayBales:v.hayBales,
+   ...(v.henRound&&eggs(v.henEggs)?{henEggs:v.henEggs}:{}),
    ...(v.version===3?{creekRound:v.creekRound,creekMelons:v.creekMelons}:{}),claims:[...v.claims]};
  }catch{return empty();}
 }
@@ -40,9 +44,11 @@ export function acceptHomeTrip(proof,storage=localStorageSafe()){
  if(proof?.mode!=='solo'||proof.source!=='official'||e?.status==='cancelled'||!id(e?.roundId))return 'ineligible';
  const state=homeProgress(storage);
  if(proof.activity==='coop'){
-  if(e.status!=='completed'||e.result?.complete!==true||!Number.isInteger(proof.humanCatches)||proof.humanCatches<1)return 'ineligible';
+  const catches=proof.confirmedCounts===undefined?proof.humanCatches:proof.confirmedCounts?.henCaught;
+  if(e.status!=='completed'||e.result?.complete!==true||!eggs(catches)||
+    (proof.humanCatches!==undefined&&proof.humanCatches!==catches))return 'ineligible';
   if(state.henRound)return 'already-earned';
-  return save(storage,{...state,henRound:e.roundId})?'earned':'unavailable';
+  return save(storage,{...state,henRound:e.roundId,henEggs:catches})?'earned':'unavailable';
  }
  if(proof.activity!=='hay'||!['completed','timeout'].includes(e.status)||!bales(e.stacked)||
     proof.humanHay?.tossed!==true||e.stacked===0)return 'ineligible';

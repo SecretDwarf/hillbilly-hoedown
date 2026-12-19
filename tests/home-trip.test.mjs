@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createShowcaseSession} from '../dist/art-prototype/showcase/session.mjs';
-import {homeProgress,acceptHomeTrip,claimHomeSquare} from '../dist/art-prototype/homestead/progress.mjs';
+import {homeProgress,homeEggCount,acceptHomeTrip,claimHomeSquare} from '../dist/art-prototype/homestead/progress.mjs';
 
 function storage(){
  const m=new Map();
@@ -17,6 +17,7 @@ test('a real human catch and accepted completion return the first egg and one ad
  for(let i=0;i<650&&s.view().phase==='playing';i++)s.tick(.1);
  assert.deepEqual(accepted,['earned']);
  assert.equal(homeProgress(local).henRound,s.view().terminal.roundId);
+ assert.equal(homeEggCount(homeProgress(local)),1);
  assert.equal(claimHomeSquare('north',local),'ineligible');
  assert.equal(claimHomeSquare('west',local),'claimed');
  assert.equal(claimHomeSquare('east',local),'ineligible');
@@ -69,4 +70,25 @@ test('legacy claims remain valid and partial Hay cannot earn land',()=>{
  assert.equal(acceptHomeTrip({...partial,mode:'watch'},local),'ineligible');
  assert.equal(claimHomeSquare('west',local),'ineligible');
  assert.deepEqual(homeProgress(local).claims,['east']);
+});
+
+test('R09.01: the basket uses accepted human catches, not farmhand or team scores',()=>{
+ const local=storage();
+ const receipt={mode:'solo',source:'official',activity:'coop',humanCatches:6,
+  event:{status:'completed',roundId:'hens',result:{complete:true},scores:{red:6,blue:6}}};
+ assert.equal(acceptHomeTrip({...receipt,confirmedCounts:{henCaught:0}},local),'ineligible');
+ assert.equal(homeEggCount(homeProgress(local)),0);
+ assert.equal(local.getItem('hillbilly:home-trip:v1'),null);
+ assert.equal(acceptHomeTrip({...receipt,confirmedCounts:{henCaught:7}},local),'ineligible');
+ assert.equal(acceptHomeTrip({...receipt,humanCatches:3,confirmedCounts:{henCaught:3}},local),'earned');
+ assert.equal(homeEggCount(homeProgress(local)),3);
+ assert.equal(acceptHomeTrip({...receipt,confirmedCounts:{henCaught:6}},local),'already-earned');
+ assert.equal(homeEggCount(homeProgress(local)),3);
+ assert.equal(acceptHomeTrip({mode:'solo',source:'official',activity:'hay',humanHay:{tossed:true,stacked:false},
+  event:{status:'timeout',roundId:'hay',stacked:2}},local),'partial');
+ assert.equal(homeEggCount(homeProgress(local)),3);
+ const reopened=storage();
+ reopened.setItem('hillbilly:home-trip:v1',local.getItem('hillbilly:home-trip:v1'));
+ assert.equal(homeEggCount(homeProgress(reopened)),3);
+ assert.equal(homeEggCount({henRound:'legacy'}),1);
 });

@@ -14,7 +14,7 @@ import {FARMHOUSE_ORIGIN,rewardPlacement} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
-import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeProgress,pendingHomeSquares} from './progress.mjs';
+import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
@@ -161,7 +161,7 @@ const eastCount=()=>progress.claims.length-westCount();
 const savedLayout=createHomeBuilder({profileId:'home',storage:homeStorage(),claims:progress.claims,canEdit:()=>false});
 const coop=savedLayout.reload()?null:savedLayout.layout.coop;
 const placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
-const porchRewards=[0,1].map(count=>makeHomeReward('egg',count,placement.egg.anchor));
+const porchReward=makeHomeReward('egg',homeEggCount(progress),placement.egg.anchor);
 const hayReward=makeHomeReward('hay',progress.hayBales,placement.hay.anchor);
 const melonReward=makeHomeReward('melon',Number(progress.creekMelons>0),placement.melon.anchor);
 const claimSides=['west','east'];
@@ -189,7 +189,8 @@ function showProgress(){
  showMasteryGoal();
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
- if(progress.henRound)terms.push(placement.egg.anchor?'1 egg at the porch':'1 egg earned');
+ const eggs=homeEggCount(progress);
+ if(eggs)terms.push(eggs+(eggs===1?' egg':' eggs')+(placement.egg.anchor?' at the porch':' earned'));
  if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+(placement.hay.anchor?' by the barn':' earned'));
  if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
@@ -274,7 +275,7 @@ function draw() {
     scene.paint(borderMesh,[left+size,bottom,.020],Math.PI/2);
   }
   for (const prop of props) scene.paint(...prop);
-  for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
+  for(const part of porchReward)scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);
   for(const part of melonReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
