@@ -15,10 +15,19 @@ export function advance(song,now){
  }
  song.done=song.next===song.notes.length;
 }
+export const instrumentNames=Object.freeze(['Washboard','Jug','Spoons','Stomp']);
+export function readyBeat(song,now){
+ const note=song?.done?null:song?.notes[song.next];
+ return note&&Math.abs(note.at-now)<=window?note:null;
+}
+export function visibleBeatCue(song,now){
+ const note=readyBeat(song,now);
+ return note?{pad:note.pad,label:'Play '+(note.pad+1)+' - '+instrumentNames[note.pad]+' now'}:null;
+}
 export function strike(song,pad,now){
  advance(song,now);
- const n=song.notes[song.next];
- if(!n||Math.abs(n.at-now)>window)return false;
+ const n=readyBeat(song,now);
+ if(!n)return false;
  if(pad!==n.pad){song.last='Try the highlighted instrument';return false;}
  const perfect=Math.abs(n.at-now)<=95;
  song.points+=perfect?100:60;

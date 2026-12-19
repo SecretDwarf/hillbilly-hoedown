@@ -1,4 +1,4 @@
-import {newSong,advance,strike} from './beat.js';
+import {newSong,advance,strike,visibleBeatCue,instrumentNames} from './beat.js';
 const el=id=>document.getElementById(id);
 const pads=[...document.querySelectorAll('[data-pad]')];
 const colors=['#82cdb1','#f4c573','#ec947c','#bdafe9'];
@@ -30,7 +30,7 @@ function controller(){
 function unlock(){
  if(!audio){
   const Audio=window.AudioContext||window.webkitAudioContext;
-  if(Audio)audio=new Audio();
+  try{if(Audio)audio=new Audio();}catch{/* Visual cues and scoring do not require audio. */}
  }
  if(audio?.state==='suspended')audio.resume().catch(()=>{});
 }
@@ -43,17 +43,25 @@ function sound(pad){
 }
 el('start').onclick=()=>{
  unlock();song=newSong(performance.now());
+ el('played-note').textContent='';
  el('start').disabled=true;el('status').textContent='Here come the beats';
 };
-function hit(pad){if(song&&!song.done){strike(song,pad,performance.now());sound(pad);}}
+function hit(pad){
+ if(!song||song.done)return;
+ const scored=strike(song,pad,performance.now());
+ el('played-note').textContent='Played '+instrumentNames[pad]+(scored?' - scored':' - no score');
+ sound(pad);
+}
 pads.forEach((button,i)=>button.onclick=()=>hit(i));
 addEventListener('keydown',e=>{if(!e.repeat&&['1','2','3','4'].includes(e.key))hit(Number(e.key)-1);});
 function frame(now){
  controller();
  if(song){
   advance(song,now);
-  const note=song.notes[song.next];
-  pads.forEach((p,i)=>p.classList.toggle('ready',!!note&&note.pad===i&&Math.abs(note.at-now)<=225));
+  const cue=visibleBeatCue(song,now);
+  const beat=el('play-now'),text=cue?.label??'';
+  if(beat.textContent!==text)beat.textContent=text;
+  pads.forEach((p,i)=>p.classList.toggle('ready',cue?.pad===i));
   el('notes').replaceChildren(...song.notes.slice(song.next,song.next+3).filter(n=>n.at-now<=980).map(n=>{
    const cue=document.createElement('div');
    cue.className='note';cue.textContent=String(n.pad+1);
