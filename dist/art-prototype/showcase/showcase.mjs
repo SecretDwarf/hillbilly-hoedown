@@ -33,16 +33,26 @@ const held=new Set(),arrows=new Map(),hens=new Map(),farmers=new Map();
 const stop=id=>stops.find(s=>s.id===id);
 const precise=id=>{const [x,y]=stop(id).arrival;return Math.hypot(farm.position[0]-x,farm.position[1]-y)<=1.25;};
 const nearby=()=>stops.find(s=>s.play&&precise(s.id));
-const watchNames={coop:'Hen Roundup',hay:'Buck the Hay'};
+const gameNames={coop:'Hen Roundup',hay:'Buck the Hay'};
 for(const s of stops){
  const group=document.createElement('div');group.className='station-controls';
  const b=document.createElement('button');b.type='button';b.dataset.stop=s.id;b.append(s.label+' ');
- const badge=document.createElement('small');badge.textContent=s.badge;b.append(badge);
+ if(!s.play&&!s.watch){const badge=document.createElement('small');badge.textContent=s.badge;b.append(badge);}
  b.onclick=()=>{selected=s.id;guide=[];routeError='';};
  group.append(b);
+ if(s.play){
+  const play=document.createElement('button');play.type='button';play.dataset.play=s.id;play.className='primary';
+  play.textContent='Play';play.setAttribute('aria-label','Play '+(gameNames[s.id]??s.label));
+  play.onclick=()=>{
+   if(!readySolo(s.id))return;
+   update(session.view());
+   $('start').focus();
+  };
+  group.append(play);
+ }
  if(s.watch){
   const watch=document.createElement('button');watch.type='button';watch.dataset.watch=s.id;
-  watch.textContent='Watch';watch.setAttribute('aria-label','Watch '+(watchNames[s.id]??s.label));
+  watch.textContent='Watch';watch.setAttribute('aria-label','Watch '+(gameNames[s.id]??s.label));
   watch.onclick=()=>enter('watch',s.id);
   group.append(watch);
  }
@@ -82,10 +92,15 @@ function movement(){
  // Fixed walking camera follows the same axes as the original ranch lobby.
  return [-Math.cos(.43)*x+Math.sin(.43)*y,Math.sin(.43)*x+Math.cos(.43)*y];
 }
+function readySolo(id){
+ const {phase,mode}=session.view();
+ if(phase!=='ranch'||mode!=='solo'||!stop(id)?.play||!session.ready(id))return false;
+ guide=[];selected=id;routeError='';clear();return true;
+}
 function activate(){
  const {phase,mode}=session.view();
  const at=nearby();
- if(phase==='ranch'&&at){guide=[];selected=at.id;clear();session.ready(at.id);}
+ if(phase==='ranch'&&at)readySolo(at.id);
  else if(phase==='playing'&&mode==='solo')session.action();
 }
 function back(){
