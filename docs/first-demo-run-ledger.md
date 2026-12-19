@@ -568,3 +568,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R10.02 | accepted | Harvey | 703b8fddf4598710b25f5090ab8c87af75f949cd | All 319 Windows Node tests passed. Chrome loaded a saved coop on the hay anchor, kept all twelve bales earned, suggested a clear alternate spot, and preserved the exact layout and reward records. |
 
 82 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R09.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R09.01 | accepted | Harvey | 5fc43986b774abc1df12c6a56e358203d151f7b0 | All 320 Windows Node tests passed. Zero human catches yielded no egg regardless of team scores. Windows Chrome confirmed two real catches produced exactly two eggs after returning and reloading, with no award before finish and one land claim. |
+
+83 accepted, three staged. Scheduled work remains off.
