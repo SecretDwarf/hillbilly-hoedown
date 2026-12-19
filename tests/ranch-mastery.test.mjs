@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newMastery, reduceMastery, masteryProgress, loadMastery, saveMastery}
+import {newMastery, reduceMastery, masteryProgress, nextMasteryGoal, loadMastery, saveMastery}
   from '../dist/art-prototype/ranch-mastery/mastery.mjs';
 
 const fresh = newMastery('p1');
@@ -86,4 +86,21 @@ test('invalid saves and blocked storage never report a successful restore or sav
   assert.equal(loadMastery(store, 'p1').status, 'unavailable');
   assert.equal(saveMastery(store, fresh), false);
   assert.equal(saveMastery({getItem: () => null, setItem() {}}, fresh), false);
+});
+
+test('R08.01: persisted proof removes that goal from the next suggestion', () => {
+  const store = storage();
+  const current = () => nextMasteryGoal(loadMastery(store, 'p1'));
+  assert.equal(current().activity, 'coop');
+  assert.match(current().text, /Hen Roundup/);
+  for(const [proof, expected, game] of [[hen, 'hay', /Buck the Hay/], [hay, 'coop', /Hen Roundup/]]){
+    assert.ok(saveMastery(store, reduceMastery(fresh, proof)));
+    assert.equal(current().activity, expected);
+    assert.match(current().text, game);
+    assert.doesNotMatch(current().text, proof===hen ? /Hen Roundup/ : /Buck the Hay/);
+  }
+  assert.ok(saveMastery(store, reduceMastery(reduceMastery(fresh, hen), hay)));
+  assert.deepEqual(current(), {activity: null, text: 'Both ranch mastery goals are complete.'});
+  store.setItem('hillbilly:ranch-mastery:v1:p1','not JSON');
+  assert.deepEqual(current(), {activity: null, text: 'This browser could not read your saved mastery progress.'});
 });

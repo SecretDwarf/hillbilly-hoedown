@@ -15,12 +15,18 @@ import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
 import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeProgress,pendingHomeSquares} from './progress.mjs';
 
+import {loadMastery,nextMasteryGoal} from '../ranch-mastery/mastery.mjs';
+
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
-const proof = 'In Solo, catch a hen and finish Hen Roundup. In Buck the Hay, toss a bale and catch and stack one after swapping roles. The hen and hay trips record home rewards and land claims; the wider mastery unlocks are not connected.';
+const editorNote = 'Editor access is not available in this prototype yet.';
+function currentMasteryGoal(){
+ let storage;
+ try{storage=globalThis.localStorage;}catch{/* loadMastery handles unavailable storage */}
+ return nextMasteryGoal(loadMastery(storage,'home'));
+}
 const cards = {
-  granny: ['Granny’s porch', '“First job, sugar — catch one hen and finish the round. Then try both sides of Buck the Hay.”',
-    '<h3>Learn the base games</h3>Take the road to Hen House, catch a hen yourself, then finish the round. No building required.'],
+  granny: ["Granny's porch", ""],
   barn: ['Barn chests', 'Choose a chest to look inside.',
     ['blueprints','materials','decorations','wardrobe','settings'].map(id =>
       `<button data-card="${id}">${id[0].toUpperCase()+id.slice(1)}</button>`).join(' ')],
@@ -30,8 +36,8 @@ const cards = {
   wardrobe: ['Wardrobe', 'Pick a look for your farmer in the ranch showcase. Opening the wardrobe does not change it.'],
   settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. Your camera preference applies in the ranch showcase. Device reduced-motion settings are always respected.',
     '<label><input id="still-camera" type="checkbox"> Use still camera cuts</label><p id="camera-status" role="status" hidden></p>'],
-  builder: ['Ranch Builder · Locked', proof],
-  course: ['Course Workshop · Locked', proof + ' Then play the official sample before editing a course of that type.']
+  builder: ['Ranch Builder · Locked', editorNote],
+  course: ['Course Workshop · Locked', editorNote + ' Course editing will also require its official sample.']
 };
 function wardrobeControls(){
  const selected=readLook();
@@ -42,9 +48,14 @@ function wardrobeControls(){
 function show(id) {
   const [title, description, options = ''] = cards[id];
   dialog.querySelector('h2').textContent = title;
-  byId('details').innerHTML = `<p>${description}</p>${id==='wardrobe' ? wardrobeControls() : options}` +
+  byId('details').innerHTML = `${description ? '<p>'+description+'</p>' : ''}${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
+  if(id==='granny'||id==='builder'||id==='course'){
+    const line=document.createElement('p');
+    line.textContent=currentMasteryGoal().text;
+    byId('details').prepend(line);
+  }
   if (id==='settings') {
     const control=byId('still-camera');
     control.checked=readStillCamera(matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -102,9 +113,11 @@ if(planVenueTrip('hen-house','noticeboard',connected)){
  const henTrip='../showcase/?trip=hen';
  byId('travel-hen').href=henTrip;
  const firstJob=byId('granny-job');
- firstJob.href=henTrip;firstJob.hidden=false;
+ firstJob.href=henTrip;
 }
-if(planVenueTrip('hay-yard','noticeboard',connected))byId('travel-hay').href='../showcase/?trip=hay';
+if(planVenueTrip('hay-yard','noticeboard',connected)){
+ byId('travel-hay').href=byId('granny-hay-job').href='../showcase/?trip=hay';
+}
 let progress=homeProgress(),saveIssue='';
 byId('travel-creek').onclick=()=>{
  const roundId=globalThis.crypto?.randomUUID?.()??('creek-'+Date.now()+'-'+Math.random().toString(36).slice(2));
@@ -123,8 +136,17 @@ function updatePlotPreview(){
  note.textContent=plotPreview?'Preview: '+(plotPreview.side==='west'?'barn-side':'porch-side')+' square. Nothing is claimed yet.':'';
  canvas.dataset.previewColumn=plotPreview?String(plotPreview.column):'';
 }
+function showMasteryGoal(){
+ const goal=currentMasteryGoal();
+ byId('mastery-heading').textContent=goal.activity==='coop'?"Granny's first job:":goal.activity==='hay'?"Granny's next job:":'Ranch mastery:';
+ byId('mastery-goal').textContent=goal.text;
+ const hen=byId('granny-job'),hay=byId('granny-hay-job');
+ hen.hidden=goal.activity!=='coop'||!hen.hasAttribute('href');
+ hay.hidden=goal.activity!=='hay'||!hay.hasAttribute('href');
+ byId('granny-first-job').hidden=false;
+}
 function showProgress(){
- byId('granny-first-job').hidden=Boolean(progress.henRound);
+ showMasteryGoal();
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
  if(progress.henRound)terms.push('1 egg at the porch');
@@ -167,8 +189,8 @@ const captured = returned && returned.x >= arrivalBounds.minX && returned.x <= a
 if (homeArrival) canvas.dataset.arrival = captured ? 'captured' : returnAnchor;
 let [x,y] = captured ? [captured.x,captured.y] : homeArrival ?? [4,.55], angle = captured?.angle ?? 0;
 let departing=false;
-window.addEventListener('pageshow',()=>{departing=false;});
-for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard']]){
+window.addEventListener('pageshow',()=>{departing=false;showMasteryGoal();});
+for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard'],['granny-hay-job','hay-yard']]){
  const link=byId(linkId);
  if(!link.hasAttribute('href'))continue;
  link.addEventListener('click',event=>{

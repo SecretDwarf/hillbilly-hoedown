@@ -39,9 +39,18 @@ export function masteryProgress(state) {
   const hen = state.proofs.some(p => p.activity === 'coop');
   const hay = state.proofs.some(p => p.activity === 'hay');
   const next = [];
-  if (!hen) next.push('Catch a hen and finish a standard Hen Roundup.');
-  if (!hay) next.push('Toss on one wagon and catch or stack on the other in the same turn. Finish standard Buck the Hay.');
+  if (!hen) next.push('In Solo, catch a hen yourself and finish the official Hen Roundup.');
+  if (!hay) next.push('In Solo Buck the Hay, toss a bale, then catch and stack a bale after swapping roles. Finish the official relay.');
   return {hen, hay, next, ranchBuilder: hen && hay, courseWorkshop: hen && hay};
+}
+
+export function nextMasteryGoal({state, status}) {
+  if (status === 'unavailable' || status === 'invalid') {
+    return {activity: null, text: 'This browser could not read your saved mastery progress.'};
+  }
+  const {hen, hay, next} = masteryProgress(state);
+  return {activity: !hen ? 'coop' : !hay ? 'hay' : null,
+    text: next[0] ?? 'Both ranch mastery goals are complete.'};
 }
 
 // Persist evidence only. Recheck it on reload, ignoring any stored unlock flags.
