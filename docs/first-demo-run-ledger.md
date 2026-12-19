@@ -104,3 +104,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P10.01 | accepted | Harvey | 8a0646e | Exact [Windows PowerShell replay](first-demo-windows-smoke-replay.md) recorded at 5d704f0. Fresh detached replay on Node v26.13.0 returned 228/228. |
 
 24 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P10.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P10.02 | accepted | Harvey | 3ee1c06 | Windows status-record tests 2/2. Changed docs/first-demo-windows-smoke-status.json and tests/demo-smoke-status.test.mjs. Verified automatic and localhost passes do not imply browser or physical Wi-Fi coverage. |
+
+25 accepted, three staged. Scheduled work remains off.
