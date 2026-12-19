@@ -640,3 +640,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T01.02 | accepted | Harvey | 77d2c0de58589bdea22b208019cd54f4ea74f3c2 | All 328 Windows Node tests passed. In landscape Chrome, E between the buildings said to move closer, and E in an open panel said to close it first. Neither invalid press changed panels; approaching the barn restored readiness and E opened its chests. |
 
 91 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T01.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T01.03 | accepted | Harvey | f3f996f5c1834a94a0c1a4914a2c44d7d73f6ca2 | All 329 Windows Node tests passed. Feedback reads the simulator-resolved human catch or miss, not a mere press or a bot action. Landscape Chrome showed a missed E press at zero hens, no success during assisted movement, and a success cue only after the count reached one. |
+
+92 accepted, two staged. Scheduled work remains off.
