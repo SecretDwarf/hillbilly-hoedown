@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {stageWorkshopDrive,takeWorkshopDrive} from '../dist/art-prototype/course-workshop/test-drive.mjs';
 import {sample,openWorkshop} from '../dist/art-prototype/course-workshop/model.mjs';
-import {makeRace,stepRace,clearedSlalom,raceGateCount,workshopRaceResult} from '../dist/slalom.js';
+import {gates,makeRace,stepRace,clearedSlalom,raceGateCount,workshopRaceResult} from '../dist/slalom.js';
 
 const flags={mastered:true,sampleCompleted:true};
 function session(){
@@ -62,4 +63,30 @@ test('E10.02: the old opening cannot complete a custom route even after the fini
  };
  assert.deepEqual(drive(sample.gates[0].x),{cleared:0,total:1,complete:false});
  assert.deepEqual(drive(course.gates[0].x),{cleared:1,total:1,complete:true});
+});
+
+test('E11.02: a reopened local course drives the saved layout without changing the official fingerprint',()=>{
+ const storage=session(),handoff=session();
+ const open=()=>openWorkshop({access:()=>flags,storage});
+ const officialFingerprint=()=>createHash('sha256').update(JSON.stringify({sample,gates})).digest('hex');
+ const official=officialFingerprint();
+ const editor=open();
+ editor.move(1,410,495);
+ const saved=editor.save('Orchard Turn');
+ const reopened=open().load();
+ assert.deepEqual(reopened,saved);
+ assert.equal(stageWorkshopDrive(reopened,flags,handoff),true);
+ const selected=takeWorkshopDrive(flags,handoff);
+ const race=makeRace(selected);
+ const dt=1/60;
+ for(let i=0;i<900&&!race.finished;i++){
+  const nextGate=selected.gates[race.next];
+  const target=nextGate?.x??selected.finish.x;
+  const steer=Math.max(-1,Math.min(1,(target-race.x)/(175*dt)));
+  stepRace(race,dt,steer,false);
+ }
+ assert.deepEqual(workshopRaceResult(race),{total:5,cleared:5,complete:true});
+ assert.equal(clearedSlalom(race),false);
+ assert.deepEqual(open().load(),saved);
+ assert.equal(officialFingerprint(),official);
 });
