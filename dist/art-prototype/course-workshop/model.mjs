@@ -1,3 +1,4 @@
+import {slalomDriving} from '../../slalom.js';
 // Local data only. Coordinates follow dist/slalom.js, with travel toward smaller y.
 const slot = 'hillbilly-hoedown.course-workshop.slalom.v1';
 export const sample = Object.freeze({
@@ -34,6 +35,22 @@ function intersects(a, b, box) {
     }
   }
   return low <= high;
+}
+
+// Carry the cart-center interval forward through every gate at its best
+// steering-to-downhill-speed ratio. The first leg allows for starting at rest.
+function checkDrivingClearance(start,gates) {
+  const {roadLeft,roadRight,cartMargin,brakeSpeed,brakeSteerSpeed,speedResponse}=slalomDriving;
+  const minimumX=roadLeft+cartMargin,maximumX=roadRight-cartMargin;
+  const ratio=brakeSteerSpeed/brakeSpeed;
+  let left=start.x,right=start.x,previousY=start.y;
+  for(const [i,gate] of gates.entries()){
+    const travel=ratio*(previousY-gate.y+(i===0?brakeSpeed/speedResponse:0));
+    left=Math.max(minimumX,gate.x-gate.width/2,left-travel);
+    right=Math.min(maximumX,gate.x+gate.width/2,right+travel);
+    requireValid(left<=right,'Not enough driving clearance to reach gate '+gate.number+'.');
+    previousY=gate.y;
+  }
 }
 
 // Throws a displayable reason. Terrain uses minimum x/y plus positive extents.
@@ -82,6 +99,7 @@ export function validate(course, forbidden = []) {
         'Protected terrain at or approaching ' + (point.number ? 'gate ' + i : i ? 'finish' : 'start') + '.');
     }
   }
+  checkDrivingClearance(start,gates);
   return true;
 }
 

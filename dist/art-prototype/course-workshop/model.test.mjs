@@ -161,3 +161,33 @@ test('E09.03: illegal gate geometry does not change the draft or write over a va
   }
   assert.deepEqual(open().load(),valid);
 });
+
+test('E09.04: each gate must be reachable from earlier gates, not just fit inside the road', () => {
+  const narrow = structuredClone(sample);
+  narrow.gates = [
+    {number:1,x:110,y:495,width:108},
+    {number:2,x:300,y:475,width:108},
+    {number:3,x:490,y:455,width:108},
+  ];
+  // Each pair appears possible if earlier constraints are forgotten.
+  assert.throws(()=>validate(narrow), /driving clearance to reach gate 3/);
+  narrow.gates[2].y=449;
+  assert.equal(validate(narrow),true);
+  assert.equal(validate(sample),true);
+});
+
+test('an unreachable move or stored course cannot replace the last valid route', () => {
+  const {open,data} = fixture();
+  const editor=open();
+  editor.move(1,110,495);
+  const accepted=editor.save('Reachable');
+  const [key,raw]=[...data.entries()][0];
+  assert.throws(()=>editor.move(2,490,475),/driving clearance to reach gate 2/);
+  assert.deepEqual(editor.read(),accepted);
+  assert.equal(data.get(key),raw);
+  const impossible=structuredClone(accepted);
+  Object.assign(impossible.gates[1],{x:490,y:475});
+  data.set(key,JSON.stringify(impossible));
+  assert.throws(()=>editor.load(),/driving clearance to reach gate 2/);
+  assert.deepEqual(editor.read(),accepted);
+});

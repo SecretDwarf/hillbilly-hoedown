@@ -11,7 +11,10 @@ const cleanFinishes = new WeakSet();
 export const clearedSlalom = race => cleanFinishes.has(race);
 const finish = 40;
 const startingLine = 573;
-const roadLeft = 44, roadRight = 556;
+export const slalomDriving = Object.freeze({
+  roadLeft: 44, roadRight: 556, cartMargin: 15, brakeSpeed: 36, brakeSteerSpeed: 225, speedResponse: 5
+});
+const {roadLeft,roadRight,cartMargin,brakeSpeed,brakeSteerSpeed,speedResponse}=slalomDriving;
 
 export function makeRace() {
   return { x: 300, y: startingLine, speed: 0, heading: 0, cameraX: 300, elapsed: 0, next: 0, misses: 0, pushUntil:0, pushReady:0, lean:0, leanUntil:0, finished: false };
@@ -29,11 +32,11 @@ export function cartMove(race,kind){
 export function stepRace(race, dt, steer, brake) {
   if (race.finished) return;
   const lean=race.elapsed<race.leanUntil?race.lean:0;
-  const targetSpeed=brake?36:race.elapsed<race.pushUntil?118:84;
+  const targetSpeed=brake?brakeSpeed:race.elapsed<race.pushUntil?118:84;
   steer=Math.max(-1,Math.min(1,steer+lean*.42));
   race.heading += (steer * -.46 - race.heading) * Math.min(1, dt * 10);
-  race.speed += (targetSpeed - race.speed) * Math.min(1, dt * 5);
-  race.x = Math.max(roadLeft+15, Math.min(roadRight-15, race.x + steer * (brake ? 225 : lean ? 211 : 175) * dt));
+  race.speed += (targetSpeed - race.speed) * Math.min(1, dt * speedResponse);
+  race.x = Math.max(roadLeft+cartMargin, Math.min(roadRight-cartMargin, race.x + steer * (brake ? brakeSteerSpeed : lean ? 211 : 175) * dt));
   race.cameraX += (race.x-race.cameraX) * Math.min(1,dt*5);
   race.y = Math.max(finish, race.y - race.speed * dt);
   race.elapsed += dt;
