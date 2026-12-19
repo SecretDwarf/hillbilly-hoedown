@@ -200,3 +200,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H05.01 | accepted | Harvey | 260085b64b2469a57917caa6f5370ebda90391e4 | Windows Chrome 1200x800 and 850x475: all 44 canonical rows render as non-launchable Preview entries. Clicking Watermelon Ferry and pressing Enter stayed in the ranch. Existing pilot stops remained separate. 13 focused tests passed. |
 
 36 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H05.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H05.02 | accepted | Harvey | 4120acc3f0d9c7211e7ef8f8a63e06a43447ce10 | Windows Chrome 1200x800 opened live Watch Hen Roundup; 850x475 opened live Watch Buck the Hay. No human controls appeared. Pond stayed Preview without Watch, and no canonical Preview row was promoted. 10 focused tests passed. |
+
+37 accepted, three staged. Scheduled work remains off.
