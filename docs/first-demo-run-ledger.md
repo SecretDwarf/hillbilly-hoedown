@@ -1055,3 +1055,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | E10.02 | accepted | Harvey | c1eefdf2b082680ee008af2ddc0980fb7a60da91 | All 430 repository tests passed. Driving the full simulation through the old gate finished with zero custom gates cleared; driving the shifted opening cleared it and completed the route. Desktop and phone-landscape Chromium drove the real cart to the finish with 1 of 2 gates and showed Route incomplete. Neither changed official progress. |
 
 145 accepted. Local receipt for E10.02 pending readback.
+
+### E11.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E11.01 | accepted | Harvey | 8df6d211a58d1cb203c22c1d24003bbc5bbeac28 | 431 repository tests passed. Desktop and phone-landscape Chromium explicitly saved a named course with the moved/reordered draft geometry in the personal slot. The model test confirms no pre-save write, one named save, rejection of a blank name without a second write, and unchanged official geometry. |
+
+146 accepted. Local receipt for E11.01 pending readback.
