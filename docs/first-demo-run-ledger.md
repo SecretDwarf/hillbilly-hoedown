@@ -1087,3 +1087,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | E12.02 | accepted | Harvey | 958a333f1891b57985d618d45cead4856e9a2c0b | 434 repository tests passed. The official ledger rejected a clean five-gate Workshop race with no writes even when given to the normal result callback, and the callback still accepted the genuine official result. Desktop and phone-landscape Chromium finished a practice run, returned to My Ranch, and verified official counters, owned plots, mastery, receipt, and course bytes stayed unchanged. |
 
 149 accepted. Local receipt for E12.02 pending readback.
+
+### F02.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F02.01 | accepted | Harvey | 5253b16e2af9910db3a867d04e440cea4620dfd0 | 437 automated tests passed. The selector reads a game snapshot and returns only camera parameters. Still and moving views share the same Watch kickoff time. Hen Roundup and Buck the Hay snapshots stayed identical to unobserved control runs while changing framing for 120 ticks each. |
+
+150 accepted. Local receipt for F02.01 pending readback.
