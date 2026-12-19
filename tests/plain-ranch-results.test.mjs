@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {armRanchSlalom,openRanchSlalom,plainRanchResults} from '../dist/art-prototype/homestead/plain-results.mjs';
-import {gates,makeRace,stepRace} from '../dist/slalom.js';
+import {gates,makeRace,stepRace,workshopRaceResult} from '../dist/slalom.js';
 
 const store=()=>{
  const data=new Map();
@@ -77,4 +77,38 @@ test('E07.01: only a clean Home trial across the finish records the first offici
  assert.equal(launch('later')(race,true),'already-recorded');
  assert.equal(writes.length,1);
  assert.deepEqual(plainRanchResults(storage),['Shopping Cart Slalom: 5 of 5 gates cleared.']);
+});
+
+test('E12.02: even a five-gate Workshop finish cannot submit official Ranch progress',()=>{
+ const session=store(), storage=store();
+ const course={gates:gates.map(g=>({...g}))};
+ const practice=makeRace(course);
+ const drive=race=>{
+  const dt=1/60;
+  for(let i=0;i<1300&&!race.finished;i++){
+   const target=gates[race.next]?.x??300;
+   const steer=Math.max(-1, Math.min(1,(target-race.x)/(225*dt)));
+   stepRace(race,dt,steer,true);
+  }
+  assert.equal(race.finished,true);
+ };
+ drive(practice);
+ assert.deepEqual(workshopRaceResult(practice),{complete:true,cleared:5,total:5});
+ const baseline={
+  'hillbilly:home-plain-results:v1':JSON.stringify({version:1,activity:'slalom',roundId:'earlier',count:2}),
+  'hillbilly:home-owned-tiles:v1':JSON.stringify({version:1,claims:['west']}),
+  'hillbilly:ranch-mastery:v1:home':JSON.stringify({version:1,profileId:'home',proofs:[]}),
+  'hillbilly:official-slalom:v1:home':null,
+ };
+ for(const [key,value] of Object.entries(baseline))if(value!==null)storage.setItem(key,value);
+ const writes=[];
+ const guarded={...storage,setItem:(k,v)=>{writes.push(k);storage.setItem(k,v);}};
+ assert.ok(armRanchSlalom('real-trip',session));
+ const accept=openRanchSlalom('real-trip',session,guarded);
+ assert.equal(accept(practice,true),'ineligible');
+ assert.deepEqual(writes,[]);
+ for(const [key,value] of Object.entries(baseline))assert.equal(storage.getItem(key),value);
+ const official=makeRace();
+ drive(official);
+ assert.equal(accept(official,true),'recorded','practice did not consume the legitimate result callback');
 });

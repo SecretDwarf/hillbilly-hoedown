@@ -19,10 +19,11 @@ const {roadLeft,roadRight,cartMargin,brakeSpeed,brakeSteerSpeed,speedResponse}=s
 // Keep custom openings with this race only. The official array remains untouched.
 const customGates = new WeakMap();
 const gatesFor = race => customGates.get(race) ?? gates;
+export const isWorkshopRace = race => customGates.has(race);
 export const raceGateCount = race => gatesFor(race).length;
 
 export function workshopRaceResult(race) {
-  if(!customGates.has(race)||!race.finished)return null;
+  if(!isWorkshopRace(race)||!race.finished)return null;
   const total=raceGateCount(race);
   const cleared=race.next-race.misses;
   return {cleared,total,complete:cleared===total};

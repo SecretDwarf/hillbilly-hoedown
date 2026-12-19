@@ -1,5 +1,5 @@
 import {recordSlalomSample} from '../course-workshop/access.mjs';
-import {gates} from '../../slalom.js';
+import {gates,isWorkshopRace} from '../../slalom.js';
 
 const tripKey='hillbilly:home-slalom-trip:v1';
 const resultKey='hillbilly:home-plain-results:v1';
@@ -24,7 +24,7 @@ export function openRanchSlalom(id,session=browserStore('sessionStorage'),storag
  }catch{return null;}
  let consumed=false;
  return (race,hadInput)=>{
-  if(consumed||race?.finished!==true)return 'ineligible';
+  if(consumed||race?.finished!==true||isWorkshopRace(race))return 'ineligible';
   consumed=true;
   if(hadInput!==true||race.next!==gates.length||!validCount(race.misses))return 'ineligible';
   const count=gates.length-race.misses;
