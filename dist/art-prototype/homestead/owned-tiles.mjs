@@ -2,6 +2,20 @@
 export const OWNED_TILES_KEY='hillbilly:home-owned-tiles:v1';
 export const isClaimSide=side=>side==='west'||side==='east';
 
+// The authored acreage is an east/west strip, with the starter at (0, 0).
+// A saved side represents the next square on that side, not an absolute tile.
+export function adjacentHomePlots(claims) {
+ const west=claims.filter(side=>side==='west').length;
+ const east=claims.filter(side=>side==='east').length;
+ return [{side:'west',column:-west-1,row:0},{side:'east',column:east+1,row:0}];
+}
+
+export function resolveHomePlotSide(choice,claims) {
+ if(isClaimSide(choice))return choice; // The original buttons target the current edge.
+ if(!choice||!Number.isSafeInteger(choice.column)||choice.row!==0)return null;
+ return adjacentHomePlots(claims).find(plot=>plot.column===choice.column)?.side??null;
+}
+
 function readOwnedRecord(storage) {
  try {
   const raw=storage.getItem(OWNED_TILES_KEY);
@@ -32,9 +46,10 @@ export function normalizeOwnedTileClaims(legacy,storage) {
  return claims;
 }
 
-export function appendOwnedTileClaim(side,storage) {
- if(!isClaimSide(side))return false;
+export function appendOwnedTileClaim(choice,storage) {
  const current=readOwnedRecord(storage);
- return Boolean(current&&writeOwnedRecord({...current,claims:[...current.claims,side]},storage));
+ if(!current)return false;
+ const side=resolveHomePlotSide(choice,current.claims);
+ return Boolean(side&&writeOwnedRecord({...current,claims:[...current.claims,side]},storage));
 }
 

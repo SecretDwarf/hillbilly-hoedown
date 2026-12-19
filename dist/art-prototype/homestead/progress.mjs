@@ -1,4 +1,4 @@
-import {appendOwnedTileClaim,isClaimSide,normalizeOwnedTileClaims} from './owned-tiles.mjs';
+import {appendOwnedTileClaim,isClaimSide,normalizeOwnedTileClaims,resolveHomePlotSide} from './owned-tiles.mjs';
 
 // Only accepted official Solo results can enter this offline prototype.
 // The URL chooses a venue; it cannot create a score, trace, or land credit.
@@ -49,10 +49,10 @@ export function acceptHomeTrip(proof,storage=localStorageSafe()){
  if(!mastery&&current===state.hayBales)return 'no-change';
  return save(storage,{...state,hayRound:mastery?e.roundId:null,hayBales:current})?(mastery?'earned':'partial'):'unavailable';
 }
-export function claimHomeSquare(side,storage=localStorageSafe()){
+export function claimHomeSquare(choice,storage=localStorageSafe()){
  const state=homeProgress(storage);
- if(!isClaimSide(side)||pendingHomeSquares(state)<1)return 'ineligible';
- return appendOwnedTileClaim(side,storage)?'claimed':'unavailable';
+ if(pendingHomeSquares(state)<1||!resolveHomePlotSide(choice,state.claims))return 'ineligible';
+ return appendOwnedTileClaim(choice,storage)?'claimed':'unavailable';
 }
 
 // A Home departure arms one official trial in the same tab. The destination
