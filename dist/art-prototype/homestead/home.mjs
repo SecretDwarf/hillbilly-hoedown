@@ -15,15 +15,20 @@ import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
 import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeProgress,pendingHomeSquares} from './progress.mjs';
 
-import {loadMastery,nextMasteryGoal} from '../ranch-mastery/mastery.mjs';
+import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
+
+import {createHomeBuilder} from '../ranch-builder/layout.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
 const editorNote = 'Editor access is not available in this prototype yet.';
-function currentMasteryGoal(){
+function readHomeMastery(){
  let storage;
  try{storage=globalThis.localStorage;}catch{/* loadMastery handles unavailable storage */}
- return nextMasteryGoal(loadMastery(storage,'home'));
+ return loadMastery(storage,'home');
+}
+function currentMasteryGoal(){return nextMasteryGoal(readHomeMastery());}
+function builderUnlocked(){return canOpenRanchBuilder(readHomeMastery());
 }
 const cards = {
   granny: ["Granny's porch", ""],
@@ -47,11 +52,21 @@ function wardrobeControls(){
 }
 function show(id) {
   const [title, description, options = ''] = cards[id];
-  dialog.querySelector('h2').textContent = title;
-  byId('details').innerHTML = `${description ? '<p>'+description+'</p>' : ''}${id==='wardrobe' ? wardrobeControls() : options}` +
+  const builderOpen=id==='builder'&&builderUnlocked();
+  dialog.querySelector('h2').textContent = builderOpen?'Ranch Builder':title;
+  byId('details').innerHTML = `${description&&id!=='builder' ? '<p>'+description+'</p>' : ''}${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
-  if(id==='granny'||id==='builder'||id==='course'){
+  if(builderOpen){
+    const view=document.createElement('p');
+    const builder=createHomeBuilder({profileId:'home',storage:globalThis.localStorage,claims:progress.claims,
+      canEdit:builderUnlocked});
+    const error=builder.reload(),coop=builder.layout.coop;
+    view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':'No personal placements saved yet.');
+    const info=document.createElement('p');
+    info.textContent='Mastery complete. Placement and editing controls are not available in this playtest yet.';
+    byId('details').append(info,view);
+  }else if(id==='granny'||id==='builder'||id==='course'){
     const line=document.createElement('p');
     line.textContent=currentMasteryGoal().text;
     byId('details').prepend(line);
@@ -137,7 +152,10 @@ function updatePlotPreview(){
  canvas.dataset.previewColumn=plotPreview?String(plotPreview.column):'';
 }
 function showMasteryGoal(){
- const goal=currentMasteryGoal();
+ const mastery=readHomeMastery();
+ const goal=nextMasteryGoal(mastery);
+ const builder=byId('builder');
+ builder.textContent=canOpenRanchBuilder(mastery)?'Ranch Builder':cards.builder[0];
  byId('mastery-heading').textContent=goal.activity==='coop'?"Granny's first job:":goal.activity==='hay'?"Granny's next job:":'Ranch mastery:';
  byId('mastery-goal').textContent=goal.text;
  const hen=byId('granny-job'),hay=byId('granny-hay-job');

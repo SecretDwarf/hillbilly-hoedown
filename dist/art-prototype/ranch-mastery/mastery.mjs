@@ -44,6 +44,10 @@ export function masteryProgress(state) {
   return {hen, hay, next, ranchBuilder: hen && hay, courseWorkshop: hen && hay};
 }
 
+export function canOpenRanchBuilder({state, status}) {
+  return status === 'loaded' && masteryProgress(state).ranchBuilder;
+}
+
 export function nextMasteryGoal({state, status}) {
   if (status === 'unavailable' || status === 'invalid') {
     return {activity: null, text: 'This browser could not read your saved mastery progress.'};

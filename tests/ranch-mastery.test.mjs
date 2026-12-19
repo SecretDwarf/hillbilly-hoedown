@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newMastery, reduceMastery, masteryProgress, nextMasteryGoal, loadMastery, saveMastery}
+import {newMastery, reduceMastery, masteryProgress, nextMasteryGoal, canOpenRanchBuilder, loadMastery, saveMastery}
   from '../dist/art-prototype/ranch-mastery/mastery.mjs';
 
 const fresh = newMastery('p1');
@@ -86,6 +86,22 @@ test('invalid saves and blocked storage never report a successful restore or sav
   assert.equal(loadMastery(store, 'p1').status, 'unavailable');
   assert.equal(saveMastery(store, fresh), false);
   assert.equal(saveMastery({getItem: () => null, setItem() {}}, fresh), false);
+});
+
+test('R08.02: Builder opens only with both valid saved proofs', () => {
+  const store = storage();
+  const canOpen = () => canOpenRanchBuilder(loadMastery(store, 'p1'));
+  assert.equal(canOpen(), false);
+  for (const proof of [hen, hay]) {
+    assert.ok(saveMastery(store, reduceMastery(fresh, proof)));
+    assert.equal(canOpen(), false);
+  }
+  assert.ok(saveMastery(store, reduceMastery(reduceMastery(fresh, hen), hay)));
+  assert.equal(canOpen(), true);
+  store.setItem('hillbilly:ranch-mastery:v1:p1', JSON.stringify({...fresh, ranchBuilder: true}));
+  assert.equal(canOpen(), false);
+  store.setItem('hillbilly:ranch-mastery:v1:p1', '{');
+  assert.equal(canOpen(), false);
 });
 
 test('R08.01: persisted proof removes that goal from the next suggestion', () => {
