@@ -208,3 +208,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H05.02 | accepted | Harvey | 4120acc3f0d9c7211e7ef8f8a63e06a43447ce10 | Windows Chrome 1200x800 opened live Watch Hen Roundup; 850x475 opened live Watch Buck the Hay. No human controls appeared. Pond stayed Preview without Watch, and no canonical Preview row was promoted. 10 focused tests passed. |
 
 37 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H05.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H05.03 | accepted | Harvey | e38f5be7894a119638aec520aee9aca1cada8486 | Windows Chrome: desktop keyboard Play opened Hen Roundup and caught a hen; landscape emulated touch Play opened Buck the Hay and accepted a toss. Both followed Ready and Start round. Pond stayed Preview, Watch controls remained present, and 10 focused tests passed. |
+
+38 accepted, three staged. Scheduled work remains off.
