@@ -520,3 +520,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R07.01 | accepted | Harvey | 5e82352ca79515a7221ebf8abbf7fa75a1374662 | 313 Windows Node tests passed. The approach assist produces only steering, yields to manual movement, and does not run on a bot's turn. Landscape Windows Chrome used Approach a hen to reach catch range with zero catches; activating Catch then advanced the tally to one. |
 
 76 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R07.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R07.02 | accepted | Harvey | 28f4def9d5e36eb7b559be2b8befc08fefa7e19f | All 314 Windows Node tests passed. Two real official Solo simulations lost to the farmhand. A human catch earned Hen mastery; a loss without a human catch did not. Production gameplay and placement were unchanged. |
+
+77 accepted, three staged. Scheduled work remains off.
