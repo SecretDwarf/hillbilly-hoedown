@@ -1,0 +1,36 @@
+{
+  "ticket": "P10.02",
+  "build": "8a0646e8f4303c64374a60dc27b787a5cdf453f3",
+  "case": "P09.02 asset-package candidate",
+  "replay": "first-demo-windows-smoke-replay.md",
+  "pass": [
+    {
+      "id": "windows-node-suite",
+      "method": "Windows PowerShell / Node.js v26.13.0",
+      "evidence": "Fresh detached replay: 228 tests, 228 passed, 0 failed."
+    },
+    {
+      "id": "localhost-http",
+      "method": "Automated HTTP clients; part of the 228, not additional tests",
+      "evidence": "Launcher, two player seats and ranch return, spectator privacy and reconnect passed on localhost."
+    }
+  ],
+  "fail": [],
+  "unverified": [
+    {
+      "id": "desktop-browser-visual",
+      "method": "Interactive desktop browser on this exact build",
+      "reason": "The smoke receipt contains automated results only."
+    },
+    {
+      "id": "landscape-browser-visual",
+      "method": "Interactive landscape-size browser on this exact build",
+      "reason": "Earlier viewport walkthroughs were recorded against other builds."
+    },
+    {
+      "id": "physical-phone-wifi",
+      "method": "Physical phone and Windows laptop on the same trusted Wi-Fi",
+      "reason": "No physical two-device run is recorded for this build."
+    }
+  ]
+}
