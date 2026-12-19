@@ -196,7 +196,7 @@ for(const b of document.querySelectorAll('[data-key]')){
 function show(id,visible){if($(id).hidden===visible)$(id).hidden=!visible;}
 function label(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function update(s){
- const {phase,round,mode,paused,terminal,activity,henOutcome}=s;
+ const {phase,round,mode,paused,terminal,activity,actionFeedback}=s;
  const hay=activity==='hay',name=hay?'Buck the Hay':'Hen Roundup';
  const canAct=phase==='playing'&&round.owner==='human'&&!paused;
  const at=nearby();
@@ -209,8 +209,8 @@ function update(s){
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-hud',phase==='playing');
  const feedback=$('catch-feedback');
- feedback.dataset.outcome=henOutcome??'';
- label('catch-feedback',henOutcome==='success'?'Hen caught!':henOutcome==='miss'?'Missed. Get closer and try again.':'');
+ feedback.dataset.outcome=actionFeedback?.state??'';
+ label('catch-feedback',actionFeedback?.message??'');
  show('approach-hen',canAct&&!hay);label('approach-hen',approachHen?'Stop approaching':'Approach a hen');
  show('trip-return',!!tripHomeHref&&mode==='solo'&&tripActivity===activity&&phase==='result');show('trip-note',tripActivity===activity&&phase==='result');
  if(phase==='ranch'){

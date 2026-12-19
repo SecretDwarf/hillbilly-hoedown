@@ -23,7 +23,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
- let readySource='practice',roundSource='practice',hayTossToken=null,hayStackToken=null,henOutcome=null;
+ let readySource='practice',roundSource='practice',hayTossToken=null,hayStackToken=null,henOutcome=null,hayOutcome=null;
  const mintRoundId=()=>{
   let roundId=id();
   // Never reuse an ID within the party, including cancelled rounds.
@@ -60,7 +60,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    terminal=event;paused=false;
    phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();hayTossToken=null;hayStackToken=null;henOutcome=null;return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();hayTossToken=null;hayStackToken=null;henOutcome=null;hayOutcome=null;return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -79,7 +79,8 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    if(activity==='coop'&&confirmed==='hen-catch')confirmedCounts.henCaught++;
    if(activity==='hay'&&confirmed==='hay-toss-first')confirmedCounts.hayTossed++;
    if(activity==='hay'&&confirmed==='hay-stack-second')confirmedCounts.hayStacked++;
-   if(activity==='hay'&&action&&driver.lastActionOwner?.()==='human'){
+   if(activity==='hay'&&humanAttempt){
+    hayOutcome=driver.lastActionOutcome?.()??null;
     hayTossToken??=driver.lastTossToken?.()??null;
     hayStackToken??=driver.lastStackToken?.()??null;
    }
@@ -101,8 +102,12 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const menu=()=>{if(active)driver.cancel();phase='menu';mode=null;paused=false;press=false;driver=null;terminal=null;};
  const view=()=>{
   const round=driver?.view()??null;
-  return {phase,mode,activity,paused,round,terminal,recorded:records.size,
-   henOutcome:phase==='playing'&&!paused&&round?.owner==='human'?henOutcome:null};
+  const showing=phase==='playing'&&!paused&&mode==='solo';
+  const henFeedback=showing&&activity==='coop'&&round?.owner==='human'?henOutcome:null;
+  const actionFeedback=activity==='hay'?(showing?hayOutcome:null):henFeedback?{
+   state:henFeedback,message:henFeedback==='success'?'Hen caught!':'Missed. Get closer and try again.'
+  }:null;
+  return {phase,mode,activity,paused,round,terminal,recorded:records.size,henOutcome:henFeedback,actionFeedback};
  };
  return {enter,ready,start,tick,action,pause,back,menu,view};
 }

@@ -16,7 +16,7 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
   const stacked = () => (relay.wagon - 1) * BALES_PER_WAGON + relay.loaded.length;
   // The thrower retrieves drops. The current catcher starts the next wagon.
   const seat = () => ['ready','dropped'].includes(relay.phase) ? relay.thrower : relay.catcher;
-  let status = 'running', ticks = 0, missPending = recovery, actionOwner = null, confirmedAction = null, tossToken = null, stackToken = null;
+  let status = 'running', ticks = 0, missPending = recovery, actionOwner = null, confirmedAction = null, tossToken = null, stackToken = null, actionOutcome = null;
   let random = seed >>> 0;
   function delay() {
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
@@ -48,6 +48,7 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
   function tick({action = false} = {}) {
     actionOwner = null;
     confirmedAction = null;
+    actionOutcome = null;
     tossToken = null;
     stackToken = null;
     if (status !== 'running') return view();
@@ -61,6 +62,8 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
     if (acted) {
       const wagon = relay.wagon, count = stacked();
       hayRelayAction(relay);
+      // Capture the engine's action response before the timer can replace its note.
+      if(!bot)actionOutcome=Object.freeze({state:relay.phase===before?'miss':'success',message:relay.note});
       if(before==='ready' && relay.phase==='flight'){
         if(wagon===1)confirmedAction='hay-toss-first';
         if(!bot)tossToken=Object.freeze({kind:'toss',actor:'human',success:true,partyId,roundId,wagon,seat:actingSeat});
@@ -83,5 +86,5 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
     return view();
   }
 
-  return {tick, view, cancel:() => stop('cancelled'), lastActionOwner:() => actionOwner, lastConfirmedAction:() => confirmedAction, lastTossToken:() => tossToken, lastStackToken:() => stackToken};
+  return {tick, view, cancel:() => stop('cancelled'), lastActionOwner:() => actionOwner, lastConfirmedAction:() => confirmedAction, lastTossToken:() => tossToken, lastStackToken:() => stackToken, lastActionOutcome:() => actionOutcome};
 }
