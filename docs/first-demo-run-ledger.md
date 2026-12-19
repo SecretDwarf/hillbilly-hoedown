@@ -4,7 +4,7 @@ Window: 2026-12-18 16:52 to 2026-12-21 09:52 Mountain.
 Queue: [1,904 one-pass tickets](hillbilly-hoedown-full-demo-one-pass.txt).
 Target: 30 accepted per hour, not an automatic pass rate. No edits to main or public deployment.
 
-Statuses: claimed (owner and lease expiry), staged (candidate verified but not integrated), accepted (integrated and verified), blocked (why and what unlocks it). A test or existing implementation can be adopted only with evidence for that exact pass line. Child and parent IDs are not both counted.
+Statuses: claimed (owner and lease expiry), staged (partial ticket evidence or unintegrated candidate), accepted (integrated and verified), blocked (why and what unlocks it). A test or existing implementation can be adopted only with evidence for that exact pass line. Child and parent IDs are not both counted.
 
 At each wake read this ledger and the current integration HEAD. Claim nonoverlapping unblocked work only. Use a short lease and exact paths. Read back GitHub blob SHA before updating; if another writer wins, re-read and only apply nonconflicting changes. No force push. Record evidence and preserve every prior entry. Stop new work at deadline; the final report reads the verified ledger, not estimates.
 
@@ -13,18 +13,22 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | P01.01 | accepted | Harvey | 46af8f86 | `git merge-base --is-ancestor 84dcad4 HEAD` succeeded on clean cloud clone. |
 | P01.02 | accepted | Harvey | 46af8f86 | Empty `git status --porcelain`; `git rev-parse HEAD` recorded 46af8f86befbed4b986c39f0cbc125fa954c3fdf. |
 | P02.01 | accepted | Harvey | 46af8f86 | Node check found 44 ordered canonical IDs and 44 unique names in the parent book. Alias and directory checks are separate. |
-| G24-LINK.03 | staged | Harvey | 371a078 | Candidate branch dot/creek-receipt-candidate: active trip receipt and real unload; 212 automated checks passed, browser and integration pending. |
-| R09.03 | staged | Harvey | 371a078 | Same candidate: persisted melon trace; browser and integration pending. Do not duplicate candidate work. |
-| P02.02 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
-| P02.03 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
-| P05.01 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
-| P05.02 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
-| P05.03 | claimed | Roster candidate worker / 2026-12-19 00:27 UTC | e70624e | Isolated roster tools and focused tests |
-| P03.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
-| P03.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
-| P03.03 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
-| P04.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
-| P04.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Ownership and handoff controls, separate from game code |
-| P07.01 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
-| P07.02 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
-| P07.03 | claimed | Harvey / 2026-12-19 00:27 UTC | e70624e | Creek pilot proof and receipt contract evidence |
+| G24-LINK.03 | staged | Harvey | 23eae15 | Guided receipt is browser-verified and integrated. Full official gate needs G24-LINK.02, G24-RULE.03 and R12. |
+| R09.03 | staged | Harvey | 23eae15 | Browser verifies actual far-bank unload, saved melon trace, reload, and no write after early exit/Back. Acceptance pending R09.02. |
+| P02.02 | accepted | Harvey | 23eae15 | Alias fixture maps Rabbit Hunt and Carrot Heist to one G03. |
+| P02.03 | accepted | Harvey | 23eae15 | Roster validation rejects duplicate, extra and substituted pilot rows. |
+| P05.01 | accepted | Harvey | 23eae15 | Tested rejects incomplete Gnn-QA.05 release evidence. |
+| P05.02 | accepted | Harvey | 23eae15 | Board initializes and preserves exactly 44 canonical rows. |
+| P05.03 | accepted | Harvey | 23eae15 | Blocked rows expose checked prerequisite ticket and reason. |
+| P03.01 | accepted | Harvey | 23eae15 | Ownership check covers launcher, ranch routing, home state and scoring. |
+| P03.02 | accepted | Harvey | 23eae15 | Canonical per-game paths isolate map, rules, art, camera and entry lanes. |
+| P03.03 | accepted | Harvey | 23eae15 | Overlapping active paths route to integration; separate paths do not conflict. |
+| P04.01 | accepted | Harvey | 23eae15 | Handoff validator requires existing full base SHA and separate candidate branch. |
+| P04.02 | accepted | Harvey | 23eae15 | Handoff validator requires explicit stop condition and rejects path spill. |
+| P07.01 | accepted | Harvey | 23eae15 | Real ferry test and 850×475 browser: two aboard, zero delivered until explicit unload. |
+| P07.02 | accepted | Harvey | 23eae15 | Tests prove actual steer/rock response and one recovery from shared cargo state. |
+| P07.03 | accepted | Harvey | 23eae15 | Receipt boundary documented and verified independently; home and venue remain separate. |
+
+### 2026-12-19 00:00 UTC wake
+
+13 newly accepted; 16 total accepted, 2 staged. Verification: `node --test tests/*.test.mjs tools/demo-roster/board.test.mjs tools/goose-cam-lan/room.test.mjs dist/art-prototype/course-workshop/model.test.mjs` passed 223/223 on the combined code. Real browser at 850×475: Home → guided ferry → two actual melons unloaded → Home trace persists on reload, no land; second browser tab verified exit/Back cannot save. Physical phones not checked. All changed remote blobs match tested local tree. Next: preview gating (P06), adopt and prove existing egg/hay prerequisites (R09.01–.02), and begin expanding G24's full game and first reusable venue family.
