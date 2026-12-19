@@ -744,3 +744,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T06.02 | accepted | Harvey | a0d868a4ea1bcf2685b77ba1311dab4e7eb12a2a | 351 Windows tests passed. Visual prompts use the same timing window as scoring. Muted Chrome with Web Audio unavailable completed all 16 beats using only the visible play-now instrument prompts and confirmed visible per-instrument feedback. |
 
 104 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T07.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T07.01 | accepted | Harvey | af531fa9a668a5d7e30b8699a6ac9c0324571f47 | 354 Windows tests passed. Chrome native inset overrides at 844x390 and 667x320 verified at least 44x44 px, hit-testable controls clear of left and right cutouts plus bottom safe areas in My Ranch, the Hen Showcase, Shared Ranch, and a live loopback Shared Hen Roundup round. No physical handset test. |
+
+105 accepted, two staged. Scheduled work remains off.
