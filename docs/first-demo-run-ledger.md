@@ -624,3 +624,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R12.02 | accepted | Harvey | 5e2f6e4b5384076311aafdcd92a48e3f1280386b | All 325 Windows Node tests passed. An actual Chrome Slalom finish stayed as one ledger entry after two uncached reloads, with unchanged save bytes and no reward prop or land claim. Regression also restored the saved result in a fresh game session without needing other ranch data. |
 
 89 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T01.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T01.01 | accepted | Harvey | ac6c110729a06321e311a6d0723233a544017a3e | All 327 Windows Node tests passed. Pure range/readiness checks require a usable target inside authored boundaries. Chrome at 850x475 showed only Granny highlighted at the porch, neither target in the gap, and only the barn in range. E opened the Barn chests; distant signs retain keyboard navigation. |
+
+90 accepted, two staged. Scheduled work remains off.
