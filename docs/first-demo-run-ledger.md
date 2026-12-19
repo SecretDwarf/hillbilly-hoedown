@@ -966,3 +966,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | --- | --- | --- | --- | --- |
 | E06.02 | claimed | Harvey / 2026-12-19 19:15 | da834ee146d7419b0c73f7c50342fcb3f38b184c | `dist/art-prototype/homestead/home.mjs`, `dist/art-prototype/homestead/index.html`, `dist/art-prototype/ranch-builder/layout-view.mjs`, `tests/ranch-layout-view.test.mjs` |
 | E08.01 | claimed | Official Slalom Finish chat / 2026-12-19 19:15 | da834ee146d7419b0c73f7c50342fcb3f38b184c | `dist/art-prototype/course-workshop/model.mjs`, `dist/art-prototype/course-workshop/model.test.mjs` |
+
+### E06.02 — verified layout switching
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E06.02 | accepted | Harvey | eaf0c39aea2b7beff77d52277ab2a4538b220779 | 416 repository tests passed. Chromium at 667x320 and 1280x800 placed a hen house, switched to read-only Default and back, and showed the same saved layout bytes and coordinates. Model tests verify the authored Default stays untouched. |
+
+136 accepted. E08.01 candidate `fe7121c6739f084c00d9a902f56b5c6c937d2d84` is ready for subsequent integration (test-only); not accepted on this commit. E06.02 Windows checklist receipt pending until local readback.
