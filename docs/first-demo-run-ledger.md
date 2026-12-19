@@ -896,3 +896,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E02.02 | accepted | Harvey | 3859d0e703d52bc9645d4a7dbbce19636e7b80e4 | 398 Windows tests passed. At 667x320, Chrome hover changed the preview caption and hatched blocked footprints at Granny's porch and the build boundary, then showed allowed ground. No layout writes occurred; saved bytes were unchanged, and reloading reset the preview position. The model uses the same validation as placement. |
 
 123 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E04.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E04.01 | accepted | Harvey | 45deb5a42c96cb3cead4fe8d9ed8b75c7d6216ee | 399 Windows tests passed. Model and phone-landscape Chrome rejected porch, barn and partial overlap of the authored starter path, while adjacent clear ground remained available. Fixture coordinates and the saved layout were unchanged. E03.01 still requires E04.02 and E04.03. |
+
+124 accepted, two staged. Scheduled work remains off.
