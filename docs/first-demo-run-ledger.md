@@ -312,3 +312,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R02.01 | accepted | Harvey | 13025b23e059b8cd8937dcb1c6244b9a45422e20 | 26 focused Windows Node tests passed. The Showcase terminal boundary admits only completed, timeout, or cancelled. Real Hay simulations reached distinct completion and timeout results; cancellation returned to the ranch without a reward callback. H09.01 remains blocked by outstanding R02 and R04 tickets. |
 
 50 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R02.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R02.02 | accepted | Harvey | e652122fcb4fd79a987207d0a4f902ff3212e96c | Full Windows Node suite passed. Real Hay completion and timeout callbacks were each delivered twice with the same IDs but conflicting scores. The first result and record count stayed unchanged, and the solo completion hook ran once. H09.01 remains open. |
+
+51 accepted, three staged. Scheduled work remains off.
