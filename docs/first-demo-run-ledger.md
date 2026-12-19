@@ -272,3 +272,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H08.01 | accepted | Harvey | dbfd08f67a9064ae3ae396b46e20e218502693aa | 252 Node tests passed. Windows Chrome 850x475: keyboard-claimed a fixture-earned square, then saved/reset builder layout and reloaded. The ownership record and displayed two squares survived unchanged. Prior claims remain readable; normalization deferred. Existing pointer overlap between west/east claim buttons surfaced and was not changed in this storage ticket. |
 
 45 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H08.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H08.02 | accepted | Harvey | 39da62c46181634616fe8b867517dd65b7a01789 | 257 Node tests passed, including V1-V3, split same-side claims, failed writes, and idempotence. Windows Chrome on a V1 fixture: exactly one import over three loads, two squares remained, and original save bytes stayed intact. No changes to layout controls. |
+
+46 accepted, three staged. Scheduled work remains off.
