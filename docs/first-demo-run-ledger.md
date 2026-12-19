@@ -680,3 +680,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T03.02 | accepted | Harvey | 3cfb20571b8ca693f3a412bf31875de80b63b01c | All 337 Windows Node tests passed. An illegal drop keeps the object held; a legal drop leaves the same object on clear, traversable ground. Chrome picked up a Feed Store sack, set it down away from the rack, and picked it up again without counting a delivery. Transfer remains separate. |
 
 96 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T03.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T03.03 | accepted | Harvey | 9db92877151317250860df72e7370360c7297941 | All 339 Windows Node tests passed. Handoff moves a single bale from thrower to catcher only on accepted catch, leaving ownership unchanged on an early catch or full hands. A timed-out bale becomes unowned and recoverable. Chrome rejected an early catch, accepted the valid handoff, and counted Stack once. |
+
+97 accepted, two staged. Scheduled work remains off.
