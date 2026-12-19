@@ -29,6 +29,7 @@ import {readRanchLayoutView} from '../ranch-builder/layout-view.mjs';
 import {makeFootprintPreview} from '../ranch-builder/preview.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
+import {renderRoutePreview} from '../course-workshop/route-preview.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -123,14 +124,20 @@ function show(id) {
     }
   }else if(courseAccess){
     const line=document.createElement('p');
+    let route;
     if(!courseAccess.mastered)line.textContent=currentMasteryGoal().text+' Course Workshop also requires the official Shopping Cart Slalom sample.';
     else if(!courseAccess.sampleCompleted)line.textContent='Finish the official Shopping Cart Slalom sample to unlock Course Workshop.';
     else{
       const workshop=openWorkshop({access:homeWorkshopAccess,storage:homeStorage()});
-      try{line.textContent=(workshop.load()?.name??sample.name)+' is ready. Editing controls are not available in this playtest yet.';}
+      try{
+        const course=workshop.load()??sample;
+        line.textContent=course.name+' route preview. Editing controls are not available in this playtest yet.';
+        route=renderRoutePreview(course);
+      }
       catch{line.textContent='Course Workshop is unlocked, but this browser could not read your saved course.';}
     }
     byId('details').append(line);
+    if(route)byId('details').append(route);
   }else if(id==='granny'||id==='builder'){
     const line=document.createElement('p');
     line.textContent=currentMasteryGoal().text;

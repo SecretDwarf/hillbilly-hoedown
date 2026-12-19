@@ -47,6 +47,10 @@ p{line-height:1.45;margin:8px 0}
 @media(orientation:landscape) and (max-height:500px){main{padding:calc(8px + var(--touch-top)) calc(8px + var(--touch-right)) calc(8px + var(--touch-bottom)) calc(8px + var(--touch-left))}h1{font-size:21px}section{height:calc(100dvh - 142px - var(--touch-top) - var(--touch-bottom));min-height:150px;margin:4px 0}}
 #layout-switch:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 #layout-switch [aria-pressed=true]{background:#2f553c;color:white}
+#details .course-route-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 10px;padding-inline-start:24px;margin:10px 0}
+.course-route-preview li{padding:4px 5px}
+.course-route-preview strong,.course-route-preview span{display:block}
+.course-route-preview span{font-size:.8rem}
 </style>
 <main>
 <header><h1>My Ranch</h1><button id="settings">Settings &amp; access</button></header>
