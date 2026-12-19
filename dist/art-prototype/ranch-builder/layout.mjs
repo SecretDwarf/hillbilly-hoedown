@@ -89,7 +89,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
         left:Math.floor(footprint.left/step)*step, right:Math.ceil(footprint.right/step)*step,
         top:Math.floor(footprint.top/step)*step, bottom:Math.ceil(footprint.bottom/step)*step
       };
-      return {...point,footprint,cells};
+      return {...point,footprint,cells,reason:validate(point)};
     },
     get hasPersonalCopy() { return hasPersonalCopy; },
     // Creating a copy is explicit, idempotent, and never overwrites a slot.

@@ -38,3 +38,21 @@ test('preview and placement share snapping, and the saved orientation drives foo
  assert.ok(rotated.footprint.bottom-rotated.footprint.top>preview.footprint.bottom-preview.footprint.top);
  assert.deepEqual(builder.layout.coop,{x:preview.x,y:preview.y,degrees:90});
 });
+
+test('valid, crossing, porch and boundary previews use placement rules without reading or writing saves',()=>{
+ const reads=[],writes=[];
+ const storage={getItem:key=>{reads.push(key);return null;},setItem:(...args)=>writes.push(args)};
+ const options={profileId:'home',claims:['east'],canEdit:()=>true};
+ const builder=createHomeBuilder({...options,storage});
+ const other=createHomeBuilder(options);
+ const before=builder.layout;
+ for(const [x,y,reason] of [[3,3,null],[4,-1.5,"Blocked by Granny’s porch"],[6.5,1.5,'Blocked by protected ranch crossing'],[-6.5,1,'Outside build area'],[5.5,-1.5,"Blocked by Granny’s porch"]]){
+  const preview=builder.previewCoop(x,y);
+  assert.equal(preview.reason,reason);
+  assert.equal(other.place(x,y),reason,'the preview and commit validation agree');
+ }
+ assert.equal(builder.layout,before);
+ assert.equal(builder.hasPersonalCopy,false);
+ assert.deepEqual(reads,[]);
+ assert.deepEqual(writes,[]);
+});
