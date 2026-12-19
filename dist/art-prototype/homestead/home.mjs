@@ -3,6 +3,7 @@ import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,homeTileEdges,homeWalkBounds} from './walkway.mjs';
+import {resolvePlotPreview} from './plot-preview.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -94,6 +95,7 @@ place(barnMesh(),...STARTER_HOME.barn.position);
 const farmer = scene.mesh(simplifiedFarmer().data);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
+const previewFill=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.77,.81,.45])));
 const porchRewards=[0,1].map(count=>rewardProps('egg',count).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[5.3,-.25,.01][i])]));
 const connected=['hen-house','hay-yard'];
 if(planVenueTrip('hen-house','noticeboard',connected)){
@@ -114,6 +116,13 @@ const eastCount=()=>progress.claims.length-westCount();
 const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
 const melonReward=rewardProps('melon',Number(progress.creekMelons>0)).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[2.6,-1.35,.02][i])]);
 const claimSides=['west','east'];
+let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
+function updatePlotPreview(){
+ plotPreview=resolvePlotPreview(claimChoices,{hovered:hoveredClaim,focused:focusedClaim});
+ const note=byId('claim-preview');
+ note.textContent=plotPreview?'Preview: '+(plotPreview.side==='west'?'barn-side':'porch-side')+' square. Nothing is claimed yet.':'';
+ canvas.dataset.previewColumn=plotPreview?String(plotPreview.column):'';
+}
 function showProgress(){
  byId('granny-first-job').hidden=Boolean(progress.henRound);
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
@@ -123,21 +132,31 @@ function showProgress(){
  if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
  byId('home-progress').textContent=saveIssue||terms.join(' · ');
- const choices=homeClaimChoices(progress);
- byId('land-claims').hidden=choices.length===0;
+ claimChoices=homeClaimChoices(progress);
+ byId('land-claims').hidden=claimChoices.length===0;
  for(const side of claimSides){
-  const button=byId('claim-'+side),choice=choices.find(plot=>plot.side===side);
+  const button=byId('claim-'+side),choice=claimChoices.find(plot=>plot.side===side);
   button.hidden=!choice;
   if(choice){button.dataset.column=String(choice.column);button.dataset.row=String(choice.row);}
   else{delete button.dataset.column;delete button.dataset.row;}
  }
+ updatePlotPreview();
 }
-for(const side of claimSides)byId('claim-'+side).onclick=event=>{
- const {column,row}=event.currentTarget.dataset;
- if(column===undefined||row===undefined)return;
- const result=claimHomeSquare({column:Number(column),row:Number(row)});saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
- progress=homeProgress();showProgress();draw();
-};
+for(const side of claimSides){
+ const button=byId('claim-'+side);
+ const refresh=()=>{updatePlotPreview();draw();};
+ button.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'){hoveredClaim=side;refresh();}});
+ button.addEventListener('pointerleave',()=>{if(hoveredClaim===side){hoveredClaim=null;refresh();}});
+ button.addEventListener('focus',()=>{focusedClaim=side;refresh();});
+ button.addEventListener('blur',()=>{if(focusedClaim===side){focusedClaim=null;refresh();}});
+ button.onclick=event=>{
+  const {column,row}=event.currentTarget.dataset;
+  if(column===undefined||row===undefined)return;
+  const result=claimHomeSquare({column:Number(column),row:Number(row)});saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
+  hoveredClaim=null;focusedClaim=null;
+  progress=homeProgress();showProgress();draw();
+ };
+}
 showProgress();
 const homeParams = new URLSearchParams(location.search);
 const returnAnchor = homeParams.get('arrival');
@@ -167,13 +186,22 @@ const use = byId('use'), barnTargets = byId('barn-targets');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
-  const zoom = Math.min(2.58/(1+progress.claims.length*.5), 2.38*aspect/(1+progress.claims.length*.5));
-  const center=(eastCount()-westCount())*6.5;
+  const framing=1+(progress.claims.length+Number(Boolean(plotPreview)))*.5;
+  const zoom = Math.min(2.58/framing, 2.38*aspect/framing);
+  const center=(eastCount()-westCount()+(plotPreview?(plotPreview.side==='east'?1:-1):0))*6.5;
   scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
   const {left,right}=homeTileEdges(progress.claims);
   for(let x0=left;x0<right;x0+=HOME_TILE_SIZE)if(x0!==-HOME_TILE_SIZE/2)scene.paint(tileMesh,[x0,-7,.005]);
   for(let x0=left;x0<right;x0+=HOME_TILE_SIZE){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
   scene.paint(borderMesh,[left,-7,.017],Math.PI/2);scene.paint(borderMesh,[right,-7,.017],Math.PI/2);
+  if(plotPreview){
+    const {left,bottom,size}=plotPreview;
+    scene.paint(previewFill,[left,bottom,.01]);
+    scene.paint(borderMesh,[left,bottom,.020]);
+    scene.paint(borderMesh,[left,bottom+size,.020]);
+    scene.paint(borderMesh,[left,bottom,.020],Math.PI/2);
+    scene.paint(borderMesh,[left+size,bottom,.020],Math.PI/2);
+  }
   for (const prop of props) scene.paint(...prop);
   for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);

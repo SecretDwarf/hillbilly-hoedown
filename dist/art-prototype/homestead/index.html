@@ -23,6 +23,12 @@ section button{position:absolute;transform:translate(-50%,-50%);white-space:nowr
 #barn-targets[hidden]{display:none}
 #barn-targets button{position:static;transform:none;pointer-events:auto}
 nav button{background:#604529;flex:auto}
+#land-claims{display:flex;flex-wrap:wrap;gap:8px}
+#land-claims[hidden],#land-claims button[hidden]{display:none}
+#land-claims button{position:static;transform:none}
+#land-claims button:focus-visible{outline:3px solid #46341f;outline-offset:2px}
+#claim-preview{min-height:1.45em;margin:4px 0 0}
+#claim-preview:empty{margin:0;min-height:0}
 dialog{background:#fff4da;color:inherit;width:min(94%,450px);border:3px solid #765335;border-radius:15px}
 dialog::backdrop{background:#20190988}
 dialog form{float:right}
@@ -42,7 +48,7 @@ p{line-height:1.45;margin:8px 0}
 <button id="use">Talk · E</button>
 </section>
 <nav><a id="travel-hen">Travel to Hen House</a> <a id="travel-hay">Travel to Hay Yard</a> <a href="../creek-venue/">Creek Dock map and practice</a> <button id="travel-creek" type="button">Start a saved Creek trip</button><button id="builder">Ranch Builder · Locked</button><button id="course">Course Workshop · Locked</button></nav>
-<section id="progress" style="height:auto;min-height:0" aria-label="Home progress"><strong>Homestead ledger</strong><p id="home-progress" role="status"></p><div id="land-claims" hidden><button id="claim-west">Claim barn-side square</button> <button id="claim-east">Claim porch-side square</button></div></section>
+<section id="progress" style="height:auto;min-height:0" aria-label="Home progress"><strong>Homestead ledger</strong><p id="home-progress" role="status"></p><div id="land-claims" hidden><button id="claim-west" type="button">Claim barn-side square</button> <button id="claim-east" type="button">Claim porch-side square</button></div><p id="claim-preview" role="status"></p></section>
 <p id="help">Walk with WASD, arrows or the stick. Press E nearby or tap a sign. This prototype saves the egg, hay display and land claims in this browser.</p>
 </main>
 <dialog><form method="dialog"><button>Close</button></form><h2></h2><div id="details"></div></dialog>
