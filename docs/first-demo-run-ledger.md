@@ -982,3 +982,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E08.01 | accepted | Harvey | afbbfc09ba4de68aa62b6c5135c750bb0cc01ada | 7 focused Workshop model tests and all 417 repository tests passed on the exact tree. Moving one draft gate preserved the official sample, live-engine gate coordinates, and an independent draft. A mutation of the returned snapshot also left the draft unchanged. Model-only regression; no gameplay or UI change. |
 
 137 accepted. Local Windows receipts through E07.02 were verified; E08.01 receipt remains pending local readback. E08.02 is next in the Workshop.
+
+### E08.02 — ordered Workshop route preview
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E08.02 | accepted | Harvey | 7a3f467a7b063a3c328bec0c83f3ca3d07cfa497 | Two focused route tests and 419 full repository tests passed. Chromium at 667x320 and 1280x800 showed Start, numbered gates, and Finish in order for both the official route and a saved custom route. A locked Workshop showed no preview. No editing controls or course validation changes. |
+
+138 accepted. E08.01 Windows receipt confirmed; E08.02 Windows receipt is pending local readback.
