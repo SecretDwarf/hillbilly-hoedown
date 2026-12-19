@@ -616,3 +616,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R12.01 | accepted | Harvey | 48299c3712697dda17f2f241c03f2441c61ef98f | All 324 Windows Node tests passed. A same-tab Ranch Slalom trial records the actual cleared gate count once; practice, idle finish and incomplete runs do not. Chrome finished an active trial and showed 1 of 5 gates cleared in My Ranch without a prop, land claim, or Course Workshop qualification. |
 
 88 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - R12.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R12.02 | accepted | Harvey | 5e2f6e4b5384076311aafdcd92a48e3f1280386b | All 325 Windows Node tests passed. An actual Chrome Slalom finish stayed as one ledger entry after two uncached reloads, with unchanged save bytes and no reward prop or land claim. Regression also restored the saved result in a fresh game session without needing other ranch data. |
+
+89 accepted, two staged. Scheduled work remains off.
