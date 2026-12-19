@@ -240,3 +240,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H06.03 | accepted | Harvey | 50d800d067a76468e720f8ef7f185567d600cfe5 | Fifteen focused Windows Node tests passed. Landscape Chrome verified Hay Station Back to the Hay Wagon and the result return to the My Ranch noticeboard. The fixed road approach loaded and a station ID supplied as a home anchor was rejected. Live clock accelerated for return verification; departure capture not included. |
 
 41 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H07.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H07.01 | accepted | Harvey | 7a8427d333844bd072e92af0ba065384dedfa6c6 | Thirteen focused Node tests passed. Windows Chrome at 1200x800 and 850x475 walked away from the starting spot, then activated each My Ranch trip link twice in the same turn. Hen and Hay each stored the moved pose exactly once in the same tab, with a matching departure ID. No restore or Creek changes. |
+
+42 accepted, three staged. Scheduled work remains off.
