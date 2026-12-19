@@ -16,8 +16,16 @@ const solids=Object.freeze([
   box(approach.maxX,pen.maxY,pen.maxX,approach.maxY),
   ...[-postX,postX].map(x=>box(x-.11,pen.maxY-.13,x+.11,pen.maxY+.13)),
 ]);
+// Face the pig at the authored opening point, in the +Y-forward scene
+// convention. The approach stays free and neither role starts in grab range.
+const objective=Object.freeze([0,-.85]);
+const pose=(x,y)=>Object.freeze({
+  position:Object.freeze([x,y]),
+  angle:Math.atan2(x-objective[0],objective[1]-y)
+});
+const opening=Object.freeze({human:pose(1.65,1.95),farmhand:pose(-1.65,1.95)});
 export const venue=Object.freeze({
-  id:'G02',pen,approach,landmark:gate,radius,
+  id:'G02',pen,approach,landmark:gate,radius,objective,opening,
   trailhead:Object.freeze([0,6.75]),
   entry:Object.freeze([0,2.75]),
   solids
@@ -48,4 +56,13 @@ function crossesSolids(from,to,b){
 
 export function canWalkGreasedPig(from,to=from){
   return pointInside(from)&&pointInside(to)&&!solids.some(b=>crossesSolids(from,to,b));
+}
+
+
+// Restart uses the authored poses rather than the position at the end of
+// the previous round. Callers may move without changing the saved anchors.
+export function freshGreasedPigSeat(role) {
+  if(!Object.hasOwn(opening,role))return null;
+  const {position,angle}=opening[role];
+  return {position:[...position],angle};
 }

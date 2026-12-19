@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canWalkGreasedPig,venue} from '../dist/art-prototype/greased-pig/venue.mjs';
+import {canWalkGreasedPig,freshGreasedPigSeat,venue} from '../dist/art-prototype/greased-pig/venue.mjs';
 
 test('collision walkthrough reaches the actual mud pen entry via the authored open gate',()=>{
   const {approach,pen,landmark,trailhead,entry}=venue;
@@ -36,4 +36,31 @@ test('gate posts correspond to real mesh bounds and cannot be crossed on the way
   assert.equal(canWalkGreasedPig([4,0]),false);
   assert.equal(canWalkGreasedPig([0,-3.4]),false);
   assert.equal(canWalkGreasedPig([NaN,0]),false);
+});
+
+
+test('human and farmhand spawn inside the pen with clear sight and facing toward the pig',()=>{
+  const {objective,radius}=venue;
+  const seats=['human','farmhand'].map(freshGreasedPigSeat);
+  assert.ok(canWalkGreasedPig(objective));
+  for(const {position,angle} of seats){
+    assert.ok(canWalkGreasedPig(position,objective));
+    const delta=objective.map((axis,i)=>axis-position[i]);
+    const distance=Math.hypot(...delta);
+    assert.ok(distance>2);
+    const front=[-Math.sin(angle),Math.cos(angle)];
+    assert.ok(front[0]*delta[0]+front[1]*delta[1]>distance*.999);
+  }
+  assert.ok(Math.hypot(...seats[0].position.map((axis,i)=>axis-seats[1].position[i]))>2*radius);
+});
+
+test('both seats restart at identical immutable authored anchors with no shared mutable poses',()=>{
+  for(const role of ['human','farmhand']){
+    const first=freshGreasedPigSeat(role);
+    first.position[0]=99;
+    first.angle=0;
+    assert.deepEqual(freshGreasedPigSeat(role),venue.opening[role]);
+    assert.ok(canWalkGreasedPig(freshGreasedPigSeat(role).position));
+  }
+  assert.equal(freshGreasedPigSeat('watcher'),null);
 });
