@@ -1288,3 +1288,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 ### F06.02 — Starter Homestead handoff released
 
 The 13:30 Mountain child turn ended at its reported usage limit and supplied no output or verified candidate. The Starter Homestead claim is released; F06.02 remains open and ready for a later direct pass. Do not retry that delegated turn before its reported Dec 22 reset. No checkoff.
+
+### G01-WATCH.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-WATCH.02 | accepted | Harvey | 2d6baeb320e26f49fb959d3fcfd35a2b773613bd | 478 default tests passed; one existing opt-in browser test skipped. Two deterministic Watch rehearsals moved both farmhands from authored seats along collision-checked steps and used only normal inputs in createFoxRound, the common engine used for direct role inputs. Confirmed terminal scores were two saved/one stolen and one saved/two stolen. Exact replay and an unscored short timeout passed. Solo seat setup and the browser kickoff are not wired. |
+
+172 accepted. Local receipt for G01-WATCH.02 pending readback.
