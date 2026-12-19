@@ -672,3 +672,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T03.01 | accepted | Harvey | 23fe3a9b9dd93957920c52e2a38e827cf3e9128a | All 335 Windows Node tests passed. Shared pickup rules reject a second carrier or a second item for the same carrier, and preserve ownership on rejected attempts. Feed Store, rolling Hay and the relay use the rule. Chrome verified one caught bale in hand and a single tally increment on Stack. Drop and Transfer remain separate tickets. |
 
 95 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T03.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T03.02 | accepted | Harvey | 3cfb20571b8ca693f3a412bf31875de80b63b01c | All 337 Windows Node tests passed. An illegal drop keeps the object held; a legal drop leaves the same object on clear, traversable ground. Chrome picked up a Feed Store sack, set it down away from the rack, and picked it up again without counting a delivery. Transfer remains separate. |
+
+96 accepted, two staged. Scheduled work remains off.
