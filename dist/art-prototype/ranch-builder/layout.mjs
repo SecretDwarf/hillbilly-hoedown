@@ -64,6 +64,13 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
     return validate(coop)??(existing?'A hen house is already placed':null);
   }
 
+  function moveReason(coop) {
+    const existing=layout.coop;
+    if(!existing)return 'Place the hen house first';
+    if(existing.x===coop.x&&existing.y===coop.y)return 'Choose a different spot';
+    return validate(coop);
+  }
+
   function commit(coop) {
     if (coop) {
       const reason = validate(coop);
@@ -91,7 +98,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
   return {
     get layout() { return Object.freeze(layout); },
     get previewGrid() { return Object.freeze({...area,step}); },
-    previewCoop(x,y) {
+    previewCoop(x,y,{moving=false}={}) {
       const point=snappedCoop(x,y);
       if(!point)return null;
       const {w,h}=coopFootprint(point);
@@ -100,7 +107,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
         left:Math.floor(footprint.left/step)*step, right:Math.ceil(footprint.right/step)*step,
         top:Math.floor(footprint.top/step)*step, bottom:Math.ceil(footprint.bottom/step)*step
       };
-      return {...point,footprint,cells,reason:newPlacementReason(point)};
+      return {...point,footprint,cells,reason:moving?moveReason(point):newPlacementReason(point)};
     },
     get hasPersonalCopy() { return hasPersonalCopy; },
     // Creating a copy is explicit, idempotent, and never overwrites a slot.
@@ -139,6 +146,23 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
         storage.setItem(key,raw);
         if(storage.getItem(key)!==raw)return 'Hen house could not be saved';
       } catch { return 'Hen house could not be saved'; }
+      history.push(layout);
+      layout=next;
+      return null;
+    }),
+    saveMovedCoop: edit((x,y)=>{
+      const point=snappedCoop(x,y);
+      if(!point)return 'Invalid position';
+      const reason=moveReason(point);
+      if(reason)return reason;
+      const old=layout.coop,next={version:1,coop:Object.freeze(point)},raw=JSON.stringify(next);
+      try {
+        const stored=JSON.parse(storage.getItem(key));
+        if(stored?.version!==1||stored.coop?.x!==old.x||stored.coop.y!==old.y||stored.coop.degrees!==old.degrees)
+          return 'Hen house changed; reopen Ranch Builder';
+        storage.setItem(key,raw);
+        if(storage.getItem(key)!==raw)return 'Hen house move could not be saved';
+      } catch { return 'Hen house move could not be saved'; }
       history.push(layout);
       layout=next;
       return null;

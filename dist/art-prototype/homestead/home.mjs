@@ -74,15 +74,16 @@ function show(id) {
     view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':
       builder.hasPersonalCopy?'Your personal copy is saved. Default is unchanged.':'No personal ranch copy saved yet.');
     const info=document.createElement('p');
-    info.textContent='Mastery complete. You can place one hen house in your personal copy of Default.';
-    const preview=()=>makeFootprintPreview(builder,{onPlace:(x,y)=>{
-      const problem=builder.saveNewCoop(x,y);
+    info.textContent=coop?'Choose a new spot to move your hen house.':'Mastery complete. You can place one hen house in your personal copy of Default.';
+    const apply=problem=>{
       if(problem)return problem;
       const piece=builder.layout.coop;
       view.textContent='Saved hen house: '+piece.x+', '+piece.y+' ('+piece.degrees+' degrees).';
       refreshHomeLayout(piece);showProgress();draw();
       return null;
-    }});
+    };
+    const preview=()=>makeFootprintPreview(builder,{onPlace:(x,y)=>apply(builder.saveNewCoop(x,y)),
+      onMove:(x,y)=>apply(builder.saveMovedCoop(x,y))});
     byId('details').append(info,view);
     if(!error&&builder.hasPersonalCopy)byId('details').append(preview());
     if(!error&&!builder.hasPersonalCopy){

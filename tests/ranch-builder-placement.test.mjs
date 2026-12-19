@@ -41,3 +41,40 @@ test('failed placement write cannot create a phantom house in the current draft'
  assert.equal(builder.layout,old);
  assert.equal(map.get(key),bytes);
 });
+
+test('move saves only the same house at its new position and keeps its orientation',()=>{
+ const {map,writes,key,open}=fixture();
+ map.set(key,JSON.stringify({version:1,coop:{x:0,y:3,degrees:90}}));
+ const builder=open(),stale=open();
+ assert.equal(builder.reload(),null);
+ assert.equal(stale.reload(),null);
+ const original=builder.layout;
+ assert.match(builder.previewCoop(1,3).reason,/existing hen house/);
+ assert.equal(builder.previewCoop(1,3,{moving:true}).reason,null,'moving may overlap its own previous footprint');
+ assert.match(builder.saveMovedCoop(0,3),/different spot/);
+ assert.match(builder.saveMovedCoop(0,1),/starter path/);
+ assert.equal(builder.layout,original);
+ assert.deepEqual(writes,[]);
+ assert.equal(builder.saveMovedCoop(1.24,3.26),null);
+ const moved={version:1,coop:{x:1,y:3.5,degrees:90}};
+ assert.deepEqual(builder.layout,moved);
+ assert.match(stale.saveMovedCoop(2,4),/changed; reopen/);
+ const restored=open();assert.equal(restored.reload(),null);
+ assert.deepEqual(restored.layout,moved);
+ assert.equal(map.size,1);
+ assert.deepEqual(writes,[key]);
+});
+
+test('move needs an existing house and does not change the draft on a failed write',()=>{
+ const {storage,map,key,open}=fixture();
+ const builder=open();
+ assert.match(builder.saveMovedCoop(1,3),/Place the hen house first/);
+ const raw=JSON.stringify({version:1,coop:{x:0,y:3,degrees:0}});
+ map.set(key,raw);
+ assert.equal(builder.reload(),null);
+ const original=builder.layout;
+ storage.setItem=()=>{};
+ assert.match(builder.saveMovedCoop(1,3),/could not be saved/);
+ assert.equal(builder.layout,original);
+ assert.equal(map.get(key),raw);
+});

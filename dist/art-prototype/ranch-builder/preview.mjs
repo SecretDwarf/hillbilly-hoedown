@@ -9,8 +9,8 @@ function rect(el,{left,top,right,bottom}){
  el.setAttribute('width',right-left);el.setAttribute('height',bottom-top);
 }
 
-// Only the explicit placement button can commit a selected spot.
-export function makeFootprintPreview(builder,{onPlace=null}={}){
+// Only the explicit action button can commit a selected spot.
+export function makeFootprintPreview(builder,{onPlace=null,onMove=null}={}){
  const section=document.createElement('section');
  section.id='builder-preview';
  section.innerHTML='<h3>Hen house footprint</h3><p>Click or tap the grid, or use the sliders to choose a spot. The dashed outline shows every cell the footprint covers.</p><div class="preview-sliders"><label>East / west <input type="range" id="preview-x"></label><label>North / south <input type="range" id="preview-y"></label></div><p id="preview-coordinates" role="status"></p>';
@@ -32,22 +32,26 @@ export function makeFootprintPreview(builder,{onPlace=null}={}){
  const sliders=['x','y'].map(id=>section.querySelector('#preview-'+id));
  const status=section.querySelector('#preview-coordinates');
  let choice=null,pinned=false;
- const confirm=onPlace&&!builder.layout.coop?document.createElement('button'):null;
+ const moving=Boolean(builder.layout.coop);
+ const commit=moving?onMove:onPlace;
+ const confirm=commit?document.createElement('button'):null;
  if(confirm){
-  confirm.id='place-hen-house';confirm.type='button';confirm.textContent='Place hen house';confirm.disabled=true;
+  confirm.id=moving?'move-hen-house':'place-hen-house';confirm.type='button';
+  confirm.textContent=moving?'Move hen house':'Place hen house';confirm.disabled=true;
   confirm.setAttribute('aria-describedby','preview-coordinates');
   confirm.onclick=()=>{
    if(!choice||!pinned||choice.reason)return;
-   const problem=onPlace(choice.x,choice.y);
+   const problem=commit(choice.x,choice.y);
    if(problem){status.textContent=problem+'.';return;}
+   pinned=false;
    confirm.disabled=true;
-   status.textContent='Hen house placed on your ranch.';
+   status.textContent=moving?'Hen house moved.':'Hen house placed on your ranch.';
   };
   section.append(confirm);
  }
  function render(rawX,rawY){
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-  const p=builder.previewCoop(clamp(rawX,left,right),clamp(rawY,top,bottom));
+  const p=builder.previewCoop(clamp(rawX,left,right),clamp(rawY,top,bottom),{moving});
   if(!p)return;
   choice=p;
   if(confirm)confirm.disabled=!pinned||p.reason!==null;
