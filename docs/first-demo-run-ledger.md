@@ -376,3 +376,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R04.03 | accepted | Harvey | 19316b8753d77ace8f69d864e37683517bf88bf7 | 281 Windows Node tests passed. Cancelling after a real human hen catch or a human second-wagon stack emitted no reward callback. Forwarding either cancellation to the save boundary did not even read or migrate the prior save. H09.01 prerequisites are now complete. |
 
 58 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H09.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H09.01 | accepted | Harvey | 752fd1b3b9d6a5acb5ba6c9af7aa79c9e1fadee6 | 282 Windows Node tests passed, including real official Hen and Hay simulations from matching departures. Windows Chrome loopback playthrough from My Ranch through Hen House and back showed one unclaimed square and one starter square after a real catch and normal completion. No land was placed automatically. No gameplay code changed. |
+
+59 accepted, three staged. Scheduled work remains off.
