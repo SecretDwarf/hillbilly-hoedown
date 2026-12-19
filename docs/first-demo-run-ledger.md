@@ -72,3 +72,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P08.02 | accepted | Harvey | 8a0646e | Windows district/asset tests 3/3. Nine named art packages match nine districts. The art-only handoff CLI accepted its own scenery and rejected Ferry rules, other packages and executable files. No runtime or assets changed. |
 
 20 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P09.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P09.01 | accepted | Harvey | 0b8627e | Windows unit tests 3/3 and live Git range checks passed. Verified descendant and exact allowed files; rejected a missing allowed path and reversed ancestry. No candidate applied; P09.02 remains separate. |
+
+21 accepted, three staged. Scheduled work remains off.
