@@ -1428,3 +1428,9 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 188 accepted. Local receipt for G02-INPUT.04 pending readback; laptop was offline.
 
 | G02-INPUT.05 | claimed | Harvey / 2026-12-20 00:00 UTC | e094b38057f2489c128d9bfb6d27fdc3eca1a537 | `dist/art-prototype/greased-pig/touch-controls.mjs` and `tests/greased-pig-touch.test.mjs` only. |
+
+### G02-INPUT.05 verified playtest integration
+
+| G02-INPUT.05 | accepted | Harvey | 1b5b8c649a0f7f0f4723ca2e6e39b843e06e4a95 | Chromium touch emulation at 740 by 360 used native pointer events to chase the moving pig, tap Grab and both grip shifts, and confirm exactly one catch through the same simulator and seeded fixture as keyboard. A captured direction stopped on blur and rotation and did not resume on return to landscape; a fresh touch worked. Unit coverage also verified cancellation, capture loss and hidden-page clearing. 506 default checks passed with four opt-in browser tests skipped by default; the new touch browser check passed explicitly. Test fixture only, not a playable kickoff or physical device pass. |
+
+189 accepted. Local receipt for G02-INPUT.05 pending readback; laptop was offline.
