@@ -43,17 +43,18 @@ export function acceptHomeTrip(proof,storage=localStorageSafe()){
  const e=proof?.event;
  if(proof?.mode!=='solo'||proof.source!=='official'||e?.status==='cancelled'||!id(e?.roundId))return 'ineligible';
  const state=homeProgress(storage);
+ const usedForLand=state.henRound===e.roundId||state.hayRound===e.roundId;
  if(proof.activity==='coop'){
   const catches=proof.confirmedCounts===undefined?proof.humanCatches:proof.confirmedCounts?.henCaught;
   if(e.status!=='completed'||e.result?.complete!==true||!eggs(catches)||
     (proof.humanCatches!==undefined&&proof.humanCatches!==catches))return 'ineligible';
-  if(state.henRound)return 'already-earned';
+  if(state.henRound||usedForLand)return 'already-earned';
   return save(storage,{...state,henRound:e.roundId,henEggs:catches})?'earned':'unavailable';
  }
  if(proof.activity!=='hay'||!['completed','timeout'].includes(e.status)||!bales(e.stacked)||
     proof.humanHay?.tossed!==true||e.stacked===0)return 'ineligible';
  const mastery=e.status==='completed'&&e.stacked===12&&proof.humanHay?.stacked===true;
- if(state.hayRound)return 'already-earned';
+ if(state.hayRound||usedForLand)return 'already-earned';
  const current=Math.max(state.hayBales,e.stacked);
  if(!mastery&&current===state.hayBales)return 'no-change';
  return save(storage,{...state,hayRound:mastery?e.roundId:null,hayBales:current})?(mastery?'earned':'partial'):'unavailable';
