@@ -88,3 +88,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P09.02 | accepted | Harvey | 8a0646e | Windows local candidate dot/p0902-asset-candidate fast-forwarded from 9353fa2 to 8a0646e. Before/after verifier found only the two approved asset package files. Working checkout and main refs stayed unchanged; candidate not pushed or deployed. |
 
 22 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P09.03
+
+| Ticket | Status | Owner | Candidate or integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P09.03 | accepted | Harvey | 8a0646e | Exact P09.02 candidate in detached Windows checkout: combined suite 228/228, including launcher, local HTTP seats and return, spectator privacy and reconnect, and asset boundaries. No physical Wi-Fi tested or new candidate applied. |
+
+23 accepted, three staged. Scheduled work remains off.
