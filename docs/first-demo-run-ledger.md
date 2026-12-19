@@ -928,3 +928,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E03.01 | accepted | Harvey | 2c5749695c7b7831dc906d5e44cd0ed577fb8f40 | 405 Windows tests passed. At 667x320 Chrome the blocked spot could not place; selecting legal owned ground did not save; pressing Place hen house wrote once and drew exactly one authored hen-house mesh in My Ranch. Repeat input and reload kept one house without writing again. Moving and rotation were left for later tickets. |
 
 127 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E03.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E03.02 | accepted | Harvey | 591ad188d62a7259a718029ec32c006b8f989dc0 | 407 Windows tests passed. In 667x320 Chrome a protected destination and preview wrote nothing; Move hen house reused the same WebGL mesh at the new position, with no draw at its original position and no duplicate. One move wrote once, and reload preserved the new position without another write. Model checks preserve orientation and reject stale moves. |
+
+128 accepted, two staged. Scheduled work remains off.
