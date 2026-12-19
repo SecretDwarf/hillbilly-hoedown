@@ -664,3 +664,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T02.02 | accepted | Harvey | 65e920e0a1173593a37ce1e7dc6f10bd2248c326 | All 333 Windows Node tests passed. Hen and Hay cues read resolved human engine outcomes through the shared action path. Chrome keyboard E and emulated touch taps produced identical Hen miss and catch messages and tallies; a Hay tap showed the engine Toss response. Tests verified early Hay rejection, later Catch success, and no player cues from farmhand actions. |
 
 94 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T03.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T03.01 | accepted | Harvey | 23fe3a9b9dd93957920c52e2a38e827cf3e9128a | All 335 Windows Node tests passed. Shared pickup rules reject a second carrier or a second item for the same carrier, and preserve ownership on rejected attempts. Feed Store, rolling Hay and the relay use the rule. Chrome verified one caught bale in hand and a single tally increment on Stack. Drop and Transfer remain separate tickets. |
+
+95 accepted, two staged. Scheduled work remains off.
