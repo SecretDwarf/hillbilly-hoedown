@@ -1030,3 +1030,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E09.04 | accepted | Harvey | 3ac442d81c8e5b197a175f13f9d3306f9cccc791 | 427 repository tests passed. The Workshop checks the sequence using the cart's braking/steering limits. In Chromium at desktop and phone-landscape, an unreachable move was refused while the prior valid route and stored bytes stayed the same. A model test rejects an unreachable stored route. Custom test-drive is a separate ticket. |
 
 143 accepted. Local receipt for E09.04 pending readback.
+
+### E10.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E10.01 | accepted | Harvey | d096b9fbc2ecc02c29ab6a4c150c30cabec0e12d | All 429 repository tests passed. Engine tests hit the shifted gate and miss at the former official location, while the official trial retained its original opening. Desktop and phone-landscape Chromium launched a two-gate draft from the Workshop through the actual cart screen, read the two-gate HUD, and verified no course or official receipt changed. Reload closed the expired handoff. |
+
+144 accepted. Local receipt for E10.01 pending readback.
