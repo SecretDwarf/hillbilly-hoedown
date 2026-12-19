@@ -69,7 +69,7 @@ test('a deliberate copy writes only the personal slot with the exact Default byt
  const reloaded=enter();assert.equal(reloaded.reload(),null);
  assert.equal(reloaded.hasPersonalCopy,true);
  assert.match(reloaded.createPersonalCopy(),/already exists/);
- assert.equal(reloaded.place(3.5,2),null);
+ assert.equal(reloaded.place(3.5,3),null);
  assert.equal(reloaded.save(),null);
  const edited=data.get(layoutKey);assert.notEqual(edited,defaultBytes);
  assert.match(editor.createPersonalCopy(),/already exists/);
