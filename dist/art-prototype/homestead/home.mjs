@@ -10,6 +10,7 @@ import {resolvePlotPreview} from './plot-preview.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
+import {coopMesh} from '../coop/coop.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
 import {homePorchGoose} from './porch-goose.mjs';
@@ -73,9 +74,17 @@ function show(id) {
     view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':
       builder.hasPersonalCopy?'Your personal copy is saved. Default is unchanged.':'No personal ranch copy saved yet.');
     const info=document.createElement('p');
-    info.textContent='Mastery complete. You can save a personal copy of Default. Placement tools are not available yet.';
+    info.textContent='Mastery complete. You can place one hen house in your personal copy of Default.';
+    const preview=()=>makeFootprintPreview(builder,{onPlace:(x,y)=>{
+      const problem=builder.saveNewCoop(x,y);
+      if(problem)return problem;
+      const piece=builder.layout.coop;
+      view.textContent='Saved hen house: '+piece.x+', '+piece.y+' ('+piece.degrees+' degrees).';
+      refreshHomeLayout(piece);showProgress();draw();
+      return null;
+    }});
     byId('details').append(info,view);
-    if(!error&&builder.hasPersonalCopy)byId('details').append(makeFootprintPreview(builder));
+    if(!error&&builder.hasPersonalCopy)byId('details').append(preview());
     if(!error&&!builder.hasPersonalCopy){
       const copy=document.createElement('button');
       copy.id='create-personal-layout';
@@ -86,7 +95,7 @@ function show(id) {
         view.textContent=problem||'Your personal copy is saved. Default is unchanged.';
         if(!problem){
           copy.disabled=true;
-          byId('details').append(makeFootprintPreview(builder));
+          byId('details').append(preview());
         }
       };
       byId('details').append(copy);
@@ -191,12 +200,17 @@ byId('travel-creek').onclick=()=>{
 const westCount=()=>progress.claims.filter(side=>side==='west').length;
 const eastCount=()=>progress.claims.length-westCount();
 const savedLayout=createHomeBuilder({profileId:'home',storage:homeStorage(),claims:progress.claims,canEdit:()=>false});
-const coop=savedLayout.reload()?null:savedLayout.layout.coop;
-const placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
-const porchReward=makeHomeReward('egg',homeEggCount(progress),placement.egg.anchor);
+const placedCoopMesh=scene.mesh(coopMesh().data);
 const hayTrace=hayHomeTrace(progress);
-const hayReward=makeHomeReward('hay',hayTrace.visibleBales,placement.hay.anchor);
-const melonReward=makeHomeReward('melon',progress.creekMelons,placement.melon.anchor);
+let coop,placement,porchReward,hayReward,melonReward;
+function refreshHomeLayout(piece){
+ coop=piece;
+ placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
+ porchReward=makeHomeReward('egg',homeEggCount(progress),placement.egg.anchor);
+ hayReward=makeHomeReward('hay',hayTrace.visibleBales,placement.hay.anchor);
+ melonReward=makeHomeReward('melon',progress.creekMelons,placement.melon.anchor);
+}
+refreshHomeLayout(savedLayout.reload()?null:savedLayout.layout.coop);
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
 function updatePlotPreview(){
@@ -318,6 +332,7 @@ function draw() {
     scene.paint(borderMesh,[left+size,bottom,.020],Math.PI/2);
   }
   for (const prop of props) scene.paint(...prop);
+  if(coop)scene.paint(placedCoopMesh,[coop.x,coop.y,0],coop.degrees*Math.PI/180);
   scene.paint(porchGooseMesh,porchGoose.origin,porchGoose.angle);
   for(const part of porchReward)scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);

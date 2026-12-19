@@ -123,6 +123,26 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
       if(!point)return 'Invalid position';
       return newPlacementReason(point)??commit(point);
     }),
+    // Commit the first house to an existing empty personal slot. Re-read
+    // the slot so a stale editor cannot replace a house saved in another tab.
+    saveNewCoop: edit((x,y)=>{
+      const point=snappedCoop(x,y);
+      if(!point)return 'Invalid position';
+      const reason=newPlacementReason(point);
+      if(reason)return reason;
+      if(!hasPersonalCopy)return 'Create a personal copy first';
+      const next={version:1,coop:Object.freeze(point)},raw=JSON.stringify(next);
+      try {
+        const current=JSON.parse(storage.getItem(key));
+        if(current?.version!==1)return 'Reopen Ranch Builder to check your personal copy';
+        if(current.coop!==null)return 'A hen house is already placed; reopen Ranch Builder';
+        storage.setItem(key,raw);
+        if(storage.getItem(key)!==raw)return 'Hen house could not be saved';
+      } catch { return 'Hen house could not be saved'; }
+      history.push(layout);
+      layout=next;
+      return null;
+    }),
     place: edit((x, y) => {
       const point=snappedCoop(x,y);
       return point?commit(point):'Invalid position';

@@ -9,11 +9,11 @@ function rect(el,{left,top,right,bottom}){
  el.setAttribute('width',right-left);el.setAttribute('height',bottom-top);
 }
 
-// This top-down tool is a preview only. It never calls place or save.
-export function makeFootprintPreview(builder){
+// Only the explicit placement button can commit a selected spot.
+export function makeFootprintPreview(builder,{onPlace=null}={}){
  const section=document.createElement('section');
  section.id='builder-preview';
- section.innerHTML='<h3>Hen house footprint</h3><p>Move over the grid, tap it, or use the sliders. The dashed outline shows every cell it covers. Nothing is placed.</p><div class="preview-sliders"><label>East / west <input type="range" id="preview-x"></label><label>North / south <input type="range" id="preview-y"></label></div><p id="preview-coordinates" role="status"></p>';
+ section.innerHTML='<h3>Hen house footprint</h3><p>Click or tap the grid, or use the sliders to choose a spot. The dashed outline shows every cell the footprint covers.</p><div class="preview-sliders"><label>East / west <input type="range" id="preview-x"></label><label>North / south <input type="range" id="preview-y"></label></div><p id="preview-coordinates" role="status"></p>';
  const {x,y,w,h,step}=builder.previewGrid,pad=1.5;
  const left=x-w/2,right=x+w/2,top=y-h/2,bottom=y+h/2;
  const svg=element('svg',{id:'builder-grid',viewBox:[left-pad,top-pad,w+2*pad,h+2*pad].join(' '),role:'img','aria-label':'Top-down ranch grid with a hen house footprint'});
@@ -31,10 +31,26 @@ export function makeFootprintPreview(builder){
  section.insertBefore(svg,section.querySelector('.preview-sliders'));
  const sliders=['x','y'].map(id=>section.querySelector('#preview-'+id));
  const status=section.querySelector('#preview-coordinates');
+ let choice=null,pinned=false;
+ const confirm=onPlace&&!builder.layout.coop?document.createElement('button'):null;
+ if(confirm){
+  confirm.id='place-hen-house';confirm.type='button';confirm.textContent='Place hen house';confirm.disabled=true;
+  confirm.setAttribute('aria-describedby','preview-coordinates');
+  confirm.onclick=()=>{
+   if(!choice||!pinned||choice.reason)return;
+   const problem=onPlace(choice.x,choice.y);
+   if(problem){status.textContent=problem+'.';return;}
+   confirm.disabled=true;
+   status.textContent='Hen house placed on your ranch.';
+  };
+  section.append(confirm);
+ }
  function render(rawX,rawY){
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   const p=builder.previewCoop(clamp(rawX,left,right),clamp(rawY,top,bottom));
   if(!p)return;
+  choice=p;
+  if(confirm)confirm.disabled=!pinned||p.reason!==null;
   sliders[0].value=p.x;sliders[1].value=p.y;
   rect(cells,p.cells);rect(footprint,p.footprint);
   const blocked=p.reason!==null;
@@ -46,7 +62,7 @@ export function makeFootprintPreview(builder){
  }
  sliders.forEach((control,i)=>{
   control.min=i===0?left:top;control.max=i===0?right:bottom;control.step=step;
-  control.addEventListener('input',()=>render(...sliders.map(s=>Number(s.value))));
+  control.addEventListener('input',()=>{pinned=true;render(...sliders.map(s=>Number(s.value)));});
  });
  function fromPointer(event){
   const matrix=svg.getScreenCTM();
@@ -54,8 +70,8 @@ export function makeFootprintPreview(builder){
   const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
   render(point.x,point.y);
  }
- svg.addEventListener('click',fromPointer);
- svg.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')fromPointer(event);});
+ svg.addEventListener('click',event=>{pinned=true;fromPointer(event);});
+ svg.addEventListener('pointermove',event=>{if((!confirm||!pinned)&&event.pointerType!=='touch')fromPointer(event);});
  const coop=builder.layout.coop;
  render(coop?.x??0,coop?.y??0);
  return section;
