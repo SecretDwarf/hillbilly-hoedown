@@ -32,3 +32,11 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 ### 2026-12-19 00:00 UTC wake
 
 13 newly accepted; 16 total accepted, 2 staged. Verification: `node --test tests/*.test.mjs tools/demo-roster/board.test.mjs tools/goose-cam-lan/room.test.mjs dist/art-prototype/course-workshop/model.test.mjs` passed 223/223 on the combined code. Real browser at 850×475: Home → guided ferry → two actual melons unloaded → Home trace persists on reload, no land; second browser tab verified exit/Back cannot save. Physical phones not checked. All changed remote blobs match tested local tree. Next: preview gating (P06), adopt and prove existing egg/hay prerequisites (R09.01–.02), and begin expanding G24's full game and first reusable venue family.
+
+### Manual pass — P06.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P06.01 | accepted | Harvey | 0e538bf | Actual Showcase at 1200×800 and 850×475: Pond shows Preview, can be walked to, and does not open a round. Hen and Hay still show Play. All 223 automated tests passed; no physical phone check. |
+
+17 total accepted, two staged. Scheduled sprint stays off. P06.02 (reward-write guard for previews) remains separate.
