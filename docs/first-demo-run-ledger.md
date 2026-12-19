@@ -184,3 +184,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H04.01 | accepted | Harvey | ee7fbba | Windows Chrome 1200×800 and 850×475: Tab from the non-play Showcase menu reached Settings & access, Enter opened the same ranch dialog, Escape restored focus, and no round or save was initiated. Four focused tests passed. |
 
 34 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H04.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H04.02 | accepted | Harvey | 837df9d4f90b0b53957324a3012e102f03009488 | Windows Chrome 1200x800 and 850x475: still camera choice survives menu reopening and reload, is shared with ranch Settings, and off persists too. Six focused tests passed. |
+
+35 accepted, three staged. Scheduled work remains off.
