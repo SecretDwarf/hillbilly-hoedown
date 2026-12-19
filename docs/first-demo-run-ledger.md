@@ -448,3 +448,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H12.01 | accepted | Harvey | ca3b0b22fb64fe8c4e455634b380327257c532d4 | 296 Windows Node tests passed. A real official Hay result delivered twice produced one recorded result, one reward write, and one return-pose restoration. After claiming the square against reopened storage, a late copy of the receipt made no additional write and left zero pending claims. No gameplay changes. |
 
 67 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H12.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H12.02 | accepted | Harvey | 417e912a34710c252f09f281e1505db12f789877 | 297 Windows Node tests passed. Cancelling an official Hay trip after seven stacks restored the departure pose once and retained the earlier Hen reward without recording Hay completion. Windows Chrome also paused and left an official Hen trip after a real catch; the departure pose was restored and the ranch save was unchanged. No gameplay code change. |
+
+68 accepted, three staged. Scheduled work remains off.
