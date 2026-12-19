@@ -195,3 +195,8 @@ function frame(now) {
 new ResizeObserver(draw).observe(canvas);
 draw();
 requestAnimationFrame(frame);
+
+if (new URLSearchParams(location.search).get('panel') === 'settings') {
+  byId('settings').focus({preventScroll:true});
+  show('settings');
+}
