@@ -704,3 +704,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T04.02 | accepted | Harvey | 21c38112b34ef35e83ece6b8f1998cea4587676b | 342 Windows tests passed. Hen and Hay engine snapshots and clocks stayed unchanged during pause, retained fractional ticks across resume, and matched uninterrupted engine state. Isolated Chrome verified matching pause-panel and resumed HUD times after a simulated 45-second frame gap in both games. |
 
 99 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T05.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T05.01 | accepted | Harvey | 0670ee6bc5b173a5a1c2292b74a0f448492b028b | 343 Windows tests passed. Isolated Chrome at phone-landscape size verified that a repeated held key and a continuing captured touch drag did not move the My Ranch seat after simulated tab hide/return, and a fresh press still moved. Showcase regression verified no queued Hay action carried over. |
+
+100 accepted, two staged. Scheduled work remains off.
