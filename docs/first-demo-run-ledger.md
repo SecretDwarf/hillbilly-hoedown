@@ -768,3 +768,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T07.03 | accepted | Harvey | a2a7629eed1fe6e5ade1fbdc82946f86c5429d93 | 358 Windows tests passed. The opposite-corner final hen and fixed three-dimensional Hay action envelope fit the narrow camera bounds. Isolated Chrome at 320x760 and 360x780 verified actual WebGL positions for the nearest live hen, player, airborne bale and wagon bed; one real hen was caught. |
 
 107 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T08.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T08.01 | accepted | Harvey | 5fe1339a0e83601464a32f180005efa439a33c82 | 360 Windows tests passed. Verified all 38 candidate exports and 8 placement-guide links in docs/first-demo-asset-inventory.md. Known handoff candidates include AS-FARMER, AS-HEN, AS-PLANTS, AS-WAGON and the Creek example AS-CREEK, AS-PRODUCE, AS-PLANTS. No venue decisions or runtime changes. |
+
+108 accepted, two staged. Scheduled work remains off.
