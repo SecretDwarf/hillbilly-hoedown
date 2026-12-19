@@ -632,3 +632,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T01.01 | accepted | Harvey | ac6c110729a06321e311a6d0723233a544017a3e | All 327 Windows Node tests passed. Pure range/readiness checks require a usable target inside authored boundaries. Chrome at 850x475 showed only Granny highlighted at the porch, neither target in the gap, and only the barn in range. E opened the Barn chests; distant signs retain keyboard navigation. |
 
 90 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T01.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T01.02 | accepted | Harvey | 77d2c0de58589bdea22b208019cd54f4ea74f3c2 | All 328 Windows Node tests passed. In landscape Chrome, E between the buildings said to move closer, and E in an open panel said to close it first. Neither invalid press changed panels; approaching the barn restored readiness and E opened its chests. |
+
+91 accepted, two staged. Scheduled work remains off.
