@@ -15,6 +15,9 @@ const descriptions = {
   supper:["Granny's Supper", 'Approach the table from the crossroads and stop beside the benches.']
 };
 
+// Only stops meant to host a round can be Preview. Crossroads and supper are scenery.
+const roundStops = new Set(['coop','hay','pond']);
+
 // Explicit readiness replaces the defaults. An absent or unconfirmed mode stays off.
 export function ranchDirectory(readiness = {coop:{play:true, watch:true}}) {
   return [...RANCH_STATION_ROUTE, supper].map(({id, landmark, arrival}) => {
@@ -23,7 +26,7 @@ export function ranchDirectory(readiness = {coop:{play:true, watch:true}}) {
     const play = modes?.play === true;
     const watch = modes?.watch === true;
     return {id, label, hint, landmark, arrival, play, watch,
-      badge:play ? 'Play' : watch ? 'Watch' : 'Scenery'};
+      badge:play ? 'Play' : watch ? 'Watch' : roundStops.has(id) ? 'Preview' : 'Scenery'};
   });
 }
 

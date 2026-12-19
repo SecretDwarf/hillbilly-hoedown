@@ -8,7 +8,7 @@ import {createLobby, stepLobby, lobbyBlocked} from '../dist/art-prototype/lobby/
 const rows = ranchDirectory();
 test('directory uses the scene landmarks and only Hen is enabled by default', () => {
   assert.deepEqual(rows.map(r=>r.label), ['Crossroads','Hen House','Hay Wagon','Pond',"Granny's Supper"]);
-  assert.deepEqual(rows.map(r=>r.badge), ['Scenery','Play','Scenery','Scenery','Scenery']);
+  assert.deepEqual(rows.map(r=>r.badge), ['Scenery','Play','Preview','Preview','Scenery']);
   assert.deepEqual(rows.filter(r=>r.watch).map(r=>r.id), ['coop']);
   for (const [i,s] of RANCH_STATION_ROUTE.entries()) {
     assert.equal(rows[i].arrival,s.arrival);
@@ -21,8 +21,11 @@ test('directory uses the scene landmarks and only Hen is enabled by default', ()
 
 test('explicit readiness replaces defaults and Play takes priority over Watch', () => {
   const ready = {hay:{watch:true}, pond:{play:true,watch:true}, supper:{play:'false'}};
-  assert.deepEqual(ranchDirectory(ready).map(r=>r.badge), ['Scenery','Scenery','Watch','Play','Scenery']);
+  assert.deepEqual(ranchDirectory(ready).map(r=>r.badge), ['Scenery','Preview','Watch','Play','Scenery']);
   assert.equal(ranchDirectory()[1].badge,'Play');
+  const previews = ranchDirectory({coop:{play:'true'}, hay:{watch:1}}).filter(r=>r.badge==='Preview');
+  assert.deepEqual(previews.map(r=>r.id),['coop','hay','pond']);
+  assert.ok(previews.every(r=>!r.play && !r.watch));
 });
 
 test('unknown destination and blocked origin cannot start a walk', () => {
