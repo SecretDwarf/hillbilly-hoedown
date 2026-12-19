@@ -1,9 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {homeVenueRoutes, planVenueTrip} from '../dist/art-prototype/travel/home-venue-routes.mjs';
+import {homeVenueRoutes, isApprovedVenueId, planVenueTrip} from '../dist/art-prototype/travel/home-venue-routes.mjs';
 
 // Fixture only. No dependency on the staged home or showcase maps.
 const connected = Object.freeze(['hen-house', 'hay-yard']);
+
+test('only exact authored venue IDs are approved, independently of readiness', () => {
+  for (const id of ['home','hen-house','hay-yard','creek-dock']) assert.equal(isApprovedVenueId(id),true);
+  const unknown = ['coop','hay','pond','G22','Hen House','HEN-HOUSE','hen-house ','','other',null,undefined,0,{},['hen-house']];
+  for (const id of unknown) {
+    assert.equal(isApprovedVenueId(id),false);
+    assert.equal(planVenueTrip(id,'road',[...connected,id]),null);
+  }
+  assert.equal(planVenueTrip('creek-dock','road',['creek-dock']),null);
+});
 
 test('game availability alone never opens travel', () => {
   assert.deepEqual(homeVenueRoutes().map(({id,label,ready}) => [id,label,ready]), [
