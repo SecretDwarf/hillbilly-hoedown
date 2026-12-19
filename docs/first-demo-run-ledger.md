@@ -336,3 +336,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R03.01 | accepted | Harvey | 74b79c6452dea2625a6cc7217101473d5ce7de36 | 271 Windows Node tests passed. Showcase reads actual simulator action ownership before attaching human evidence. Bot hen catches did not count toward an idle player's proof; a real catch did. A farmhand bale stack was not credited to the person who tossed it. Source classification and confirmed counts remain separate. |
 
 53 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R03.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R03.02 | accepted | Harvey | b727fecab209e5810bcce9be59521f4324dde811 | 273 Windows Node tests passed. A matching pending My Ranch departure labels its first round official. Direct links, completed or cancelled departures, custom play and replay do not award official land. Existing save data and Creek handling are unchanged. |
+
+54 accepted, three staged. Scheduled work remains off.
