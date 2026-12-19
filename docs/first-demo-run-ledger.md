@@ -1047,3 +1047,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | --- | --- | --- | --- | --- |
 | F01.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 19:45 | ab22770728c154e94810e8853454aff70faf0383 | `dist/art-prototype/showcase/establishing-anchors.mjs`, `dist/art-prototype/showcase/showcase.mjs`, `tests/showcase-establishing-anchors.test.mjs` |
 | F04.01 | claimed | Starter Homestead chat / 2026-12-19 19:45 | ab22770728c154e94810e8853454aff70faf0383 | `docs/first-demo-porch-welcome-storyboard.md` |
+
+### E10.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E10.02 | accepted | Harvey | c1eefdf2b082680ee008af2ddc0980fb7a60da91 | All 430 repository tests passed. Driving the full simulation through the old gate finished with zero custom gates cleared; driving the shifted opening cleared it and completed the route. Desktop and phone-landscape Chromium drove the real cart to the finish with 1 of 2 gates and showed Route incomplete. Neither changed official progress. |
+
+145 accepted. Local receipt for E10.02 pending readback.
