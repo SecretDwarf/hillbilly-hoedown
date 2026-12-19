@@ -143,3 +143,21 @@ test('E08.03: saved course accepts plain geometry and rejects unexpected executa
   }
   assert.notDeepEqual(draft, sample);
 });
+
+test('E09.03: illegal gate geometry does not change the draft or write over a valid save', () => {
+  const {open, data} = fixture();
+  const editor = open([{x:300,y:390,width:2,height:2}]);
+  const valid = editor.save('Safe route');
+  const [key, original] = [...data.entries()][0];
+  for (const [number,x,y,reason] of [
+    [2,80,390,/fit on the road/],
+    [2,350,390,/Protected terrain/],
+    [1,238,568,/protected start or finish/],
+    [5,493,45,/protected start or finish/],
+  ]) {
+    assert.throws(()=>editor.move(number,x,y), reason);
+    assert.deepEqual(editor.read(),valid);
+    assert.equal(data.get(key),original);
+  }
+  assert.deepEqual(open().load(),valid);
+});

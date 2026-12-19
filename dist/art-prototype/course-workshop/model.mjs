@@ -61,9 +61,10 @@ export function validate(course, forbidden = []) {
     requireValid(Number.isInteger(x) && Number.isInteger(y) && x - width/2 >= 44 &&
       x + width/2 <= 556 && y > finish.y && y < start.y, label + ' must fit on the road.');
     requireValid(previous.y >= y, label + ' is out of travel order.');
-    // Gate stripes extend two units each way, finish stripe extends three.
-    requireValid(previous.y - y > 4 && y - finish.y > 5,
-      label + ' overlaps another checkpoint or line.');
+    // Gate stripes have a two-unit half-depth. Keep clear of the three-unit end lines.
+    requireValid(start.y - y > 5 && y - finish.y > 5,
+      label + ' overlaps the protected start or finish line.');
+    requireValid(previous.y - y > 4, label + ' overlaps another checkpoint.');
     previous = gate;
   }
 
