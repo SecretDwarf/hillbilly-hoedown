@@ -872,3 +872,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E01.01 | accepted | Harvey | 8a6a66501c92cd6acdf0c15f9424b3ec7aa44945 | 393 Windows tests passed. Phone-landscape Chrome direct Builder link with an unlock URL flag stayed locked for fresh and flag-only profiles; fixtures with both valid mastery proofs opened the read-only panel. No layout writes occurred. Unit checks also cover partial/invalid/foreign mastery and rechecking mastery before writes. |
 
 120 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E01.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E01.02 | accepted | Harvey | dabbe3fcac22ecdf554809548f43f185ea64dbce | 395 Windows tests passed. In phone-landscape Chrome the locked Builder offered no copy action. A mastered profile clicked Create personal copy, wrote the exact Default bytes to its personal slot once, kept Default byte-identical, and reloaded without rewriting. Tests protect existing personal copies and other saved data. |
+
+121 accepted, two staged. Scheduled work remains off.
