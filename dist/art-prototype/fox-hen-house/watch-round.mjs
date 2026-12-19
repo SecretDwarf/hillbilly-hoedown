@@ -1,6 +1,7 @@
 import {foxBotIntent} from './bot-intent.mjs';
 import {createFoxRound} from './round-model.mjs';
-import {canWalkFoxRound, freshSeatPose, venue} from './venue.mjs';
+import {createFoxControls} from './controls.mjs';
+import {venue} from './venue.mjs';
 
 const roles = ['fox', 'defender'];
 const gapFront = [2.4, -1.13], gapBack = [2.4, -2.17];
@@ -28,14 +29,14 @@ function standardScript(seed) {
 export function createFoxWatch({seed = 0, durationMs = 30000} = {}) {
   if (!Number.isSafeInteger(seed)) throw new TypeError('Watch seed must be an integer');
   const round = createFoxRound({durationMs});
-  const poses = Object.fromEntries(roles.map(role => [role, freshSeatPose(role).position]));
+  const controls = createFoxControls(round);
   const plan = standardScript(seed);
   let elapsed = 0, phase = 0, waypoint = 0, issue = null;
   let acceptedActions = 0;
 
   function snapshot() {
     return {round: round.snapshot(), elapsedMs: elapsed, acceptedActions, issue,
-      positions: Object.fromEntries(roles.map(role => [role, [...poses[role]]]))};
+      positions: Object.fromEntries(roles.map(role => [role, controls.actor(role).position]))};
   }
 
   function step() {
@@ -44,22 +45,18 @@ export function createFoxWatch({seed = 0, durationMs = 30000} = {}) {
     if (round.advance(elapsed)) return snapshot();
     const task = plan[phase];
     if (!task) return snapshot();
-    const from = poses[task.role], next = task.route[waypoint];
+    const actor = controls.actor(task.role), next = task.route[waypoint];
     if (next) {
-      const [dx,dy] = next.map((axis,i) => axis - from[i]);
-      const distance = Math.hypot(dx,dy);
-      const candidate = distance <= .22 ? [...next]
-        : [from[0] + .22 * dx / distance, from[1] + .22 * dy / distance];
-      if (!canWalkFoxRound(from, candidate, round.snapshot().state)) {
+      const delta = next.map((axis,i) => axis - actor.position[i]);
+      if (Math.hypot(...delta) > 1e-9 && !controls.move(task.role,delta)) {
         issue = 'blocked-route';
         return snapshot();
       }
-      poses[task.role] = candidate;
-      if (distance <= .22) waypoint++;
+      if (controls.actor(task.role).position.every((axis,i) => Math.abs(axis-next[i]) < 1e-9))
+        waypoint++;
       return snapshot();
     }
 
-    const actor = {role: task.role, position: poses[task.role]};
     const before = round.snapshot().state;
     const action = task.intent === 'release' ? {kind: 'release', targetId: task.targetId}
       : foxBotIntent(before, actor);
@@ -67,8 +64,7 @@ export function createFoxWatch({seed = 0, durationMs = 30000} = {}) {
       issue = 'no-legal-intent';
       return snapshot();
     }
-    round.input(actor, action, elapsed);
-    if (round.snapshot().state === before) issue = 'input-rejected';
+    if (!controls.submit(task.role,action,elapsed)) issue = 'input-rejected';
     else {
       acceptedActions++;
       phase++;
