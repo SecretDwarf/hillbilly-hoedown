@@ -688,3 +688,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T03.03 | accepted | Harvey | 9db92877151317250860df72e7370360c7297941 | All 339 Windows Node tests passed. Handoff moves a single bale from thrower to catcher only on accepted catch, leaving ownership unchanged on an early catch or full hands. A timed-out bale becomes unowned and recoverable. Chrome rejected an early catch, accepted the valid handoff, and counted Stack once. |
 
 97 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T04.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T04.01 | accepted | Harvey | a760628f5febce5ec503a059a50b86bd5a0143a7 | All 341 Windows tests passed. In isolated Chrome, Hen and Hay HUD clocks held at 0:25 and 0:45 without engine steps, then moved to 0:23 and 0:43 only after engine steps. Missing time stays unknown; exact zero stays 0:00. |
+
+98 accepted, two staged. Scheduled work remains off.
