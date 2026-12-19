@@ -136,3 +136,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H01.03 | accepted | Harvey | 07df4af | Windows Chrome 1200×800 and 850×475: actual keyboard walk Porch → Barn → held against west yard edge → Porch; both E interactions worked. SHA f9d22bb for gameplay, committed smoke script above. No runtime or physical Wi-Fi changes. |
 
 28 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H02.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H02.01 | accepted | Harvey | b44fb2a | Windows Chrome 1200×800 and 850×475 verified one visible first-job line on fresh arrival and no hint on a completed Hen save. Three focused tests passed. Job link remains H02.02. |
+
+29 accepted, three staged. Scheduled work remains off.
