@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {interactionReadiness,starterInteraction} from '../dist/art-prototype/homestead/interaction-readiness.mjs';
+import {interactionAvailability,interactionReadiness,starterInteraction} from '../dist/art-prototype/homestead/interaction-readiness.mjs';
 
 test('T01.01: readiness requires both a usable target and a position inside its boundaries',()=>{
  const bounds=Object.freeze({minX:1,maxX:3,minY:0,maxY:2});
@@ -20,4 +20,13 @@ test('T01.01: the porch and barn are separate targets with an unhighlighted appr
  for(const p of [{x:0,y:.55},{x:4,y:1.56},{x:-6,y:.55},{x:4,y:-.1}]){
   assert.equal(starterInteraction(p),null);
  }
+});
+
+test('T01.02: unavailable interactions explain range and busy states separately',()=>{
+ assert.deepEqual(interactionAvailability(),{state:'blocked',target:null,reason:'Move closer to Granny or the barn to interact.'});
+ assert.deepEqual(interactionAvailability({target:'barn'}),{state:'ready',target:'barn',reason:''});
+ assert.deepEqual(interactionAvailability({target:'granny',busy:'panel'}),
+  {state:'busy',target:'granny',reason:'Close the current panel before interacting again.'});
+ assert.deepEqual(interactionAvailability({busy:'travel'}),
+  {state:'busy',target:null,reason:'A ranch trip is already starting.'});
 });

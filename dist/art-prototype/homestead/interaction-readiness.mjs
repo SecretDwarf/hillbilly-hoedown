@@ -16,3 +16,10 @@ export function starterInteraction(position){
  }
  return null;
 }
+
+export function interactionAvailability({target=null,busy=null}={}){
+ if(busy==='panel')return {state:'busy',target,reason:'Close the current panel before interacting again.'};
+ if(busy==='travel')return {state:'busy',target,reason:'A ranch trip is already starting.'};
+ if(!target)return {state:'blocked',target:null,reason:'Move closer to Granny or the barn to interact.'};
+ return {state:'ready',target,reason:''};
+}

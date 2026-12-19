@@ -1,7 +1,7 @@
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
-import {starterInteraction} from './interaction-readiness.mjs';
+import {interactionAvailability,starterInteraction} from './interaction-readiness.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {resolvePlotPreview} from './plot-preview.mjs';
@@ -96,7 +96,10 @@ function show(id) {
       status.textContent=status.hidden ? '' : 'This browser could not save your camera preference.';
     };
   }
+  byId('interaction-status').textContent='';
+  byId('panel-interaction-status').textContent='';
   if (!dialog.open) dialog.showModal();
+  draw();
   dialog.querySelector('button').focus();
   reset();
 }
@@ -269,6 +272,10 @@ for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house
  });
 }
 const use = byId('use'), barnTargets = byId('barn-targets');
+dialog.addEventListener('close',()=>{byId('panel-interaction-status').textContent='';draw();});
+function nearbyAvailability(){
+ return interactionAvailability({target:starterInteraction({x,y}),busy:dialog.open?'panel':departing?'travel':null});
+}
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
@@ -294,7 +301,9 @@ function draw() {
   for(const part of melonReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
-  const readyTarget=starterInteraction({x,y});
+  const nearby=nearbyAvailability();
+  const readyTarget=nearby.state==='ready'?nearby.target:null;
+  if(readyTarget)byId('interaction-status').textContent='';
   for (const {id,position:[worldX]} of Object.values(STARTER_HOME)) {
     const label = byId(id);
     label.toggleAttribute('data-in-range',id===readyTarget);
@@ -306,10 +315,12 @@ function draw() {
   barnTargets.hidden=readyTarget!=='barn';
   use.textContent=readyTarget==='granny'?'Talk · E':'Barn · E';
 }
-use.onclick=()=>{
- const target=starterInteraction({x,y});
- if(target)show(target);
-};
+function tryNearbyInteraction(){
+ const {state,target,reason}=nearbyAvailability();
+ if(state==='ready')show(target);
+ else byId(dialog.open?'panel-interaction-status':'interaction-status').textContent=reason;
+}
+use.onclick=tryNearbyInteraction;
 const keys = new Set();
 const stick = byId('stick');
 let joy = [0,0];
@@ -320,11 +331,14 @@ function reset() {
 }
 window.onblur = reset;
 window.onkeydown = e => {
-  if (dialog.open) return;
-  const key = e.key.toLowerCase();
-  if (key.startsWith('arrow')) e.preventDefault();
-  if (key==='e' && !use.hidden && !e.repeat) use.click();
-  else keys.add(key);
+  const key=e.key.toLowerCase();
+  if(key==='e'){
+    if(!e.repeat)tryNearbyInteraction();
+    return;
+  }
+  if(dialog.open)return;
+  if(key.startsWith('arrow'))e.preventDefault();
+  keys.add(key);
 };
 window.onkeyup = e => keys.delete(e.key.toLowerCase());
 stick.onpointerdown = e => {
