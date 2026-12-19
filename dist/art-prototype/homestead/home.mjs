@@ -7,6 +7,7 @@ import {interactionAvailability,starterInteraction} from './interaction-readines
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {resolvePlotPreview} from './plot-preview.mjs';
+import {supperLandShot} from './supper-land-shot.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -261,9 +262,9 @@ for(const mode of ['default','personal'])byId('layout-'+mode).onclick=()=>{
 };
 selectLayout('personal');
 const claimSides=['west','east'];
-let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
+let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null,landReview=false;
 function updatePlotPreview(){
- plotPreview=resolvePlotPreview(claimChoices,{hovered:hoveredClaim,focused:focusedClaim});
+ plotPreview=landReview?null:resolvePlotPreview(claimChoices,{hovered:hoveredClaim,focused:focusedClaim});
  const note=byId('claim-preview');
  note.textContent=plotPreview?'Preview: '+(plotPreview.side==='west'?'barn-side':'porch-side')+' square. Nothing is claimed yet.':'';
  canvas.dataset.previewColumn=plotPreview?String(plotPreview.column):'';
@@ -364,9 +365,15 @@ function nearbyAvailability(){
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
+  const savedFrame=supperLandShot(progress.claims,aspect);
   const framing=1+(progress.claims.length+Number(Boolean(plotPreview)))*.5;
-  const zoom = Math.min(2.58/framing, 2.38*aspect/framing);
-  const center=(eastCount()-westCount()+(plotPreview?(plotPreview.side==='east'?1:-1):0))*6.5;
+  const zoom=landReview?savedFrame.zoom:Math.min(2.58/framing,2.38*aspect/framing);
+  const center=landReview?savedFrame.center:(eastCount()-westCount()+(plotPreview?(plotPreview.side==='east'?1:-1):0))*6.5;
+  canvas.dataset.ownedFrame=landReview?`${savedFrame.left},${savedFrame.right}`:'';
+  if(landReview){
+    const count=savedFrame.ownedCount;
+    byId('supper-land-note').textContent=count===1?'Only the starter square is owned. No expansion has been claimed.':`${count} owned squares, including the starter square.`;
+  }
   scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
   const {left,right}=homeTileEdges(progress.claims);
   for(let x0=left;x0<right;x0+=HOME_TILE_SIZE)if(x0!==-HOME_TILE_SIZE/2)scene.paint(tileMesh,[x0,-7,.005]);
@@ -420,12 +427,23 @@ function centerStick() {
   stick.firstElementChild.style.transform = '';
 }
 function reset() { keys.clear(); centerStick(); }
+const landButton=byId('supper-land');
+function setLandReview(open){
+ landReview=open;
+ reset();last=null;hoveredClaim=null;focusedClaim=null;
+ updatePlotPreview();
+ landButton.setAttribute('aria-pressed',String(open));
+ byId('supper-land-note').hidden=!open;
+ draw();
+}
+landButton.onclick=()=>setLandReview(!landReview);
 window.onblur = reset;
 bindInputInterruptions(window,()=>{reset();last=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();last=null;}});
 window.onkeydown = e => {
   if(document.hidden||e.repeat)return;
   const key=e.key.toLowerCase();
+  if(landReview&&!dialog.open){if(key==='escape')setLandReview(false);return;}
   if(key===ACTION_KEY.toLowerCase()){
     if(!e.repeat)tryNearbyInteraction();
     return;
@@ -436,7 +454,7 @@ window.onkeydown = e => {
 };
 window.onkeyup = e => keys.delete(e.key.toLowerCase());
 stick.onpointerdown = e => {
-  if(document.hidden||dialog.open||stickPointer!==null||e.button!==0)return;
+  if(document.hidden||dialog.open||landReview||stickPointer!==null||e.button!==0)return;
   stick.setPointerCapture(e.pointerId);
   stickPointer=e.pointerId;
   stick.onpointermove(e);
@@ -460,7 +478,7 @@ function frame(now) {
   if(stickPointer!==null&&!stick.hasPointerCapture(stickPointer))centerStick();
   const move = [held('a','arrowleft')-held('d','arrowright')-joy[0],
     held('s','arrowdown')-held('w','arrowup')+joy[1]];
-  if (!document.hidden && !dialog.open && Math.hypot(...move)>.03) {
+  if (!document.hidden && !dialog.open && !landReview && Math.hypot(...move)>.03) {
     // Take one displacement from the clear lobby origin, then apply local yard limits.
     const step = stepLobby({position:[0,0],angle},{move,dt});
     const {minX,maxX,minY,maxY}=homeWalkBounds(progress.claims);
