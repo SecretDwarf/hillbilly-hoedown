@@ -1038,3 +1038,12 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E10.01 | accepted | Harvey | d096b9fbc2ecc02c29ab6a4c150c30cabec0e12d | All 429 repository tests passed. Engine tests hit the shifted gate and miss at the former official location, while the official trial retained its original opening. Desktop and phone-landscape Chromium launched a two-gate draft from the Workshop through the actual cart screen, read the two-gate HUD, and verified no course or official receipt changed. Reload closed the expired handoff. |
 
 144 accepted. Local receipt for E10.01 pending readback.
+
+### Scheduled pass — December 19, noon Mountain
+
+Ranch and cart work progressed through E10.01; two independent checks proceed in parallel.
+
+| Ticket | Status | Owner / lease until UTC | Base | Allowed paths |
+| --- | --- | --- | --- | --- |
+| F01.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 19:45 | ab22770728c154e94810e8853454aff70faf0383 | `dist/art-prototype/showcase/establishing-anchors.mjs`, `dist/art-prototype/showcase/showcase.mjs`, `tests/showcase-establishing-anchors.test.mjs` |
+| F04.01 | claimed | Starter Homestead chat / 2026-12-19 19:45 | ab22770728c154e94810e8853454aff70faf0383 | `docs/first-demo-porch-welcome-storyboard.md` |
