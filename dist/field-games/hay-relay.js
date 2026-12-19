@@ -1,14 +1,15 @@
+import {actionPrompt,hayActionId} from '../action-labels.js';
+
 export const BALES_PER_WAGON=6;
 export const WAGONS_PER_RELAY=2;
 export const CATCH_OPEN=.72,CATCH_CLOSE=2.55;
-const actionLabels={ready:'Toss',flight:'Catch',carrying:'Stack',dropped:'Recover bale',swap:'Swap roles & start next wagon',done:'Relay complete'};
 export function hayRelayStart(){
  return {game:'hay',variant:'relay',phase:'ready',elapsed:0,flight:0,wagon:1,thrower:1,catcher:2,loaded:[],stackSides:[],drops:0,done:false,note:'Player 1: Toss a bale. Player 2: watch for the catch cue.'};
 }
 export function relayView(s){
  const index=s.loaded.length;
  const side=(index+Math.floor(index/2))%2===0?-1:1;
- return {action:actionLabels[s.phase],side,row:Math.floor(index/2),canCatch:s.phase==='flight'&&s.flight>=CATCH_OPEN&&s.flight<=CATCH_CLOSE};
+ return {action:actionPrompt(hayActionId(s.phase))?.label,side,row:Math.floor(index/2),canCatch:s.phase==='flight'&&s.flight>=CATCH_OPEN&&s.flight<=CATCH_CLOSE};
 }
 export function hayRelayTick(s,dt){
  if(s.done)return;

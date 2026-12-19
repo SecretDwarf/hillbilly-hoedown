@@ -1,6 +1,7 @@
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
+import {ACTION_KEY,actionPrompt} from '../../action-labels.js';
 import {interactionAvailability,starterInteraction} from './interaction-readiness.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
@@ -313,7 +314,10 @@ function draw() {
   }
   use.hidden=readyTarget===null;
   barnTargets.hidden=readyTarget!=='barn';
-  use.textContent=readyTarget==='granny'?'Talk · E':'Barn · E';
+  const prompt=actionPrompt(readyTarget==='granny'?'talk':'barn');
+  use.textContent=prompt.keyboard;
+  use.setAttribute('aria-label',prompt.label);
+  use.setAttribute('aria-keyshortcuts',prompt.key);
 }
 function tryNearbyInteraction(){
  const {state,target,reason}=nearbyAvailability();
@@ -332,7 +336,7 @@ function reset() {
 window.onblur = reset;
 window.onkeydown = e => {
   const key=e.key.toLowerCase();
-  if(key==='e'){
+  if(key===ACTION_KEY.toLowerCase()){
     if(!e.repeat)tryNearbyInteraction();
     return;
   }

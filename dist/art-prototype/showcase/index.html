@@ -25,7 +25,7 @@
   <section class="panel" id="result" hidden aria-labelledby="result-title"><p class="kicker">THE ROUND IS IN</p><h2 id="result-title">Round results</h2><p id="tally"></p><p id="outcome"></p><p id="trip-note" hidden></p><div class="buttons"><button class="primary" id="replay">Replay</button><button id="result-back">Back to ranch</button><a id="trip-return" href="../homestead/" hidden>Return to My Ranch</a><button id="next-watch" hidden></button></div></section>
   <div class="walk" id="walk" hidden>
    <div class="dpad"><button data-key="arrowup" aria-label="Move up">↑</button><button data-key="arrowleft" aria-label="Move left">←</button><button data-key="arrowdown" aria-label="Move down">↓</button><button data-key="arrowright" aria-label="Move right">→</button></div>
-   <button id="action" class="primary">Enter station</button>
+   <div class="walk-action"><p id="action-keyboard" hidden></p><button id="action" class="primary" aria-describedby="action-keyboard">Enter station</button></div>
   </div>
  </div>
  <section class="directory" id="directory" hidden aria-labelledby="directory-title"><h2 id="directory-title">Ranch stops</h2><div class="buttons" id="stops"></div><p id="route-hint"></p><details id="catalog-preview"><summary>Full minigame roster</summary><p>Preview entries do not start an official round. Use the ranch stops above to try the playable pilots.</p><ul id="catalog-rows" class="catalog-rows"></ul></details></section>

@@ -19,6 +19,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {readStillCamera,saveStillCamera} from './access-preferences.mjs';
 import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
+import {ACTION_KEY,actionPrompt,hayActionId} from '../../action-labels.js';
 import {henApproach} from './hen-approach.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 import {acceptHenMastery} from '../ranch-mastery/hen-completion.mjs';
@@ -183,7 +184,7 @@ window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase(),p=session.view().phase;
  if(e.target?.matches('input,select,summary'))return;
  if(['ranch','playing'].includes(p)&&motionKeys.has(k)){e.preventDefault();held.add(k);}
- if(k==='e'&&!e.repeat){e.preventDefault();activate();}
+ if(k===ACTION_KEY.toLowerCase()&&!e.repeat){e.preventDefault();activate();}
  if(k==='escape'&&!e.repeat&&p==='playing'){clear();session.pause();}
 });
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
@@ -218,11 +219,16 @@ function update(s){
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
  label('flyover','Watch '+stop(watchTarget).label);
- label('action',canAct?(hay?(round.canCatch?'Catch now':round.action):(closestHen(round,round.actor.position)?'Catch now':'Catch')):'Enter station');
+ const actionId=canAct?(hay?hayActionId(round.phase,round.canCatch):closestHen(round,round.actor.position)?'catchNow':'catch'):'enter';
+ const prompt=actionPrompt(actionId)??actionPrompt('enter');
+ const keyboardAvailable=canAct||(phase==='ranch'&&Boolean(at));
+ label('action',prompt.label);
+ label('action-keyboard',keyboardAvailable?prompt.keyboard:'');
+ show('action-keyboard',keyboardAvailable);
  $('action').disabled=!canAct&&!at;
  if(phase==='menu')label('status','This pilot runs on one device. No room code needed.');
  if(phase==='flyover')label('status',flyTime<0?'Back over the ranch. Pick a round when you’re ready.':'Crossroads → '+stop(watchTarget).label+' · Watch the farmhands.');
- if(phase==='ranch')label('status',routeError||(at?'At '+at.label+' · Press E or Enter station.':'Ranch lobby · Pick a stop or walk there yourself.'));
+ if(phase==='ranch')label('status',routeError||(at?'At '+at.label+'. '+actionPrompt('enter').keyboard+'.':'Ranch lobby. Pick a stop or walk there yourself.'));
  if(phase==='ready'){
   label('ready-title',name);
   label('ready-notes',hay?'You toss first. After the first wagon, switch roles: catch on the cue and stack the bale. Use E or the action button.':'You take the first turn. Get close to a hen and press E or Catch. The farmhand takes the next turn. Most hens wins.');
