@@ -192,3 +192,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H04.02 | accepted | Harvey | 837df9d4f90b0b53957324a3012e102f03009488 | Windows Chrome 1200x800 and 850x475: still camera choice survives menu reopening and reload, is shared with ranch Settings, and off persists too. Six focused tests passed. |
 
 35 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H05.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H05.01 | accepted | Harvey | 260085b64b2469a57917caa6f5370ebda90391e4 | Windows Chrome 1200x800 and 850x475: all 44 canonical rows render as non-launchable Preview entries. Clicking Watermelon Ferry and pressing Enter stayed in the ranch. Existing pilot stops remained separate. 13 focused tests passed. |
+
+36 accepted, three staged. Scheduled work remains off.
