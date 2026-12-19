@@ -408,3 +408,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H11.01 | accepted | Harvey | cd62320dc73fa2c9488a7120256d7f1974d867ef | 287 Windows Node tests passed. A skipped, occupied, off-row or malformed plot does not spend the pending claim or write ownership. Adjacent tiles work at the starter and extended edges. The existing east/west buttons and side-based save format stay compatible. H10.01 still needs H11.02. |
 
 62 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H11.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H11.02 | accepted | Harvey | c060c2c36937a2a932275d2fb1bc8b30eebc8984 | 289 Windows Node tests passed. Authored movement and builder validation share the ranch crossing geometry. Placement, rotation and reload reject obstructing overlays. In Windows Chrome, the builder model rejected a coop on the east seam and the player walked across that seam. Builder UI remains out of scope. H10.01 is now ready. |
+
+63 accepted, three staged. Scheduled work remains off.
