@@ -1,6 +1,7 @@
 import {RANCH_STATION_ROUTE} from '../lobby/ranch-station-route.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
 import {actionFrameZoom} from './action-framing.mjs';
+import {establishingShot} from './establishing-anchors.mjs';
 
 // The sequence owns kickoff time. A cut changes only how that time is shown.
 export const WATCH_LEAD_IN_SECONDS=2.8;
@@ -15,6 +16,10 @@ export function showcaseShot(view,{farmPosition,watchTarget,flyTime,still,aspect
  const wide=view.phase==='menu'||view.phase==='flyover';
  const flying=view.phase==='flyover'&&flyTime>=0;
  const f=flying?(still?1:smooth(Math.min(1,flyTime/WATCH_LEAD_IN_SECONDS))):0;
+ const establishing=view.phase==='ready'
+  ? establishingShot(view.activity,1,aspect)
+  : flying?establishingShot(watchTarget,f):null;
+ if(establishing)return establishing;
  const [sx,sy]=RANCH_STATION_ROUTE.find(p=>p.id===watchTarget)?.arrival??[0,0];
  const [x,y]=live&&!hay?view.round.actor.position:farmPosition;
  const target=wide?[sx*f,sy*f,.55]:hay?[wx-.8,wy+.6,.7]:[x,y,.5];
