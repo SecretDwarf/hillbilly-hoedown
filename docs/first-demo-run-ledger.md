@@ -14,7 +14,7 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | P01.02 | accepted | Harvey | 46af8f86 | Empty `git status --porcelain`; `git rev-parse HEAD` recorded 46af8f86befbed4b986c39f0cbc125fa954c3fdf. |
 | P02.01 | accepted | Harvey | 46af8f86 | Node check found 44 ordered canonical IDs and 44 unique names in the parent book. Alias and directory checks are separate. |
 | G24-LINK.03 | staged | Harvey | 23eae15 | Guided receipt is browser-verified and integrated. Full official gate needs G24-LINK.02, G24-RULE.03 and R12. |
-| R09.03 | staged | Harvey | 23eae15 | Browser verifies actual far-bank unload, saved melon trace, reload, and no write after early exit/Back. Acceptance pending R09.02. |
+| R09.03 | accepted | Harvey | e3d3556ad8d48febca490c416c730649f7890d03 | The actual unloaded count reaches the ranch. Onboard cargo cannot create a prop; see the manual pass below. |
 | P02.02 | accepted | Harvey | 23eae15 | Alias fixture maps Rabbit Hunt and Carrot Heist to one G03. |
 | P02.03 | accepted | Harvey | 23eae15 | Roster validation rejects duplicate, extra and substituted pilot rows. |
 | P05.01 | accepted | Harvey | 23eae15 | Tested rejects incomplete Gnn-QA.05 release evidence. |
@@ -584,3 +584,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R09.02 | accepted | Harvey | 02f4896767231ef03be3c2b84efcaf1b7f94a50b | All 321 Windows Node tests passed. A real relay timing out at seven stacked bales with an eighth still held showed seven reward props and no land claim. Windows Chrome timed out at 7 of 12 and displayed seven bales after return and reload. No gameplay changes were needed. |
 
 84 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R09.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R09.03 | accepted | Harvey | e3d3556ad8d48febca490c416c730649f7890d03 | All 321 Windows Node tests passed. Docked cargo created no save or prop; the accepted unload generated two distinct props and fit the reserved anchor. Chrome verified boarding, the guided crossing, zero saved while docked, then two delivered melons after unload, return and reload. |
+
+85 accepted, two staged. Scheduled work remains off.
