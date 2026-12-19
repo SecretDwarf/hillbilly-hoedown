@@ -432,3 +432,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H10.02 | accepted | Harvey | 309abab0e2ec78b410d25a6cb47acf1f9422cfce | 293 Windows Node tests passed. Landscape Windows Chrome pointer hit each claim button separately; hover and focus selected and cleared the correct preview. Both browser stores and the land ledger remained byte-for-byte unchanged. Claim controls no longer overlapped in this check. No claim confirmation change. |
 
 65 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H10.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H10.03 | accepted | Harvey | b28a2bc80017fc9f71a9caa1657537854bbee307 | 295 Windows Node tests passed. A successful confirmation writes one ownership record and updates boundary and pending count together; a denied save changes neither. Landscape Chrome pointer confirmation dropped pending from two to one, moved the next east option to the new edge, and allowed walking onto the newly owned square. Existing gameplay needed no change. |
+
+66 accepted, three staged. Scheduled work remains off.
