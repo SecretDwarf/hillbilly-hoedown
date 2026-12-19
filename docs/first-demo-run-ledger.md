@@ -1400,3 +1400,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | F06.02 | accepted | Harvey | 46619ae3b47d222e01e8ad278efc6077f8df550c | 500 default tests passed with both opt-in Chromium checks skipped by default. An explicit desktop Chromium 960 by 640 run of F06.02 restored the original unclaimed F06.01 save, used normal inputs to claim west, tossed and stacked across the real role swap for 12 of 12 bales, returned to the captured home position and claimed east. Three land squares, one porch egg, twelve bales and both distinct human proofs persisted byte-for-byte after reload. Reusable documented save for Creek; no runtime changes or physical-device claims. |
 
 185 accepted. Local receipt for F06.02 pending readback.
+
+### F06.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F06.03 | accepted | Harvey | 2b327c89dae1393ebce9190c68c2f6b9669936c1 | Desktop Chromium 960 × 640 restored the original Hen + Hay save; used the saved Creek trip, farmhand passes and built-in Follow channel. Two melons aboard at the far bank wrote nothing; explicit far-basket Unload saved two. Returned/reloaded with the same three plots, one egg, twelve bales and both proofs plus two melon props, no new land claim. 500 default tests passed, three opt-in checks skipped by default; the new Creek browser check passed explicitly. Guided pilot only, not physical Wi-Fi or full G24 release. |
+
+186 accepted. Local receipt for F06.03 pending readback.
