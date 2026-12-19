@@ -28,3 +28,27 @@ test('a real spill enables at most one rescue and cancellation awards nothing',(
  assert.equal(p.view().canRecover,false);
  p.cancel();p.unload();assert.equal(p.view().delivered,0);
 });
+
+test('one farmhand pass moves a single pending melon without loading or scoring it',()=>{
+ const p=openCreekPilot();
+ assert.equal(p.requestPass(),true);
+ assert.equal(p.requestPass(),false);
+ assert.equal(p.view().bankPass.progress,0);
+ p.tick(0,.05);
+ assert.ok(p.view().bankPass.progress>0 && p.view().bankPass.progress<1);
+ assert.equal(p.load(),false);
+ p.launch();
+ assert.equal(p.view().phase,'loading');
+ for(let i=0;i<20;i++)p.tick(0,.05);
+ assert.deepEqual(p.view().bankPass,{progress:1,slot:0});
+ assert.equal(p.view().delivered,0);
+ assert.equal(p.view().cargo,0);
+ assert.equal(p.load(),true);
+ assert.equal(p.view().bankPass,null);
+ assert.equal(p.view().cargo,1);
+ assert.equal(p.requestPass(),true);
+ p.cancel();
+ assert.equal(p.view().bankPass,null);
+ assert.equal(p.requestPass(),false);
+ assert.equal(p.unload(),undefined);
+});
