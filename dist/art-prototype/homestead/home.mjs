@@ -131,7 +131,7 @@ function show(id) {
       const workshop=openWorkshop({access:homeWorkshopAccess,storage:homeStorage()});
       try{
         const course=workshop.load()??sample;
-        line.textContent=course.name+' route preview. Choose one gate to move.';
+        line.textContent=course.name+' route preview. Choose one gate to move or reorder.';
         route=renderGateMove(workshop);
       }
       catch{line.textContent='Course Workshop is unlocked, but this browser could not read your saved course.';}

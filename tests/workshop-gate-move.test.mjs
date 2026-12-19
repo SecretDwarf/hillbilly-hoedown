@@ -32,3 +32,28 @@ test('invalid input or a newly locked Workshop leaves the preview draft unchange
  assert.match(status.textContent,/official slalom/);
  assert.deepEqual(workshop.read(),sample);
 });
+
+test('E09.02: one reordered opening becomes the next gate in driving order',()=>{
+ const {workshop,status,preview,form,gate,x,y,writes}=setup();
+ const position=form.children[4].children[0],reorder=form.children[5];
+ gate.value='2';gate.onchange();position.value='1';reorder.onclick();
+ const draft=workshop.read();
+ assert.equal(gate.value,'1');
+ assert.deepEqual([x.value,y.value],['402','495']);
+ assert.deepEqual(draft.gates.map(g=>g.x),[402,238,193,363,493]);
+ assert.deepEqual(draft.gates.map(g=>g.y),sample.gates.map(g=>g.y));
+ assert.deepEqual(draft.gates.map(g=>g.number),[1,2,3,4,5]);
+ assert.equal(preview.children[0].children[1].children[1].textContent,'X 402, Y 495');
+ assert.match(status.textContent,/now in position 1/);
+ assert.equal(writes(),0);
+});
+
+test('choosing the same position or losing Workshop access does not change gate order',()=>{
+ const {workshop,status,form,gate,flags}=setup();
+ const position=form.children[4].children[0],reorder=form.children[5];
+ gate.value='2';gate.onchange();reorder.onclick();
+ assert.match(status.textContent,/different driving position/);
+ position.value='1';flags.sampleCompleted=false;reorder.onclick();
+ assert.match(status.textContent,/official slalom/);
+ assert.deepEqual(workshop.read(),sample);
+});

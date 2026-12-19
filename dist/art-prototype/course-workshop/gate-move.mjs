@@ -27,6 +27,16 @@ export function renderGateMove(workshop, document = globalThis.document) {
  }
  const submit=document.createElement('button');
  submit.type='submit';submit.textContent='Move gate';form.append(submit);
+ const position=document.createElement('select');
+ position.id='workshop-gate-position';
+ for(const g of workshop.read().gates){
+  const option=document.createElement('option');
+  option.value=String(g.number);option.textContent='Position '+g.number;position.append(option);
+ }
+ label('New driving position',position);
+ const reorder=document.createElement('button');
+ reorder.id='workshop-reorder-gate';reorder.type='button';reorder.textContent='Reorder gate';
+ form.append(reorder);
  const feedback=document.createElement('p');
  feedback.setAttribute('role','status');
  feedback.textContent='Changes are preview-only in this playtest.';
@@ -34,7 +44,7 @@ export function renderGateMove(workshop, document = globalThis.document) {
  function selectGate(){
   const current=workshop.read().gates.find(g=>g.number===Number(gate.value));
   if(!current)return;
-  x.value=String(current.x);y.value=String(current.y);
+  x.value=String(current.x);y.value=String(current.y);position.value=gate.value;
  }
  selectGate();
  preview.append(renderRoutePreview(workshop.read(),document));
@@ -50,6 +60,19 @@ export function renderGateMove(workshop, document = globalThis.document) {
    const draft=workshop.move(Number(gate.value),newX,newY);
    preview.replaceChildren(renderRoutePreview(draft,document));
    feedback.textContent='Gate '+gate.value+' moved in the preview. Nothing was saved.';
+  }catch(error){
+   feedback.textContent=error.message;
+  }
+ };
+ reorder.onclick=()=>{
+  const from=Number(gate.value),to=Number(position.value);
+  if(from===to){feedback.textContent='Choose a different driving position.';return;}
+  try{
+   const draft=workshop.reorder(from,to);
+   gate.value=String(to);
+   selectGate();
+   preview.replaceChildren(renderRoutePreview(draft,document));
+   feedback.textContent='Gate '+from+' is now in position '+to+' in the preview. Nothing was saved.';
   }catch(error){
    feedback.textContent=error.message;
   }
