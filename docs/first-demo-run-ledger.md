@@ -608,3 +608,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R11.02 | accepted | Harvey | de019bcaccb575fd169aee9c235c065ff37c1dd3 | All 323 Windows Node tests passed. Chrome at 850x475 distinguished partial 11 bales, legacy unverified 12 bales, and a verified two-wagon completion. Only the last showed a completed load and land claim. Inconsistent terminal counts are rejected and legacy tally bytes are preserved. |
 
 87 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - R12.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R12.01 | accepted | Harvey | 48299c3712697dda17f2f241c03f2441c61ef98f | All 324 Windows Node tests passed. A same-tab Ranch Slalom trial records the actual cleared gate count once; practice, idle finish and incomplete runs do not. Chrome finished an active trial and showed 1 of 5 gates cleared in My Ranch without a prop, land claim, or Course Workshop qualification. |
+
+88 accepted, two staged. Scheduled work remains off.
