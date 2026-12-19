@@ -400,3 +400,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H09.03 | accepted | Harvey | c4283e035c02545a8db00399a972a25b4e9418e7 | 285 Windows Node tests passed. A qualifying simulator receipt created one pending claim; duplicate receipts and ineligible requests added no writes. Windows Chrome kept one pending after a duplicate receipt and placed only one square despite three DOM button activations. No gameplay code changed. |
 
 61 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H11.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H11.01 | accepted | Harvey | cd62320dc73fa2c9488a7120256d7f1974d867ef | 287 Windows Node tests passed. A skipped, occupied, off-row or malformed plot does not spend the pending claim or write ownership. Adjacent tiles work at the starter and extended edges. The existing east/west buttons and side-based save format stay compatible. H10.01 still needs H11.02. |
+
+62 accepted, three staged. Scheduled work remains off.
