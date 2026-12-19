@@ -144,3 +144,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H02.01 | accepted | Harvey | b44fb2a | Windows Chrome 1200×800 and 850×475 verified one visible first-job line on fresh arrival and no hint on a completed Hen save. Three focused tests passed. Job link remains H02.02. |
 
 29 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H02.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H02.02 | accepted | Harvey | 833b1cd | Windows Chrome 1200×800 and 850×475: launched the first job with Enter, got Hen Roundup Ready, and started a round with live Catch controls. No early reward; seven home route/trip checks passed. |
+
+30 accepted, three staged. Scheduled work remains off.
