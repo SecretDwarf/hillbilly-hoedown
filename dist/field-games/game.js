@@ -1,3 +1,4 @@
+import {barnStencilLabel,barnStencilLegend} from './barn-stencils.js';
 import {workScore} from './craft.js';
 import {courses,newGolf,clubs,clubStash,scoutGolf,grabClub,putt,roll,nextHole,newTower,climb,towerAction,towerWindow,tickTower,newFlock,herd,flockAction,flockScore,sheepBarns,sheepModes} from './rules.js';
 import {createScene} from '../movement/scene.js';
@@ -11,7 +12,7 @@ import {setupScreen} from './screen.js';
 
 import {heads,forks,nearFork,waterOn,wateredTargets,forkStatus,baskets,gardenDuration,crewDuration,plotPoint,callPlanter,lanes,gardenStart,jet,gardenTick,valve,gatherBasket,turnSprinkler,gardenDash,sackStart,sackJump,sackTick,sackBrace,sackRecover,sackModes,sackHazards} from './garden.js';
 
-import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,catchGoal,barnStart,barnTick,paintBoards,changeRow,refill,gopherStart,gopherTick,gopherMove,catchGopher} from './yard-games.js';
+import {boards,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,catchGoal,barnStart,barnTick,paintBoards,changeRow,refill,gopherStart,gopherTick,gopherMove,catchGopher} from './yard-games.js';
 
 import {hayRelayStart,hayRelayTick,hayRelayAction,relayView,CATCH_OPEN,BALES_PER_WAGON} from './hay-relay.js';
 import {HAY_TURN_SECONDS,startHayMatch,beginHayTurn,tickHayMatch,actHayMatch,cancelHayMatch} from './hay-match.js';
@@ -552,6 +553,8 @@ function loadMode(){
  get('action').removeAttribute('aria-pressed');
  get('chase-roles').hidden=game!=='chase';
  get('paint-controls').hidden=game!=='barn';
+ const stencilKey=game==='barn'?barnStencilLegend:'';
+ setText('barn-stencil-key',stencilKey);setText('overlay-barn-stencil-key',stencilKey);
  if(ranchPractice?.game==='barn')get('barn-preset').value='guided';
  if(ranchPractice?.game==='ferry')get('ferry-preset').value='practice';
  get('tractor-controls').hidden=game!=='pull';
@@ -1009,16 +1012,16 @@ function frame(now){
    if(state)(barn?barnTick:gopherTick)(state,x,y,elapsed);
    drawYard();
    const time=Math.ceil((barn?paintLimit:catchLimit)-(state?.elapsed??0));
-   const count=barn?`${state?.painted.filter(Boolean).length??0}/18 panels · ${barnColors[state?.color??0]} · Roller ${state?.coat??6}`:`${state?.caught??0}/${catchGoal} caught`;
+   const count=barn?`${state?.painted.filter(Boolean).length??0}/18 panels · ${barnStencilLabel(state?.color??0)} · Roller ${state?.coat??6}`:`${state?.caught??0}/${catchGoal} caught`;
    if(barn){
     get('barn-preset').disabled=!!state&&!state.done;
     const selected=state?.mode??get('barn-preset').value;
     const guided=selected==='guided';
     setText('instructions',guided?'Bottom row: Red. Middle row: Teal. Top row: Gold. Walk up to a panel. Use Row up/down, then Next color to match it. Refill at the bucket. No time limit.':'Match the color chip on each panel. Use Row up/down to target it, and Next color or Refill at the bucket.');
     const result=guided?'Guided | No timer':state?.mode==='craft'?`Craftsmanship · ${workScore(state.painted,state.flaws)}/100`:`Timed · ${Math.max(0,time)} s`;
-    setText('score',state?`${count} · ${result}`:guided?'Guided pattern | Red, Teal, Gold | No timer':'Choose a round mode');
+    setText('score',state?`${count} · ${result}`:guided?'Guided pattern | No timer':'Choose a round mode');
    }else setText('score',`${count} · ${time} s`);
-   const stencil=barn&&state&&!state.done&&state.y>=.67&&!state.painted[barnPanel(state)]?' · Panel: '+barnColors[state.stencil[barnPanel(state)]]:'';
+   const stencil=barn&&state&&!state.done&&state.y>=.67&&!state.painted[barnPanel(state)]?' · Panel: '+barnStencilLabel(state.stencil[barnPanel(state)]):'';
    setText('status',(state?.note??(barn?'Ready at the barn':'Ready by the gopher holes'))+stencil);
    if(barn)setText('refill',state&&barnAtBucket(state)?'Refill':'Next color');
    setText('action',barn?'Paint':'Catch');

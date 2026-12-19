@@ -12,7 +12,7 @@ nav a,button,select{min-height:44px;padding:10px 14px;background:#efd19a;color:#
 canvas{display:block;width:100%;height:auto;border-radius:12px;background:#799359}
 .hud{display:flex;justify-content:space-between;gap:8px;margin:8px 0}output{color:#ffdc8f;font-weight:bold}
 label{flex:1;min-width:125px}input{display:block;width:100%;height:44px;accent-color:#86cbb4}
-#stick{width:100px;height:100px;border-radius:50%;touch-action:none;background:#425f48;border:2px solid #efd19a;position:relative;user-select:none}#stick span{position:absolute;top:50%;left:50%;width:42px;height:42px;border-radius:50%;background:#efd19a;transform:translate(-50%,-50%) translate(var(--x,0px),var(--y,0px));pointer-events:none}meter{width:min(100%,430px);height:22px;accent-color:#efd19a}[hidden]{display:none!important}p{margin:6px 0}
+#stick{width:100px;height:100px;border-radius:50%;touch-action:none;background:#425f48;border:2px solid #efd19a;position:relative;user-select:none}#stick span{position:absolute;top:50%;left:50%;width:42px;height:42px;border-radius:50%;background:#efd19a;transform:translate(-50%,-50%) translate(var(--x,0px),var(--y,0px));pointer-events:none}meter{width:min(100%,430px);height:22px;accent-color:#efd19a}[hidden]{display:none!important}p{margin:6px 0}#barn-stencil-key:empty,#overlay-barn-stencil-key:empty{display:none}
 
 #stage{position:relative}
 #screen-actions,#overlay-hud,#close-controls{display:none}
@@ -46,7 +46,7 @@ label{flex:1;min-width:125px}input{display:block;width:100%;height:44px;accent-c
 <div id="feed-order-home"><section id="feed-order" aria-labelledby="feed-order-title" hidden><h2 id="feed-order-title">Delivery order</h2><ol id="feed-checklist"></ol><p id="feed-receipt"></p></section></div>
 <div id="stage">
 <canvas id="field" width="640" height="360" aria-label="Minigame view"></canvas>
-<div id="overlay-hud" aria-hidden="true"><span id="overlay-status"></span><output id="overlay-score"></output></div>
+<div id="overlay-hud" aria-hidden="true"><span id="overlay-status"></span><output id="overlay-score"></output><span id="overlay-barn-stencil-key"></span></div>
 <div id="screen-actions"><button id="open-controls" aria-expanded="false">Controls</button><a id="screen-farm-return" href="../art-prototype/lobby/" hidden>Ranch</a><button id="exit-screen" aria-label="Exit full screen">×</button></div>
 </div>
 <button id="full-screen">Full screen</button>
@@ -67,6 +67,7 @@ label{flex:1;min-width:125px}input{display:block;width:100%;height:44px;accent-c
 <div class="row" id="chase-roles" hidden><label>Play as <select id="chase-role"><option value="rabbit">Rabbit</option><option value="coyote">Coyote</option><option value="farmer">Farmer</option></select></label></div>
 
 <div class="row"><button id="start">Start round</button><button id="restart" hidden>Restart round</button><button id="action" disabled>Putt</button></div>
+<p id="barn-stencil-key"></p>
 <div id="paint-controls" class="row" hidden><label>Round mode <select id="barn-preset"><option value="guided">Guided pattern</option><option value="random" selected>Random</option><option value="timed">Timed</option><option value="craft">Craftsmanship</option></select></label><button id="row-down">Row down</button><button id="row-up">Row up</button><button id="refill">Refill</button></div>
 <div id="tractor-controls" class="row" hidden><label>Pull style <select id="pull-mode"><option value="standard">Full Pull</option><option value="advanced">Advanced gears</option></select></label><span id="pull-advanced"><button id="throttle-down">Throttle −</button><button id="throttle-up">Throttle +</button><button id="clutch">Clutch</button></span></div>
 <div id="bog-controls" class="row" hidden><button id="bog-gear">Gear</button><button id="bog-winch">Winch</button><button id="bog-brake">Brake</button></div>

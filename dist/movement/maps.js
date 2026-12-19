@@ -1,3 +1,4 @@
+import {barnStencilVertices} from '../field-games/barn-stencils.js';
 import {districts,slots,trailY,localStage} from './walkthrough.js';
 const clay=[.75,.55,.38], grass=[.48,.62,.32], wood=[.65,.43,.24], straw=[.90,.69,.30];
 const red=[.73,.25,.17], teal=[.24,.56,.49], cream=[.93,.82,.61], slate=[.32,.34,.29];
@@ -758,7 +759,10 @@ export function yardGameMeshes(holes){
  box(out,0,0,0,.91,.09,.69,[.71,.56,.40]);save('bare-board');
  for(const [i,c] of [red,teal,straw].entries()){
   box(out,0,0,0,.91,.09,.69,c);save('painted-board-'+i);
-  box(out,0,0,0,.14,.027,.12,c);save('stencil-chip-'+i);
+  box(out,0,0,0,.46,.035,.42,c);
+  box(out,0,-.02,0,.36,.018,.32,[.07,.07,.07]);
+  for(const xyz of barnStencilVertices(i))out.push(...xyz,.98,.98,.98);
+  save('stencil-chip-'+i);
  }
  box(out,0,0,0,.95,.023,.037,cream);save('board-marker');
  box(out,0,0,-.08,6.8,6.1,.16,grass);
