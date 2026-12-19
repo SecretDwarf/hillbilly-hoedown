@@ -320,3 +320,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R02.02 | accepted | Harvey | e652122fcb4fd79a987207d0a4f902ff3212e96c | Full Windows Node suite passed. Real Hay completion and timeout callbacks were each delivered twice with the same IDs but conflicting scores. The first result and record count stayed unchanged, and the solo completion hook ran once. H09.01 remains open. |
 
 51 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R02.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R02.03 | accepted | Harvey | 5f7655dda4ed1eaabdabca99d33097b3fc716514 | 269 Windows Node tests passed. A delayed result from a real completed Hay round, with the same party/activity/seat, left its replay playing with scores and proof count unchanged. The replay's own result completed normally. No gameplay code changed. H09.01 still needs R03 and R04. |
+
+52 accepted, three staged. Scheduled work remains off.
