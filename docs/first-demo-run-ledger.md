@@ -288,3 +288,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H08.03 | accepted | Harvey | 5184bb67d62d0631457736af654fb81ddb769a86 | 259 Windows Node tests passed. New shared-backend regression verified each model only writes its own key, both reload, layout reset preserves accepted mastery and land, and corruption of either key does not overwrite the other. Existing save code already met the contract; no new UI wiring. |
 
 47 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R01.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R01.01 | accepted | Harvey | cd236ecc2a71693422f133c81806c5edbed378f2 | Twelve focused Windows Node tests passed. The Showcase start/replay path never reused a round ID even when the source repeated, and cancellation did not release an issued ID. The H09.01 pilot still passed; H09.01 itself remains blocked by the remaining round-result requirements. |
+
+48 accepted, three staged. Scheduled work remains off.
