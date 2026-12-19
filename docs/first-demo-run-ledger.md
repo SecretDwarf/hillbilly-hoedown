@@ -848,3 +848,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T11.04 | accepted | Harvey | f3ecf84fd99f3400d2666ecdea64b6875047bd6d | 373 Windows tests passed. Phone-landscape and desktop Chrome showed the supper bell as not rung before the actual chore and rung after it. The toggle suppressed audio; when enabled one audio source started. The caption survived reload without replaying the sound. |
 
 117 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T12.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T12.01 | accepted | Harvey | 7b1b9794f923caddc3e7e524a2472778c17f7da1 | 382 Windows tests passed, including wrong-input checks for all eight ranch-linked games. Missed hens, early bale catches, wrong paint, wrong feed bays, wrong ingredients, tractor wheelspin, lost or undelivered cargo, and missed slalom gates did not earn the corresponding points, completion, or delivery credit. Preview-only games are not claimed. |
+
+118 accepted, two staged. Scheduled work remains off.
