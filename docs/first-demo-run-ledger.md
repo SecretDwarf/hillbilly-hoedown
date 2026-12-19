@@ -824,3 +824,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T11.01 | accepted | Harvey | c64fe0b23595237367d98776860845504751ec1c | 369 Windows tests passed. Cue follows engine eligibility, stays silent for Watch or invalid targets, and triggers at most once per opening across renders and pause. At 667x320 in muted Chrome, Catch now appeared only inside the real Hay window, did not overlap the action button, and a visible-only catch and stack brought the tally to seven. Hen eligibility covered by automated tests. |
 
 114 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T11.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T11.02 | accepted | Harvey | f44cbec0c9217181f98a0ac68ea0c58bfbbdfa33 | 370 Windows tests passed. Chrome desktop and 667x320 phone landscape both showed Docked at the far bank only after arrival, with one audio trigger when enabled and none when disabled. Delivered stayed at 0 until unloading, then reached 2. |
+
+115 accepted, two staged. Scheduled work remains off.
