@@ -1079,3 +1079,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | E12.01 | accepted | Harvey | 4eaf2aebc73f12be462851133c2e4edbb94834aa | 433 repository tests passed. Desktop and phone-landscape Chromium showed Practice result, the actual tally, and the no-official-progress notice after a real cart finish; replay hid the old notice. Formatter tests verify both complete and incomplete labels. Official result formatting is unchanged. |
 
 148 accepted. Local receipt for E12.01 pending readback.
+
+### E12.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E12.02 | accepted | Harvey | 958a333f1891b57985d618d45cead4856e9a2c0b | 434 repository tests passed. The official ledger rejected a clean five-gate Workshop race with no writes even when given to the normal result callback, and the callback still accepted the genuine official result. Desktop and phone-landscape Chromium finished a practice run, returned to My Ranch, and verified official counters, owned plots, mastery, receipt, and course bytes stayed unchanged. |
+
+149 accepted. Local receipt for E12.02 pending readback.
