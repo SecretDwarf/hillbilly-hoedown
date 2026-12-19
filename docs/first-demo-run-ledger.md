@@ -528,3 +528,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R07.02 | accepted | Harvey | 28f4def9d5e36eb7b559be2b8befc08fefa7e19f | All 314 Windows Node tests passed. Two real official Solo simulations lost to the farmhand. A human catch earned Hen mastery; a loss without a human catch did not. Production gameplay and placement were unchanged. |
 
 77 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R08.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R08.01 | accepted | Harvey | af13e3550f685aa7e973233b8120be7d206ffe0d | All 315 Windows Node tests passed. Reloaded mastery evidence suggested only the first missing proof, either proof could be completed first, and neither was suggested once both were saved. Windows Chrome completed official Hen Roundup, returned to My Ranch, verified only Hay was suggested and opened the official Hay trip. Editor access was unchanged. |
+
+78 accepted, three staged. Scheduled work remains off.
