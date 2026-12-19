@@ -792,3 +792,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T09.01 | accepted | Harvey | 252022664d0fa243296fb4cc220eb5a272202db1 | 363 Windows tests passed. Isolated Chrome verified the barn wardrobe changed the actual WebGL actor mesh in My Ranch, Pond survived reload, and identical Field and Pond keyboard input produced identical position, heading, displacement and displayed progress. No game-seat changes. |
 
 110 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T09.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T09.02 | accepted | Harvey | 2ffda2e27447ddac6ffe65fa53f28eab17dc564b | 365 Windows tests passed. In isolated Chrome, both barn wardrobe choices carried into the actual solo Hen and Hay player meshes. Both outfits stopped at the same Hen pen boundary under identical input, and the Hay farmhand mesh stayed unchanged. No collision, scoring or balance code changed. |
+
+111 accepted, two staged. Scheduled work remains off.
