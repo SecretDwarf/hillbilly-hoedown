@@ -480,3 +480,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R05.01 | accepted | Harvey | caae93772a8ae9a41090b1e215a7d8e7983d9ff7 | 304 Windows Node tests passed. Identical player movement displaced a hen in catch range in two real simulator runs. Movement alone emitted zero personal catches; adding a successful catch emitted exactly one. Farmhand scores did not become player evidence. No gameplay code change. |
 
 71 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R05.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R05.02 | accepted | Harvey | 921b106bab045e276dc73f62433c67d9b1b29bf4 | 306 Windows Node tests passed. Official valid Hen completion now saves a single proof via the existing mastery store. Windows Chrome caught a hen and left an official trip without saving mastery, then completed a fresh official trip and saved exactly one proof. Practice and incomplete results are rejected. No editor unlock changes. |
+
+72 accepted, three staged. Scheduled work remains off.
