@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Ranch · Starter homestead</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="../interface/touch-safe-area.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f9efd8;color:#372919;font:15px system-ui}
@@ -38,7 +39,7 @@ dialog::backdrop{background:#20190988}
 dialog form{float:right}
 p{line-height:1.45;margin:8px 0}
 @media(max-width:540px){section button{font-size:12px;padding:4px}}
-@media(orientation:landscape) and (max-height:500px){h1{font-size:21px}section{height:calc(100dvh - 126px);min-height:190px;margin:4px 0}}
+@media(orientation:landscape) and (max-height:500px){main{padding:calc(8px + var(--touch-top)) calc(8px + var(--touch-right)) calc(8px + var(--touch-bottom)) calc(8px + var(--touch-left))}h1{font-size:21px}section{height:calc(100dvh - 142px - var(--touch-top) - var(--touch-bottom));min-height:150px;margin:4px 0}}
 </style>
 <main>
 <header><h1>My Ranch</h1><button id="settings">Settings &amp; access</button></header>
