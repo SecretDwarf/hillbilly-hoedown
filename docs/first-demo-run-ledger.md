@@ -957,3 +957,12 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E07.02 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Focused tests reject watch, custom and aborted runs. Browser verified a real receipt still requires independent Ranch Mastery to unlock the workshop; editor controls are later work. |
 
 135 accepted, two staged. Combined tree passed all 414 repository tests and the desktop/phone-landscape My Ranch reload smoke. Local TASKS.md and handoff receipts pending Windows reconnect. A new bounded 30-minute sprint is scheduled (December 19–22 Mountain).
+
+### Scheduled pass — December 19, 11:30 a.m. Mountain
+
+E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receipts. E07 receipts still pending local reconciliation.
+
+| Ticket | Status | Owner / lease until UTC | Base | Allowed paths |
+| --- | --- | --- | --- | --- |
+| E06.02 | claimed | Harvey / 2026-12-19 19:15 | da834ee146d7419b0c73f7c50342fcb3f38b184c | `dist/art-prototype/homestead/home.mjs`, `dist/art-prototype/homestead/index.html`, `dist/art-prototype/ranch-builder/layout-view.mjs`, `tests/ranch-layout-view.test.mjs` |
+| E08.01 | claimed | Official Slalom Finish chat / 2026-12-19 19:15 | da834ee146d7419b0c73f7c50342fcb3f38b184c | `dist/art-prototype/course-workshop/model.mjs`, `dist/art-prototype/course-workshop/model.test.mjs` |
