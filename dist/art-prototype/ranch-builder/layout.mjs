@@ -67,10 +67,30 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
     return null;
   }
 
+  function snappedCoop(x,y) {
+    if(![x,y].every(Number.isFinite))return null;
+    const snap=n=>Math.round(n/step)*step+0;
+    const [sx,sy]=[snap(x),snap(y)];
+    if(![sx,sy].every(Number.isFinite))return null;
+    return {x:sx,y:sy,degrees:layout.coop?.degrees??0};
+  }
+
   // Actions return null on success or a feedback string. Reload discards draft history.
   const edit = action => (...args) => canEdit() === true ? action(...args) : 'Builder locked';
   return {
     get layout() { return Object.freeze(layout); },
+    get previewGrid() { return Object.freeze({...area,step}); },
+    previewCoop(x,y) {
+      const point=snappedCoop(x,y);
+      if(!point)return null;
+      const {w,h}=coopFootprint(point);
+      const footprint={left:point.x-w/2,right:point.x+w/2,top:point.y-h/2,bottom:point.y+h/2};
+      const cells={
+        left:Math.floor(footprint.left/step)*step, right:Math.ceil(footprint.right/step)*step,
+        top:Math.floor(footprint.top/step)*step, bottom:Math.ceil(footprint.bottom/step)*step
+      };
+      return {...point,footprint,cells};
+    },
     get hasPersonalCopy() { return hasPersonalCopy; },
     // Creating a copy is explicit, idempotent, and never overwrites a slot.
     createPersonalCopy: edit(() => {
@@ -87,9 +107,8 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
       return null;
     }),
     place: edit((x, y) => {
-      if (![x, y].every(Number.isFinite)) return 'Invalid position';
-      const snap = n => Math.round(n / step) * step + 0;
-      return commit({x: snap(x), y: snap(y), degrees: layout.coop?.degrees ?? 0});
+      const point=snappedCoop(x,y);
+      return point?commit(point):'Invalid position';
     }),
     rotate: edit(() => layout.coop
       ? commit({...layout.coop, degrees: (layout.coop.degrees + 90) % 360})

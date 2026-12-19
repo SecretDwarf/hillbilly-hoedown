@@ -24,6 +24,7 @@ import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/
 
 import {armRanchSlalom,plainRanchResults} from './plain-results.mjs';
 import {createHomeBuilder,openHomeBuilderEditor} from '../ranch-builder/layout.mjs';
+import {makeFootprintPreview} from '../ranch-builder/preview.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
 
@@ -74,6 +75,7 @@ function show(id) {
     const info=document.createElement('p');
     info.textContent='Mastery complete. You can save a personal copy of Default. Placement tools are not available yet.';
     byId('details').append(info,view);
+    if(!error&&builder.hasPersonalCopy)byId('details').append(makeFootprintPreview(builder));
     if(!error&&!builder.hasPersonalCopy){
       const copy=document.createElement('button');
       copy.id='create-personal-layout';
@@ -82,7 +84,10 @@ function show(id) {
       copy.onclick=()=>{
         const problem=builder.createPersonalCopy();
         view.textContent=problem||'Your personal copy is saved. Default is unchanged.';
-        if(!problem)copy.disabled=true;
+        if(!problem){
+          copy.disabled=true;
+          byId('details').append(makeFootprintPreview(builder));
+        }
       };
       byId('details').append(copy);
     }
