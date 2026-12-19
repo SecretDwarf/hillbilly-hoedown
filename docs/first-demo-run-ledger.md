@@ -416,3 +416,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H11.02 | accepted | Harvey | c060c2c36937a2a932275d2fb1bc8b30eebc8984 | 289 Windows Node tests passed. Authored movement and builder validation share the ranch crossing geometry. Placement, rotation and reload reject obstructing overlays. In Windows Chrome, the builder model rejected a coop on the east seam and the player walked across that seam. Builder UI remains out of scope. H10.01 is now ready. |
 
 63 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H10.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H10.01 | accepted | Harvey | 93eff9559f9aff13f622548b8beff126ab1af93d | 291 Windows Node tests passed. My Ranch shows no choices without pending credit. With credit, it uses actual outer-edge coordinates. Windows Chrome verified starter choices at -1/+1 and choices at -1/+2 after one east expansion, without placing a second tile. Hover/focus preview remains separate. |
+
+64 accepted, three staged. Scheduled work remains off.
