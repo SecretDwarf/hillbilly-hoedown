@@ -856,3 +856,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T12.01 | accepted | Harvey | 7b1b9794f923caddc3e7e524a2472778c17f7da1 | 382 Windows tests passed, including wrong-input checks for all eight ranch-linked games. Missed hens, early bale catches, wrong paint, wrong feed bays, wrong ingredients, tractor wheelspin, lost or undelivered cargo, and missed slalom gates did not earn the corresponding points, completion, or delivery credit. Preview-only games are not claimed. |
 
 118 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T12.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T12.02 | accepted | Harvey | 46b428bf1a95672569e88332ad39e11ac794c34c | 391 Windows tests passed, including eight ranch-linked recovery cases. The same seat, board, bale, tractor pull, sack, dropped ingredient, ferry trip, or cart run resumed without restarting, and earlier progress was retained where applicable. No gameplay changes. |
+
+119 accepted, two staged. Scheduled work remains off.
