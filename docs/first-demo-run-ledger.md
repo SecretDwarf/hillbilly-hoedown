@@ -1304,3 +1304,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G01-INPUT.05 | accepted | Harvey | 57dc15f716c007d4466c84275089913fdf40208b | 480 default tests passed; one existing opt-in browser test skipped. W/A and arrow input walked the human Fox from the authored spawn through the tagged gap; E opened the gap, picked up a hen and banked it in the den. It scored zero while carried and one once deposited. Both seeded Watch runs still used the same bounded movement and ordinary submit adapter. No touch or browser entry changes. |
 
 173 accepted. Local receipt for G01-INPUT.05 pending readback.
+
+### G01-INPUT.06 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.06 | accepted | Harvey | 24d37fb95d1c565d305aba954b514ac5a2b3d999 | 482 default tests passed; one existing opt-in browser test skipped. Chromium 740x360 with emulated native touch used the real binding to navigate the fence, carry one hen and score one den deposit. Portrait/landscape rotation and injected blur cleared captures. Node tests also verified native handler paths for cancelled/lost captures and visibility. The browser was an isolated fixture, not the ranch launch or a physical phone. |
+
+174 accepted. Local receipt for G01-INPUT.06 pending readback.
