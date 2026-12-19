@@ -8,6 +8,12 @@ export function matchesShowcaseTerminal(active,event,actor){
   actor.activity===active.activity&&actor.humanSeat===active.humanSeat);
 }
 
+// No missing or unrecognized code may reach Results or the home reward callback.
+export function showcaseTerminalStatus(event){
+ const status=event?.status;
+ return status==='completed'||status==='timeout'||status==='cancelled'?status:null;
+}
+
 export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{}}={}){
  const partyId=id();
  let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
@@ -39,9 +45,11 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   const make=activity==='hay'?createHayRound:createHenRound;
   driver=make({partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
    if(!matchesShowcaseTerminal(active,event,actor))return;
-   if(event.status!=='cancelled'&&mode==='solo')records.set(event.roundId,event);
+   const status=showcaseTerminalStatus(event);
+   if(status===null)return;
+   if(status!=='cancelled'&&mode==='solo')records.set(event.roundId,event);
    terminal=event;active=null;paused=false;
-   phase=event.status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
+   phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
   phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;humanHay={tossed:false,stacked:false};return true;
  };
