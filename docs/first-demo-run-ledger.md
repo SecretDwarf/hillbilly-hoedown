@@ -1150,3 +1150,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F03.03 | accepted | Harvey | b8c0d3e3f1c76d3d58cffa2e294b5241ef72b2f7 | 446 automated tests passed. Both orders of Hen and Hay played against unskipped controls, matching every timer and score snapshot and leaving ranch markers untouched. Desktop Chromium ran both live Watch transitions with and without Skip; kickoff clocks, final results and saved state matched. Test-only change. |
 
 156 accepted. Local receipt for F03.03 pending readback.
+
+### F04.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F04.03 | accepted | Harvey | bf02316769f918536558b4d84fc33da2b5fce8bb | 446 automated tests passed, including 17 focused checks for claims, reward anchors, partial hay, verified far-bank melons, and no Watch writes. The storyboard specifies an independent omit rule for every reward stop, a porch-to-table route for fresh saves, and unchanged Skip/return pose. No runtime cutscene added. |
+
+157 accepted. Local receipt for F04.03 pending readback.
