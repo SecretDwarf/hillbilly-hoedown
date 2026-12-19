@@ -1014,3 +1014,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E09.02 | accepted | Harvey | b22ed1ed0d8fad29697582c57d64194fa432b7a6 | 424 repository tests passed. Desktop and phone-landscape Chromium moved Gate 2 into position 1, verified it now comes first and the checkpoints retain downhill driving order, and confirmed no saved course was written. |
 
 141 accepted. Local receipt for E09.02 pending readback.
+
+### E09.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E09.03 | accepted | Harvey | f485ff217bb24ab00af38ff6a939940944cdf2e8 | 425 repository tests passed. Chromium desktop and phone landscape rejected road overflow and protected end-line overlap without changing preview or saved bytes. A supplied protected-area fixture also rejected an overlapping move and preserved the saved course. No new terrain was invented. |
+
+142 accepted. Local receipt for E09.03 pending readback.
