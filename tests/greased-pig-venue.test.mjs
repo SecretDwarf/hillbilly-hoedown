@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canWalkGreasedPig,freshGreasedPigSeat,venue} from '../dist/art-prototype/greased-pig/venue.mjs';
+import {canWalkGreasedPig,freshGreasedPigSeat,resolveGreasedPigReturn,venue} from '../dist/art-prototype/greased-pig/venue.mjs';
 
 test('collision walkthrough reaches the actual mud pen entry via the authored open gate',()=>{
   const {approach,pen,landmark,trailhead,entry}=venue;
@@ -63,4 +63,32 @@ test('both seats restart at identical immutable authored anchors with no shared 
     assert.ok(canWalkGreasedPig(freshGreasedPigSeat(role).position));
   }
   assert.equal(freshGreasedPigSeat('watcher'),null);
+});
+
+
+test('both Greased Pig seats walk through the exit and return to their original Mud Pen station',()=>{
+  const {entry,exit,station}=venue;
+  for(const role of ['human','farmhand']){
+    let from=freshGreasedPigSeat(role).position;
+    for(const target of [entry,exit,station.position]){
+      const start=from;
+      const n=Math.ceil(Math.hypot(...target.map((v,i)=>v-start[i]))/.10);
+      for(let i=1;i<=n;i++){
+        const next=target.map((v,k)=>start[k]+(v-start[k])*i/n);
+        assert.ok(canWalkGreasedPig(from,next));
+        from=next;
+      }
+      if(target===exit)assert.deepEqual(resolveGreasedPigReturn(station.id,from),station);
+    }
+  }
+});
+
+test('a wrong station, a distant player or a blocked shoulder cannot trigger a return',()=>{
+  assert.equal(resolveGreasedPigReturn('fox-hen-house',venue.exit),null);
+  assert.equal(resolveGreasedPigReturn(venue.station.id,venue.entry),null);
+  assert.equal(resolveGreasedPigReturn(venue.station.id,[1.21,venue.exit[1]]),null);
+  assert.equal(resolveGreasedPigReturn(venue.station.id,null),null);
+  const pose=resolveGreasedPigReturn(venue.station.id,[.25,venue.exit[1]]);
+  pose.position[0]=100;
+  assert.deepEqual(venue.station.position,[0,6.75]);
 });
