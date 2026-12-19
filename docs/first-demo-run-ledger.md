@@ -488,3 +488,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R05.02 | accepted | Harvey | 921b106bab045e276dc73f62433c67d9b1b29bf4 | 306 Windows Node tests passed. Official valid Hen completion now saves a single proof via the existing mastery store. Windows Chrome caught a hen and left an official trip without saving mastery, then completed a fresh official trip and saved exactly one proof. Practice and incomplete results are rejected. No editor unlock changes. |
 
 72 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R06.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R06.01 | accepted | Harvey | 1fde69d9cdcfffd459ea50f819feedd14561869d | 308 Windows Node tests passed. Both human-seat configurations produced frozen toss evidence only on a real human launch; farmhand tosses and bot-only runs produced none. Solo receipts carry the first token for the active round and a replay starts without it. No stack token or mastery unlock was added. |
+
+73 accepted, three staged. Scheduled work remains off.
