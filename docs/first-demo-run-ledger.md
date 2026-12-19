@@ -576,3 +576,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R09.01 | accepted | Harvey | 5fc43986b774abc1df12c6a56e358203d151f7b0 | All 320 Windows Node tests passed. Zero human catches yielded no egg regardless of team scores. Windows Chrome confirmed two real catches produced exactly two eggs after returning and reloading, with no award before finish and one land claim. |
 
 83 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R09.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R09.02 | accepted | Harvey | 02f4896767231ef03be3c2b84efcaf1b7f94a50b | All 321 Windows Node tests passed. A real relay timing out at seven stacked bales with an eighth still held showed seven reward props and no land claim. Windows Chrome timed out at 7 of 12 and displayed seven bales after return and reload. No gameplay changes were needed. |
+
+84 accepted, three staged. Scheduled work remains off.
