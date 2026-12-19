@@ -304,3 +304,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R01.02 | accepted | Harvey | d5eab1967b4b9037c0699cb8ad96ee91e2ad779c | 24 focused Windows Node tests passed. Hen and Hay callbacks carry their activity and configured human seat, including null for Watch. Crossed activities, wrong seats, and wrong party/round IDs fail the live matcher. Existing callback score payloads are unchanged. H09.01 remains blocked by R02 and R04. |
 
 49 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R02.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R02.01 | accepted | Harvey | 13025b23e059b8cd8937dcb1c6244b9a45422e20 | 26 focused Windows Node tests passed. The Showcase terminal boundary admits only completed, timeout, or cancelled. Real Hay simulations reached distinct completion and timeout results; cancellation returned to the ranch without a reward callback. H09.01 remains blocked by outstanding R02 and R04 tickets. |
+
+50 accepted, three staged. Scheduled work remains off.
