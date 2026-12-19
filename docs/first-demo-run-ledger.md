@@ -1328,3 +1328,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G01-SOLO.02 | accepted | Harvey | 7ebb761d7b4fe4329cc5aa2f914bdf88708069ae | 486 default tests passed; one existing opt-in browser test skipped. The session rejects input before an explicit Start and accepts Start once with a single identifier, G01, and the selected human seat. Ready time never takes from the shared engine clock; hidden updates do not advance it, and the exact final partial tick produces the terminal timeout once. Model entry point only; ranch buttons and pause/replay are separate tickets. |
 
 176 accepted. Local receipt for G01-SOLO.02 pending readback.
+
+### G01-LINK.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-LINK.02 | accepted | Harvey | d1fc6a8d4fd167a43b10b6faeff21cb187ae16ee | 487 default tests passed; one existing opt-in browser test skipped. Desktop 1080 by 800 and emulated phone-landscape 740 by 360 Chromium clicked both real ranch roster links into the same canonical G01 3D yard, distinct from Hen Roundup. Watch accepted no human controls and ended with two saved and one stolen. Solo exposed one human Defender, one farmhand Fox and a running authoritative clock after Ready. The existing Hen Roundup launch remained present. Local practice only; full human completion and physical hardware not verified. Fox Coop visually present at opening; F01.01 all-game acceptance remains open. |
+
+177 accepted. Local receipt for G01-LINK.02 pending readback.
