@@ -9,7 +9,7 @@ test('opening My Ranch with no save owns only the starter square and does not gr
   setItem(key,value){writes.push([key,value]);},
  };
  const initial=homeProgress(untouched);
- assert.deepEqual(reads,['hillbilly:home-trip:v1']);
+ assert.deepEqual(reads,['hillbilly:home-trip:v1','hillbilly:home-owned-tiles:v1']);
  assert.deepEqual(initial.claims,[]);
  assert.equal(1+initial.claims.length,1);
  assert.equal(pendingHomeSquares(initial),0);
