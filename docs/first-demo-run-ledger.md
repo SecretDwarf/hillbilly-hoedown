@@ -1336,3 +1336,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G01-LINK.02 | accepted | Harvey | d1fc6a8d4fd167a43b10b6faeff21cb187ae16ee | 487 default tests passed; one existing opt-in browser test skipped. Desktop 1080 by 800 and emulated phone-landscape 740 by 360 Chromium clicked both real ranch roster links into the same canonical G01 3D yard, distinct from Hen Roundup. Watch accepted no human controls and ended with two saved and one stolen. Solo exposed one human Defender, one farmhand Fox and a running authoritative clock after Ready. The existing Hen Roundup launch remained present. Local practice only; full human completion and physical hardware not verified. Fox Coop visually present at opening; F01.01 all-game acceptance remains open. |
 
 177 accepted. Local receipt for G01-LINK.02 pending readback.
+
+### G02-MAP.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-MAP.01 | accepted | Harvey | d22eb5938c61a30b6f6a1231eaf17100a4d0476c | 489 default tests passed; one existing opt-in browser test skipped. An authored 100-step collision-only route reached the Greased Pig pen through the existing gate mesh, staying inside the venue. Both actual gate posts, corridor shoulder, outside bounds and diagonal shortcut were rejected. Map model only, not a G02 playable kickoff or F01.01 verification. |
+
+178 accepted. Local receipt for G02-MAP.01 pending readback.
