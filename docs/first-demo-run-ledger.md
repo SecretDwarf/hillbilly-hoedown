@@ -264,3 +264,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H07.03 | accepted | Harvey | 10c0a4ca77edf61e97a9771b092c626b97976502 | Eighteen focused Node tests passed. Windows Chrome desktop cancelled Hen Roundup after a catch; phone-landscape cancelled Hay from Ready. Both restored exact x/y/heading, consumed the marker once, and left the reward store unchanged. |
 
 44 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H08.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H08.01 | accepted | Harvey | dbfd08f67a9064ae3ae396b46e20e218502693aa | 252 Node tests passed. Windows Chrome 850x475: keyboard-claimed a fixture-earned square, then saved/reset builder layout and reloaded. The ownership record and displayed two squares survived unchanged. Prior claims remain readable; normalization deferred. Existing pointer overlap between west/east claim buttons surfaced and was not changed in this storage ticket. |
+
+45 accepted, three staged. Scheduled work remains off.
