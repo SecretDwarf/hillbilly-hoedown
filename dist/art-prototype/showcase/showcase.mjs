@@ -12,7 +12,8 @@ import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
 import {readLook,saveLook,wardrobe,cosmeticSeatLook} from '../player-look/wardrobe.mjs';
-import {HAY_ACTORS,actionFrameZoom} from './action-framing.mjs';
+import {HAY_ACTORS} from './action-framing.mjs';
+import {showcaseShot,WATCH_LEAD_IN_SECONDS} from './showcase-shot.mjs';
 import {createCapturedDirections} from './captured-directions.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
@@ -312,14 +313,13 @@ function paintHay(r,look,humanSeat){
  }else if(r.phase==='carrying')scene.paint(bale,[c,d+.1,.7],0);
  else if(r.phase==='dropped')scene.paint(bale,[c,d+.15,.08],0);
 }
-function smooth(v){return v*v*(3-2*v);}
 function frame(t){
  const dt=last===null?0:Math.min(.08,(t-last)/1000);last=t;
  let s=session.view();
  const reduced=media.matches||$('calm').checked;
  if(s.phase==='flyover'&&flyTime>=0&&!document.hidden){
   flyTime+=dt;
-  if(flyTime>=(reduced?.75:2.8)){session.ready(watchTarget);session.start();s=session.view();}
+  if(flyTime>=WATCH_LEAD_IN_SECONDS){session.ready(watchTarget);session.start();s=session.view();}
  }
  let move=movement();
  if(s.phase==='ranch'&&!document.hidden){
@@ -342,13 +342,11 @@ function frame(t){
  const live=s.phase==='playing'||s.phase==='result',hay=live&&s.activity==='hay';
  const actor=live&&!hay?s.round.actor:farm;
  const wide=s.phase==='menu'||s.phase==='flyover';
- const f=s.phase==='flyover'&&flyTime>=0?smooth(Math.min(1,flyTime/(reduced?.75:2.8))):0;
- const [sx,sy]=RANCH_STATION_ROUTE.find(p=>p.id===watchTarget).arrival;
- const target=wide?[sx*f,sy*f,.55]:hay?[wx-.8,wy+.6,.7]:[actor.position[0],actor.position[1],.5];
- const zoom=wide?1.8:2.4,dist=wide?27-f*11:hay?6.2:live&&s.mode==='watch'?8.6:9.5;
- const eye=hay?[target[0]-dist*.82,target[1]+dist,dist*.92]:[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*(wide?1.28:1.03)];
- const fitted=live?actionFrameZoom(s.activity,s.round,{eye,target,zoom,aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight)}):zoom;
- scene.begin(eye,target,fitted,t/1000);
+ const {eye,target,zoom}=showcaseShot(s,{
+  farmPosition:farm.position,watchTarget,flyTime,still:reduced,
+  aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight)
+ });
+ scene.begin(eye,target,zoom,t/1000);
  for(const m of world)scene.paint(m);
  const look=$('outfit').value;
  if(hay)paintHay(s.round,look,s.humanSeat);
