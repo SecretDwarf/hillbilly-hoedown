@@ -1,7 +1,7 @@
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
-import {STARTER_HOME} from './starter-anchors.mjs';
+import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -127,7 +127,10 @@ for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
  progress=homeProgress();showProgress();draw();
 };
 showProgress();
-let x = 4, y = .55, angle = 0;
+const returnAnchor = new URLSearchParams(location.search).get('arrival');
+const homeArrival = resolveHomeReturn({scene:'home',anchor:returnAnchor});
+if (homeArrival) canvas.dataset.arrival = returnAnchor;
+let [x,y] = homeArrival ?? [4,.55], angle = 0;
 const use = byId('use'), barnTargets = byId('barn-targets');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;

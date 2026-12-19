@@ -25,10 +25,19 @@ export function homeVenueRoutes(connected = []) {
   }));
 }
 
+const homeApproaches = new Set(['road','noticeboard']);
+export function isHomeReturnTarget(target) {
+  return target?.scene === 'home' && homeApproaches.has(target.anchor);
+}
+
+export function homeReturnHref(target) {
+  return isHomeReturnTarget(target) ? '../homestead/?arrival='+target.anchor : null;
+}
+
 // Capture at departure. Both completion and cancellation use the same
 // returnTarget. Directory callers supply the physical approach they left.
 export function planVenueTrip(id, approach, connected = []) {
-  if (!isApprovedVenueId(id) || !['road', 'noticeboard'].includes(approach)) return null;
+  if (!isApprovedVenueId(id) || !homeApproaches.has(approach)) return null;
   const venue = homeVenueRoutes(connected).find(row => row.id === id);
   if (!venue?.ready || id === 'home') return null;
   return Object.freeze({

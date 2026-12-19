@@ -1,8 +1,8 @@
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
-import {RANCH_STATION_ROUTE,resolveShowcaseArrival} from '../lobby/ranch-station-route.mjs';
-import {planVenueTrip} from '../travel/home-venue-routes.mjs';
+import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
+import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
@@ -26,6 +26,9 @@ const tripVenue=requestedTrip==='hen'?'hen-house':requestedTrip==='hay'?'hay-yar
 const venueTrip=tripVenue?planVenueTrip(tripVenue,'noticeboard',['hen-house','hay-yard']):null;
 const tripArrival=venueTrip?resolveShowcaseArrival(venueTrip.activity,venueTrip.entryTarget):null;
 const tripActivity=tripArrival?venueTrip.activity:null;
+const tripHomeHref=tripActivity?homeReturnHref(venueTrip.returnTarget):null;
+const stationReturn=tripActivity?resolveShowcaseReturn(tripActivity,{scene:tripVenue,anchor:'return'}):null;
+if(tripHomeHref)$('trip-return').href=tripHomeHref;
 let tripResult=null,approachHen=false;
 const session=createShowcaseSession({onSoloComplete:proof=>{if(tripActivity&&proof.activity===tripActivity)tripResult=acceptHomeTrip(proof);}});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -108,8 +111,11 @@ function activate(){
  else if(phase==='playing'&&mode==='solo')session.action();
 }
 function back(){
- const {mode}=session.view();
+ const {mode,activity}=session.view();
  session.back();clear();
+ if(mode==='solo'&&activity===tripActivity&&stationReturn){
+  farm={...farm,position:stationReturn.slice(0,2)};selected=activity;guide=[];routeError='';
+ }
  if(mode==='watch')flyTime=-3; // Scenic view until the user selects Watch Hen Roundup.
 }
 function enter(mode,target='coop'){
@@ -168,7 +174,7 @@ function update(s){
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-hud',phase==='playing');
  show('approach-hen',canAct&&!hay);label('approach-hen',approachHen?'Stop approaching':'Approach a hen');
- show('trip-return',!!tripActivity&&phase==='result');show('trip-note',tripActivity===activity&&phase==='result');
+ show('trip-return',!!tripHomeHref&&mode==='solo'&&tripActivity===activity&&phase==='result');show('trip-note',tripActivity===activity&&phase==='result');
  if(phase==='ranch'){
   for(const b of $('stops').querySelectorAll('[data-stop]')){const on=String(b.dataset.stop===selected);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);}
   label('route-hint',stop(selected).hint);

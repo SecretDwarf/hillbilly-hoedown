@@ -1,3 +1,5 @@
+import {isHomeReturnTarget} from '../travel/home-venue-routes.mjs';
+
 // Authored geometry: these starter features are never read from the save.
 function anchor(id, label, x, y, z, w, h) {
   return Object.freeze({
@@ -13,3 +15,9 @@ export const STARTER_HOME = Object.freeze({
 export const STARTER_PROTECTED_ZONES = Object.freeze(
   Object.values(STARTER_HOME).map(feature => feature.protectedZone),
 );
+
+// Fixed points in the starter walking strip. They never accept external coordinates.
+const homeReturns = Object.freeze({road:Object.freeze([0,.55,0]),noticeboard:Object.freeze([4,.55,0])});
+export function resolveHomeReturn(target) {
+  return isHomeReturnTarget(target) ? homeReturns[target.anchor] : null;
+}

@@ -27,8 +27,14 @@ export const RANCH_STATION_ROUTE = Object.freeze([
 
 // The receiving scene owns these poses. Do not accept another venue's target or supplied coordinates.
 const showcaseArrivals = new Map([['coop','hen-house'],['hay','hay-yard']]);
-export function resolveShowcaseArrival(activity, target) {
+function resolveShowcasePose(activity, target, anchor, field) {
   const scene = showcaseArrivals.get(activity);
-  if (!scene || target?.scene !== scene || target.anchor !== 'entrance') return null;
-  return RANCH_STATION_ROUTE.find(stop => stop.id === activity)?.arrival ?? null;
+  if (!scene || target?.scene !== scene || target.anchor !== anchor) return null;
+  return RANCH_STATION_ROUTE.find(stop => stop.id === activity)?.[field] ?? null;
+}
+export function resolveShowcaseArrival(activity, target) {
+  return resolveShowcasePose(activity,target,'entrance','arrival');
+}
+export function resolveShowcaseReturn(activity, target) {
+  return resolveShowcasePose(activity,target,'return','returnAnchor');
 }
