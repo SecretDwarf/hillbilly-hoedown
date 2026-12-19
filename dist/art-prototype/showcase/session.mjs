@@ -6,6 +6,17 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const partyId=id();
  let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
  const records=new Map();
+ const issuedRoundIds=new Set();
+ let nextRoundNumber=0;
+ const mintRoundId=()=>{
+  let roundId=id();
+  // Never reuse an ID within the party, including cancelled rounds.
+  while(typeof roundId!=='string'||!roundId.trim()||issuedRoundIds.has(roundId)||roundId===partyId){
+   roundId=partyId+':round:'+String(++nextRoundNumber);
+  }
+  issuedRoundIds.add(roundId);
+  return roundId;
+ };
  const enter=next=>{
   if(!['watch','solo'].includes(next)||active)return false;
   mode=next;phase=next==='watch'?'flyover':'ranch';terminal=null;return true;
@@ -16,7 +27,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  };
  const start=()=>{
   if(!['ready','result'].includes(phase)||active)return false;
-  const roundId=id();
+  const roundId=mintRoundId();
   active={partyId,roundId};
   const make=activity==='hay'?createHayRound:createHenRound;
   driver=make({partyId,roundId,seed,humanSeat:mode==='solo'?(activity==='hay'?1:0):null,onTerminal:event=>{
