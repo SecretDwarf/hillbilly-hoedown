@@ -16,7 +16,7 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
   const stacked = () => (relay.wagon - 1) * BALES_PER_WAGON + relay.loaded.length;
   // The thrower retrieves drops. The current catcher starts the next wagon.
   const seat = () => ['ready','dropped'].includes(relay.phase) ? relay.thrower : relay.catcher;
-  let status = 'running', ticks = 0, missPending = recovery, actionOwner = null, confirmedAction = null;
+  let status = 'running', ticks = 0, missPending = recovery, actionOwner = null, confirmedAction = null, tossToken = null;
   let random = seed >>> 0;
   function delay() {
     random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
@@ -48,9 +48,11 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
   function tick({action = false} = {}) {
     actionOwner = null;
     confirmedAction = null;
+    tossToken = null;
     if (status !== 'running') return view();
     const before = relay.phase;
-    const bot = seat() !== humanSeat;
+    const actingSeat = seat();
+    const bot = actingSeat !== humanSeat;
     // A missed catch is an omitted input. Only the engine can drop a bale.
     const skip = bot && before === 'flight' && missPending;
     const acted = bot ? !skip && relay.elapsed >= pressAt : action;
@@ -58,7 +60,10 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
     if (acted) {
       const wagon = relay.wagon, count = stacked();
       hayRelayAction(relay);
-      if(wagon===1 && before==='ready' && relay.phase==='flight')confirmedAction='hay-toss-first';
+      if(before==='ready' && relay.phase==='flight'){
+        if(wagon===1)confirmedAction='hay-toss-first';
+        if(!bot)tossToken=Object.freeze({kind:'toss',actor:'human',success:true,partyId,roundId,wagon,seat:actingSeat});
+      }
       if(wagon===2 && before==='carrying' && stacked()>count)confirmedAction='hay-stack-second';
     }
     if (relay.done) return stop('completed');
@@ -73,5 +78,5 @@ export function createHayRound({partyId, roundId, humanSeat = null, seed = 0, re
     return view();
   }
 
-  return {tick, view, cancel:() => stop('cancelled'), lastActionOwner:() => actionOwner, lastConfirmedAction:() => confirmedAction};
+  return {tick, view, cancel:() => stop('cancelled'), lastActionOwner:() => actionOwner, lastConfirmedAction:() => confirmedAction, lastTossToken:() => tossToken};
 }

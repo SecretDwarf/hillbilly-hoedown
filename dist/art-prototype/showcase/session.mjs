@@ -23,7 +23,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
- let readySource='practice',roundSource='practice';
+ let readySource='practice',roundSource='practice',hayTossToken=null;
  const mintRoundId=()=>{
   let roundId=id();
   // Never reuse an ID within the party, including cancelled rounds.
@@ -60,7 +60,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    terminal=event;paused=false;
    phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();hayTossToken=null;return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -74,11 +74,15 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    if(activity==='coop'&&confirmed==='hen-catch')confirmedCounts.henCaught++;
    if(activity==='hay'&&confirmed==='hay-toss-first')confirmedCounts.hayTossed++;
    if(activity==='hay'&&confirmed==='hay-stack-second')confirmedCounts.hayStacked++;
+   if(activity==='hay'&&action&&driver.lastActionOwner?.()==='human'&&!hayTossToken){
+    hayTossToken=driver.lastTossToken?.()??null;
+   }
    if(phase==='result'&&mode==='solo'){
     const {henCaught,hayTossed,hayStacked}=confirmedCounts;
     onSoloComplete({mode,activity,source:roundSource,event:terminal,
      confirmedCounts:Object.freeze({...confirmedCounts}),humanCatches:henCaught,
-     humanHay:{tossed:hayTossed>0,stacked:hayStacked>0}});
+     humanHay:{tossed:hayTossed>0,stacked:hayStacked>0},
+     ...(activity==='hay'?{hayTossToken}:{})});
    }
   }
  };
