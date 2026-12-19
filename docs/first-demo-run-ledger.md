@@ -1229,3 +1229,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-INPUT.01 | accepted | Harvey | 8c2bc3508579eb24bbdb9e30a802087e0f750b6d | 461 default tests passed; one opt-in browser test skipped. The fox can walk from its authored spawn to the marked fence and make exactly that gap traversable. Wrong role, wrong panel, out of range, collisions and duplicate presses cannot open another panel. Simulation input only, no browser kickoff. |
 
 165 accepted. Local receipt for G01-INPUT.01 pending readback.
+
+### G01-INPUT.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.02 | accepted | Harvey | 78c39b95d142d28efaf3a7307ab460f0a70f2d3f | 463 default tests passed; one opt-in browser test skipped. A lawful reachable pickup attaches one stable hen ID, cannot re-grab it or take a second hen, and awards no score. Closed fence, invalid role, range, and unknown ID deny pickup. Simulation only. |
+
+166 accepted. Local receipt for G01-INPUT.02 pending readback.
