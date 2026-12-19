@@ -171,7 +171,9 @@ $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':
 for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();session.start();};
 for(const id of ['ready-back','result-back'])$(id).onclick=back;
 $('leave').onclick=()=>{if(!leaveForHome())back();};
-for(const id of ['pause','resume'])$(id).onclick=()=>{clear();session.pause();};
+// The first frame after either toggle must not charge a wall-clock gap to the round.
+function togglePause(){clear();last=null;session.pause();}
+for(const id of ['pause','resume'])$(id).onclick=togglePause;
 const calm=$('calm');
 const restoreStillCamera=()=>{calm.checked=readStillCamera(media.matches);};
 restoreStillCamera();
@@ -185,7 +187,7 @@ window.addEventListener('keydown',e=>{
  if(e.target?.matches('input,select,summary'))return;
  if(['ranch','playing'].includes(p)&&motionKeys.has(k)){e.preventDefault();held.add(k);}
  if(k===ACTION_KEY.toLowerCase()&&!e.repeat){e.preventDefault();activate();}
- if(k==='escape'&&!e.repeat&&p==='playing'){clear();session.pause();}
+ if(k==='escape'&&!e.repeat&&p==='playing')togglePause();
 });
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
@@ -207,7 +209,7 @@ function update(s){
  show('pause',phase==='playing'&&!paused);show('walk',canAct||phase==='ranch');
  show('directory',phase==='ranch');show('guide',phase==='ranch'&&!precise(selected));
  show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
- show('round-hud',phase==='playing');
+ show('round-hud',phase==='playing'&&!paused);
  const feedback=$('catch-feedback');
  feedback.dataset.outcome=actionFeedback?.state??'';
  label('catch-feedback',actionFeedback?.message??'');
@@ -237,6 +239,7 @@ function update(s){
  if(phase==='playing'){
   const hud=roundHud({activity,phase:hay?'running':round.phase,remaining:round.remaining,owner:round.owner,team:round.team,caught:round.caught,stacked:round.stacked,relay:round},{paused,humanSeat:mode==='solo'?0:null,showHandoffClock:true});
   const time=hud?.clock??'--:--';
+  if(paused)label('paused-clock','Time remaining: '+time);
   label('round-hud',hay?'Wagon '+round.wagon+'/2 · '+time+' · '+round.stacked+'/12 bales':(round.team==='red'?'Red':'Blue')+' · '+time+' · '+round.caught+'/6 hens');
   label('status',paused?'Paused':hay?(hud?.roles??'')+' · '+round.note:round.owner==='human'?'Your turn. Get close to a hen and catch.':mode==='watch'?'Watch mode · The farmhand follows the same rules.':'Farmhand’s turn.');
  }
@@ -306,7 +309,7 @@ function frame(t){
   }
   farm=stepLobby(farm,{dt,move});
  }
- if(s.phase==='playing'&&!document.hidden){
+ if(s.phase==='playing'&&!s.paused&&!document.hidden){
   const steer=henApproach(approachHen,s,move);
   approachHen=steer.active;
   move=steer.move;

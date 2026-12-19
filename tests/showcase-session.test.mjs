@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {HEN_TICK_SECONDS} from '../dist/art-prototype/bots/hen-roundup.mjs';
 import {createShowcaseSession} from '../dist/art-prototype/showcase/session.mjs';
 
 function start(mode){
@@ -43,4 +44,30 @@ test('Hay uses the same menu phases, counts actual results and leaves Hen indepe
  assert.equal(s.view().terminal.status,'timeout');assert.equal(s.view().terminal.stacked,0);assert.equal(s.view().recorded,1);
  s.back();s.ready('coop');s.start();assert.equal(s.view().round.team,'red');s.back();
  assert.equal(s.view().recorded,1);assert.equal(s.view().phase,'ranch');
+});
+
+test('Hen and Hay pause freezes the engine and preserves partial steps across resume',()=>{
+ const step=HEN_TICK_SECONDS;
+ for(const activity of ['coop','hay']){
+  const boot=()=>{
+   let serial=0;
+   const s=createShowcaseSession({id:()=>String(++serial)});
+   s.enter('solo');s.ready(activity);s.start();
+   return s;
+  };
+  const uninterrupted=boot(), interrupted=boot();
+  for(const s of [uninterrupted,interrupted]){
+   s.tick(step);
+   s.tick(step*.75);
+  }
+  const before=interrupted.view().round;
+  assert.equal(interrupted.pause(),true);
+  for(let i=0;i<100;i++)interrupted.tick(.12,[1,0]);
+  assert.deepEqual(interrupted.view().round,before,activity+' advanced while paused');
+  assert.equal(interrupted.pause(),false);
+  assert.deepEqual(interrupted.view().round,before,activity+' jumped on resume');
+  for(const s of [uninterrupted,interrupted])s.tick(step*.35);
+  assert.ok(interrupted.view().round.remaining<before.remaining,activity+' lost its partial step');
+  assert.deepEqual(interrupted.view().round,uninterrupted.view().round,activity+' diverged after resuming');
+ }
 });

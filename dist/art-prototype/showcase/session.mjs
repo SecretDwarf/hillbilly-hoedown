@@ -94,7 +94,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   }
  };
  const action=()=>{if(phase==='playing'&&!paused&&driver.view().owner==='human')press=true;};
- const pause=()=>{if(phase==='playing'){paused=!paused;press=false;lag=0;}return paused;};
+ const pause=()=>{if(phase==='playing'){paused=!paused;press=false;}return paused;};
  const back=()=>{
   if(active)driver.cancel();
   phase=mode==='watch'?'flyover':'ranch';paused=false;press=false;driver=null;terminal=null;
