@@ -1118,3 +1118,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | --- | --- | --- | --- | --- |
 | F01.01 | blocked | no active owner | 6e58837d34eded4be2f9a52998fcdcbae894e954 | Hen Roundup and Buck the Hay candidate only. Missing rendered venue kickoffs prevent full acceptance. |
 | F04.02 | claimed | Starter Homestead chat / 2026-12-19 20:15 | f5b105e8c2f2276c13604e6c624c8da00f1320f5 | `docs/first-demo-venue-transition-storyboard.md` only |
+
+### F03.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F03.01 | accepted | Harvey | 3cb18b27eea7bfd93e41a7242ce437b13d233c00 | 441 automated tests passed. For Hen and Hay, every reduced-motion flyover sample stayed at the final pose and normal motion still changed pose. Chromium at 1080×800 and 740×360 confirmed the device setting overrides and preserves the manual preference, updates the control live, and Watch reaches play. |
+
+153 accepted. Local receipt for F03.01 pending readback.
