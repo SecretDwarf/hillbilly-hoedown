@@ -920,3 +920,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E04.03 | accepted | Harvey | 93eb08358d31d7a542c6abcd7c73e1511303c858 | 403 Windows tests passed. Phone-landscape Chrome blocked an edge-only overlap and a second hen house on otherwise clear ground; the existing house and saved bytes stayed unchanged. Unit tests also reject overlaps with another personal footprint on placement and reload. Includes the adjusted rotation fixture used in E04.02 verification. |
 
 126 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E03.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E03.01 | accepted | Harvey | 2c5749695c7b7831dc906d5e44cd0ed577fb8f40 | 405 Windows tests passed. At 667x320 Chrome the blocked spot could not place; selecting legal owned ground did not save; pressing Place hen house wrote once and drew exactly one authored hen-house mesh in My Ranch. Repeat input and reload kept one house without writing again. Moving and rotation were left for later tickets. |
+
+127 accepted, two staged. Scheduled work remains off.
