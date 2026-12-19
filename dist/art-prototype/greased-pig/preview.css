@@ -1,0 +1,11 @@
+:root{color-scheme:dark;background:#191b16;color:#fff0d6;font:16px system-ui,sans-serif}
+body{margin:0;padding:max(.55rem,env(safe-area-inset-top)) max(.7rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.7rem,env(safe-area-inset-left));}
+main{max-width:1080px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-bottom:.5rem}
+h1,p{margin:0}.kicker{color:#ddbf79;font-size:.7rem;font-weight:680;letter-spacing:.15em}
+h1 span{display:inline-block;font-size:.43em;letter-spacing:.06em;border:1px solid #af8f57;border-radius:.4rem;padding:.15em .44em;vertical-align:middle;}
+a{color:#ffe19a;padding:.55em .2em}figure{margin:0;border:1px solid #75644a;border-radius:14px;overflow:hidden;background:#26271e}
+canvas{width:100%;height:min(69vh,660px);min-height:190px;display:block;background:#96a25e}
+figcaption{display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap;padding:.5rem .75rem}
+figcaption span{color:#e7d9bc}
+@media(max-height:480px) and (orientation:landscape){h1{font-size:1.3rem}figcaption{font-size:.83rem}}
