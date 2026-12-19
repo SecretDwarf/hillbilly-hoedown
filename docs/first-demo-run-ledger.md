@@ -544,3 +544,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R08.02 | accepted | Harvey | 926d387326452151b98c1d742051f07988352a31 | All 316 Windows Node tests passed. Locked and single-proof profiles cannot open the Builder panel. Windows Chrome started official Hen Roundup and caught a hen while Builder was locked. With both validated test proofs the read-only Builder panel opened, with no layout write and no change to Course Workshop. Editing controls are separate. |
 
 79 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R08.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R08.03 | accepted | Harvey | 6204a09afdfbc0622c06b3d1e8527bdba5ef1dc8 | All 317 Windows Node tests passed. Windows Chrome showed Builder open with both mastery proofs, but Workshop remained locked with no sample and with a custom finish; a valid official sample fixture unlocked it. The real Slalom receipt writer remains E07.01; no editor controls or rollout changed. |
+
+80 accepted, three staged. Scheduled work remains off.
