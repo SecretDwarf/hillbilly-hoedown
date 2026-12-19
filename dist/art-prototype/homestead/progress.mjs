@@ -1,19 +1,24 @@
 // Only accepted official Solo results can enter this offline prototype.
 // The URL chooses a venue; it cannot create a score, trace, or land credit.
 const KEY='hillbilly:home-trip:v1';
+const CREEK_START='hillbilly:creek-pending:v1';
 const sides=['west','east'];
-const empty=()=>({version:2,henRound:null,hayRound:null,hayBales:0,claims:[]});
+const empty=()=>({version:3,henRound:null,hayRound:null,hayBales:0,creekRound:null,creekMelons:0,claims:[]});
 const id=v=>typeof v==='string'&&v.length>0&&v.length<=128;
 const bales=v=>Number.isInteger(v)&&v>=0&&v<=12;
+const melons=v=>Number.isInteger(v)&&v>=0&&v<=2;
+function sessionStorageSafe(){try{return globalThis.sessionStorage;}catch{return null;}}
 function localStorageSafe(){try{return globalThis.localStorage;}catch{return null;}}
 export function homeProgress(storage=localStorageSafe()){
  try{
   const v=JSON.parse(storage?.getItem(KEY)??'null');
   if(v?.version===1&&id(v.henRound)&&(v.claimed===null||sides.includes(v.claimed)))return {...empty(),henRound:v.henRound,claims:v.claimed?[v.claimed]:[]};
-  if(v?.version!==2||(v.henRound!==null&&!id(v.henRound))||(v.hayRound!==null&&!id(v.hayRound))||
+  if(![2,3].includes(v?.version)||(v.henRound!==null&&!id(v.henRound))||(v.hayRound!==null&&!id(v.hayRound))||
      !bales(v.hayBales)||(v.hayRound&&v.hayBales!==12)||!Array.isArray(v.claims)||
      v.claims.length>Number(!!v.henRound)+Number(!!v.hayRound)||v.claims.some(side=>!sides.includes(side)))return empty();
-  return {version:2,henRound:v.henRound,hayRound:v.hayRound,hayBales:v.hayBales,claims:[...v.claims]};
+  if(v.version===3&&(!melons(v.creekMelons)||(v.creekMelons===0?v.creekRound!==null:!id(v.creekRound))))return empty();
+  return {...empty(),henRound:v.henRound,hayRound:v.hayRound,hayBales:v.hayBales,
+   ...(v.version===3?{creekRound:v.creekRound,creekMelons:v.creekMelons}:{}),claims:[...v.claims]};
  }catch{return empty();}
 }
 function save(storage,state){
@@ -41,4 +46,28 @@ export function claimHomeSquare(side,storage=localStorageSafe()){
  const state=homeProgress(storage);
  if(!sides.includes(side)||pendingHomeSquares(state)<1)return 'ineligible';
  return save(storage,{...state,claims:[...state.claims,side]})?'claimed':'unavailable';
+}
+
+// A Home departure arms one official trial in the same tab. The destination
+// consumes it once; a preview URL or a standalone Retry never arms a trip.
+export function armCreekTrip(roundId,session=sessionStorageSafe()){
+ if(!id(roundId))return false;
+ try{session.setItem(CREEK_START,roundId);return session.getItem(CREEK_START)===roundId;}
+ catch{return false;}
+}
+export function takeCreekTrip(session=sessionStorageSafe()){
+ try{
+  const roundId=session.getItem(CREEK_START);
+  session.removeItem(CREEK_START);
+  return id(roundId)?Object.freeze({mode:'solo',activity:'pond',roundId}):null;
+ }catch{return null;}
+}
+export function acceptCreekUnload(active,receipt,storage=localStorageSafe()){
+ if(active?.mode!=='solo'||active.activity!=='pond'||!id(active.roundId)||
+    receipt?.mode!=='solo'||receipt.activity!==active.activity||receipt.roundId!==active.roundId||
+    receipt.status!=='completed'||receipt.terminal!=='far-bank-unload'||
+    !melons(receipt.delivered)||receipt.delivered===0)return 'ineligible';
+ const state=homeProgress(storage);
+ if(state.creekRound===receipt.roundId||state.creekMelons>=receipt.delivered)return 'already-recorded';
+ return save(storage,{...state,creekRound:receipt.roundId,creekMelons:receipt.delivered})?'recorded':'unavailable';
 }

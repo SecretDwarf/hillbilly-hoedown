@@ -2,7 +2,7 @@ import {ferryRoundTick,newFerryRound,landings,rocks,ferryCurrent} from '../../fi
 
 const LOAD=2;
 const clamp=(x,low,high)=>Math.min(high,Math.max(low,x));
-export function openCreekPilot(){
+export function openCreekPilot(active=null){
  let state=newFerryRound('practice'),phase='loading',loaded=0,delivered=0,lost=0,recovered=0;
  state.cargo=0;
  const view=()=>({phase,loaded,delivered,lost,recovered,cargo:state.cargo,x:state.x,y:state.y,
@@ -23,6 +23,10 @@ export function openCreekPilot(){
  const unload=()=>{
   if(phase!=='docked')return;
   delivered=state.cargo;state.cargo=0;phase='result';
+  if(active?.mode==='solo'&&active.activity==='pond')return Object.freeze({
+   mode:active.mode,activity:active.activity,roundId:active.roundId,
+   status:'completed',terminal:'far-bank-unload',delivered
+  });
  };
  const cancel=()=>{if(phase!=='result'){phase='cancelled';delivered=0;}};
  return {view,load,launch,tick,unload,recover,cancel};
@@ -34,4 +38,14 @@ export function creekGuide(s){
  const upcoming=rocks.find(r=>r.y>s.y&&r.y-s.y<1.45);
  const line=upcoming?-Math.sign(upcoming.x)*.4:0;
  return clamp((line-s.x)*1.6-ferryCurrent(s.y).force*.65,-1,1);
+}
+
+
+// A cached document can resume after Back, so close the live pilot before it
+// is frozen. An already completed pilot keeps its result for display.
+export function installCreekPageExit(target,currentPilot,clearTrip){
+ target.addEventListener('pagehide',()=>{
+  currentPilot().cancel();
+  clearTrip();
+ });
 }
