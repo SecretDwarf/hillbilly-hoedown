@@ -648,3 +648,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T01.03 | accepted | Harvey | f3f996f5c1834a94a0c1a4914a2c44d7d73f6ca2 | All 329 Windows Node tests passed. Feedback reads the simulator-resolved human catch or miss, not a mere press or a bot action. Landscape Chrome showed a missed E press at zero hens, no success during assisted movement, and a success cue only after the count reached one. |
 
 92 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T02.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T02.01 | accepted | Harvey | bddf07da99e6147495238767e28aa6d8aabf293e | All 331 Windows Node tests passed. One shared action registry supplies keyboard hints and touch button labels for the starter Ranch, Hen Roundup and Hay relay. Desktop and landscape touch-emulated Chrome confirmed matching Talk, Catch, Catch now and Toss; unit coverage checks Hay phase names including recovery, stack and swap. |
+
+93 accepted, two staged. Scheduled work remains off.
