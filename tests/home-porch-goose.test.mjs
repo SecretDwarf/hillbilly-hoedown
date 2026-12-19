@@ -18,3 +18,28 @@ test('the complete rotated Goose mesh sits beside Granny and clears the path and
  assert.equal(starterInteraction({x:gx,y:.55}),'granny');
  assert.equal(starterInteraction({x:origin[0],y:.55}),'granny');
 });
+
+test('idle Goose creates render data without opening any progress storage',()=>{
+ const originals=new Map(['localStorage','sessionStorage'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ const reads=[];
+ for(const key of originals.keys())Object.defineProperty(globalThis,key,{configurable:true,get(){
+  reads.push(key);
+  throw new Error('A porch prop cannot access '+key);
+ }});
+ try{
+  const first=homePorchGoose();
+  for(let i=0;i<10;i++){
+   const fresh=homePorchGoose();
+   assert.deepEqual(Object.keys(fresh).sort(),['angle','mesh','origin']);
+   assert.deepEqual(fresh.origin,first.origin);
+   assert.equal(fresh.angle,first.angle);
+   assert.ok(fresh.mesh.data.length>0);
+  }
+  assert.deepEqual(reads,[]);
+ }finally{
+  for(const [key,descriptor] of originals){
+   if(descriptor)Object.defineProperty(globalThis,key,descriptor);
+   else delete globalThis[key];
+  }
+ }
+});
