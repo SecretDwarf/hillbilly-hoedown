@@ -344,3 +344,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R03.02 | accepted | Harvey | b727fecab209e5810bcce9be59521f4324dde811 | 273 Windows Node tests passed. A matching pending My Ranch departure labels its first round official. Direct links, completed or cancelled departures, custom play and replay do not award official land. Existing save data and Creek handling are unchanged. |
 
 54 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R03.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R03.03 | accepted | Harvey | d3d6de69f8477d80e37fdd2ca1ad02fc786881c4 | 275 Windows Node tests passed. A decorative catch after a miss could not increase the completion count or write a reward. Real simulator outcomes recorded six human tosses and six human stacks, including the final stack, despite altered presentation fields. |
+
+55 accepted, three staged. Scheduled work remains off.
