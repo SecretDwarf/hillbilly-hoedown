@@ -12,6 +12,7 @@ import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
+import {homePorchGoose} from './porch-goose.mjs';
 import {createHomeFarmerAppearance} from './farmer-appearance.mjs';
 import {FARMHOUSE_ORIGIN,rewardPlacement} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
@@ -137,7 +138,9 @@ function patch(x,y,w,h,z,color) {
 patch(-60,-60,120,120,0,[.48,.68,.32]);
 patch(STARTER_PATH.x,STARTER_PATH.y,STARTER_PATH.w,STARTER_PATH.h,.012,[.87,.71,.45]);
 place(farmhouseMesh(),...FARMHOUSE_ORIGIN);
-place(grannySceneMesh(),...STARTER_HOME.porch.position);
+place(grannySceneMesh({goose:false}),...STARTER_HOME.porch.position);
+const porchGoose=homePorchGoose();
+const porchGooseMesh=scene.mesh(porchGoose.mesh.data);
 place(barnMesh(),...STARTER_HOME.barn.position);
 ['red','pine','weathered'].forEach((finish,i) => place(crateMesh({finish}),-5.2+i*1.2,-.78));
 const homeFarmer=createHomeFarmerAppearance(scene);
@@ -299,6 +302,7 @@ function draw() {
     scene.paint(borderMesh,[left+size,bottom,.020],Math.PI/2);
   }
   for (const prop of props) scene.paint(...prop);
+  scene.paint(porchGooseMesh,porchGoose.origin,porchGoose.angle);
   for(const part of porchReward)scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);
   for(const part of melonReward)scene.paint(...part);
