@@ -1197,3 +1197,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F06.01 | accepted | Harvey | 645ba2ef30de10438d2ece1cb99af4bb16c8bd6b | 454 integration checks passed; one opt-in browser test skipped in the default suite. The candidate’s opt-in Chromium run passed twice using normal inputs and a real official terminal result: one human catch, one porch egg, one unclaimed square and the captured return, retained after reload. Only docs/tests and an unrelated Fox model differ from that browser base. |
 
 161 accepted. Local receipt for F06.01 pending readback.
+
+### G01-MAP.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-MAP.02 | accepted | Harvey | 177cbc2395e4c40363cfadede4e16ad060427397 | 456 default tests passed; one existing opt-in browser test skipped. Fox and defender starts face the existing Coop ramp, stand outside collisions, and take a first step with clearance. Restart restores a fresh copy of the correct role pose. No browser start, game wiring, or F01.01 checkoff. |
+
+162 accepted. Local receipt for G01-MAP.02 pending readback.
