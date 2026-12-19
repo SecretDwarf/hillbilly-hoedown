@@ -808,3 +808,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T10.01 | accepted | Harvey | 7c649629c3d33444f14b853a3547e6f9a5ffada7 | 366 Windows tests passed. Full rotated Goose mesh stayed at least 0.15 world units off the starter path. Isolated Chrome confirmed Goose draws beside Granny, full-speed traversal past Goose in both directions, and the original Talk action remains reachable. No collision or scoring changes. |
 
 112 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T10.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T10.02 | accepted | Harvey | 72a420ffb86cf7b224c35f71607a38cf349b3fe7 | 367 Windows tests passed. Regression verifies repeated Goose render builds never access local or session storage. In isolated Chrome, fresh and seeded My Ranch saves saw zero storage writes while idle, walking near Goose and opening Granny. Earned progress and owned land stayed byte-for-byte unchanged after reload. Test-only change. |
+
+113 accepted, two staged. Scheduled work remains off.
