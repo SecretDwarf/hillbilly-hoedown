@@ -78,3 +78,46 @@ test('move needs an existing house and does not change the draft on a failed wri
  assert.equal(builder.layout,original);
  assert.equal(map.get(key),raw);
 });
+
+test('rotating in place checks the new width and depth without displacing the house',()=>{
+ const {map,writes,key,open}=fixture();
+ const builder=open();
+ const edge=JSON.stringify({version:1,coop:{x:0,y:5,degrees:0}});
+ map.set(key,edge);
+ assert.equal(builder.reload(),null);
+ assert.equal(builder.saveRotatedCoop(),'Outside build area');
+ assert.equal(map.get(key),edge);
+ const entrance=JSON.stringify({version:1,coop:{x:4,y:3,degrees:0}});
+ map.set(key,entrance);
+ assert.equal(builder.reload(),null);
+ assert.equal(builder.saveRotatedCoop(),'Blocked by porch entrance');
+ assert.equal(map.get(key),entrance);
+ assert.deepEqual(writes,[]);
+ const clear=JSON.stringify({version:1,coop:{x:0,y:3,degrees:0}});
+ map.set(key,clear);
+ assert.equal(builder.reload(),null);
+ const stale=open();assert.equal(stale.reload(),null);
+ for(const degrees of [90,180,270,0]){
+  assert.equal(builder.saveRotatedCoop(),null);
+  assert.deepEqual(builder.layout.coop,{x:0,y:3,degrees});
+  const reopen=open();assert.equal(reopen.reload(),null);
+  assert.deepEqual(reopen.layout,builder.layout);
+  if(degrees===90)assert.match(stale.saveRotatedCoop(),/changed; reopen/);
+ }
+ assert.equal(map.size,1);
+ assert.deepEqual(writes,[key,key,key,key]);
+});
+
+test('a failed rotation write preserves the position and angle in memory and on disk',()=>{
+ const {storage,map,key,open}=fixture();
+ const builder=open();
+ assert.equal(builder.saveRotatedCoop(),'Place the hen house first');
+ const bytes=JSON.stringify({version:1,coop:{x:0,y:3,degrees:0}});
+ map.set(key,bytes);
+ assert.equal(builder.reload(),null);
+ const old=builder.layout;
+ storage.setItem=()=>{};
+ assert.match(builder.saveRotatedCoop(),/could not be saved/);
+ assert.equal(builder.layout,old);
+ assert.equal(map.get(key),bytes);
+});

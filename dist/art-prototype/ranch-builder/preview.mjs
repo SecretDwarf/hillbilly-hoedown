@@ -10,7 +10,7 @@ function rect(el,{left,top,right,bottom}){
 }
 
 // Only the explicit action button can commit a selected spot.
-export function makeFootprintPreview(builder,{onPlace=null,onMove=null}={}){
+export function makeFootprintPreview(builder,{onPlace=null,onMove=null,onRotate=null}={}){
  const section=document.createElement('section');
  section.id='builder-preview';
  section.innerHTML='<h3>Hen house footprint</h3><p>Click or tap the grid, or use the sliders to choose a spot. The dashed outline shows every cell the footprint covers.</p><div class="preview-sliders"><label>East / west <input type="range" id="preview-x"></label><label>North / south <input type="range" id="preview-y"></label></div><p id="preview-coordinates" role="status"></p>';
@@ -48,6 +48,20 @@ export function makeFootprintPreview(builder,{onPlace=null,onMove=null}={}){
    status.textContent=moving?'Hen house moved.':'Hen house placed on your ranch.';
   };
   section.append(confirm);
+ }
+ if(moving&&onRotate){
+  const rotate=document.createElement('button');
+  rotate.id='rotate-hen-house';rotate.type='button';rotate.textContent='Rotate hen house 90°';
+  rotate.setAttribute('aria-describedby','preview-coordinates');
+  rotate.onclick=()=>{
+   const problem=onRotate();
+   if(problem){status.textContent=problem+'.';return;}
+   pinned=false;
+   const {x,y,degrees}=builder.layout.coop;
+   render(x,y);
+   status.textContent='Hen house rotated to '+degrees+' degrees.';
+  };
+  section.append(rotate);
  }
  function render(rawX,rawY){
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));

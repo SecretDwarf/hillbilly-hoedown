@@ -93,6 +93,20 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
     return {x:sx,y:sy,degrees:layout.coop?.degrees??0};
   }
 
+  function persistExistingCoop(point) {
+    const old=layout.coop,next={version:1,coop:Object.freeze(point)},raw=JSON.stringify(next);
+    try {
+      const stored=JSON.parse(storage.getItem(key));
+      if(stored?.version!==1||stored.coop?.x!==old.x||stored.coop.y!==old.y||stored.coop.degrees!==old.degrees)
+        return 'Hen house changed; reopen Ranch Builder';
+      storage.setItem(key,raw);
+      if(storage.getItem(key)!==raw)return 'Hen house change could not be saved';
+    } catch { return 'Hen house change could not be saved'; }
+    history.push(layout);
+    layout=next;
+    return null;
+  }
+
   // Actions return null on success or a feedback string. Reload discards draft history.
   const edit = action => (...args) => canEdit() === true ? action(...args) : 'Builder locked';
   return {
@@ -155,17 +169,13 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
       if(!point)return 'Invalid position';
       const reason=moveReason(point);
       if(reason)return reason;
-      const old=layout.coop,next={version:1,coop:Object.freeze(point)},raw=JSON.stringify(next);
-      try {
-        const stored=JSON.parse(storage.getItem(key));
-        if(stored?.version!==1||stored.coop?.x!==old.x||stored.coop.y!==old.y||stored.coop.degrees!==old.degrees)
-          return 'Hen house changed; reopen Ranch Builder';
-        storage.setItem(key,raw);
-        if(storage.getItem(key)!==raw)return 'Hen house move could not be saved';
-      } catch { return 'Hen house move could not be saved'; }
-      history.push(layout);
-      layout=next;
-      return null;
+      return persistExistingCoop(point);
+    }),
+    saveRotatedCoop: edit(()=>{
+      const current=layout.coop;
+      if(!current)return 'Place the hen house first';
+      const candidate={...current,degrees:(current.degrees+90)%360};
+      return validate(candidate)??persistExistingCoop(candidate);
     }),
     place: edit((x, y) => {
       const point=snappedCoop(x,y);
