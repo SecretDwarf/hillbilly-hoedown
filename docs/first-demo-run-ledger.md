@@ -880,3 +880,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E01.02 | accepted | Harvey | dabbe3fcac22ecdf554809548f43f185ea64dbce | 395 Windows tests passed. In phone-landscape Chrome the locked Builder offered no copy action. A mastered profile clicked Create personal copy, wrote the exact Default bytes to its personal slot once, kept Default byte-identical, and reloaded without rewriting. Tests protect existing personal copies and other saved data. |
 
 121 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E02.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E02.01 | accepted | Harvey | 43ad1726904183704e9369d45bd51587946ea7af | 397 Windows tests passed. At 667x320 in Chrome an off-grid pointer click snapped the center and aligned the complete outlined footprint to half-unit cells; the keyboard slider moved one cell. The drawing matches the physical hen-house dimensions and wrote no layout data. Valid/invalid preview cues are deferred to E02.02. |
+
+122 accepted, two staged. Scheduled work remains off.
