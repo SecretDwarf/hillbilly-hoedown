@@ -40,3 +40,11 @@ At each wake read this ledger and the current integration HEAD. Claim nonoverlap
 | P06.01 | accepted | Harvey | 0e538bf | Actual Showcase at 1200×800 and 850×475: Pond shows Preview, can be walked to, and does not open a round. Hen and Hay still show Play. All 223 automated tests passed; no physical phone check. |
 
 17 total accepted, two staged. Scheduled sprint stays off. P06.02 (reward-write guard for previews) remains separate.
+
+### Manual pass — P06.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P06.02 | accepted | Harvey | 01ba8ec | Existing guard verified: browser (850×475) followed My Ranch → Creek map → practice, delivered two actual melons, returned and reloaded with no saved ranch reward. New regression asserts zero writes and an existing save unchanged. Combined suite: 224/224. |
+
+18 total accepted, two staged. Scheduled work remains off.
