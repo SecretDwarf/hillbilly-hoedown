@@ -19,6 +19,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {readStillCamera,saveStillCamera} from './access-preferences.mjs';
 import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
+import {henApproach} from './hen-approach.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
 import {acceptHenMastery} from '../ranch-mastery/hen-completion.mjs';
 import {acceptHayMastery} from '../ranch-mastery/hay-completion.mjs';
@@ -297,16 +298,9 @@ function frame(t){
   farm=stepLobby(farm,{dt,move});
  }
  if(s.phase==='playing'&&!document.hidden){
-  if(approachHen){
-   if(s.activity!=='coop'||s.round.owner!=='human'||s.paused||Math.hypot(...move)>.05)approachHen=false;
-   else{
-    const [x,y]=s.round.actor.position;
-    const distance=h=>Math.hypot(h.x-x,h.y-y);
-    const h=s.round.hens.filter(h=>!h.caught).sort((a,b)=>distance(a)-distance(b))[0];
-    const d=h?distance(h):0;
-    if(!h)approachHen=false;else if(d>.72)move=[(h.x-x)/d,(h.y-y)/d];
-   }
-  }
+  const steer=henApproach(approachHen,s,move);
+  approachHen=steer.active;
+  move=steer.move;
   const caughtBefore=s.round.caught;session.tick(dt,move);s=session.view();
   if(s.activity==='coop'&&s.round?.caught>caughtBefore)approachHen=false;
  }
