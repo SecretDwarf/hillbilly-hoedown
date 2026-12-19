@@ -1312,3 +1312,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G01-INPUT.06 | accepted | Harvey | 24d37fb95d1c565d305aba954b514ac5a2b3d999 | 482 default tests passed; one existing opt-in browser test skipped. Chromium 740x360 with emulated native touch used the real binding to navigate the fence, carry one hen and score one den deposit. Portrait/landscape rotation and injected blur cleared captures. Node tests also verified native handler paths for cancelled/lost captures and visibility. The browser was an isolated fixture, not the ranch launch or a physical phone. |
 
 174 accepted. Local receipt for G01-INPUT.06 pending readback.
+
+### G01-SOLO.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-SOLO.01 | accepted | Harvey | dc1631d04d3913f27c2aa3491405db4a288ad862 | 484 default tests passed; one existing opt-in browser test skipped. Solo uses the same createFoxRound simulator and controls as Watch. Human keyboard actions can earn a verified deposit only in the selected seat; attempts to send inputs to the farmhand seat changed neither actor. The farmhand follows collision-checked paths, scored a legitimate steal and left human action count at zero. Ready lifecycle and launch UI are later tickets. |
+
+175 accepted. Local receipt for G01-SOLO.01 pending readback.
