@@ -352,3 +352,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R03.03 | accepted | Harvey | d3d6de69f8477d80e37fdd2ca1ad02fc786881c4 | 275 Windows Node tests passed. A decorative catch after a miss could not increase the completion count or write a reward. Real simulator outcomes recorded six human tosses and six human stacks, including the final stack, despite altered presentation fields. |
 
 55 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R04.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R04.01 | accepted | Harvey | 6468145a98075f48fe54ceb87513d6c05b7a47a2 | 277 Windows Node tests passed. Completed bot-only Hen and Hay rounds produced real scoreboard results without emitting Solo reward callbacks or changing saved ranch progress or ownership. The persistence guard also rejected Watch results before any reads or writes. No gameplay change. |
+
+56 accepted, three staged. Scheduled work remains off.
