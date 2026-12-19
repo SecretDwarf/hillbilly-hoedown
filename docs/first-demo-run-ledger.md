@@ -1245,3 +1245,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-INPUT.03 | accepted | Harvey | 0d2b64903c039ffa6bfc71b64e39ec92a14851ec | 466 default tests passed; one existing opt-in browser test skipped. Valid defender reach triggers a collision-tested retreat or startle in place, preserving the held hen and awarding no score. Fences, incorrect roles, wrong targets and excessive distance block the action. Simulation only. |
 
 167 accepted. Local receipt for G01-INPUT.03 pending readback.
+
+### G01-INPUT.04 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.04 | accepted | Harvey | 09074eae6efe6521e551cfa2cc7db26920b567e2 | 468 default tests passed; one opt-in browser test skipped. Ordinary defender gather and in-pen release move the same carried hen into a clear authored slot. Outside inputs, wrong role or target, repeat release and grabs of secured hens have no effect. No score or UI wiring added. |
+
+168 accepted. Local receipt for G01-INPUT.04 pending readback.
