@@ -1,6 +1,6 @@
 import {renderRoutePreview} from './route-preview.mjs';
 
-export function renderGateMove(workshop, document = globalThis.document) {
+export function renderGateMove(workshop, document = globalThis.document, onTestDrive = null) {
  const panel=document.createElement('section');
  panel.id='workshop-gate-panel';
  const form=document.createElement('form');
@@ -77,6 +77,14 @@ export function renderGateMove(workshop, document = globalThis.document) {
    feedback.textContent=error.message;
   }
  };
+ if(onTestDrive){
+  const drive=document.createElement('button');
+  drive.id='workshop-test-drive';drive.type='button';drive.textContent='Test drive draft';
+  drive.onclick=()=>{
+   if(!onTestDrive(workshop.read()))feedback.textContent='This browser could not start a test drive.';
+  };
+  form.append(drive);
+ }
  panel.append(form,feedback,preview);
  return panel;
 }

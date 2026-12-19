@@ -2,7 +2,10 @@ import {decodePigMotion,poseAt} from './pig-motion.js';
 import {moveFarmer,chaseFarmer} from './pig-movement.js';
 import {canGrab,holdTimes,grabReach,roundLength,beginGrip,shiftGrip,braceGrip,pigScore,setCarrierScore,tickPigScore,takePigBonus,winningTeam,bonusReach} from './pig-rules.js';
 import {drawModel} from './game-models.js';
-import { makeRace, cartMove, stepRace, drawRace } from './slalom.js';
+import { makeRace, cartMove, stepRace, drawRace, raceGateCount } from './slalom.js';
+import {takeWorkshopDrive} from './art-prototype/course-workshop/test-drive.mjs';
+import {workshopAccess} from './art-prototype/course-workshop/access.mjs';
+import {loadMastery} from './art-prototype/ranch-mastery/mastery.mjs';
 import {openRanchSlalom} from './art-prototype/homestead/plain-results.mjs';
 const find = id => document.getElementById(id);
 const canvas = find('arena');
@@ -28,7 +31,13 @@ const stickInput = { pointer: null, x: 0, y: 0 };
 const clamp = (n, min = 5, max = 95) => Math.min(max, Math.max(min, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 let mode = "pig", race = makeRace(), racing = false, brakePointer = null, keyBrake = false;
-let ranchTrial=openRanchSlalom(new URLSearchParams(location.search).get('home-slalom'));
+const gameParams = new URLSearchParams(location.search);
+const workshopRequested=gameParams.get('workshop-drive')==='1';
+let workshopCourse=null;
+if(workshopRequested){
+ try{workshopCourse=takeWorkshopDrive(workshopAccess(loadMastery(localStorage,'home'),localStorage),sessionStorage);}catch{}
+}
+let ranchTrial=workshopRequested?null:openRanchSlalom(gameParams.get('home-slalom'));
 let activeRanchTrial=null, raceInput=false;
 let end = 0, owner = null, slip = 0, safe = 0, last = 0, botsAfter = 0, pigAngle = -.7;
 let grip=null,gripNotice='',gripNoticeUntil=0,score=pigScore(),bonusUntil=0;
@@ -120,7 +129,7 @@ function frame(now) {
         find('start').textContent = 'Race again';
         find('start').disabled = false;
       } else {
-        const status = (race.next - race.misses) + ' / 5 gates cleared';
+        const status = (race.next - race.misses) + ' / ' + raceGateCount(race) + ' gates cleared';
         if (find('status').textContent !== status) find('status').textContent = status;
       }
     }
@@ -243,7 +252,7 @@ function selectMode(next) {
   end = 0;
   owner = null;grip=null;showGrip(performance.now());
   racing = false;
-  race = makeRace();
+  race = makeRace(workshopCourse);
   Object.assign(pig,pigStart);
   farmers.forEach((player,i) => Object.assign(player,spawns[i]));
   held.clear();
@@ -287,7 +296,8 @@ find('pig-mode').onclick = () => selectMode('pig');
 find('cart-mode').onclick = () => selectMode('cart');
 find('start').onclick = () => {
   if (mode === 'cart') {
-    race = makeRace();
+    if(workshopRequested&&!workshopCourse)return;
+    race = makeRace(workshopCourse);
     raceInput=false;
     activeRanchTrial=ranchTrial;ranchTrial=null;
     racing = true;
@@ -377,7 +387,13 @@ addEventListener('keyup',event=>{
   if(directions[event.code]) held.delete(event.code+':'+directions[event.code]);
 });
 addEventListener('blur', () => { held.clear(); resetStick(); brakePointer=null; keyBrake=false; grabPointer=null; keyGrab=false; grabQueuedUntil=0; });
-if(ranchTrial){
+if(workshopRequested){
+ selectMode('cart');
+ find('pig-mode').disabled=true;
+ find('return-ranch').hidden=false;
+ find('status').textContent=workshopCourse?'Workshop test drive: '+workshopCourse.name:'No test drive available. Return to My Ranch to choose a draft.';
+ find('start').disabled=!workshopCourse;
+}else if(ranchTrial){
  selectMode('cart');
  find('status').textContent='Ranch Slalom trial';
  find('return-ranch').hidden=false;

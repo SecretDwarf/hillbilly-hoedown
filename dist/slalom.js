@@ -16,8 +16,15 @@ export const slalomDriving = Object.freeze({
 });
 const {roadLeft,roadRight,cartMargin,brakeSpeed,brakeSteerSpeed,speedResponse}=slalomDriving;
 
-export function makeRace() {
-  return { x: 300, y: startingLine, speed: 0, heading: 0, cameraX: 300, elapsed: 0, next: 0, misses: 0, pushUntil:0, pushReady:0, lean:0, leanUntil:0, finished: false };
+// Keep custom openings with this race only. The official array remains untouched.
+const customGates = new WeakMap();
+const gatesFor = race => customGates.get(race) ?? gates;
+export const raceGateCount = race => gatesFor(race).length;
+
+export function makeRace(course = null) {
+  const race = { x: 300, y: startingLine, speed: 0, heading: 0, cameraX: 300, elapsed: 0, next: 0, misses: 0, pushUntil:0, pushReady:0, lean:0, leanUntil:0, finished: false };
+  if(course)customGates.set(race,course.gates.map(({x,y,width})=>({x,y,width})));
+  return race;
 }
 
 export function cartMove(race,kind){
@@ -40,12 +47,13 @@ export function stepRace(race, dt, steer, brake) {
   race.cameraX += (race.x-race.cameraX) * Math.min(1,dt*5);
   race.y = Math.max(finish, race.y - race.speed * dt);
   race.elapsed += dt;
-  while (race.next < gates.length && race.y <= gates[race.next].y) {
-    const gate = gates[race.next++];
+  const courseGates=gatesFor(race);
+  while (race.next < courseGates.length && race.y <= courseGates[race.next].y) {
+    const gate = courseGates[race.next++];
     if (Math.abs(race.x - gate.x) > gate.width / 2) race.misses++;
   }
   race.finished = race.y === finish;
-  if (race.finished && race.next === gates.length && race.misses === 0) cleanFinishes.add(race);
+  if (!customGates.has(race) && race.finished && race.next === gates.length && race.misses === 0) cleanFinishes.add(race);
 }
 
 const focal=385;
@@ -120,7 +128,7 @@ export function drawRace(ctx,race,oval){
  for(let y=3;y<startingLine+60;y+=46)for(const x of [worldX(roadLeft-21),worldX(roadRight+21)]){
   props.push({y,draw:()=>block(ctx,view,x,y,13,15,9,['#c79542','#b17e35','#efc16a'])});
  }
- for(const [i,gate] of gates.entries()){
+ for(const [i,gate] of gatesFor(race).entries()){
   if(gate.y>race.y+15)continue;
   const left=worldX(gate.x-gate.width/2),right=worldX(gate.x+gate.width/2);
   const color=i===race.next?'#ffeb8b':i%2?'#ca5d43':'#54a892';

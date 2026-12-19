@@ -30,6 +30,7 @@ import {makeFootprintPreview} from '../ranch-builder/preview.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
 import {renderGateMove} from '../course-workshop/gate-move.mjs';
+import {stageWorkshopDrive} from '../course-workshop/test-drive.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -132,7 +133,13 @@ function show(id) {
       try{
         const course=workshop.load()??sample;
         line.textContent=course.name+' route preview. Choose one gate to move or reorder.';
-        route=renderGateMove(workshop);
+        route=renderGateMove(workshop,document,draft=>{
+          try{
+            if(!stageWorkshopDrive(draft,homeWorkshopAccess(),sessionStorage))return false;
+            location.href='../../index.html?workshop-drive=1';
+            return true;
+          }catch{return false;}
+        });
       }
       catch{line.textContent='Course Workshop is unlocked, but this browser could not read your saved course.';}
     }
