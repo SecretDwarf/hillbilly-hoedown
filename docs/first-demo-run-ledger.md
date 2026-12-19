@@ -998,3 +998,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E08.03 | accepted | Harvey | ca828d8a688fb731d25923097615f18cceaca5b1 | All eight focused Workshop tests and 420 repository tests passed on Windows. A saved valid course reopened unchanged; unexpected handler fields at course, start, gate, and finish were rejected without overwriting the saved bytes or editing the active draft. Test-only change; existing validator already enforced the contract. |
 
 139 accepted. E08.02 Windows receipt confirmed; E08.03 receipt pending local readback.
+
+### E09.01 — move one draft gate
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E09.01 | accepted | Harvey | 422e9ec999346b346f21dac5dc9eead137b5610e | 422 repository tests passed. Chromium at 667x320 and 1280x800 used the new Move gate control: only Gate 2 coordinates changed, route order and other checkpoints were the same, and no course was written. Official route remains unchanged. Reorder and saving remain separate. |
+
+140 accepted. Local receipts confirmed through E08.03; E09.01 pending local readback.
