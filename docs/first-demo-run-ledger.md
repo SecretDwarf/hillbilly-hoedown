@@ -1142,3 +1142,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F03.02 | accepted | Harvey | 7d3c4bf4af7d23955651da94b36c459990d16f9b | 444 automated tests passed. Hen and Hay skipped intros entered the same authored state as normal kickoff, and duplicate or out-of-phase calls had no effect. Chromium verified keyboard Skip at 1080×800 and touch Skip at 740×360; both reached the bot round, and Solo Ready kept Skip hidden. No new ceremony cutscenes. |
 
 155 accepted. Local receipt for F03.02 pending readback.
+
+### F03.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F03.03 | accepted | Harvey | b8c0d3e3f1c76d3d58cffa2e294b5241ef72b2f7 | 446 automated tests passed. Both orders of Hen and Hay played against unskipped controls, matching every timer and score snapshot and leaving ranch markers untouched. Desktop Chromium ran both live Watch transitions with and without Skip; kickoff clocks, final results and saved state matched. Test-only change. |
+
+156 accepted. Local receipt for F03.03 pending readback.
