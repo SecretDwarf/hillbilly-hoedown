@@ -10,7 +10,7 @@ import {barnMesh} from '../barn/barn.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
-import {FARMHOUSE_ORIGIN,HOME_REWARD_ANCHORS} from './reward-anchors.mjs';
+import {FARMHOUSE_ORIGIN,rewardPlacement} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
@@ -136,11 +136,10 @@ const farmer = scene.mesh(simplifiedFarmer().data);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
 const previewFill=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.77,.81,.45])));
-const makeHomeReward=(kind,count)=>rewardProps(kind,count).map(part=>[
+const makeHomeReward=(kind,count,anchor)=>anchor?rewardProps(kind,count).map(part=>[
  scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),
- part.position.map((p,i)=>p+HOME_REWARD_ANCHORS[kind].origin[i])
-]);
-const porchRewards=[0,1].map(count=>makeHomeReward('egg',count));
+ part.position.map((p,i)=>p+anchor.origin[i])
+]):[];
 const connected=['hen-house','hay-yard'];
 if(planVenueTrip('hen-house','noticeboard',connected)){
  const henTrip='../showcase/?trip=hen';
@@ -159,8 +158,12 @@ byId('travel-creek').onclick=()=>{
 };
 const westCount=()=>progress.claims.filter(side=>side==='west').length;
 const eastCount=()=>progress.claims.length-westCount();
-const hayReward=makeHomeReward('hay',progress.hayBales);
-const melonReward=makeHomeReward('melon',Number(progress.creekMelons>0));
+const savedLayout=createHomeBuilder({profileId:'home',storage:homeStorage(),claims:progress.claims,canEdit:()=>false});
+const coop=savedLayout.reload()?null:savedLayout.layout.coop;
+const placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
+const porchRewards=[0,1].map(count=>makeHomeReward('egg',count,placement.egg.anchor));
+const hayReward=makeHomeReward('hay',progress.hayBales,placement.hay.anchor);
+const melonReward=makeHomeReward('melon',Number(progress.creekMelons>0),placement.melon.anchor);
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
 function updatePlotPreview(){
@@ -186,10 +189,19 @@ function showProgress(){
  showMasteryGoal();
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
- if(progress.henRound)terms.push('1 egg at the porch');
- if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+' by the barn');
+ if(progress.henRound)terms.push(placement.egg.anchor?'1 egg at the porch':'1 egg earned');
+ if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+(placement.hay.anchor?' by the barn':' earned'));
  if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
+ const blocked=[
+  ['egg','Egg basket',progress.henRound],['hay','Hay display',progress.hayBales],['melon','Melon display',progress.creekMelons]
+ ].filter(([kind,,earned])=>earned&&!placement[kind].anchor);
+ const suggestion=byId('reward-placement');
+ suggestion.hidden=blocked.length===0;
+ suggestion.textContent=blocked.map(([kind,name])=>{
+  const spot=placement[kind].suggestion;
+  return name+': the usual spot is occupied. '+(spot?'Suggested spot: '+spot.label+'.':'No nearby spot is clear.')+' Your reward and layout are unchanged.';
+ }).join(' ');
  byId('home-progress').textContent=saveIssue||terms.join(' · ');
  claimChoices=homeClaimChoices(progress);
  byId('land-claims').hidden=claimChoices.length===0;

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HOME_REWARD_ANCHORS} from '../dist/art-prototype/homestead/reward-anchors.mjs';
+import {HOME_REWARD_ANCHORS,rewardPlacement} from '../dist/art-prototype/homestead/reward-anchors.mjs';
 import {STARTER_PATH,homeTileEdges,homeWalkBounds} from '../dist/art-prototype/homestead/walkway.mjs';
+import {createHomeBuilder} from '../dist/art-prototype/ranch-builder/layout.mjs';
 import {rewardProps} from '../dist/art-prototype/homestead-effects/reward-props.mjs';
 
 test('R10.01: the full reward meshes fit distinct reserved spots off the dirt path and walking lane',()=>{
@@ -24,4 +25,22 @@ test('R10.01: the full reward meshes fit distinct reserved spots off the dirt pa
    }
   }
  }
+});
+
+test('R10.02: a saved structure stays in place and a clear spot is suggested without saving',()=>{
+ const raw=JSON.stringify({version:1,coop:{x:-5,y:-1.5,degrees:0}});
+ const storage={getItem:()=>raw,setItem:()=>assert.fail('no reward placement may write the layout')};
+ const builder=createHomeBuilder({profileId:'home',storage,canEdit:()=>false});
+ assert.equal(builder.reload(),null);
+ const before=builder.layout;
+ const free=rewardPlacement('hay');
+ assert.equal(free.anchor,HOME_REWARD_ANCHORS.hay);
+ const hit=rewardPlacement('hay',before);
+ assert.equal(hit.anchor,null);
+ assert.match(hit.suggestion.label,/barn side/);
+ assert.ok(hit.suggestion.anchor.y+hit.suggestion.anchor.h/2<STARTER_PATH.y);
+ assert.deepEqual(builder.layout,{version:1,coop:{x:-5,y:-1.5,degrees:0}});
+ assert.equal(storage.getItem(),raw);
+ assert.deepEqual(rewardPlacement('hay',{coop:before.coop,occupied:[hit.suggestion.anchor]}),
+   {anchor:null,suggestion:null});
 });

@@ -12,7 +12,7 @@ export function createHomeBuilder({claims=[],zones=[],...options}) {
 export const DEFAULT_LAYOUT = Object.freeze({version: 1, coop: null});
 
 // Centered lobby boxes in world units. Hen house dimensions from lobby/lobby.js.
-function footprint({x, y, degrees}) {
+export function coopFootprint({x, y, degrees}) {
   return degrees % 180 ? {x, y, w: 1.9, h: 2.3} : {x, y, w: 2.3, h: 1.9};
 }
 
@@ -37,7 +37,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
     if (![0, 90, 180, 270].includes(coop?.degrees) ||
         ![coop.x, coop.y].every(n => Number.isSafeInteger(Math.round(n / step)) &&
           n === Math.round(n / step) * step)) return 'Invalid grid position or rotation';
-    const {x, y, w, h} = footprint(coop);
+    const {x, y, w, h} = coopFootprint(coop);
     if (2 * Math.abs(x - area.x) + w > area.w || 2 * Math.abs(y - area.y) + h > area.h)
       return 'Outside build area';
     const hit = protectedBoxes.find(b => 2 * Math.abs(x - b.x) < w + b.w &&
