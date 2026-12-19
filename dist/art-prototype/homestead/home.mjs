@@ -1,4 +1,5 @@
 import {createScene} from '../../movement/scene.js';
+import {STARTER_HOME} from './starter-anchors.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -57,8 +58,8 @@ function patch(x,y,w,h,z,color) {
 patch(-60,-60,120,120,0,[.48,.68,.32]);
 patch(-6.4,-.65,12.8,2,.012,[.87,.71,.45]);
 place(farmhouseMesh(),4,-4.3);
-place(grannySceneMesh(),4,-1.55,.35);
-place(barnMesh(),-4,-4.6);
+place(grannySceneMesh(),...STARTER_HOME.porch.position);
+place(barnMesh(),...STARTER_HOME.barn.position);
 ['red','pine','weathered'].forEach((finish,i) => place(crateMesh({finish}),-5.2+i*1.2,-.78));
 const farmer = scene.mesh(simplifiedFarmer().data);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
@@ -111,7 +112,7 @@ function draw() {
   for(const part of melonReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
-  for (const [id,worldX] of [['granny',4],['barn',-4]]) {
+  for (const {id,position:[worldX]} of Object.values(STARTER_HOME)) {
     const label = byId(id);
     const depth = distance - 17*5.6/distance;
     label.style.left = (50-50*(worldX-center)*zoom/aspect/depth)+'%';
