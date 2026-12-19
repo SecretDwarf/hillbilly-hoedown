@@ -8,7 +8,7 @@ import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {cancelledHomeReturnHref,completedHomeReturnHref,homeTripRoundSource} from '../travel/home-departure.mjs';
-import {ranchDirectory,ranchGuide,ranchVenuePreview} from '../lobby/ranch-directory.mjs';
+import {ranchDirectory,ranchGuide,ranchVenuePreview,ranchVenueLaunch} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
 import {readLook,saveLook,wardrobe,cosmeticSeatLook} from '../player-look/wardrobe.mjs';
@@ -93,9 +93,20 @@ for(const {id,title,badge} of previewCatalog()){
  const venue=ranchVenuePreview(id);
  if(venue){
   row.dataset.venue=venue.stationId;
-  const note=document.createElement('span');note.className='catalog-venue-note';note.textContent=venue.note;name.append(note);
+  const note=document.createElement('span');note.className='catalog-venue-note';
+  note.textContent=venue.note;
+  name.append(note);
+  const modes=document.createElement('span');modes.className='catalog-mode-links';
+  for(const [mode,label] of [['watch','Watch'],['solo','Play solo']]){
+   const href=ranchVenueLaunch(id,mode);
+   if(!href)continue;
+   const a=document.createElement('a');a.href=href;a.dataset.mode=mode;a.textContent=label;
+   a.setAttribute('aria-label',label+' '+title);
+   modes.append(a);
+  }
+  if(modes.childElementCount)row.append(modes);
  }
- const tag=document.createElement('small');tag.textContent=venue?.badge??badge;row.append(tag);
+ if(!ranchVenueLaunch(id,'solo')){const tag=document.createElement('small');tag.textContent=venue?.badge??badge;row.append(tag);}
  $('catalog-rows').append(row);
 }
 const roundAudio=createGameAudio({volume:.38,maxVoices:2});

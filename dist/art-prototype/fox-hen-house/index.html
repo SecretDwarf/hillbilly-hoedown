@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fox’n da Hen House · Hillbilly Hoedown</title>
+<link rel="stylesheet" href="../interface/touch-safe-area.css">
+<link rel="stylesheet" href="play.css">
+<main>
+ <header><div><p class="kicker">HILLBILLY HOEDOWN · LOCAL PRACTICE</p><h1>Fox’n da Hen House</h1></div><a href="../showcase/">Back to ranch</a></header>
+ <p id="roles"></p>
+ <div class="stage">
+  <canvas id="yard" aria-label="3D Coop yard, fence, safe pen and Fox den"></canvas>
+  <section id="ready" hidden aria-labelledby="ready-title">
+   <h2 id="ready-title">Ready to defend?</h2>
+   <p>The farmhand Fox opens the tagged gap. Use the gap to gather a hen, then bring it to the green safe pen.</p>
+   <button id="start" type="button" disabled>Start round</button>
+  </section>
+  <div id="controls" hidden>
+   <div class="pad"><button id="up" aria-label="Move up">↑</button><button id="left" aria-label="Move left">←</button><button id="down" aria-label="Move down">↓</button><button id="right" aria-label="Move right">→</button></div>
+   <button id="use">Gather / release</button>
+  </div>
+ </div>
+ <p><output id="clock"></output> <output id="score"></output></p>
+ <p id="status" role="status"></p>
+ <p id="help" hidden>WASD or arrows to move. E to gather or release. On a phone, rotate to landscape.</p>
+</main>
+<script type="module" src="play.mjs"></script>
+</html>

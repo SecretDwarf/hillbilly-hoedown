@@ -32,3 +32,5 @@ button,select{font:650 .94rem system-ui;min-height:44px;border-radius:7px;paddin
 .station-controls [data-watch]{background:#dfe9ca;border-color:#9eb989;color:#203627}
 
 .catalog-venue-note{display:block;font-size:.8em;font-weight:normal;margin-top:.18em}
+
+.catalog-mode-links{display:flex;flex-wrap:wrap;gap:.4rem}.catalog-mode-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem}

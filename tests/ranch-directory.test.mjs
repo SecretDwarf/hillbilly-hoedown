@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ranchDirectory, ranchGuide, ranchVenuePreview} from '../dist/art-prototype/lobby/ranch-directory.mjs';
+import {ranchDirectory, ranchGuide, ranchVenuePreview, ranchVenueLaunch} from '../dist/art-prototype/lobby/ranch-directory.mjs';
 import {RANCH_STATION_ROUTE} from '../dist/art-prototype/lobby/ranch-station-route.mjs';
 import {SUPPER_LOOKOUT, SUPPER_BELL} from '../dist/art-prototype/stations/stations.js';
 import {createLobby, stepLobby, lobbyBlocked} from '../dist/art-prototype/lobby/lobby.js';
@@ -52,11 +52,11 @@ test('showcase stepping reaches every destination from each stop', () => {
   }
 });
 
-test('canonical Fox preview resolves its own venue and cannot be launched or walked from ranch',()=>{
+test('canonical Fox metadata resolves its own venue, not a walkable ranch station',()=>{
   const fox=ranchVenuePreview('G01');
   assert.deepEqual(fox,{
     id:'G01',stationId:'fox-hen-house',landmark:'Coop',
-    badge:'Preview',play:false,watch:false,note:'Separate Coop venue. Not playable yet.'
+    badge:'Practice',play:true,watch:true,note:'Separate Coop venue · Local practice'
   });
   assert.equal(ranchVenuePreview('coop'),null);
   assert.equal(ranchVenuePreview('hen-roundup'),null);
@@ -66,4 +66,16 @@ test('canonical Fox preview resolves its own venue and cannot be launched or wal
   const ready=ranchDirectory({G01:{play:true,watch:true}});
   assert.equal(ready.some(r=>r.id===fox.id||r.id===fox.stationId),false);
   assert.equal(ready.find(r=>r.id==='coop').play,false);
+});
+
+
+test('only the canonical Fox card has local Watch and Solo routes to the same venue',()=>{
+  const watch = new URL(ranchVenueLaunch('G01','watch'),'http://localhost/art-prototype/showcase/');
+  const solo = new URL(ranchVenueLaunch('G01','solo'),'http://localhost/art-prototype/showcase/');
+  assert.equal(watch.pathname,'/art-prototype/fox-hen-house/');
+  assert.equal(solo.pathname,watch.pathname);
+  assert.equal(watch.searchParams.get('mode'),'watch');
+  assert.equal(solo.searchParams.get('mode'),'solo');
+  for(const id of ['coop','G02','G22','G24'])assert.equal(ranchVenueLaunch(id,'solo'),null);
+  assert.equal(ranchVenueLaunch('G01','official'),null);
 });

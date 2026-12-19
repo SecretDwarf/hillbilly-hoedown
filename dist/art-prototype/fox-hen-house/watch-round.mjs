@@ -3,6 +3,7 @@ import {createFoxRound} from './round-model.mjs';
 import {createFoxControls} from './controls.mjs';
 import {venue} from './venue.mjs';
 
+export const FOX_WATCH_TICK_MS = 100;
 const roles = ['fox', 'defender'];
 const gapFront = [2.4, -1.13], gapBack = [2.4, -2.17];
 const pickup2 = [.8, -2.48], pickup3 = [-2, -2.48];
@@ -41,7 +42,7 @@ export function createFoxWatch({seed = 0, durationMs = 30000} = {}) {
 
   function step() {
     if (round.snapshot().result || issue) return snapshot();
-    elapsed = Math.min(durationMs, elapsed + 100);
+    elapsed = Math.min(durationMs, elapsed + FOX_WATCH_TICK_MS);
     if (round.advance(elapsed)) return snapshot();
     const task = plan[phase];
     if (!task) return snapshot();
