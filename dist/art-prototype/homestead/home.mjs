@@ -12,7 +12,7 @@ import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
 import {grannySceneMesh} from '../granny/granny-scene.js';
 import {crateMesh} from '../crate/crate.js';
-import {simplifiedFarmer} from '../farmer.js';
+import {createHomeFarmerAppearance} from './farmer-appearance.mjs';
 import {FARMHOUSE_ORIGIN,rewardPlacement} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
@@ -45,7 +45,7 @@ const cards = {
   blueprints: ['Blueprints', 'Empty. Building plans will go here.'],
   materials: ['Materials chest', 'Empty. This chest holds supplies for construction.'],
   decorations: ['Decorations', 'Empty. This chest is for ornaments to place around the yard.'],
-  wardrobe: ['Wardrobe', 'Pick a look for your farmer in the ranch showcase. Opening the wardrobe does not change it.'],
+  wardrobe: ['Wardrobe', 'Pick a cosmetic outfit for your farmer. Opening the wardrobe does not change it.'],
   settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. Your camera preference applies in the ranch showcase. Device reduced-motion settings are always respected.',
     '<label><input id="still-camera" type="checkbox"> Use still camera cuts</label><p id="camera-status" role="status" hidden></p>'],
   builder: ['Ranch Builder · Locked', editorNote],
@@ -118,6 +118,7 @@ dialog.onclick = event => {
     button.setAttribute('aria-pressed',String(button.dataset.look===choice));
    }
    byId('wardrobe-status').textContent=saved ? wardrobe[choice]+' outfit saved.' : 'This browser could not save your outfit.';
+   if(saved&&homeFarmer.refresh())draw();
    return;
   }
   if (event.target.dataset.card) show(event.target.dataset.card);
@@ -139,7 +140,7 @@ place(farmhouseMesh(),...FARMHOUSE_ORIGIN);
 place(grannySceneMesh(),...STARTER_HOME.porch.position);
 place(barnMesh(),...STARTER_HOME.barn.position);
 ['red','pine','weathered'].forEach((finish,i) => place(crateMesh({finish}),-5.2+i*1.2,-.78));
-const farmer = scene.mesh(simplifiedFarmer().data);
+const homeFarmer=createHomeFarmerAppearance(scene);
 const tileMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.61,.73,.35])));
 const borderMesh=scene.mesh(new Float32Array([[0,0],[13,0],[13,.11],[0,0],[13,.11],[0,.11]].flatMap(([x,y])=>[x,y,0,.94,.81,.47])));
 const previewFill=scene.mesh(new Float32Array([[0,0],[13,0],[13,13],[0,0],[13,13],[0,13]].flatMap(([x,y])=>[x,y,0,.77,.81,.45])));
@@ -258,7 +259,7 @@ const captured = returned && returned.x >= arrivalBounds.minX && returned.x <= a
 if (homeArrival) canvas.dataset.arrival = captured ? 'captured' : returnAnchor;
 let [x,y] = captured ? [captured.x,captured.y] : homeArrival ?? [4,.55], angle = captured?.angle ?? 0;
 let departing=false;
-window.addEventListener('pageshow',()=>{departing=false;showMasteryGoal();});
+window.addEventListener('pageshow',()=>{departing=false;showMasteryGoal();if(homeFarmer.refresh())draw();});
 for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard'],['granny-hay-job','hay-yard']]){
  const link=byId(linkId);
  if(!link.hasAttribute('href'))continue;
@@ -301,7 +302,7 @@ function draw() {
   for(const part of porchReward)scene.paint(...part);
   for(const part of hayReward)scene.paint(...part);
   for(const part of melonReward)scene.paint(...part);
-  scene.paint(farmer,[x,y,.02],angle);
+  homeFarmer.paint(x,y,angle);
   const distance = Math.hypot(17,14);
   const nearby=nearbyAvailability();
   const readyTarget=nearby.state==='ready'?nearby.target:null;

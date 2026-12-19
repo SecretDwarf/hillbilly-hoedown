@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHomeFarmerAppearance} from '../dist/art-prototype/homestead/farmer-appearance.mjs';
+import {saveLook} from '../dist/art-prototype/player-look/wardrobe.mjs';
+import {farmerLook} from '../dist/art-prototype/player-look/farmer-look.mjs';
+
+test('My Ranch loads, switches, and reuses cosmetic meshes at the same player pose',()=>{
+ const data=new Map([['team','red'],['score',7]]),painted=[];
+ const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+ let meshes=0;
+ const scene={mesh:data=>({id:++meshes,data}),paint:(...args)=>painted.push(args)};
+ assert.equal(saveLook('pond',storage),true);
+ const look=createHomeFarmerAppearance(scene,{storage});
+ look.paint(4,.55,.25);
+ assert.deepEqual(painted[0][0].data,farmerLook('red','pond').data);
+ assert.equal(saveLook('field',storage),true);
+ assert.equal(look.refresh(),true);
+ look.paint(4,.55,.25);
+ assert.deepEqual(painted[1][0].data,farmerLook('red','field').data);
+ assert.notDeepEqual(painted[0][0].data,painted[1][0].data);
+ assert.deepEqual(painted[0].slice(1),painted[1].slice(1));
+ assert.equal(look.refresh(),false);
+ saveLook('pond',storage);
+ look.refresh();
+ look.paint(4,.55,.25);
+ assert.equal(painted[2][0],painted[0][0]);
+ assert.equal(meshes,2);
+ assert.equal(data.get('team'),'red');
+ assert.equal(data.get('score'),7);
+});
