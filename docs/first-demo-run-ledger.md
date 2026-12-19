@@ -176,3 +176,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H03.03 | accepted | Harvey | bcc435a | Windows Chrome keyboard and landscape emulated touch opened exactly the shared header Settings & access panel from the separate barn control. Escape closed it; eight focused tests passed. |
 
 33 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H04.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H04.01 | accepted | Harvey | ee7fbba | Windows Chrome 1200×800 and 850×475: Tab from the non-play Showcase menu reached Settings & access, Enter opened the same ranch dialog, Escape restored focus, and no round or save was initiated. Four focused tests passed. |
+
+34 accepted, three staged. Scheduled work remains off.
