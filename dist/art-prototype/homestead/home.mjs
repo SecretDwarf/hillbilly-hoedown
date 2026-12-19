@@ -1,3 +1,4 @@
+import {bindInputInterruptions} from '../travel/input-interruptions.mjs';
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
@@ -335,6 +336,7 @@ function centerStick() {
 }
 function reset() { keys.clear(); centerStick(); }
 window.onblur = reset;
+bindInputInterruptions(window,()=>{reset();last=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();last=null;}});
 window.onkeydown = e => {
   if(document.hidden||e.repeat)return;

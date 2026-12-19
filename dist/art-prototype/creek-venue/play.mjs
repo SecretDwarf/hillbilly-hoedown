@@ -1,3 +1,4 @@
+import {bindInputInterruptions} from '../travel/input-interruptions.mjs';
 import {createScene} from '../../movement/scene.js';
 import {anchors,catchOffsets,venueMeshes} from './venue.mjs';
 import {produceMesh} from '../produce/produce.js';
@@ -44,11 +45,12 @@ by('unload').onclick=()=>{
 by('retry').onclick=()=>{active=null;receiptStatus='';pilot=openCreekPilot();guide=false;clear();};
 by('assist').onclick=()=>{guide=!guide;};
 window.addEventListener('keydown',e=>{
- if(!['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)||pilot.view().phase!=='crossing')return;
+ if(document.hidden||e.repeat||!['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)||pilot.view().phase!=='crossing')return;
  e.preventDefault();held.add(e.code);
 });
 window.addEventListener('keyup',e=>held.delete(e.code));
 window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+bindInputInterruptions(window,()=>{clear();guide=false;last=null;});
 for(const side of ['left','right']){
  const b=by(side);
  b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);touch.set(e.pointerId,side);};

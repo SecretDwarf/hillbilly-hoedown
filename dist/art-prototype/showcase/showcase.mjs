@@ -1,3 +1,4 @@
+import {bindInputInterruptions} from '../travel/input-interruptions.mjs';
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
@@ -193,7 +194,9 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clear);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();guide=[];last=null;}});
+const interruptInput=()=>{clear();guide=[];last=null;};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptInput();});
+bindInputInterruptions(window,interruptInput);
 for(const b of document.querySelectorAll('[data-key]')){
  b.onpointerdown=e=>{if(document.hidden||e.button!==0)return;arrows.hold(e.pointerId,b,b.dataset.key);};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>arrows.release(e.pointerId,b));
