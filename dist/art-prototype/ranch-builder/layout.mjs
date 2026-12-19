@@ -93,7 +93,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
     return {x:sx,y:sy,degrees:layout.coop?.degrees??0};
   }
 
-  function persistExistingCoop(point) {
+  function persistExistingCoop(point,{undo=false}={}) {
     const old=layout.coop,next={version:1,coop:Object.freeze(point)},raw=JSON.stringify(next);
     try {
       const stored=JSON.parse(storage.getItem(key));
@@ -102,7 +102,8 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
       storage.setItem(key,raw);
       if(storage.getItem(key)!==raw)return 'Hen house change could not be saved';
     } catch { return 'Hen house change could not be saved'; }
-    history.push(layout);
+    if(undo)history.pop();
+    else history.push(layout);
     layout=next;
     return null;
   }
@@ -163,6 +164,12 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, perso
       history.push(layout);
       layout=next;
       return null;
+    }),
+    get canUndoSavedEdit() { return hasPersonalCopy && !!layout.coop && history.length>0; },
+    saveUndo: edit(()=>{
+      if(!hasPersonalCopy||!layout.coop||!history.length)return 'Nothing to undo';
+      const previous=history.at(-1).coop;
+      return (previous && validate(previous))??persistExistingCoop(previous,{undo:true});
     }),
     saveMovedCoop: edit((x,y)=>{
       const point=snappedCoop(x,y);

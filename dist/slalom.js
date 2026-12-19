@@ -6,6 +6,9 @@ export const gates = [
   { y: 213, x: 363, width: 112 },
   { y: 119, x: 493, width: 108 }
 ];
+// A copied result or a custom course cannot stand in for a cart crossing.
+const cleanFinishes = new WeakSet();
+export const clearedSlalom = race => cleanFinishes.has(race);
 const finish = 40;
 const startingLine = 573;
 const roadLeft = 44, roadRight = 556;
@@ -39,6 +42,7 @@ export function stepRace(race, dt, steer, brake) {
     if (Math.abs(race.x - gate.x) > gate.width / 2) race.misses++;
   }
   race.finished = race.y === finish;
+  if (race.finished && race.next === gates.length && race.misses === 0) cleanFinishes.add(race);
 }
 
 const focal=385;

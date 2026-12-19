@@ -121,3 +121,70 @@ test('a failed rotation write preserves the position and angle in memory and on 
  assert.equal(builder.layout,old);
  assert.equal(map.get(key),bytes);
 });
+
+test('saved Undo restores each prior personal layout including the empty copy',()=>{
+ const {map,key,open,storage}=fixture();
+ const b=open();
+ assert.equal(b.createPersonalCopy(),null);
+ const snapshots=[];
+ for(const edit of [()=>b.saveNewCoop(0,3),()=>b.saveMovedCoop(1,3.5),()=>b.saveRotatedCoop()]){
+  snapshots.push(map.get(key));
+  assert.equal(edit(),null);
+ }
+ const latest=map.get(key);
+ map.set(key,snapshots[1]);
+ assert.match(b.saveUndo(),/changed/);
+ assert.equal(map.get(key),snapshots[1]);
+ map.set(key,latest);
+ const write=storage.setItem;
+ storage.setItem=()=>{};
+ assert.match(b.saveUndo(),/could not be saved/);
+ storage.setItem=write;
+ for(const raw of snapshots.reverse()){
+  assert.equal(b.canUndoSavedEdit,true);
+  assert.equal(b.saveUndo(),null);
+  assert.equal(map.get(key),raw);
+  const reopened=open();
+  assert.equal(reopened.reload(),null);
+  assert.deepEqual(reopened.layout,b.layout);
+ }
+ assert.equal(b.canUndoSavedEdit,false);
+ assert.equal(b.saveUndo(),'Nothing to undo');
+});
+
+test('rejected moves leave the last accepted move at the top of saved history',()=>{
+ const {open,map,key,writes}=fixture();
+ const b=open();
+ assert.equal(b.createPersonalCopy(),null);
+ assert.equal(b.saveNewCoop(0,3),null);
+ const before=map.get(key);
+ assert.equal(b.saveMovedCoop(1,3),null);
+ const moved=map.get(key);
+ writes.length=0;
+ assert.match(b.saveMovedCoop(0,1),/starter path/);
+ assert.match(b.saveMovedCoop(1,3),/different spot/);
+ assert.match(b.saveMovedCoop(100,3),/Outside build area/);
+ assert.deepEqual(writes,[]);
+ assert.equal(map.get(key),moved);
+ assert.equal(b.saveUndo(),null);
+ assert.equal(map.get(key),before);
+ assert.deepEqual(writes,[key]);
+});
+
+test('discarding unconfirmed previews leaves empty and occupied personal copies unchanged',()=>{
+ const {open,map,key,writes}=fixture();
+ const b=open();
+ assert.equal(b.createPersonalCopy(),null);
+ for(const moving of [false,true]){
+  if(moving)assert.equal(b.saveNewCoop(0,3),null);
+  const before=map.get(key);
+  writes.length=0;
+  assert.equal(b.previewCoop(1,3,{moving}).reason,null);
+  assert.ok(b.previewCoop(0,1,{moving}).reason);
+  const reopened=open();
+  assert.equal(reopened.reload(),null);
+  assert.deepEqual(reopened.layout,JSON.parse(before));
+  assert.equal(map.get(key),before);
+  assert.deepEqual(writes,[]);
+ }
+});

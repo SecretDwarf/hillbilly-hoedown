@@ -1,3 +1,4 @@
+import {recordSlalomSample} from '../course-workshop/access.mjs';
 import {gates} from '../../slalom.js';
 
 const tripKey='hillbilly:home-slalom-trip:v1';
@@ -27,12 +28,13 @@ export function openRanchSlalom(id,session=browserStore('sessionStorage'),storag
   consumed=true;
   if(hadInput!==true||race.next!==gates.length||!validCount(race.misses))return 'ineligible';
   const count=gates.length-race.misses;
+  const sampleResult=recordSlalomSample(storage,'home',id,race);
   try{
    const old=readEntry(storage);
-   if(old?.roundId===id||old?.count>=count)return 'already-recorded';
+   if(old?.roundId===id||old?.count>=count)return sampleResult==='ineligible'?'already-recorded':sampleResult;
    const raw=JSON.stringify({version:1,activity:'slalom',roundId:id,count});
    storage.setItem(resultKey,raw);
-   return storage.getItem(resultKey)===raw?'recorded':'unavailable';
+   return sampleResult!=='unavailable'&&storage.getItem(resultKey)===raw?'recorded':'unavailable';
   }catch{return 'unavailable';}
  };
 }

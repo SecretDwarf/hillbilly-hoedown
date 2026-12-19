@@ -74,16 +74,33 @@ function show(id) {
     view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':
       builder.hasPersonalCopy?'Your personal copy is saved. Default is unchanged.':'No personal ranch copy saved yet.');
     const info=document.createElement('p');
-    info.textContent=coop?'Choose a new spot to move your hen house, or rotate it where it stands.':'Mastery complete. You can place one hen house in your personal copy of Default.';
+    const describe=coop=>info.textContent=coop?'Choose a new spot to move your hen house, or rotate it where it stands.':'Mastery complete. You can place one hen house in your personal copy of Default.';
+    describe(coop);
     const apply=problem=>{
       if(problem)return problem;
       const piece=builder.layout.coop;
-      view.textContent='Saved hen house: '+piece.x+', '+piece.y+' ('+piece.degrees+' degrees).';
+      view.textContent=piece?'Saved hen house: '+piece.x+', '+piece.y+' ('+piece.degrees+' degrees).':'Personal copy saved without a hen house.';
+      describe(piece);
+      byId('builder-preview').replaceWith(preview());
       refreshHomeLayout(piece);showProgress();draw();
       return null;
     };
-    const preview=()=>makeFootprintPreview(builder,{onPlace:(x,y)=>apply(builder.saveNewCoop(x,y)),
+    const preview=()=>{
+      const section=makeFootprintPreview(builder,{onPlace:(x,y)=>apply(builder.saveNewCoop(x,y)),
       onMove:(x,y)=>apply(builder.saveMovedCoop(x,y)),onRotate:()=>apply(builder.saveRotatedCoop())});
+      const undo=document.createElement('button');
+      undo.type='button';undo.id='undo-ranch-edit';undo.textContent='Undo';
+      undo.disabled=!builder.canUndoSavedEdit;
+      undo.onclick=()=>{
+        const problem=apply(builder.saveUndo());
+        if(problem)view.textContent=problem;
+      };
+      const cancel=document.createElement("button");
+      cancel.type="button";cancel.id="cancel-ranch-preview";cancel.textContent="Cancel";
+      cancel.onclick=()=>dialog.close();
+      section.append(undo,cancel);
+      return section;
+    };
     byId('details').append(info,view);
     if(!error&&builder.hasPersonalCopy)byId('details').append(preview());
     if(!error&&!builder.hasPersonalCopy){
