@@ -66,11 +66,26 @@ function show(id) {
       ? ' <button data-card="barn">Barn chests</button>' : '');
   if(builder){
     const view=document.createElement('p');
+    view.id='personal-layout-status';
+    view.setAttribute('role','status');
     const error=builder.reload(),coop=builder.layout.coop;
-    view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':'No personal placements saved yet.');
+    view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':
+      builder.hasPersonalCopy?'Your personal copy is saved. Default is unchanged.':'No personal ranch copy saved yet.');
     const info=document.createElement('p');
-    info.textContent='Mastery complete. Placement and editing controls are not available in this playtest yet.';
+    info.textContent='Mastery complete. You can save a personal copy of Default. Placement tools are not available yet.';
     byId('details').append(info,view);
+    if(!error&&!builder.hasPersonalCopy){
+      const copy=document.createElement('button');
+      copy.id='create-personal-layout';
+      copy.type='button';
+      copy.textContent='Create personal copy';
+      copy.onclick=()=>{
+        const problem=builder.createPersonalCopy();
+        view.textContent=problem||'Your personal copy is saved. Default is unchanged.';
+        if(!problem)copy.disabled=true;
+      };
+      byId('details').append(copy);
+    }
   }else if(courseAccess){
     const line=document.createElement('p');
     if(!courseAccess.mastered)line.textContent=currentMasteryGoal().text+' Course Workshop also requires the official Shopping Cart Slalom sample.';

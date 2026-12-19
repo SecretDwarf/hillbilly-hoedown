@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openHomeBuilderEditor} from '../dist/art-prototype/ranch-builder/layout.mjs';
+import {openHomeBuilderEditor,DEFAULT_LAYOUT} from '../dist/art-prototype/ranch-builder/layout.mjs';
 import {newMastery,reduceMastery,saveMastery} from '../dist/art-prototype/ranch-mastery/mastery.mjs';
 
 const profileId='home',masteryKey='hillbilly:ranch-mastery:v1:home',layoutKey='storybook.ranch.v1.home';
@@ -46,4 +46,51 @@ test('verified mastery can enter without creating a save and is rechecked on wri
  assert.equal(enter(),null);
  assert.equal(data.has(layoutKey),false);
  assert.deepEqual(writes,[]);
+});
+
+test('a deliberate copy writes only the personal slot with the exact Default bytes',()=>{
+ const {storage,enter,data,writes}=fixture();
+ const defaultBytes=JSON.stringify(DEFAULT_LAYOUT);
+ data.set('storybook.ranch.v1.other','{"version":1,"coop":null}');
+ data.set('hillbilly:home-owned-tiles:v1','{"version":1,"claims":["west"]}');
+ assert.equal(saveMastery(storage,reduceMastery(reduceMastery(newMastery(profileId),hen),hay)),true);
+ const before=new Map(data);
+ writes.length=0;
+ const editor=enter();
+ assert.equal(editor.reload(),null);
+ assert.equal(editor.hasPersonalCopy,false);
+ assert.equal(editor.createPersonalCopy(),null);
+ assert.notEqual(editor.layout,DEFAULT_LAYOUT);
+ assert.equal(editor.hasPersonalCopy,true);
+ assert.equal(data.get(layoutKey),defaultBytes);
+ assert.equal(JSON.stringify(DEFAULT_LAYOUT),defaultBytes);
+ assert.deepEqual(writes,[layoutKey]);
+ for(const [key,raw] of before)assert.equal(data.get(key),raw);
+ const reloaded=enter();assert.equal(reloaded.reload(),null);
+ assert.equal(reloaded.hasPersonalCopy,true);
+ assert.match(reloaded.createPersonalCopy(),/already exists/);
+ assert.equal(reloaded.place(3.5,2),null);
+ assert.equal(reloaded.save(),null);
+ const edited=data.get(layoutKey);assert.notEqual(edited,defaultBytes);
+ assert.match(editor.createPersonalCopy(),/already exists/);
+ assert.equal(data.get(layoutKey),edited);
+ assert.equal(JSON.stringify(DEFAULT_LAYOUT),defaultBytes);
+});
+
+test('copy creation refuses revoked mastery, an existing unreadable slot, and silent write failure',()=>{
+ const {storage,enter,data}=fixture();
+ const earned=reduceMastery(reduceMastery(newMastery(profileId),hen),hay);
+ assert.equal(saveMastery(storage,earned),true);
+ const editor=enter();
+ data.delete(masteryKey);
+ assert.equal(editor.createPersonalCopy(),'Builder locked');
+ assert.equal(data.has(layoutKey),false);
+ assert.equal(saveMastery(storage,earned),true);
+ data.set(layoutKey,'damaged personal layout');
+ assert.match(editor.createPersonalCopy(),/already exists/);
+ assert.equal(data.get(layoutKey),'damaged personal layout');
+ data.delete(layoutKey);
+ storage.setItem=()=>{};
+ assert.match(editor.createPersonalCopy(),/could not be saved/);
+ assert.equal(editor.hasPersonalCopy,false);
 });

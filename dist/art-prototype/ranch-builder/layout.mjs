@@ -39,7 +39,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
   const area = box(bounds);
   const protectedBoxes = zones.map(box);
   const history = [];
-  let layout = {...DEFAULT_LAYOUT};
+  let layout = {...DEFAULT_LAYOUT}, hasPersonalCopy = false;
 
   function validate(coop) {
     if (![0, 90, 180, 270].includes(coop?.degrees) ||
@@ -71,6 +71,21 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
   const edit = action => (...args) => canEdit() === true ? action(...args) : 'Builder locked';
   return {
     get layout() { return Object.freeze(layout); },
+    get hasPersonalCopy() { return hasPersonalCopy; },
+    // Creating a copy is explicit, idempotent, and never overwrites a slot.
+    createPersonalCopy: edit(() => {
+      const copy = structuredClone(DEFAULT_LAYOUT);
+      const raw = JSON.stringify(copy);
+      try {
+        if (storage.getItem(key) !== null) return 'A personal copy already exists';
+        storage.setItem(key, raw);
+        if (storage.getItem(key) !== raw) return 'Personal copy could not be saved';
+      } catch { return 'Personal copy could not be saved'; }
+      layout = copy;
+      history.length = 0;
+      hasPersonalCopy = true;
+      return null;
+    }),
     place: edit((x, y) => {
       if (![x, y].every(Number.isFinite)) return 'Invalid position';
       const snap = n => Math.round(n / step) * step + 0;
@@ -88,6 +103,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
     save: edit(() => {
       try { storage.setItem(key, JSON.stringify(layout)); }
       catch { return 'Layout could not be saved'; }
+      hasPersonalCopy = true;
       return null;
     }),
     reload() {
@@ -107,6 +123,7 @@ export function createBuilder({profileId, storage, canEdit, bounds, zones, step 
         x: piece.x, y: piece.y, degrees: piece.degrees
       })};
       history.length = 0;
+      hasPersonalCopy = raw !== null;
       return null;
     }
   };
