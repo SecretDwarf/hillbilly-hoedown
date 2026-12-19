@@ -80,3 +80,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | P09.01 | accepted | Harvey | 0b8627e | Windows unit tests 3/3 and live Git range checks passed. Verified descendant and exact allowed files; rejected a missing allowed path and reversed ancestry. No candidate applied; P09.02 remains separate. |
 
 21 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — P09.02
+
+| Ticket | Status | Owner | Candidate or integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| P09.02 | accepted | Harvey | 8a0646e | Windows local candidate dot/p0902-asset-candidate fast-forwarded from 9353fa2 to 8a0646e. Before/after verifier found only the two approved asset package files. Working checkout and main refs stayed unchanged; candidate not pushed or deployed. |
+
+22 accepted, three staged. Scheduled work remains off.
