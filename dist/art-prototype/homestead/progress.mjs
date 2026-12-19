@@ -35,6 +35,15 @@ function save(storage,state){
  try{const raw=JSON.stringify({...state,claims:legacyProgress(storage).claims});storage.setItem(KEY,raw);return storage.getItem(KEY)===raw;}
  catch{return false;}
 }
+export function hayHomeTrace(state){
+ const count=state.hayBales;
+ if(!bales(count)||count===0)return {status:'none',visibleBales:0,message:''};
+ if(state.hayRound&&count===12)return {status:'complete',visibleBales:12,message:'Hay relay complete: both wagons loaded.'};
+ // Some older saves lack a completion receipt. Keep the tally, but do not
+ // draw the final bale as if both wagons were verified complete.
+ return {status:'partial',visibleBales:Math.min(count,11),
+  message:count===12?'Hay relay completion unverified.':'Partial hay load: '+count+' of 12 bales stacked.'};
+}
 export const pendingHomeSquares=state=>Number(!!state.henRound)+Number(!!state.hayRound)-state.claims.length;
 export function homeClaimChoices(state){
  return pendingHomeSquares(state)>0?adjacentHomePlots(state.claims):[];
@@ -54,6 +63,7 @@ export function acceptHomeTrip(proof,storage=localStorageSafe()){
  if(proof.activity!=='hay'||!['completed','timeout'].includes(e.status)||!bales(e.stacked)||
     proof.humanHay?.tossed!==true||e.stacked===0)return 'ineligible';
  const mastery=e.status==='completed'&&e.stacked===12&&proof.humanHay?.stacked===true;
+ if(e.status==='completed'?!mastery:e.stacked===12)return 'ineligible';
  if(state.hayRound||usedForLand)return 'already-earned';
  const current=Math.max(state.hayBales,e.stacked);
  if(!mastery&&current===state.hayBales)return 'no-change';

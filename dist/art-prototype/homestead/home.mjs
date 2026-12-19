@@ -14,7 +14,7 @@ import {FARMHOUSE_ORIGIN,rewardPlacement} from './reward-anchors.mjs';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
-import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,pendingHomeSquares} from './progress.mjs';
+import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,hayHomeTrace,pendingHomeSquares} from './progress.mjs';
 
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
@@ -162,7 +162,8 @@ const savedLayout=createHomeBuilder({profileId:'home',storage:homeStorage(),clai
 const coop=savedLayout.reload()?null:savedLayout.layout.coop;
 const placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
 const porchReward=makeHomeReward('egg',homeEggCount(progress),placement.egg.anchor);
-const hayReward=makeHomeReward('hay',progress.hayBales,placement.hay.anchor);
+const hayTrace=hayHomeTrace(progress);
+const hayReward=makeHomeReward('hay',hayTrace.visibleBales,placement.hay.anchor);
 const melonReward=makeHomeReward('melon',progress.creekMelons,placement.melon.anchor);
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
@@ -189,6 +190,9 @@ function showProgress(){
  showMasteryGoal();
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
  const terms=[tiles===1?'1 starter square':tiles+' land squares'];
+ const hayNote=byId('hay-trace');
+ hayNote.hidden=hayTrace.status==='none';
+ hayNote.textContent=hayTrace.message;
  const eggs=homeEggCount(progress);
  if(eggs)terms.push(eggs+(eggs===1?' egg':' eggs')+(placement.egg.anchor?' at the porch':' earned'));
  if(progress.hayBales)terms.push(progress.hayBales+' hay '+(progress.hayBales===1?'bale':'bales')+(placement.hay.anchor?' by the barn':' earned'));
