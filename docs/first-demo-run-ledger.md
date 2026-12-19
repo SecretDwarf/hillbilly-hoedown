@@ -512,3 +512,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R06.03 | accepted | Harvey | f67ef55972dd5b7d55629f0f4761f8ac5568b20e | 311 Windows Node tests passed. One completed official relay must contain a human toss and seated stack from the same party, round and seat, on opposite wagons. Different rounds, cancelled or timed-out rounds, and a catch without placement were rejected. Windows Chrome completed 12 of 12 bales via the real controls and saved one matching Hay proof. Editor gating was not changed. |
 
 75 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R07.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R07.01 | accepted | Harvey | 5e82352ca79515a7221ebf8abbf7fa75a1374662 | 313 Windows Node tests passed. The approach assist produces only steering, yields to manual movement, and does not run on a bot's turn. Landscape Windows Chrome used Approach a hen to reach catch range with zero catches; activating Catch then advanced the tally to one. |
+
+76 accepted, three staged. Scheduled work remains off.
