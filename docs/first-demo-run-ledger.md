@@ -552,3 +552,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R08.03 | accepted | Harvey | 6204a09afdfbc0622c06b3d1e8527bdba5ef1dc8 | All 317 Windows Node tests passed. Windows Chrome showed Builder open with both mastery proofs, but Workshop remained locked with no sample and with a custom finish; a valid official sample fixture unlocked it. The real Slalom receipt writer remains E07.01; no editor controls or rollout changed. |
 
 80 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R10.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R10.01 | accepted | Harvey | 982ae842480efa552ea0fe87866cb6fe081ab7a9 | All 318 Windows Node tests passed. Every vertex of the maximum-size egg, hay and melon displays fit distinct reserved spots outside the painted path and movement lane. Windows Chrome at 850x475 loaded all rewards from a test fixture and walked from the porch to the barn chests. R10.02 collision suggestions and R09.01 reward attribution remain separate. |
+
+81 accepted, three staged. Scheduled work remains off.
