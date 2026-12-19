@@ -656,3 +656,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T02.01 | accepted | Harvey | bddf07da99e6147495238767e28aa6d8aabf293e | All 331 Windows Node tests passed. One shared action registry supplies keyboard hints and touch button labels for the starter Ranch, Hen Roundup and Hay relay. Desktop and landscape touch-emulated Chrome confirmed matching Talk, Catch, Catch now and Toss; unit coverage checks Hay phase names including recovery, stack and swap. |
 
 93 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T02.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T02.02 | accepted | Harvey | 65e920e0a1173593a37ce1e7dc6f10bd2248c326 | All 333 Windows Node tests passed. Hen and Hay cues read resolved human engine outcomes through the shared action path. Chrome keyboard E and emulated touch taps produced identical Hen miss and catch messages and tallies; a Hay tap showed the engine Toss response. Tests verified early Hay rejection, later Catch success, and no player cues from farmhand actions. |
+
+94 accepted, two staged. Scheduled work remains off.
