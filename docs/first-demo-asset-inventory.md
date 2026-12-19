@@ -2,8 +2,7 @@
 
 Use this lookup before requesting a new art pack. These are source assets present on
 the playtest branch, not claims that 44 games or any venue integration have shipped.
-The referenced exports were checked for this handoff. Visual compatibility and the
-reuse-or-gap decision for each venue belong to **T08.02**, not this inventory.
+The referenced exports were checked for this handoff. For decisions and fit checks by venue, see the [venue art reuse plan](first-demo-venue-art-reuse.md).
 
 ## Candidate lookup
 

@@ -14,6 +14,8 @@ paths and one precise stop condition. Before accepting any candidate, feed chang
 to `validateHandoff` and active leases to `ownershipConflicts`. A path spill or dual owner
 goes back to integration review. Passing this scope check is not a gameplay pass.
 
+For art and map changes, cite the existing candidate IDs, the decision for the venue, and the fit evidence. If new art is proposed, record the confirmed gap using the [venue art reuse plan](first-demo-venue-art-reuse.md) before requesting it.
+
 ## Creek Dock receipt seam
 
 The guided Solo pilot owns cargo transfer and derives a result only from explicit
