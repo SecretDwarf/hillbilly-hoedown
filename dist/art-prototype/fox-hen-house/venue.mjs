@@ -27,12 +27,16 @@ const fence=Object.freeze([
   fencePanel('fox-gap',1.85,2.95,true),
   fencePanel('right-fence',2.95,yard.maxX)
 ]);
+const safePen=Object.freeze({
+  id:'safe-pen',bounds:box(1.95,1.9,3.65,2.95),
+  slots:Object.freeze([2.15,2.8,3.4].map(x=>Object.freeze([x,2.35])))
+});
 export const venue = Object.freeze({
   id:'G01', yard, corridor, radius,
   landmark:Object.freeze({
     name:'Coop', position:Object.freeze([0,0,0]), mesh:coopMesh, footprint
   }),
-  approach, entry, seats, exit, station, fence
+  approach, entry, seats, exit, station, fence, safePen
 });
 
 // The two shoulders close off everything beside the corridor. Sweeping

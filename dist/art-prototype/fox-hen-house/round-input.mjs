@@ -17,16 +17,34 @@ function breach(state,actor,action){
  return Object.freeze({...state,openGap:gap.id});
 }
 
-function grab(state,actor,action){
+function pickup(state,actor,action){
  // One carrier slot. The hen remains the same entity; it cannot be both
  // carried and on the ground, and a pickup never awards a result.
- if(state.hens.some(hen=>hen.carrier==='fox'))return state;
+ if(state.hens.some(hen=>hen.carrier===actor.role))return state;
  const hen=state.hens.find(candidate=>candidate.id===action.targetId);
  const from=actor.position;
- if(!hen||hen.carrier!==null||!canWalkFoxRound(from,hen.position,state)||
+ if(!hen||hen.carrier!==null||hen.secured===true||!canWalkFoxRound(from,hen.position,state)||
     Math.hypot(from[0]-hen.position[0],from[1]-hen.position[1])>.95)return state;
- const held=Object.freeze({...hen,carrier:'fox',position:null});
+ const held=Object.freeze({...hen,carrier:actor.role,position:null});
  const hens=Object.freeze(state.hens.map(candidate=>candidate===hen?held:candidate));
+ return Object.freeze({...state,hens});
+}
+
+function releaseInPen(state,actor,action){
+ const pen=venue.safePen;
+ if(actor?.role!=='defender'||action.targetId!==pen.id)return state;
+ const from=actor.position;
+ if(!canWalkFoxRound(from,from,state))return state;
+ const [x,y]=from,{minX,maxX,minY,maxY}=pen.bounds;
+ if(x<minX||x>maxX||y<minY||y>maxY)return state;
+ const hen=state.hens.find(candidate=>candidate.carrier==='defender');
+ if(!hen)return state;
+ const slot=pen.slots.findIndex((point,index)=>
+  !state.hens.some(candidate=>candidate.secured===true&&candidate.penSlot===index)&&
+  canWalkFoxRound(from,point,state));
+ if(slot<0)return state;
+ const safe=Object.freeze({...hen,carrier:null,position:pen.slots[slot],secured:true,penSlot:slot});
+ const hens=Object.freeze(state.hens.map(candidate=>candidate===hen?safe:candidate));
  return Object.freeze({...state,hens});
 }
 
@@ -53,8 +71,10 @@ function shoo(state,defender,fox,action){
 export function applyFoxInput(state,actor,action,{fox}={}){
  if(!state)return state;
  if(action?.kind==='shoo')return shoo(state,actor,fox,action);
+ if(action?.kind==='release')return releaseInPen(state,actor,action);
+ if(action?.kind==='gather'&&actor?.role==='defender')return pickup(state,actor,action);
  if(actor?.role!=='fox')return state;
  if(action?.kind==='breach')return breach(state,actor,action);
- if(action?.kind==='grab')return grab(state,actor,action);
+ if(action?.kind==='grab')return pickup(state,actor,action);
  return state;
 }
