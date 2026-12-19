@@ -1360,3 +1360,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-MAP.03 | accepted | Harvey | be0072035f36edec30b98f0146a056701a0cd24a | 493 default tests passed; one existing opt-in browser test skipped. Both authored player and farmhand poses walked through the Mud Pen entry, gate and exit to the same original Greased Pig station. Wrong station, distance, blocked shoulder and aliasing mutable return poses are rejected. Map only, not a playable browser return or F01.01 check. |
 
 180 accepted. Local receipt for G02-MAP.03 pending readback.
+
+### G02-ART.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-ART.01 | accepted | Harvey | a4068f053b9faf42730355e0d566828dc56396e7 | 495 default tests passed; one existing opt-in browser test skipped. The actual WebGL Preview rendered the existing pig, original open Mud Pen Gate, perimeter fence, terrain tiles and four shallow puddles. The preview label and lack of launch controls were checked at desktop 1080 by 800 and emulated landscape 740 by 360; screenshots showed all primary props. No gameplay, scoring, roster launch or F01.01 acceptance. |
+
+181 accepted. Local receipt for G02-ART.01 pending readback.
