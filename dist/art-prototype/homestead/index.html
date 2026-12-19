@@ -30,7 +30,9 @@ section button[data-in-range]:focus-visible{outline:3px dashed #2d170b;outline-o
 nav button{background:#604529;flex:auto}
 #land-claims{display:flex;flex-wrap:wrap;gap:8px}
 #land-claims[hidden],#land-claims button[hidden]{display:none}
-#land-claims button{position:static;transform:none}
+#land-claims button,#supper-land,#supper-reward-beats button{position:static;transform:none}
+#supper-reward-beats:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#supper-reward-beats button[aria-pressed=true]{background:#ffe193;color:#352318}
 #land-claims button:focus-visible{outline:3px solid #46341f;outline-offset:2px}
 #claim-preview{min-height:1.45em;margin:4px 0 0}
 #claim-preview:empty{margin:0;min-height:0}
@@ -75,7 +77,7 @@ p{line-height:1.45;margin:8px 0}
  <button id="layout-personal" type="button" aria-pressed="true">My Ranch</button>
  <span id="layout-status" role="status"></span>
 </div>
-<section id="progress" style="height:auto;min-height:0" aria-label="Home progress"><strong>Homestead ledger</strong> <button id="supper-land" type="button" aria-pressed="false" aria-controls="supper-land-note">Review owned land</button><p id="supper-land-note" role="status" hidden></p><p id="home-progress" role="status"></p><ul id="plain-results" aria-label="Recorded game results" hidden></ul><p id="hay-trace" role="status" hidden></p><p id="reward-placement" role="status" hidden></p><div id="land-claims" hidden><button id="claim-west" type="button">Claim barn-side square</button> <button id="claim-east" type="button">Claim porch-side square</button></div><p id="claim-preview" role="status"></p></section>
+<section id="progress" style="height:auto;min-height:0" aria-label="Home progress"><strong>Homestead ledger</strong> <button id="supper-land" type="button" aria-pressed="false" aria-controls="supper-land-note">Review owned land</button><div id="supper-reward-beats" role="group" aria-label="Earned supper stops" hidden><button id="supper-beat-egg" type="button" aria-pressed="false" hidden>Porch eggs</button> <button id="supper-beat-hay" type="button" aria-pressed="false" hidden>Barn hay</button></div><p id="supper-land-note" role="status" hidden></p><p id="home-progress" role="status"></p><ul id="plain-results" aria-label="Recorded game results" hidden></ul><p id="hay-trace" role="status" hidden></p><p id="reward-placement" role="status" hidden></p><div id="land-claims" hidden><button id="claim-west" type="button">Claim barn-side square</button> <button id="claim-east" type="button">Claim porch-side square</button></div><p id="claim-preview" role="status"></p></section>
 <p id="help">Walk with WASD, arrows or the stick. Press E nearby or tap a sign. This prototype saves the egg, hay display and land claims in this browser.</p>
 </main>
 <dialog><form method="dialog"><button>Close</button></form><h2></h2><div id="details"></div><p id="panel-interaction-status" role="status"></p></dialog>

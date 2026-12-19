@@ -8,6 +8,7 @@ import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {resolvePlotPreview} from './plot-preview.mjs';
 import {supperLandShot} from './supper-land-shot.mjs';
+import {supperRewardBeats,supperRewardShot} from './supper-reward-shots.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -262,7 +263,7 @@ for(const mode of ['default','personal'])byId('layout-'+mode).onclick=()=>{
 };
 selectLayout('personal');
 const claimSides=['west','east'];
-let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null,landReview=false;
+let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null,landReview=false,rewardBeat=null;
 function updatePlotPreview(){
  plotPreview=landReview?null:resolvePlotPreview(claimChoices,{hovered:hoveredClaim,focused:focusedClaim});
  const note=byId('claim-preview');
@@ -370,11 +371,23 @@ function draw() {
   const zoom=landReview?savedFrame.zoom:Math.min(2.58/framing,2.38*aspect/framing);
   const center=landReview?savedFrame.center:(eastCount()-westCount()+(plotPreview?(plotPreview.side==='east'?1:-1):0))*6.5;
   canvas.dataset.ownedFrame=landReview?`${savedFrame.left},${savedFrame.right}`:'';
+  const beats=landReview?supperRewardBeats(progress,placement):[];
+  const selectedBeat=beats.find(beat=>beat.id===rewardBeat);
+  canvas.dataset.rewardFrame=selectedBeat?.id??'';
+  byId('supper-reward-beats').hidden=!beats.length;
+  for(const id of ['egg','hay']){
+    const button=byId('supper-beat-'+id);
+    button.hidden=!beats.some(beat=>beat.id===id);
+    button.setAttribute('aria-pressed',String(selectedBeat?.id===id));
+  }
   if(landReview){
     const count=savedFrame.ownedCount;
-    byId('supper-land-note').textContent=count===1?'Only the starter square is owned. No expansion has been claimed.':`${count} owned squares, including the starter square.`;
+    byId('supper-land-note').textContent=selectedBeat?.caption??(count===1?'Only the starter square is owned. No expansion has been claimed.':`${count} owned squares, including the starter square.`);
   }
-  scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
+  if(selectedBeat){
+    const camera=supperRewardShot(selectedBeat,aspect);
+    scene.begin(camera.eye,camera.target,camera.zoom);
+  }else scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
   const {left,right}=homeTileEdges(progress.claims);
   for(let x0=left;x0<right;x0+=HOME_TILE_SIZE)if(x0!==-HOME_TILE_SIZE/2)scene.paint(tileMesh,[x0,-7,.005]);
   for(let x0=left;x0<right;x0+=HOME_TILE_SIZE){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
@@ -400,13 +413,14 @@ function draw() {
   if(readyTarget)byId('interaction-status').textContent='';
   for (const {id,position:[worldX]} of Object.values(STARTER_HOME)) {
     const label = byId(id);
+    label.hidden=Boolean(selectedBeat);
     label.toggleAttribute('data-in-range',id===readyTarget);
     const depth = distance - 17*5.6/distance;
     label.style.left = (50-50*(worldX-center)*zoom/aspect/depth)+'%';
     label.style.top = (50+50*14*5.6/distance*zoom/depth)+'%';
   }
-  use.hidden=readyTarget===null;
-  barnTargets.hidden=readyTarget!=='barn';
+  use.hidden=Boolean(selectedBeat)||readyTarget===null;
+  barnTargets.hidden=Boolean(selectedBeat)||readyTarget!=='barn';
   const prompt=actionPrompt(readyTarget==='granny'?'talk':'barn');
   use.textContent=prompt.keyboard;
   use.setAttribute('aria-label',prompt.label);
@@ -429,7 +443,7 @@ function centerStick() {
 function reset() { keys.clear(); centerStick(); }
 const landButton=byId('supper-land');
 function setLandReview(open){
- landReview=open;
+ landReview=open;rewardBeat=null;
  reset();last=null;hoveredClaim=null;focusedClaim=null;
  updatePlotPreview();
  landButton.setAttribute('aria-pressed',String(open));
@@ -437,6 +451,11 @@ function setLandReview(open){
  draw();
 }
 landButton.onclick=()=>setLandReview(!landReview);
+for(const id of ['egg','hay'])byId('supper-beat-'+id).onclick=()=>{
+ if(!landReview||!supperRewardBeats(progress,placement).some(beat=>beat.id===id))return;
+ rewardBeat=rewardBeat===id?null:id;
+ draw();
+};
 window.onblur = reset;
 bindInputInterruptions(window,()=>{reset();last=null;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();last=null;}});
