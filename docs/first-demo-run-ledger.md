@@ -776,3 +776,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T08.01 | accepted | Harvey | 5fe1339a0e83601464a32f180005efa439a33c82 | 360 Windows tests passed. Verified all 38 candidate exports and 8 placement-guide links in docs/first-demo-asset-inventory.md. Known handoff candidates include AS-FARMER, AS-HEN, AS-PLANTS, AS-WAGON and the Creek example AS-CREEK, AS-PRODUCE, AS-PLANTS. No venue decisions or runtime changes. |
 
 108 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T08.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T08.02 | accepted | Harvey | 474e7e7675fb18525e918d70933210b74130b390 | 362 Windows tests passed. Venue plan verifies exactly one decision per 44 canonical games and six shared locations, links only known candidates, and documents conditional gaps for the G27 pull sled, G33 rope midpoint ribbon, and G39 instrument silhouettes. No new art approved or runtime changes. |
+
+109 accepted, two staged. Scheduled work remains off.
