@@ -1,4 +1,4 @@
-import {appendOwnedTileClaim,isClaimSide,readOwnedTileClaims} from './owned-tiles.mjs';
+import {appendOwnedTileClaim,isClaimSide,normalizeOwnedTileClaims} from './owned-tiles.mjs';
 
 // Only accepted official Solo results can enter this offline prototype.
 // The URL chooses a venue; it cannot create a score, trace, or land credit.
@@ -22,10 +22,10 @@ function legacyProgress(storage){
    ...(v.version===3?{creekRound:v.creekRound,creekMelons:v.creekMelons}:{}),claims:[...v.claims]};
  }catch{return empty();}
 }
-// Keep legacy claims readable until the explicit migration. New claims live only in the ownership key.
+// Normalize legacy claims once while keeping the source progress record recoverable.
 export function homeProgress(storage=localStorageSafe()){
  const legacy=legacyProgress(storage);
- return {...legacy,claims:[...legacy.claims,...(readOwnedTileClaims(storage)??[])]};
+ return {...legacy,claims:normalizeOwnedTileClaims(legacy.claims,storage)};
 }
 function save(storage,state){
  try{const raw=JSON.stringify({...state,claims:legacyProgress(storage).claims});storage.setItem(KEY,raw);return storage.getItem(KEY)===raw;}

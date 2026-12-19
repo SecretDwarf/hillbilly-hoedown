@@ -38,13 +38,13 @@ test('an earned land claim writes only ownership; layout save and reset cannot c
  assert.equal(claimHomeSquare('east',storage),'claimed');
  assert.deepEqual(homeProgress(storage).claims,['west','east']);
 });
-test('legacy claims remain readable and are not copied into the new field',()=>{
+test('a subsequent land claim extends imported ownership without counting the old tile twice',()=>{
  const {storage}=fixture();
  storage.setItem(progressKey,JSON.stringify({version:1,henRound:'old-hen',claimed:'west'}));
  assert.deepEqual(homeProgress(storage).claims,['west']);
- assert.equal(storage.getItem(OWNED_TILES_KEY),null);
+ assert.deepEqual(JSON.parse(storage.getItem(OWNED_TILES_KEY)),{version:1,claims:['west'],legacyImported:true});
  assert.equal(acceptHomeTrip(hay,storage),'earned');
  assert.equal(claimHomeSquare('east',storage),'claimed');
- assert.deepEqual(JSON.parse(storage.getItem(OWNED_TILES_KEY)).claims,['east']);
+ assert.deepEqual(JSON.parse(storage.getItem(OWNED_TILES_KEY)),{version:1,claims:['west','east'],legacyImported:true});
  assert.deepEqual(homeProgress(storage).claims,['west','east']);
 });
