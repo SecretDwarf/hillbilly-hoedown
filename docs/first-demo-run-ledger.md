@@ -1174,3 +1174,10 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F05.02 | accepted | Harvey | 539282780ffcb24d161d8b05168053f921bb196f | 450 automated tests passed. Chromium at 1080×800 and 740×360 exercised empty, egg-only, partial-hay-only and mixed saves. Only rendered earned stops were available; partial hay kept its true count, closed review restored the home frame, and save bytes were unchanged. |
 
 159 accepted. Local receipt for F05.02 pending readback.
+
+### 13:00 Mountain sprint claims
+
+| Ticket | Status | Owner / expiry UTC | Coding base | Scope |
+| --- | --- | --- | --- | --- |
+| F06.01 | claimed | Starter Homestead chat / 2026-12-19 20:45 | 963562b53f21458d0775af79a3124b8d21a72568 | `tests/fresh-ranch-hen-loop.test.mjs`, `docs/first-demo-fresh-ranch-hen-pass.md` only |
+| G01-MAP.01 | claimed | 3D Maps & Ranch chat / 2026-12-19 20:45 | 963562b53f21458d0775af79a3124b8d21a72568 | `dist/art-prototype/fox-hen-house/venue.mjs`, `tests/fox-hen-house-venue.test.mjs` only |
