@@ -592,3 +592,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R09.03 | accepted | Harvey | e3d3556ad8d48febca490c416c730649f7890d03 | All 321 Windows Node tests passed. Docked cargo created no save or prop; the accepted unload generated two distinct props and fit the reserved anchor. Chrome verified boarding, the guided crossing, zero saved while docked, then two delivered melons after unload, return and reload. |
 
 85 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - R11.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R11.01 | accepted | Harvey | 2bbfac73b41cac73a791d66f0b390e1e48f7ea7e | All 322 Windows Node tests passed. Duplicate receipts and fresh qualifying replays of the same game generated no further land. A receipt already used for Hen could not also grant Hay land; a unique qualified Hay run still could. Chrome replayed official Hen after claiming a plot and confirmed unchanged saved land and no pending claim. |
+
+86 accepted, two staged. Scheduled work remains off.
