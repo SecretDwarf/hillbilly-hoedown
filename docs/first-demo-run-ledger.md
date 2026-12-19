@@ -1418,3 +1418,5 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-INPUT.03 | accepted | Harvey | bfae9ea34a04011bc031790ed2dab0d668f46531 | Five focused checks and 503 default tests passed; three opt-in browser cases skipped. From a real chase and grab, human and farmhand each confirmed exactly one catch using the live two-step cue. Early, expired, wrong and other-seat input adds nothing; later cues during the same possession do not score again. Simulator only; keyboard and touch binding are separate. |
 
 187 accepted. Local receipt for G02-INPUT.03 pending readback; laptop was offline.
+
+| G02-INPUT.04 | claimed | Harvey / 2026-12-19 23:30 UTC | d6872928ac47b5a1f2a48d1f99f121000b568230 | `dist/art-prototype/greased-pig/keyboard.mjs` and `tests/greased-pig-keyboard.test.mjs` only. |
