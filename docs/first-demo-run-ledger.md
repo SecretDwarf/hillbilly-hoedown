@@ -912,3 +912,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E04.02 | accepted | Harvey | 63fd0bb5d6dbd65cbba2e90007263f7b5ad0174c | 401 Windows tests passed. Phone-landscape Chrome blocked both entrances, allowed nearby ground, and still launched Hen House from My Ranch. The unit fixture rejected an edge-only overlap with authored pond water in placement and reload. Creek Dock is a separate map; no pond geometry was added to My Ranch. |
 
 125 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E04.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E04.03 | accepted | Harvey | 93eb08358d31d7a542c6abcd7c73e1511303c858 | 403 Windows tests passed. Phone-landscape Chrome blocked an edge-only overlap and a second hen house on otherwise clear ground; the existing house and saved bytes stayed unchanged. Unit tests also reject overlaps with another personal footprint on placement and reload. Includes the adjusted rotation fixture used in E04.02 verification. |
+
+126 accepted, two staged. Scheduled work remains off.
