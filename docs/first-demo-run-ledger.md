@@ -216,3 +216,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H05.03 | accepted | Harvey | e38f5be7894a119638aec520aee9aca1cada8486 | Windows Chrome: desktop keyboard Play opened Hen Roundup and caught a hen; landscape emulated touch Play opened Buck the Hay and accepted a toss. Both followed Ready and Start round. Pond stayed Preview, Watch controls remained present, and 10 focused tests passed. |
 
 38 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H06.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H06.01 | accepted | Harvey | e8da6fcf99fa6a8c6656f450dc78f704afcb5919 | Eleven focused Windows Node tests passed. The trip planner recognizes the four authored IDs, refuses unknown IDs even if supplied as connected, and leaves parked Creek closed to official travel. Arrival and return anchors are unchanged. |
+
+39 accepted, three staged. Scheduled work remains off.
