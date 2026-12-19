@@ -6,6 +6,11 @@ export const wardrobe = Object.freeze({
   pond: 'Pond'
 });
 
+// Render-time only: the saved preference belongs to the human seat, not its opponent.
+export function cosmeticSeatLook(id,humanSeat,renderedSeat) {
+  return Number.isInteger(humanSeat)&&renderedSeat===humanSeat&&valid(id)?id:DEFAULT_LOOK;
+}
+
 function valid(id) {
   return typeof id === 'string' && Object.hasOwn(wardrobe, id);
 }

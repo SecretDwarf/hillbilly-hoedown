@@ -20,6 +20,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
  const partyId=id();
  const emptyCounts=()=>({henCaught:0,hayTossed:0,hayStacked:0});
  let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,confirmedCounts=emptyCounts();
+ const humanSeatForRound=()=>mode==='solo'?(activity==='hay'?1:0):null;
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
@@ -48,7 +49,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   // A trip can authorize its initial round only; replay is always practice.
   roundSource=mode==='solo'&&phase==='ready'?readySource:'practice';
   readySource='practice';
-  const humanSeat=mode==='solo'?(activity==='hay'?1:0):null;
+  const humanSeat=humanSeatForRound();
   active=Object.freeze({partyId,roundId,activity,humanSeat});
   driver=makeRound(activity,{partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
    if(!matchesShowcaseTerminal(active,event,actor))return;
@@ -107,7 +108,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   const actionFeedback=activity==='hay'?(showing?hayOutcome:null):henFeedback?{
    state:henFeedback,message:henFeedback==='success'?'Hen caught!':'Missed. Get closer and try again.'
   }:null;
-  return {phase,mode,activity,paused,round,terminal,recorded:records.size,henOutcome:henFeedback,actionFeedback};
+  return {phase,mode,activity,paused,round,terminal,humanSeat:humanSeatForRound(),recorded:records.size,henOutcome:henFeedback,actionFeedback};
  };
  const clearInput=()=>{press=false;};
  return {enter,ready,start,tick,action,pause,back,menu,view,clearInput};

@@ -8,7 +8,7 @@ import {cancelledHomeReturnHref,completedHomeReturnHref,homeTripRoundSource} fro
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
-import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
+import {readLook,saveLook,wardrobe,cosmeticSeatLook} from '../player-look/wardrobe.mjs';
 import {HAY_ACTORS,actionFrameZoom} from './action-framing.mjs';
 import {createCapturedDirections} from './captured-directions.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
@@ -183,7 +183,9 @@ const restoreStillCamera=()=>{calm.checked=readStillCamera(media.matches);};
 restoreStillCamera();
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreStillCamera();});
 calm.addEventListener('change',()=>saveStillCamera(calm.checked));
-$('outfit').value=readLook();
+const restoreOutfit=()=>{$('outfit').value=readLook();};
+restoreOutfit();
+window.addEventListener('pageshow',event=>{if(event.persisted)restoreOutfit();});
 for(const option of $('outfit').options)option.textContent=wardrobe[option.value]+' outfit';
 $('outfit').onchange=()=>saveLook($('outfit').value);
 window.addEventListener('keydown',e=>{
@@ -284,8 +286,8 @@ function paintGoose(dt,position,quiet,visible){
  show('goose-note',visible&&nearby&&!!cue.caption);
  if(visible&&nearby)label('goose-note',cue.caption?'Goose: '+cue.caption:'');
 }
-function paintHay(r,look,time){
- const actor=(seat,position,angle)=>scene.paint(meshFor(seat===1?'red':'blue',look),[...position,0],angle,[0,0,0],[0,0,r.activeSeat===seat&&['flight','carrying'].includes(r.phase)?.55:0]);
+function paintHay(r,look,humanSeat){
+ const actor=(seat,position,angle)=>scene.paint(meshFor(seat===1?'red':'blue',cosmeticSeatLook(look,humanSeat,seat)),[...position,0],angle,[0,0,0],[0,0,r.activeSeat===seat&&['flight','carrying'].includes(r.phase)?.55:0]);
  actor(1,hayActors[0],-Math.PI*.5);actor(2,hayActors[1],Math.PI*.5);
  for(let i=0;i<r.loaded.length;i++){
   const side=r.stackSides[i]??0;
@@ -337,10 +339,10 @@ function frame(t){
  scene.begin(eye,target,fitted,t/1000);
  for(const m of world)scene.paint(m);
  const look=$('outfit').value;
- if(hay)paintHay(s.round,look,t/1000);
+ if(hay)paintHay(s.round,look,s.humanSeat);
  else{
   if(live){scene.paint(arena);for(const h of s.round.hens)paintHen(s.round,h,reduced);}
-  if(!wide)scene.paint(meshFor(live?s.round.team:farm.team,look),[...actor.position,0],actor.angle,[2,!reduced&&!s.paused&&(Math.hypot(...move)>.08||(s.phase==='playing'&&s.round.owner==='bot'))?1:0,t/110]);
+  if(!wide)scene.paint(meshFor(live?s.round.team:farm.team,live?cosmeticSeatLook(look,s.humanSeat,s.round.turn):look),[...actor.position,0],actor.angle,[2,!reduced&&!s.paused&&(Math.hypot(...move)>.08||(s.phase==='playing'&&s.round.owner==='bot'))?1:0,t/110]);
  }
  paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
