@@ -1,7 +1,8 @@
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
-import {RANCH_STATION_ROUTE} from '../lobby/ranch-station-route.mjs';
+import {RANCH_STATION_ROUTE,resolveShowcaseArrival} from '../lobby/ranch-station-route.mjs';
+import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
@@ -21,7 +22,10 @@ import {acceptHomeTrip} from '../homestead/progress.mjs';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
 const requestedTrip=new URLSearchParams(location.search).get('trip');
-const tripActivity=requestedTrip==='hen'?'coop':requestedTrip==='hay'?'hay':null;
+const tripVenue=requestedTrip==='hen'?'hen-house':requestedTrip==='hay'?'hay-yard':null;
+const venueTrip=tripVenue?planVenueTrip(tripVenue,'noticeboard',['hen-house','hay-yard']):null;
+const tripArrival=venueTrip?resolveShowcaseArrival(venueTrip.activity,venueTrip.entryTarget):null;
+const tripActivity=tripArrival?venueTrip.activity:null;
 let tripResult=null,approachHen=false;
 const session=createShowcaseSession({onSoloComplete:proof=>{if(tripActivity&&proof.activity===tripActivity)tripResult=acceptHomeTrip(proof);}});
 const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -287,5 +291,5 @@ function frame(t){
  paintGoose(document.hidden?0:dt,farm.position,reduced,s.phase==='ranch');
  requestAnimationFrame(frame);
 }
-if(tripActivity){enter('solo');selected=tripActivity;farm={...farm,position:stop(tripActivity).arrival.slice(0,2)};session.ready(tripActivity);}
+if(tripActivity){enter('solo');selected=tripActivity;farm={...farm,position:tripArrival.slice(0,2)};session.ready(tripActivity);}
 requestAnimationFrame(frame);
