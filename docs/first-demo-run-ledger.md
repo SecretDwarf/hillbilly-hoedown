@@ -1284,3 +1284,7 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-WATCH.01 | accepted | Harvey | b85b2bb8c376c9bb37b4eeb47d6ab9ec913a21c3 | Candidate d5362d58cb4360012a994a4a40ca415e2d8aa425 from 3D Maps & Ranch, limited to the two reserved paths. Reapplied to the latest result-driver base and verified 476 default tests passed with one existing opt-in browser skip. The Fox can decide to breach and then grab; the defender can decide to gather a loose hen. Both actions commit through the same ordinary input reducer and reject blocked or out-of-range attempts. No seeded complete Watch round or browser launch. |
 
 171 accepted. Local receipt for G01-WATCH.01 pending readback.
+
+### F06.02 — Starter Homestead handoff released
+
+The 13:30 Mountain child turn ended at its reported usage limit and supplied no output or verified candidate. The Starter Homestead claim is released; F06.02 remains open and ready for a later direct pass. Do not retry that delegated turn before its reported Dec 22 reset. No checkoff.
