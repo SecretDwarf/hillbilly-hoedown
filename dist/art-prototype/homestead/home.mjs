@@ -23,7 +23,7 @@ import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
 import {armRanchSlalom,plainRanchResults} from './plain-results.mjs';
-import {createHomeBuilder} from '../ranch-builder/layout.mjs';
+import {createHomeBuilder,openHomeBuilderEditor} from '../ranch-builder/layout.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
 
@@ -36,8 +36,6 @@ function homeStorage(){
 function readHomeMastery(){return loadMastery(homeStorage(),'home');}
 function homeWorkshopAccess(){return workshopAccess(readHomeMastery(),homeStorage());}
 function currentMasteryGoal(){return nextMasteryGoal(readHomeMastery());}
-function builderUnlocked(){return canOpenRanchBuilder(readHomeMastery());
-}
 const cards = {
   granny: ["Granny's porch", ""],
   barn: ['Barn chests', 'Choose a chest to look inside.',
@@ -60,16 +58,14 @@ function wardrobeControls(){
 }
 function show(id) {
   const [title, description, options = ''] = cards[id];
-  const builderOpen=id==='builder'&&builderUnlocked();
+  const builder=id==='builder'?openHomeBuilderEditor({profileId:'home',storage:homeStorage(),claims:progress.claims}):null;
   const courseAccess=id==='course'?homeWorkshopAccess():null;
-  dialog.querySelector('h2').textContent = builderOpen?'Ranch Builder':courseAccess?.sampleCompleted?'Course Workshop':title;
+  dialog.querySelector('h2').textContent = builder?'Ranch Builder':courseAccess?.sampleCompleted?'Course Workshop':title;
   byId('details').innerHTML = `${description&&id!=='builder' ? '<p>'+description+'</p>' : ''}${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
-  if(builderOpen){
+  if(builder){
     const view=document.createElement('p');
-    const builder=createHomeBuilder({profileId:'home',storage:globalThis.localStorage,claims:progress.claims,
-      canEdit:builderUnlocked});
     const error=builder.reload(),coop=builder.layout.coop;
     view.textContent=error || (coop?'Saved hen house: '+coop.x+', '+coop.y+' ('+coop.degrees+' degrees).':'No personal placements saved yet.');
     const info=document.createElement('p');
@@ -395,7 +391,8 @@ new ResizeObserver(draw).observe(canvas);
 draw();
 requestAnimationFrame(frame);
 
-if (new URLSearchParams(location.search).get('panel') === 'settings') {
-  byId('settings').focus({preventScroll:true});
-  show('settings');
+const requestedPanel=homeParams.get('panel');
+if (requestedPanel==='settings'||requestedPanel==='builder') {
+  byId(requestedPanel).focus({preventScroll:true});
+  show(requestedPanel);
 }

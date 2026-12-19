@@ -1,11 +1,19 @@
 import {homeCrossingZones,homeTileEdges} from '../homestead/walkway.mjs';
 import {STARTER_PROTECTED_ZONES} from '../homestead/starter-anchors.mjs';
+import {canOpenRanchBuilder,loadMastery} from '../ranch-mastery/mastery.mjs';
 
 // My Ranch overlays share the authored walking strip and protect every owned join.
 export function createHomeBuilder({claims=[],zones=[],...options}) {
   const {left,right}=homeTileEdges(claims);
   return createBuilder({...options,bounds:{x:(left+right)/2,y:-.5,w:right-left,h:13},
     zones:[...STARTER_PROTECTED_ZONES,...homeCrossingZones(claims),...zones]});
+}
+
+// One editor entry for buttons and deep links. Recheck the actual proof
+// before entry and again on every edit; no route flag can grant access.
+export function openHomeBuilderEditor({profileId,storage,claims=[]}) {
+  const canEdit=()=>canOpenRanchBuilder(loadMastery(storage,profileId));
+  return canEdit()?createHomeBuilder({profileId,storage,claims,canEdit}):null;
 }
 
 // The authored homestead is supplied as geometry. Only its editable overlay is saved.
