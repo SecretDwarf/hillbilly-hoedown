@@ -73,3 +73,21 @@ test('pagehide cancels the active docked round before clearing the trip; returni
  assert.equal(current.view().phase,'result');
  assert.equal(current.view().delivered,2);
 });
+
+test('Creek preview practice unloads two real melons without writing a ranch save',()=>{
+ const session=storage(),local=storage(),key='hillbilly:home-trip:v1';
+ const before=JSON.stringify({version:3,henRound:'hen',hayRound:'hay',hayBales:12,
+  creekRound:'previous',creekMelons:1,claims:['west','east']});
+ local.setItem(key,before);
+ let writes=0;
+ const counted={getItem:local.getItem,setItem(k,v){writes++;local.setItem(k,v);}};
+ const active=takeCreekTrip(session);
+ assert.equal(active,null);
+ const run=dock(active);
+ assert.equal(run.unload(),undefined);
+ assert.equal(run.view().delivered,2);
+ assert.equal(local.getItem(key),before);
+ assert.equal(acceptCreekUnload(active,undefined,counted),'ineligible');
+ assert.equal(writes,0);
+ assert.equal(local.getItem(key),before);
+});
