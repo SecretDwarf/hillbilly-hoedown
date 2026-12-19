@@ -1,4 +1,4 @@
-import {itemHeldBy,tryCarry} from './carry.js';
+import {itemHeldBy,tryCarry,tryDrop} from './carry.js';
 
 const player='player';
 function pickup(state,item){
@@ -19,12 +19,13 @@ export function feedStart(random=Math.random){
   const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
  }
  const first=random()<.5?0:1;
- return {game:'feed',x:0,y:-1.3,angle:0,gait:0,phase:0,elapsed:0,held:[],get carrying(){return itemHeldBy(this.held,player);},delivered:[],done:false,
+ return {game:'feed',x:0,y:-1.3,angle:0,gait:0,phase:0,elapsed:0,held:[],get carrying(){return itemHeldBy(this.held,player);},dropped:{},delivered:[],done:false,
   order,dest:order.map((_,i)=>(i+first)%2),heavy:order[1],braceUntil:0,note:'Read the order, then bring sacks to the truck'};
 }
+export function feedPosition(s,id){return s.dropped[id]??loads[id].slice(0,2);}
 export function feedOrder(s){
  return s.order.map((id,i)=>({name:feedNames[id],bay:feedColors[s.dest[id]],heavy:id===s.heavy,
-  status:s.delivered.includes(id)?'Delivered':s.carrying===id?'Carrying':s.done?'Missing':i===s.delivered.length?'Next':'Waiting'}));
+  status:s.delivered.includes(id)?'Delivered':s.carrying===id?'Carrying':s.done?'Missing':Object.hasOwn(s.dropped,id)?'Dropped':i===s.delivered.length?'Next':'Waiting'}));
 }
 export function feedTicket(s){
  if(!s||s.done)return;
@@ -37,7 +38,23 @@ export function braceFeed(s){
 }
 export function returnFeed(s){
  if(!s||s.done||s.carrying===null)return;
- s.held=[];s.note='Sack returned to the rack';
+ const item=s.carrying;
+ if(dropFeed(s,loads[item].slice(0,2))==='dropped'){
+  delete s.dropped[item];s.note='Sack returned to the rack';
+ }
+}
+export function dropFeed(s,position=[s.x,s.y]){
+ if(s.game!=='feed'||s.done||s.carrying===null)return 'not-owner';
+ const legal=([x,y],item)=>x>=-3.05&&x<=3.05&&y>=-2.62&&y<=2.23&&
+  bays.every(([bx,by])=>Math.hypot(bx-x,by-y)>.75)&&
+  loads.every((_,i)=>i===item||s.delivered.includes(i)||
+   Math.hypot(feedPosition(s,i)[0]-x,feedPosition(s,i)[1]-y)>=.64);
+ const result=tryDrop(s.held,player,s.carrying,position,legal);
+ if(result.status!=='dropped'){s.note='No room to drop the sack here. Move to a clear spot.';return result.status;}
+ s.held=result.held;
+ s.dropped[result.ground.objectId]=result.ground.position;
+ s.note='Sack set down. Pick it up here again.';
+ return 'dropped';
 }
 export function hayStart(){
  return {game:'hay',elapsed:0,y:-5.1,lane:-1,loaded:[],stackSides:[],missed:[],held:[],get carrying(){return itemHeldBy(this.held,player);},slow:0,signals:3,brace:0,rut:0,done:false,note:'The tractor is rolling. Grab a bale when it gets close.'};
@@ -99,11 +116,12 @@ export function deliveryAction(s){
   return;
  }
  if(s.carrying===null){
-  const i=loads.findIndex(([x,y],i)=>!s.delivered.includes(i)&&Math.hypot(x-s.x,y-s.y)<.64);
+  const i=loads.findIndex((_,i)=>!s.delivered.includes(i)&&Math.hypot(feedPosition(s,i)[0]-s.x,feedPosition(s,i)[1]-s.y)<.64);
   if(i<0){s.note='Get closer to a feed sack';return;}
   if(i!==s.order[s.delivered.length]){s.note='That is '+feedNames[i]+'. Pick up '+feedNames[s.order[s.delivered.length]]+' first.';return;}
   if(i===s.heavy&&s.elapsed>=s.braceUntil){s.note='Heavy sack. Brace, then pick up.';return;}
   if(!pickup(s,i))return;
+  delete s.dropped[i];
   s.note='Deliver '+feedNames[i]+' to the '+feedColors[s.dest[i]]+' bay';return;
  }
  const [bx,by]=bays[s.dest[s.carrying]];

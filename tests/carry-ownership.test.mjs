@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tryCarry,ownerOf,itemHeldBy} from '../dist/field-games/carry.js';
-import {feedStart,hayStart,deliveryAction,loads,swath,bays} from '../dist/field-games/delivery.js';
+import {tryCarry,tryDrop,ownerOf,itemHeldBy} from '../dist/field-games/carry.js';
+import {feedStart,hayStart,deliveryAction,dropFeed,feedPosition,feedOrder,loads,swath,bays} from '../dist/field-games/delivery.js';
 import {hayRelayAction,hayRelayStart,CATCH_OPEN} from '../dist/field-games/hay-relay.js';
 
 test('T03.01: a second player cannot carry an object already held by the first',()=>{
@@ -55,4 +55,41 @@ test('T03.01: Feed Store and both Hay pickups use the same ownership record',()=
  hayRelayAction(relay);
  assert.equal(relay.held.length,0);
  assert.deepEqual(relay.loaded,[0]);
+});
+
+test('T03.02: an illegal drop leaves the owner unchanged and a legal drop is recoverable',()=>{
+ const initial=tryCarry([],1,'sack').held;
+ const valid=([x,y])=>x>=0&&x<=3&&y>=0&&y<=3;
+ assert.deepEqual(tryDrop(initial,2,'sack',[1,1],valid),{status:'not-owner',held:initial});
+ for(const point of [[4,1],[NaN,0],null]){
+  assert.deepEqual(tryDrop(initial,1,'sack',point,valid),{status:'blocked',held:initial});
+ }
+ const point=[1,2],dropped=tryDrop(initial,1,'sack',point,valid);
+ point[0]=99;
+ assert.deepEqual(dropped.ground,{objectId:'sack',position:[1,2]});
+ assert.equal(ownerOf(dropped.held,'sack'),null);
+ assert.equal(ownerOf(tryCarry(dropped.held,2,'sack').held,'sack'),2);
+});
+
+test('T03.02: a dropped Feed Store sack stays at the legal spot until picked up again',()=>{
+ const s=feedStart(()=>.3),id=s.order[0],other=s.order[1];
+ [s.x,s.y]=loads[id];deliveryAction(s);
+ assert.equal(s.carrying,id);
+ assert.equal(dropFeed(s,[99,0]),'blocked');
+ assert.equal(dropFeed(s,loads[other].slice(0,2)),'blocked');
+ assert.equal(s.carrying,id);
+ [s.x,s.y]=[0,0];
+ assert.equal(dropFeed(s),'dropped');
+ assert.deepEqual(feedPosition(s,id),[0,0]);
+ assert.equal(s.carrying,null);
+ assert.deepEqual(s.delivered,[]);
+ assert.equal(feedOrder(s)[0].status,'Dropped');
+ [s.x,s.y]=loads[id];deliveryAction(s);
+ assert.equal(s.carrying,null,'old rack location cannot pick up the dropped sack');
+ [s.x,s.y]=feedPosition(s,id);deliveryAction(s);
+ assert.equal(s.carrying,id);
+ assert.equal(ownerOf(s.held,id),'player');
+ [s.x,s.y]=bays[s.dest[id]];deliveryAction(s);
+ assert.deepEqual(s.delivered,[id]);
+ assert.equal(s.carrying,null);
 });

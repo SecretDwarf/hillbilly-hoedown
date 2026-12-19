@@ -15,7 +15,7 @@ import {boards,barnColors,barnPanel,barnAtBucket,holes,paintLimit,catchLimit,cat
 
 import {hayRelayStart,hayRelayTick,hayRelayAction,relayView,CATCH_OPEN,BALES_PER_WAGON} from './hay-relay.js';
 import {HAY_TURN_SECONDS,startHayMatch,beginHayTurn,tickHayMatch,actHayMatch,cancelHayMatch} from './hay-match.js';
-import {loads,bays,feedNames,feedColors,feedOrder,feedTicket,braceFeed,returnFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
+import {loads,bays,feedNames,feedColors,feedOrder,feedPosition,feedTicket,braceFeed,returnFeed,dropFeed,swath,ruts,feedStart,hayStart,deliveryTick,deliveryAction,wagonBalance,signalDriver,braceWagon} from './delivery.js';
 
 import {mudBounds,muddy,pullStart,pullPower,traction,throttle,clutch,shift,pullTick,bogStart,boost,bogGear,bogBrake,bogWinch,bogTick} from './tractor.js';
 
@@ -268,7 +268,8 @@ function drawDelivery(){
  if(game==='feed'){
   scene.begin([.01,-5.7,7.8],[0,0,0],2.32);
   scene.paint(models['feed-yard']);
-  for(const [i,[x,y]] of loads.entries()){
+  for(const [i] of loads.entries()){
+   const [x,y]=feedPosition(s,i);
    if(!s.delivered.includes(i)&&s.carrying!==i)scene.paint(models['feed-'+s.dest[i]],[x,y,.02]);
    if(!s.done&&s.carrying===null&&i===s.order[s.delivered.length])scene.paint(models.marker,[x,y,.63]);
   }
@@ -674,7 +675,7 @@ for(const move of ['peek','bait','cover'])
  get('gopher-'+move).onclick=()=>{if(game==='gopher')gopherMove(state,move);};
 for(const move of ['gate','shoo','whistle'])
  get('goat-'+move).onclick=()=>{if(game==='goat')goatCommand(state,move);};
-for(const [id,fn] of [['feed-ticket',feedTicket],['feed-brace',braceFeed],['feed-return',returnFeed]])
+for(const [id,fn] of [['feed-ticket',feedTicket],['feed-brace',braceFeed],['feed-return',returnFeed],['feed-drop',dropFeed]])
  get(id).onclick=()=>{if(game==='feed'&&state)fn(state);};
 for(const [i,id] of ['garage-wrench','garage-clamp','garage-test'].entries())
  get(id).onclick=()=>{if(game==='junk'&&state)garageTool(state,i);};
@@ -1000,6 +1001,7 @@ function frame(now){
     setText('status',`${state.note} · Ticket: ${feedNames[i]} → ${feedColors[state.dest[i]]}${i===state.heavy?' · Heavy':''}`);
    }
    const carrying=state?.carrying!=null;
+   if(!hay)get('feed-drop').disabled=!carrying||state.done;
    setText('action',hay?(carrying?'Load':'Grab'):(carrying?'Drop off':'Pick up'));
    }
   }else if(game==='barn'||game==='gopher'){
@@ -1112,7 +1114,7 @@ function updatePad(){
  const controls={
   north:fox?[state.stage==='raid'?'Sneak':'Alarm',get(state.stage==='raid'?'fox-sneak':'fox-dash').onclick]:can?['Distract',get('can-distract').onclick]:tower?['Brace',get('tower-brace').onclick]:derby?['Brace',get('derby-brace').onclick]:cow?['Brace',get('cow-brace').onclick]:canPass?['Pass',get('pass-prompt').onclick]:hen?['Knead',get('hen-knead').onclick]:butcher?['Label',get('butcher-label').onclick]:goat?[state.gate?'Close gate':'Open gate',get('goat-gate').onclick]:gopher?['Peek',get('gopher-peek').onclick]:feed?['Ticket',get('feed-ticket').onclick]:junk?['Clamp',get('garage-clamp').onclick]:plant?['Till',get('plant-till').onclick]:spray?['Shut off',get('spray-off').onclick]:sack?['Brace',get('sack-brace').onclick]:ferry?['Brace',get('ferry-brace').onclick]:sheep?['Whistle',get('sheep-whistle').onclick]:hay?[rutAhead(state)?'Brace':'Slow driver',get('hay-helper').onclick]:pie?['Recipe',get('pie-card').onclick]:pull?['Clutch',get('clutch').onclick]:bog?['Winch',get('bog-winch').onclick]:wind?['Oil',get('tool-oil').onclick]:rabbit?['Burrow',get('rabbit-burrow').onclick]:mail?['Paint',get('mail-paint').onclick]:barn?[barnAtBucket(state)?'Refill':'Color',get('refill').onclick]:aim?['Power',()=>{const p=get('power');if(Number(p.value)>=Number(p.max))p.value=String(p.min);else adjust('power',15);}]:['Y'],
   west:fox?['Decoy',get('fox-decoy').onclick]:can?['Hide',get('can-hide').onclick]:tower?['Stairs',get('tower-stairs').onclick]:derby?['Handbrake',get('derby-brake').onclick]:cow?['Rock left',get('cow-left').onclick]:hen?['Milk',get('hen-milk').onclick]:butcher?['Wrap',get('butcher-wrap').onclick]:goat?['Shoo',get('goat-shoo').onclick]:gopher?['Bait',get('gopher-bait').onclick]:feed?['Brace',get('feed-brace').onclick]:junk?['Wrench',get('garage-wrench').onclick]:plant?['Weed',get('plant-weed').onclick]:spray?['Switch fork',get('spray-turn').onclick]:mail?['Sand',get('mail-sand').onclick]:sack?['Recover',get('sack-recover').onclick]:ferry?['Paddle left',get('ferry-left').onclick]:sheep?['Dog left',get('sheep-dog-left').onclick]:pie?['Swap',get('pie-swap').onclick]:bog?['Gear',get('bog-gear').onclick]:wind?['Wrench',get('tool-wrench').onclick]:rabbit?['Feint',get('rabbit-feint').onclick]:choosing?['Truth',get('choose-truth').onclick]:pull?['Throttle −',get('throttle-down').onclick]:hay?['Left',()=>{state.lane=-1;}]:barn?['Row down',get('row-down').onclick]:aim?['Aim left',()=>adjust('aim',-5)]:['X'],
-  east:fox&&state.stage==='raid'?['Dash',get('fox-dash').onclick]:can?['Dash',get('can-dash').onclick]:tower?['Ladder',get('tower-ladder').onclick]:derby?['Repair',get('derby-repair').onclick]:cow?['Rock right',get('cow-right').onclick]:hen?['Churn',get('hen-churn').onclick]:butcher?['Ticket',get('butcher-ticket').onclick]:goat?['Whistle',get('goat-whistle').onclick]:gopher?['Cover',get('gopher-cover').onclick]:feed?['Return',get('feed-return').onclick]:junk?['Test',get('garage-test').onclick]:plant?['Sow',get('plant-sow').onclick]:spray?['Dash',get('spray-dash').onclick]:mail?['Fit',get('mail-fit').onclick]:sack?['Big hop',get('sack-big').onclick]:ferry?['Paddle right',get('ferry-right').onclick]:sheep?['Dog right',get('sheep-dog-right').onclick]:pie?['Aim toss',event=>{if(!event?.detail)togglePieAim();}]:bog?['Brake',get('bog-brake').onclick]:wind?['Belt',get('tool-belt').onclick]:rabbit?['Dash',get('rabbit-dash').onclick]:choosing?['Dare',get('choose-dare').onclick]:pull?['Throttle +',get('throttle-up').onclick]:hay?['Right',()=>{state.lane=1;}]:barn?['Row up',get('row-up').onclick]:aim?['Aim right',()=>adjust('aim',5)]:['B'],
+  east:fox&&state.stage==='raid'?['Dash',get('fox-dash').onclick]:can?['Dash',get('can-dash').onclick]:tower?['Ladder',get('tower-ladder').onclick]:derby?['Repair',get('derby-repair').onclick]:cow?['Rock right',get('cow-right').onclick]:hen?['Churn',get('hen-churn').onclick]:butcher?['Ticket',get('butcher-ticket').onclick]:goat?['Whistle',get('goat-whistle').onclick]:gopher?['Cover',get('gopher-cover').onclick]:feed?['Set down',get('feed-drop').disabled?null:get('feed-drop').onclick]:junk?['Test',get('garage-test').onclick]:plant?['Sow',get('plant-sow').onclick]:spray?['Dash',get('spray-dash').onclick]:mail?['Fit',get('mail-fit').onclick]:sack?['Big hop',get('sack-big').onclick]:ferry?['Paddle right',get('ferry-right').onclick]:sheep?['Dog right',get('sheep-dog-right').onclick]:pie?['Aim toss',event=>{if(!event?.detail)togglePieAim();}]:bog?['Brake',get('bog-brake').onclick]:wind?['Belt',get('tool-belt').onclick]:rabbit?['Dash',get('rabbit-dash').onclick]:choosing?['Dare',get('choose-dare').onclick]:pull?['Throttle +',get('throttle-up').onclick]:hay?['Right',()=>{state.lane=1;}]:barn?['Row up',get('row-up').onclick]:aim?['Aim right',()=>adjust('aim',5)]:['B'],
   south:!running?(partyHay&&state?.done?['Finished']:[state?'Replay':'Start',get('start').onclick]):get('action').hidden?['A']:[get('action').textContent,get('action').onclick]
  };
  for(const [key,[label,fn]] of Object.entries(controls)){
