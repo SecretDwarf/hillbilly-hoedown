@@ -152,3 +152,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H02.02 | accepted | Harvey | 833b1cd | Windows Chrome 1200×800 and 850×475: launched the first job with Enter, got Hen Roundup Ready, and started a round with live Catch controls. No early reward; seven home route/trip checks passed. |
 
 30 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H03.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H03.01 | accepted | Harvey | 3394641 | Separate Materials Chest appears near the barn. Browser focus did not open any dialog; Enter (desktop Chrome) and emulated tap (landscape Chrome) opened Materials only. Three focused tests passed. |
+
+31 accepted, three staged. Scheduled work remains off.
