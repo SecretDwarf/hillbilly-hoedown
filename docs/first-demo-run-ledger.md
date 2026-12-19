@@ -816,3 +816,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T10.02 | accepted | Harvey | 72a420ffb86cf7b224c35f71607a38cf349b3fe7 | 367 Windows tests passed. Regression verifies repeated Goose render builds never access local or session storage. In isolated Chrome, fresh and seeded My Ranch saves saw zero storage writes while idle, walking near Goose and opening Granny. Earned progress and owned land stayed byte-for-byte unchanged after reload. Test-only change. |
 
 113 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T11.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T11.01 | accepted | Harvey | c64fe0b23595237367d98776860845504751ec1c | 369 Windows tests passed. Cue follows engine eligibility, stays silent for Watch or invalid targets, and triggers at most once per opening across renders and pause. At 667x320 in muted Chrome, Catch now appeared only inside the real Hay window, did not overlap the action button, and a visible-only catch and stack brought the tally to seven. Hen eligibility covered by automated tests. |
+
+114 accepted, two staged. Scheduled work remains off.
