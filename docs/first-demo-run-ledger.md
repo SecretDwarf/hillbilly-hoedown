@@ -936,3 +936,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E03.02 | accepted | Harvey | 591ad188d62a7259a718029ec32c006b8f989dc0 | 407 Windows tests passed. In 667x320 Chrome a protected destination and preview wrote nothing; Move hen house reused the same WebGL mesh at the new position, with no draw at its original position and no duplicate. One move wrote once, and reload preserved the new position without another write. Model checks preserve orientation and reject stale moves. |
 
 128 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E03.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E03.03 | accepted | Harvey | f9f26257c0e3e25dd7d3946ebcab1f7a2519da77 | 409 tests passed on Linux. In 667x320 Chromium a quarter-turn swapped footprint width and depth without moving the original hen house; build-edge and porch-entrance turns were rejected without writes. The accepted turn survived reload. Windows laptop offline; local TASKS.md checkbox and receipt pending reconnect. |
+
+129 accepted, two staged. Scheduled work remains off.
