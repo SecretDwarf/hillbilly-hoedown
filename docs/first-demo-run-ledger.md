@@ -600,3 +600,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R11.01 | accepted | Harvey | 2bbfac73b41cac73a791d66f0b390e1e48f7ea7e | All 322 Windows Node tests passed. Duplicate receipts and fresh qualifying replays of the same game generated no further land. A receipt already used for Hen could not also grant Hay land; a unique qualified Hay run still could. Chrome replayed official Hen after claiming a plot and confirmed unchanged saved land and no pending claim. |
 
 86 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - R11.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R11.02 | accepted | Harvey | de019bcaccb575fd169aee9c235c065ff37c1dd3 | All 323 Windows Node tests passed. Chrome at 850x475 distinguished partial 11 bales, legacy unverified 12 bales, and a verified two-wagon completion. Only the last showed a completed load and land claim. Inconsistent terminal counts are rejected and legacy tally bytes are preserved. |
+
+87 accepted, two staged. Scheduled work remains off.
