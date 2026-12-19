@@ -14,7 +14,9 @@ export function showcaseTerminalStatus(event){
  return status==='completed'||status==='timeout'||status==='cancelled'?status:null;
 }
 
-export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{}}={}){
+const defaultMakeRound=(activity,options)=>(activity==='hay'?createHayRound:createHenRound)(options);
+
+export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{},makeRound=defaultMakeRound}={}){
  const partyId=id();
  let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
  const records=new Map();
@@ -42,13 +44,14 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   const roundId=mintRoundId();
   const humanSeat=mode==='solo'?(activity==='hay'?1:0):null;
   active=Object.freeze({partyId,roundId,activity,humanSeat});
-  const make=activity==='hay'?createHayRound:createHenRound;
-  driver=make({partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
+  driver=makeRound(activity,{partyId,roundId,seed,humanSeat,onTerminal:(event,actor)=>{
    if(!matchesShowcaseTerminal(active,event,actor))return;
    const status=showcaseTerminalStatus(event);
    if(status===null)return;
+   // Consume the active identity before applying any effects. Duplicate delivery is a no-op.
+   active=null;
    if(status!=='cancelled'&&mode==='solo')records.set(event.roundId,event);
-   terminal=event;active=null;paused=false;
+   terminal=event;paused=false;
    phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
   phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;humanHay={tossed:false,stacked:false};return true;
