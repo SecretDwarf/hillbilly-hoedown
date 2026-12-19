@@ -256,3 +256,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H07.02 | accepted | Harvey | cc92ea81447fa4e234682875f1da58396214ed43 | Sixteen focused Node tests passed. Windows Chrome at 850x475 verified the timed Hay result return restored exact x/y/heading, then consumed the marker. A new trip taken without movement captured exactly the same pose. The browser clock was accelerated; cancellation remains separate. |
 
 43 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H07.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H07.03 | accepted | Harvey | 10c0a4ca77edf61e97a9771b092c626b97976502 | Eighteen focused Node tests passed. Windows Chrome desktop cancelled Hen Roundup after a catch; phone-landscape cancelled Hay from Ready. Both restored exact x/y/heading, consumed the marker once, and left the reward store unchanged. |
+
+44 accepted, three staged. Scheduled work remains off.
