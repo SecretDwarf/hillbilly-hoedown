@@ -1,4 +1,5 @@
 import {createScene} from '../../movement/scene.js';
+import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {STARTER_HOME} from './starter-anchors.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
@@ -22,16 +23,21 @@ const cards = {
   blueprints: ['Blueprints', 'Empty. Building plans will go here.'],
   materials: ['Materials chest', 'Empty. This chest holds supplies for construction.'],
   decorations: ['Decorations', 'Empty. This chest is for ornaments to place around the yard.'],
-  wardrobe: ['Wardrobe', 'Browse farmer looks in the existing outfit demo.',
-    '<a href="../player-look/wardrobe.html" target="_blank" rel="noopener">Try on outfits</a>'],
+  wardrobe: ['Wardrobe', 'Pick a look for your farmer in the ranch showcase. Opening the wardrobe does not change it.'],
   settings: ['Settings & access', 'Use Tab and Enter to open signs without walking. Escape closes this panel. The camera stays still. Game settings are separate from this preview.'],
   builder: ['Ranch Builder · Locked', proof],
   course: ['Course Workshop · Locked', proof + ' Then play the official sample before editing a course of that type.']
 };
+function wardrobeControls(){
+ const selected=readLook();
+ const buttons=Object.entries(wardrobe).map(([id,label])=>
+  `<button type="button" data-look="${id}" aria-pressed="${id===selected}">Wear ${label}</button>`).join(' ');
+ return `<div role="group" aria-label="Choose an outfit">${buttons}</div><p id="wardrobe-status" role="status">Current outfit: ${wardrobe[selected]}.</p>`;
+}
 function show(id) {
   const [title, description, options = ''] = cards[id];
   dialog.querySelector('h2').textContent = title;
-  byId('details').innerHTML = `<p>${description}</p>${options}` +
+  byId('details').innerHTML = `<p>${description}</p>${id==='wardrobe' ? wardrobeControls() : options}` +
     (['blueprints','materials','decorations','wardrobe','settings'].includes(id)
       ? ' <button data-card="barn">Barn chests</button>' : '');
   if (!dialog.open) dialog.showModal();
@@ -42,6 +48,15 @@ for (const id of Object.keys(cards)) {
   if (byId(id)) byId(id).onclick = () => show(id);
 }
 dialog.onclick = event => {
+  const choice=event.target.dataset.look;
+  if(choice && Object.hasOwn(wardrobe,choice)){
+   const saved=saveLook(choice);
+   if(saved)for(const button of dialog.querySelectorAll('[data-look]')){
+    button.setAttribute('aria-pressed',String(button.dataset.look===choice));
+   }
+   byId('wardrobe-status').textContent=saved ? wardrobe[choice]+' outfit saved.' : 'This browser could not save your outfit.';
+   return;
+  }
   if (event.target.dataset.card) show(event.target.dataset.card);
 };
 
@@ -100,7 +115,7 @@ for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
 };
 showProgress();
 let x = 4, y = .55, angle = 0;
-const use = byId('use'), materialsChest = byId('materials');
+const use = byId('use'), barnTargets = byId('barn-targets');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
@@ -124,7 +139,7 @@ function draw() {
     label.style.top = (50+50*14*5.6/distance*zoom/depth)+'%';
   }
   use.hidden = y > 1.55 || Math.abs(Math.abs(x)-4)>1.8;
-  materialsChest.hidden = use.hidden || x >= 0;
+  barnTargets.hidden = use.hidden || x >= 0;
   use.textContent = x>0 ? 'Talk · E' : 'Barn · E';
 }
 use.onclick = () => show(x>0 ? 'granny' : 'barn');
