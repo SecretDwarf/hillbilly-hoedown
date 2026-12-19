@@ -1344,3 +1344,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-MAP.01 | accepted | Harvey | d22eb5938c61a30b6f6a1231eaf17100a4d0476c | 489 default tests passed; one existing opt-in browser test skipped. An authored 100-step collision-only route reached the Greased Pig pen through the existing gate mesh, staying inside the venue. Both actual gate posts, corridor shoulder, outside bounds and diagonal shortcut were rejected. Map model only, not a G02 playable kickoff or F01.01 verification. |
 
 178 accepted. Local receipt for G02-MAP.01 pending readback.
+
+### G02-MAP.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-MAP.02 | accepted | Harvey | ed65ae25cd78f61cefa77058264c075c73aa1d08 | 491 default tests passed; one existing opt-in browser test skipped. Authored distinct human and farmhand starting poses are inside the mud pen, outside collision, face the pig objective with clear swept paths, and restore fresh copies on restart. Map model only; no playable kickoff. |
+
+179 accepted. Local receipt for G02-MAP.02 pending readback.
