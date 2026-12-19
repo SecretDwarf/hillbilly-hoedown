@@ -26,6 +26,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {bindStillCamera} from './access-preferences.mjs';
 import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
+import {beginWatchRound} from './watch-intro.mjs';
 import {ACTION_KEY,actionPrompt,hayActionId} from '../../action-labels.js';
 import {henApproach} from './hen-approach.mjs';
 import {acceptHomeTrip} from '../homestead/progress.mjs';
@@ -178,6 +179,17 @@ $('guide').onclick=()=>{
  const path=ranchGuide(farm.position,selected);routeError=path?'':'Move onto the path, then try the walking guide again.';guide=path||[];
 };
 $('flyover').onclick=()=>{flyTime=0;};
+function finishWatchIntro(){
+ if(document.hidden||!beginWatchRound(session,watchTarget,flyTime))return false;
+ last=null;
+ return true;
+}
+$('skip-intro').onclick=()=>{
+ const focusWasOnSkip=document.activeElement===$('skip-intro');
+ if(!finishWatchIntro())return;
+ update(session.view());
+ if(focusWasOnSkip)$('pause').focus({preventScroll:true});
+};
 $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':'hay';session.back();flyTime=0;};
 for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();if($('catch-sound').checked)roundAudio.unlock().catch(()=>{});session.start();};
 for(const id of ['ready-back','result-back'])$(id).onclick=back;
@@ -221,7 +233,7 @@ function update(s){
  show('paused',paused);show('main-menu',phase!=='menu');
  show('pause',phase==='playing'&&!paused);show('walk',canAct||phase==='ranch');
  show('directory',phase==='ranch');show('guide',phase==='ranch'&&!precise(selected));
- show('flyover',phase==='flyover'&&flyTime<0);show('next-watch',phase==='result'&&mode==='watch');
+ show('flyover',phase==='flyover'&&flyTime<0);show('skip-intro',phase==='flyover'&&mode==='watch'&&flyTime>=0);show('next-watch',phase==='result'&&mode==='watch');
  show('round-strip',phase==='playing'&&!paused);
  const feedback=$('catch-feedback');
  feedback.dataset.outcome=actionFeedback?.state??'';
@@ -314,9 +326,10 @@ function frame(t){
  const dt=last===null?0:Math.min(.08,(t-last)/1000);last=t;
  let s=session.view();
  const reduced=stillCamera.active();
+ let justStartedWatch=false;
  if(s.phase==='flyover'&&flyTime>=0&&!document.hidden){
   flyTime+=dt;
-  if(flyTime>=WATCH_LEAD_IN_SECONDS){session.ready(watchTarget);session.start();s=session.view();}
+  if(flyTime>=WATCH_LEAD_IN_SECONDS&&finishWatchIntro()){justStartedWatch=true;s=session.view();}
  }
  let move=movement();
  if(s.phase==='ranch'&&!document.hidden){
@@ -328,7 +341,7 @@ function frame(t){
   }
   farm=stepLobby(farm,{dt,move});
  }
- if(s.phase==='playing'&&!s.paused&&!document.hidden){
+ if(s.phase==='playing'&&!s.paused&&!document.hidden&&!justStartedWatch){
   const steer=henApproach(approachHen,s,move);
   approachHen=steer.active;
   move=steer.move;
