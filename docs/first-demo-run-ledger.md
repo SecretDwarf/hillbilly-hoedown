@@ -990,3 +990,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E08.02 | accepted | Harvey | 7a3f467a7b063a3c328bec0c83f3ca3d07cfa497 | Two focused route tests and 419 full repository tests passed. Chromium at 667x320 and 1280x800 showed Start, numbered gates, and Finish in order for both the official route and a saved custom route. A locked Workshop showed no preview. No editing controls or course validation changes. |
 
 138 accepted. E08.01 Windows receipt confirmed; E08.02 Windows receipt is pending local readback.
+
+### E08.03 — data-only Workshop saves
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E08.03 | accepted | Harvey | ca828d8a688fb731d25923097615f18cceaca5b1 | All eight focused Workshop tests and 420 repository tests passed on Windows. A saved valid course reopened unchanged; unexpected handler fields at course, start, gate, and finish were rejected without overwriting the saved bytes or editing the active draft. Test-only change; existing validator already enforced the contract. |
+
+139 accepted. E08.02 Windows receipt confirmed; E08.03 receipt pending local readback.
