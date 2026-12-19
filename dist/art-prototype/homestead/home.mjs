@@ -328,12 +328,12 @@ use.onclick=tryNearbyInteraction;
 const keys = new Set();
 const stick = byId('stick');
 let joy = [0,0], stickPointer = null;
-function reset() {
-  keys.clear();
+function centerStick() {
   joy = [0,0];
   stickPointer = null;
   stick.firstElementChild.style.transform = '';
 }
+function reset() { keys.clear(); centerStick(); }
 window.onblur = reset;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();last=null;}});
 window.onkeydown = e => {
@@ -349,7 +349,7 @@ window.onkeydown = e => {
 };
 window.onkeyup = e => keys.delete(e.key.toLowerCase());
 stick.onpointerdown = e => {
-  if(document.hidden||dialog.open)return;
+  if(document.hidden||dialog.open||stickPointer!==null||e.button!==0)return;
   stick.setPointerCapture(e.pointerId);
   stickPointer=e.pointerId;
   stick.onpointermove(e);
@@ -362,12 +362,15 @@ stick.onpointermove = e => {
   joy = joy.map(v=>v/n);
   stick.firstElementChild.style.transform = `translate(${joy[0]*18}px,${joy[1]*18}px)`;
 };
-stick.onlostpointercapture = reset;
+stick.onpointerup = stick.onlostpointercapture = e => {
+  if(e.pointerId===stickPointer)centerStick();
+};
 const held = (a,b) => Number(keys.has(a)||keys.has(b));
 let last = performance.now();
 function frame(now) {
   const dt = last===null ? 0 : (now-last)/1000;
   last = now;
+  if(stickPointer!==null&&!stick.hasPointerCapture(stickPointer))centerStick();
   const move = [held('a','arrowleft')-held('d','arrowright')-joy[0],
     held('s','arrowdown')-held('w','arrowup')+joy[1]];
   if (!document.hidden && !dialog.open && Math.hypot(...move)>.03) {

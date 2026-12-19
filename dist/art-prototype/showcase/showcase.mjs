@@ -8,6 +8,7 @@ import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
+import {createCapturedDirections} from './captured-directions.mjs';
 import {roundHud} from '../hud/round-timing.mjs';
 import {WAGON_POSITION} from '../hay/wagon-loading.js';
 import {rectangularBaleMesh,RECT_BALE_SIZE} from '../hay/hay.js';
@@ -50,7 +51,7 @@ let farm=createLobby(),guide=[],flyTime=0,last=null,gl,scene,selected='coop',wat
 const sampleGoose=createGoosePresence();
 const readiness={coop:{play:true,watch:true},hay:{play:true,watch:true}};
 const stops=ranchDirectory(readiness),gooseMeshes=new Map();
-const held=new Set(),arrows=new Map(),hens=new Map(),farmers=new Map();
+const held=new Set(),arrows=createCapturedDirections(),hens=new Map(),farmers=new Map();
 const stop=id=>stops.find(s=>s.id===id);
 const precise=id=>{const [x,y]=stop(id).arrival;return Math.hypot(farm.position[0]-x,farm.position[1]-y)<=1.25;};
 const nearby=()=>stops.find(s=>s.play&&precise(s.id));
@@ -194,8 +195,8 @@ window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clear);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();guide=[];last=null;}});
 for(const b of document.querySelectorAll('[data-key]')){
- b.onpointerdown=e=>{if(document.hidden||e.button!==0)return;b.setPointerCapture(e.pointerId);arrows.set(e.pointerId,b.dataset.key);};
- for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>arrows.delete(e.pointerId));
+ b.onpointerdown=e=>{if(document.hidden||e.button!==0)return;arrows.hold(e.pointerId,b,b.dataset.key);};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>arrows.release(e.pointerId,b));
 }
 function show(id,visible){if($(id).hidden===visible)$(id).hidden=!visible;}
 function label(id,text){if($(id).textContent!==text)$(id).textContent=text;}
