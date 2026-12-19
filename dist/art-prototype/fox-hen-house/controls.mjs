@@ -43,13 +43,18 @@ export function createFoxControls(round) {
     return before !== after;
   }
 
-  function keydown(role, {code,repeat=false} = {}, elapsedMs) {
-    if (!actor(role) || !Number.isFinite(elapsedMs) ||
-        elapsedMs < Math.max(0,duration-round.snapshot().remainingMs-1e-9) || round.advance(elapsedMs))
-      return false;
-    const direction = directions.get(code);
-    if (direction) return move(role,direction);
-    if (code !== 'KeyE' || repeat) return false;
+  function canAccept(role, elapsedMs) {
+    return !!actor(role) && Number.isFinite(elapsedMs) &&
+      elapsedMs >= Math.max(0,duration-round.snapshot().remainingMs-1e-9) &&
+      !round.advance(elapsedMs);
+  }
+
+  function directional(role, vector, elapsedMs) {
+    return canAccept(role,elapsedMs) && move(role,vector);
+  }
+
+  function interact(role, elapsedMs) {
+    if (!canAccept(role,elapsedMs)) return false;
     const active = actor(role), {state} = round.snapshot();
     const destination = role === 'fox' ? venue.foxDen : venue.safePen;
     const release = {kind:'release',targetId:destination.id};
@@ -57,5 +62,11 @@ export function createFoxControls(round) {
     return submit(role,next,elapsedMs);
   }
 
-  return Object.freeze({actor,move,submit,keydown});
+  function keydown(role, {code,repeat=false} = {}, elapsedMs) {
+    const direction = directions.get(code);
+    if (direction) return directional(role,direction,elapsedMs);
+    return code==='KeyE' && !repeat && interact(role,elapsedMs);
+  }
+
+  return Object.freeze({actor,move,submit,directional,interact,keydown});
 }
