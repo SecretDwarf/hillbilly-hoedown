@@ -1237,3 +1237,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-INPUT.02 | accepted | Harvey | 78c39b95d142d28efaf3a7307ab460f0a70f2d3f | 463 default tests passed; one opt-in browser test skipped. A lawful reachable pickup attaches one stable hen ID, cannot re-grab it or take a second hen, and awards no score. Closed fence, invalid role, range, and unknown ID deny pickup. Simulation only. |
 
 166 accepted. Local receipt for G01-INPUT.02 pending readback.
+
+### G01-INPUT.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.03 | accepted | Harvey | 0d2b64903c039ffa6bfc71b64e39ec92a14851ec | 466 default tests passed; one existing opt-in browser test skipped. Valid defender reach triggers a collision-tested retreat or startle in place, preserving the held hen and awarding no score. Fences, incorrect roles, wrong targets and excessive distance block the action. Simulation only. |
+
+167 accepted. Local receipt for G01-INPUT.03 pending readback.
