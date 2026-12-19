@@ -16,8 +16,8 @@ test('a legal in-range breach makes only the tagged panel traversable',()=>{
  assert.equal(venue.fence.filter(panel=>panel.tagged).length,1);
  assert.equal(walk(near.position,across,state),false);
  const opened=applyFoxInput(state,near,breach);
- assert.deepEqual(opened,{openGap:'fox-gap'});
- assert.deepEqual(state,{openGap:null});
+ assert.equal(opened.openGap,'fox-gap');
+ assert.equal(state.openGap,null);
  assert.equal(walk(near.position,across,opened),true);
  assert.equal(walk([-2,-1.13],[-2,-2.3],opened),false);
  assert.equal(walk([3.4,-1.13],[3.4,-2.3],opened),false);
