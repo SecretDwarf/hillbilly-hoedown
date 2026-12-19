@@ -944,3 +944,16 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | E03.03 | accepted | Harvey | f9f26257c0e3e25dd7d3946ebcab1f7a2519da77 | 409 tests passed on Linux. In 667x320 Chromium a quarter-turn swapped footprint width and depth without moving the original hen house; build-edge and porch-entrance turns were rejected without writes. The accepted turn survived reload. Windows laptop offline; local TASKS.md checkbox and receipt pending reconnect. |
 
 129 accepted, two staged. Scheduled work remains off.
+
+### Parallel sprint integration — Ranch Builder and Slalom
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E05.01 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Ranch Builder Undo restored rotation, position, then the empty personal copy in Chromium at 667x320 on its isolated candidate. |
+| E05.02 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Rejected move left Undo pointed at the last saved edit in Chromium at 667x320 on its isolated candidate. |
+| E05.03 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Cancel closed preview and left exact saved bytes unchanged through reload for occupied and empty personal layouts in Chromium on its isolated candidate. |
+| E06.01 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Chromium on exact combined tree at 667x320 and 1280x800 placed a real hen house through Builder and reloaded with identical saved placement. Showcase round-trip also preserved the save; E06.02 is not signed off as an explicit layout switch. |
+| E07.01 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Chromium at 850x475 on its isolated candidate verified abort, idle, and gates without finish did not award; real penalty-free finish recorded one receipt that survived reload. |
+| E07.02 | accepted | Harvey | b19fd811d59f5e97aaa337d40ec007683716ca76 | Focused tests reject watch, custom and aborted runs. Browser verified a real receipt still requires independent Ranch Mastery to unlock the workshop; editor controls are later work. |
+
+135 accepted, two staged. Combined tree passed all 414 repository tests and the desktop/phone-landscape My Ranch reload smoke. Local TASKS.md and handoff receipts pending Windows reconnect. A new bounded 30-minute sprint is scheduled (December 19–22 Mountain).
