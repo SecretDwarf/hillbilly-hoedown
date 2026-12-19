@@ -1189,3 +1189,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | G01-MAP.01 | accepted | Harvey | 582755822f492ca82225d4672261259158f63fe7 | 454 automated tests passed, including a 110-step collision walkthrough to the Coop ramp and rejections for the outer boundary, corridor shoulders, diagonal shortcuts, and the real coop mesh footprint. Collision-only basis for canonical G01; no Watch or Solo entry, visual acceptance, or F01.01 checkoff. |
 
 160 accepted. Local receipt for G01-MAP.01 pending readback.
+
+### F06.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F06.01 | accepted | Harvey | 645ba2ef30de10438d2ece1cb99af4bb16c8bd6b | 454 integration checks passed; one opt-in browser test skipped in the default suite. The candidate’s opt-in Chromium run passed twice using normal inputs and a real official terminal result: one human catch, one porch egg, one unclaimed square and the captured return, retained after reload. Only docs/tests and an unrelated Fox model differ from that browser base. |
+
+161 accepted. Local receipt for F06.01 pending readback.
