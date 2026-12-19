@@ -14,7 +14,7 @@ test('R10.01: the full reward meshes fit distinct reserved spots off the dirt pa
   assert.ok(zone.x-zone.w/2>left&&zone.x+zone.w/2<right);
   assert.ok(zone.y+zone.h/2<Math.min(STARTER_PATH.y,walk.minY),kind+' stays beyond both north edges');
   for(const [other,candidate] of entries)if(kind!==other)assert.equal(collision(zone,candidate),false);
-  const max={egg:6,hay:12,melon:1}[kind];
+  const max={egg:6,hay:12,melon:2}[kind];
   const parts=rewardProps(kind,max);
   assert.ok(parts.length>0);
   for(const {mesh,position,scale} of parts){

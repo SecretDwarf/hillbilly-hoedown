@@ -34,7 +34,7 @@ test('all six sockets reconstruct the authored tray within the right porch bay',
 });
 
 test('partial hay, one wagon, full relay and delivered melon use exact supplied counts', () => {
-  for (const [kind,count] of [['hay',0],['hay',3],['hay',6],['hay',12],['melon',0],['melon',1]]) {
+  for (const [kind,count] of [['hay',0],['hay',3],['hay',6],['hay',12],['melon',0],['melon',1],['melon',2]]) {
     const parts = rewardProps(kind,count);
     assert.equal(parts.length,count);
     assert.equal(new Set(parts.map(p=>p.position.join())).size,count);
@@ -47,5 +47,5 @@ test('partial hay, one wagon, full relay and delivered melon use exact supplied 
 test('invalid counts never silently turn into a full display', () => {
   for (const n of [-1,1.5,'1',NaN,7]) assert.throws(()=>rewardProps('egg',n),RangeError);
   assert.throws(()=>rewardProps('hay',13),RangeError);
-  assert.throws(()=>rewardProps('melon',2),RangeError);
+  assert.throws(()=>rewardProps('melon',3),RangeError);
 });

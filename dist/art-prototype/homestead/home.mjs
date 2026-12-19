@@ -163,7 +163,7 @@ const coop=savedLayout.reload()?null:savedLayout.layout.coop;
 const placement=Object.fromEntries(['egg','hay','melon'].map(kind=>[kind,rewardPlacement(kind,{coop})]));
 const porchReward=makeHomeReward('egg',homeEggCount(progress),placement.egg.anchor);
 const hayReward=makeHomeReward('hay',progress.hayBales,placement.hay.anchor);
-const melonReward=makeHomeReward('melon',Number(progress.creekMelons>0),placement.melon.anchor);
+const melonReward=makeHomeReward('melon',progress.creekMelons,placement.melon.anchor);
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
 function updatePlotPreview(){

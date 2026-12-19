@@ -10,7 +10,7 @@ export const PORCH_ANCHOR = Object.freeze([1.85, 2.62, .35]);
 // accepted outcome. Positions are relative to the porch, barn or table anchor.
 // Apply scale to XYZ only, before lighting. Repeated props share mesh data.
 export function rewardProps(kind, count = 0) {
-  const capacity = {egg:6, hay:12, melon:1};
+  const capacity = {egg:6, hay:12, melon:2};
   if (!Object.hasOwn(capacity, kind) || !Number.isSafeInteger(count) ||
       count < 0 || count > capacity[kind]) {
     throw new RangeError('Invalid home display kind or count');
@@ -33,7 +33,7 @@ export function rewardProps(kind, count = 0) {
       position = [(i%3-1)*.54, (Math.floor(i/3)%2-.5)*.34, Math.floor(i/6)*.24];
       scale = .5;
     } else {
-      position = [0,0,0];
+      position = [0,count===2?(i-.5)*.40:0,0];
       scale = .65;
     }
     parts.push({id:kind, mesh, position, scale});

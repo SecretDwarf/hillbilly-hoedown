@@ -12,7 +12,7 @@ const anchor = (origin,w,h) => Object.freeze({
 export const HOME_REWARD_ANCHORS = Object.freeze({
   egg:anchor(PORCH_ANCHOR.map((v,i)=>v+FARMHOUSE_ORIGIN[i]),.68,.50),
   hay:anchor([-5.15,-1.95,.02],1.64,.69),
-  melon:anchor([.65,-1.65,.02],.52,.37)
+  melon:anchor([.65,-1.65,.02],.52,.78)
 });
 
 const alternatives=Object.freeze({

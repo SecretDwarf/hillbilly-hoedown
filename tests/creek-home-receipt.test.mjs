@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {rewardProps} from '../dist/art-prototype/homestead-effects/reward-props.mjs';
 import {openCreekPilot,creekGuide,installCreekPageExit} from '../dist/art-prototype/creek-venue/ferry-pilot.mjs';
 import {armCreekTrip,takeCreekTrip,acceptCreekUnload,homeProgress,pendingHomeSquares} from '../dist/art-prototype/homestead/progress.mjs';
 
@@ -23,6 +24,7 @@ test('only explicit far-bank unload returns one result matching the active Home 
  assert.equal(p.view().cargo,2);
  assert.equal(p.view().delivered,0);
  assert.equal(homeProgress(local).creekMelons,0);
+ assert.deepEqual(rewardProps('melon',homeProgress(local).creekMelons),[]);
  const receipt=p.unload();
  assert.equal(p.unload(),undefined);
  assert.equal(acceptCreekUnload({...active,roundId:'other'},receipt,local),'ineligible');
@@ -31,6 +33,11 @@ test('only explicit far-bank unload returns one result matching the active Home 
  assert.equal(acceptCreekUnload(active,receipt,local),'recorded');
  assert.equal(acceptCreekUnload(active,receipt,local),'already-recorded');
  assert.equal(homeProgress(local).creekMelons,2);
+ const reopened=storage();
+ reopened.setItem('hillbilly:home-trip:v1',local.getItem('hillbilly:home-trip:v1'));
+ const melons=rewardProps('melon',homeProgress(reopened).creekMelons);
+ assert.equal(melons.length,2);
+ assert.notDeepEqual(melons[0].position,melons[1].position);
  assert.equal(pendingHomeSquares(homeProgress(local)),0);
 });
 test('practice and cancelled or blocked runs cannot write a home reward',()=>{
