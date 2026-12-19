@@ -974,3 +974,11 @@ E03.03 and E05.01–E05.03 and E06.01 now have verified Windows checklist receip
 | E06.02 | accepted | Harvey | eaf0c39aea2b7beff77d52277ab2a4538b220779 | 416 repository tests passed. Chromium at 667x320 and 1280x800 placed a hen house, switched to read-only Default and back, and showed the same saved layout bytes and coordinates. Model tests verify the authored Default stays untouched. |
 
 136 accepted. E08.01 candidate `fe7121c6739f084c00d9a902f56b5c6c937d2d84` is ready for subsequent integration (test-only); not accepted on this commit. E06.02 Windows checklist receipt pending until local readback.
+
+### E08.01 — official gate geometry isolated
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E08.01 | accepted | Harvey | afbbfc09ba4de68aa62b6c5135c750bb0cc01ada | 7 focused Workshop model tests and all 417 repository tests passed on the exact tree. Moving one draft gate preserved the official sample, live-engine gate coordinates, and an independent draft. A mutation of the returned snapshot also left the draft unchanged. Model-only regression; no gameplay or UI change. |
+
+137 accepted. Local Windows receipts through E07.02 were verified; E08.01 receipt remains pending local readback. E08.02 is next in the Workshop.
