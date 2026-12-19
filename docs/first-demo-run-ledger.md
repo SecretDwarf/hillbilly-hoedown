@@ -1368,3 +1368,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-ART.01 | accepted | Harvey | a4068f053b9faf42730355e0d566828dc56396e7 | 495 default tests passed; one existing opt-in browser test skipped. The actual WebGL Preview rendered the existing pig, original open Mud Pen Gate, perimeter fence, terrain tiles and four shallow puddles. The preview label and lack of launch controls were checked at desktop 1080 by 800 and emulated landscape 740 by 360; screenshots showed all primary props. No gameplay, scoring, roster launch or F01.01 acceptance. |
 
 181 accepted. Local receipt for G02-ART.01 pending readback.
+
+### G02-ART.02 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-ART.02 | accepted | Harvey | f43f38a9bb630af4aa2b563dbc1f6919bd3ceb99 | 496 default tests passed; one existing opt-in browser test skipped. Controlled Ready and Busy fixtures use the existing pig range/grip rules and show different text, symbols and pig poses without a catch result or score. Actual Preview radio choices worked by keyboard in desktop Chromium 1080 by 800 and by emulated touch in landscape 740 by 360; both cues remained readable in grayscale without hiding the pig. Not a playable kickoff. |
+
+182 accepted. Local receipt for G02-ART.02 pending readback.
