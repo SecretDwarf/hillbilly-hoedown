@@ -28,7 +28,7 @@ function hayRoles(relay, humanSeat, swap) {
   return (swap ? 'Next wagon · ' : '') + who(a) + ' toss · ' + who(b) + ' catch and stack';
 }
 
-export function roundHud(snapshot, { paused = false, readyMs, humanSeat } = {}) {
+export function roundHud(snapshot, { paused = false, readyMs, humanSeat, showHandoffClock = false } = {}) {
   const s = snapshot ?? {};
   const base = phases.get(s.phase);
   if (!base) return null;
@@ -43,7 +43,9 @@ export function roundHud(snapshot, { paused = false, readyMs, humanSeat } = {}) 
   return {
     phase,
     heading: prep > 0 ? 'Ready · ' + prep : swap && phase === 'Handoff' ? 'Swap roles' : phase,
-    clock: base === 'Active' && !swap || base === 'Paused' ? clock(s.remaining) : null,
+    // The HUD never advances time; even during a handoff it only formats the engine snapshot.
+    clock: (base === 'Active' && !swap) || base === 'Paused' ||
+      (showHandoffClock && (swap || base === 'Handoff')) ? clock(s.remaining) : null,
     roles: base === 'Result' ? null : hay ? hayRoles(s.relay, humanSeat, swap)
       : owner + ' · ' + (s.team ?? '—') + ' · Move close and catch hens',
     progress: ['Active', 'Paused'].includes(base) && Number.isInteger(count) && count >= 0

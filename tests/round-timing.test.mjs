@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { roundHud, stepReady } from '../dist/art-prototype/hud/round-timing.mjs';
 import { hayRelayStart, hayRelayAction, hayRelayTick, CATCH_OPEN, BALES_PER_WAGON } from '../dist/field-games/hay-relay.js';
 
+import { createShowcaseSession } from '../dist/art-prototype/showcase/session.mjs';
+
 const active = Object.freeze({ activity: 'coop', phase: 'playing', remaining: 60.1,
   owner: 'human', team: 'red', caught: 0, scores: Object.freeze({ red: 0 }) });
 
@@ -77,4 +79,36 @@ test('terminal outcome wins over pause and remains detached', () => {
   assert.deepEqual(view.result, result);
   view.result.winnerIds.pop();
   assert.equal(result.winnerIds.length, 2);
+});
+
+test('the showcase clock displays new engine snapshots without estimating between them', () => {
+  for (const activity of ['coop', 'hay']) {
+    const session = createShowcaseSession();
+    session.enter('solo');
+    session.ready(activity);
+    session.start();
+    const read = round => roundHud({ ...round, activity, phase: activity === 'hay' ? 'running' : round.phase,
+      relay: round }, { showHandoffClock: true }).clock;
+    const original = session.view().round;
+    const first = read(original);
+    assert.match(first, /^\d+:\d{2}$/);
+    for (let i = 0; i < 40; i++) session.tick(.05);
+    const later = session.view().round;
+    assert.ok(later.remaining < original.remaining);
+    assert.notEqual(read(later), first);
+    assert.equal(read(original), first);
+    assert.equal(read({ ...later, remaining: 0 }), '0:00');
+    assert.equal(read({ ...later, remaining: undefined }), '--:--');
+  }
+});
+
+test('showcase handoffs can read the same clock without a separate formatter or countdown', () => {
+  const options = { showHandoffClock: true };
+  const hen = { ...active, phase: 'handoff', remaining: 3.1 };
+  const hay = { ...active, activity: 'hay', remaining: 3.1, relay: { phase: 'swap' } };
+  for (const snapshot of [hen, hay]) {
+    assert.equal(roundHud(snapshot).clock, null);
+    assert.equal(roundHud(snapshot, options).clock, '0:04');
+    assert.equal(roundHud({ ...snapshot, remaining: 0 }, options).clock, '0:00');
+  }
 });
