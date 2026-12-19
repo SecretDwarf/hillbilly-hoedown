@@ -296,3 +296,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R01.01 | accepted | Harvey | cd236ecc2a71693422f133c81806c5edbed378f2 | Twelve focused Windows Node tests passed. The Showcase start/replay path never reused a round ID even when the source repeated, and cancellation did not release an issued ID. The H09.01 pilot still passed; H09.01 itself remains blocked by the remaining round-result requirements. |
 
 48 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R01.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R01.02 | accepted | Harvey | d5eab1967b4b9037c0699cb8ad96ee91e2ad779c | 24 focused Windows Node tests passed. Hen and Hay callbacks carry their activity and configured human seat, including null for Watch. Crossed activities, wrong seats, and wrong party/round IDs fail the live matcher. Existing callback score payloads are unchanged. H09.01 remains blocked by R02 and R04. |
+
+49 accepted, three staged. Scheduled work remains off.
