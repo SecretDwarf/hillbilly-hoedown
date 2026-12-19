@@ -384,3 +384,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H09.01 | accepted | Harvey | 752fd1b3b9d6a5acb5ba6c9af7aa79c9e1fadee6 | 282 Windows Node tests passed, including real official Hen and Hay simulations from matching departures. Windows Chrome loopback playthrough from My Ranch through Hen House and back showed one unclaimed square and one starter square after a real catch and normal completion. No land was placed automatically. No gameplay code changed. |
 
 59 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H09.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H09.02 | accepted | Harvey | 16862c61506fd6cc1f68f332e4f8eefe2a248948 | 284 Windows Node tests passed. Fresh and expanded ranch saves retained one pending claim without an ownership write over two reloads. Windows Chrome showed one starter square after both reloads; explicit Claim button activation then added the porch-side square. DOM activation verified the handler, not pointer or keyboard targeting. No gameplay change. |
+
+60 accepted, three staged. Scheduled work remains off.
