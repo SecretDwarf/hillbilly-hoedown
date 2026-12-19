@@ -1,6 +1,7 @@
 import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
+import {starterInteraction} from './interaction-readiness.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
 import {HOME_TILE_SIZE,STARTER_PATH,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {resolvePlotPreview} from './plot-preview.mjs';
@@ -293,17 +294,22 @@ function draw() {
   for(const part of melonReward)scene.paint(...part);
   scene.paint(farmer,[x,y,.02],angle);
   const distance = Math.hypot(17,14);
+  const readyTarget=starterInteraction({x,y});
   for (const {id,position:[worldX]} of Object.values(STARTER_HOME)) {
     const label = byId(id);
+    label.toggleAttribute('data-in-range',id===readyTarget);
     const depth = distance - 17*5.6/distance;
     label.style.left = (50-50*(worldX-center)*zoom/aspect/depth)+'%';
     label.style.top = (50+50*14*5.6/distance*zoom/depth)+'%';
   }
-  use.hidden = y > 1.55 || Math.abs(Math.abs(x)-4)>1.8;
-  barnTargets.hidden = use.hidden || x >= 0;
-  use.textContent = x>0 ? 'Talk · E' : 'Barn · E';
+  use.hidden=readyTarget===null;
+  barnTargets.hidden=readyTarget!=='barn';
+  use.textContent=readyTarget==='granny'?'Talk · E':'Barn · E';
 }
-use.onclick = () => show(x>0 ? 'granny' : 'barn');
+use.onclick=()=>{
+ const target=starterInteraction({x,y});
+ if(target)show(target);
+};
 const keys = new Set();
 const stick = byId('stick');
 let joy = [0,0];
