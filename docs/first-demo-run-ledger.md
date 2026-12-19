@@ -328,3 +328,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R02.03 | accepted | Harvey | 5f7655dda4ed1eaabdabca99d33097b3fc716514 | 269 Windows Node tests passed. A delayed result from a real completed Hay round, with the same party/activity/seat, left its replay playing with scores and proof count unchanged. The replay's own result completed normally. No gameplay code changed. H09.01 still needs R03 and R04. |
 
 52 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R03.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R03.01 | accepted | Harvey | 74b79c6452dea2625a6cc7217101473d5ce7de36 | 271 Windows Node tests passed. Showcase reads actual simulator action ownership before attaching human evidence. Bot hen catches did not count toward an idle player's proof; a real catch did. A farmhand bale stack was not credited to the person who tossed it. Source classification and confirmed counts remain separate. |
+
+53 accepted, three staged. Scheduled work remains off.
