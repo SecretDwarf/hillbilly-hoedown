@@ -5,7 +5,8 @@ import {createHayRoleCue} from './hay-role-cue.mjs';
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
-import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
+import {establishingShot} from './establishing-anchors.mjs';
+import {resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {cancelledHomeReturnHref,completedHomeReturnHref,homeTripRoundSource} from '../travel/home-departure.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
@@ -342,13 +343,21 @@ function frame(t){
  const live=s.phase==='playing'||s.phase==='result',hay=live&&s.activity==='hay';
  const actor=live&&!hay?s.round.actor:farm;
  const wide=s.phase==='menu'||s.phase==='flyover';
- const f=s.phase==='flyover'&&flyTime>=0?smooth(Math.min(1,flyTime/(reduced?.75:2.8))):0;
- const [sx,sy]=RANCH_STATION_ROUTE.find(p=>p.id===watchTarget).arrival;
- const target=wide?[sx*f,sy*f,.55]:hay?[wx-.8,wy+.6,.7]:[actor.position[0],actor.position[1],.5];
- const zoom=wide?1.8:2.4,dist=wide?27-f*11:hay?6.2:live&&s.mode==='watch'?8.6:9.5;
- const eye=hay?[target[0]-dist*.82,target[1]+dist,dist*.92]:[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*(wide?1.28:1.03)];
- const fitted=live?actionFrameZoom(s.activity,s.round,{eye,target,zoom,aspect:canvas.clientWidth/Math.max(1,canvas.clientHeight)}):zoom;
- scene.begin(eye,target,fitted,t/1000);
+ const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+ if(wide||s.phase==='ready'){
+  // Settle on the entry before the existing Watch countdown ends.
+  const ready=s.phase==='ready';
+  const approaching=s.phase==='flyover'&&flyTime>=0;
+  const progress=ready?1:!approaching?0:reduced?1:smooth(Math.min(1,flyTime/2.2));
+  const shot=establishingShot(ready?s.activity:watchTarget,progress,ready?aspect:0);
+  scene.begin(shot.eye,shot.target,shot.zoom,t/1000);
+ }else{
+  const target=hay?[wx-.8,wy+.6,.7]:[actor.position[0],actor.position[1],.5];
+  const zoom=2.4,dist=hay?6.2:live&&s.mode==='watch'?8.6:9.5;
+  const eye=hay?[target[0]-dist*.82,target[1]+dist,dist*.92]:[target[0]+Math.sin(.43)*dist,target[1]+Math.cos(.43)*dist,dist*1.03];
+  const fitted=live?actionFrameZoom(s.activity,s.round,{eye,target,zoom,aspect}):zoom;
+  scene.begin(eye,target,fitted,t/1000);
+ }
  for(const m of world)scene.paint(m);
  const look=$('outfit').value;
  if(hay)paintHay(s.round,look,s.humanSeat);
