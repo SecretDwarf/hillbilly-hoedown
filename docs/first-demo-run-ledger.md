@@ -248,3 +248,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H07.01 | accepted | Harvey | 7a8427d333844bd072e92af0ba065384dedfa6c6 | Thirteen focused Node tests passed. Windows Chrome at 1200x800 and 850x475 walked away from the starting spot, then activated each My Ranch trip link twice in the same turn. Hen and Hay each stored the moved pose exactly once in the same tab, with a matching departure ID. No restore or Creek changes. |
 
 42 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H07.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H07.02 | accepted | Harvey | cc92ea81447fa4e234682875f1da58396214ed43 | Sixteen focused Node tests passed. Windows Chrome at 850x475 verified the timed Hay result return restored exact x/y/heading, then consumed the marker. A new trip taken without movement captured exactly the same pose. The browser clock was accelerated; cancellation remains separate. |
+
+43 accepted, three staged. Scheduled work remains off.
