@@ -1352,3 +1352,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G02-MAP.02 | accepted | Harvey | ed65ae25cd78f61cefa77058264c075c73aa1d08 | 491 default tests passed; one existing opt-in browser test skipped. Authored distinct human and farmhand starting poses are inside the mud pen, outside collision, face the pig objective with clear swept paths, and restore fresh copies on restart. Map model only; no playable kickoff. |
 
 179 accepted. Local receipt for G02-MAP.02 pending readback.
+
+### G02-MAP.03 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G02-MAP.03 | accepted | Harvey | be0072035f36edec30b98f0146a056701a0cd24a | 493 default tests passed; one existing opt-in browser test skipped. Both authored player and farmhand poses walked through the Mud Pen entry, gate and exit to the same original Greased Pig station. Wrong station, distance, blocked shoulder and aliasing mutable return poses are rejected. Map only, not a playable browser return or F01.01 check. |
+
+180 accepted. Local receipt for G02-MAP.03 pending readback.
