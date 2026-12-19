@@ -45,6 +45,8 @@ dialog form{float:right}
 p{line-height:1.45;margin:8px 0}
 @media(max-width:540px){section button{font-size:12px;padding:4px}}
 @media(orientation:landscape) and (max-height:500px){main{padding:calc(8px + var(--touch-top)) calc(8px + var(--touch-right)) calc(8px + var(--touch-bottom)) calc(8px + var(--touch-left))}h1{font-size:21px}section{height:calc(100dvh - 142px - var(--touch-top) - var(--touch-bottom));min-height:150px;margin:4px 0}}
+#layout-switch:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+#layout-switch [aria-pressed=true]{background:#2f553c;color:white}
 </style>
 <main>
 <header><h1>My Ranch</h1><button id="settings">Settings &amp; access</button></header>
@@ -59,6 +61,11 @@ p{line-height:1.45;margin:8px 0}
 <button id="use">Talk · E</button>
 </section>
 <nav><a id="travel-hen">Travel to Hen House</a> <a id="travel-hay">Travel to Hay Yard</a> <a href="../creek-venue/">Creek Dock map and practice</a> <button id="travel-slalom" type="button">Start a Slalom trial</button><button id="travel-creek" type="button">Start a saved Creek trip</button><button id="builder">Ranch Builder · Locked</button><button id="course">Course Workshop · Locked</button></nav>
+<div id="layout-switch" role="group" aria-label="Ranch layout" hidden>
+ <button id="layout-default" type="button" aria-pressed="false">Default</button>
+ <button id="layout-personal" type="button" aria-pressed="true">My Ranch</button>
+ <span id="layout-status" role="status"></span>
+</div>
 <section id="progress" style="height:auto;min-height:0" aria-label="Home progress"><strong>Homestead ledger</strong><p id="home-progress" role="status"></p><ul id="plain-results" aria-label="Recorded game results" hidden></ul><p id="hay-trace" role="status" hidden></p><p id="reward-placement" role="status" hidden></p><div id="land-claims" hidden><button id="claim-west" type="button">Claim barn-side square</button> <button id="claim-east" type="button">Claim porch-side square</button></div><p id="claim-preview" role="status"></p></section>
 <p id="help">Walk with WASD, arrows or the stick. Press E nearby or tap a sign. This prototype saves the egg, hay display and land claims in this browser.</p>
 </main>

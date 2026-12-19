@@ -25,6 +25,7 @@ import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/
 
 import {armRanchSlalom,plainRanchResults} from './plain-results.mjs';
 import {createHomeBuilder,openHomeBuilderEditor} from '../ranch-builder/layout.mjs';
+import {readRanchLayoutView} from '../ranch-builder/layout-view.mjs';
 import {makeFootprintPreview} from '../ranch-builder/preview.mjs';
 import {workshopAccess} from '../course-workshop/access.mjs';
 import {openWorkshop,sample} from '../course-workshop/model.mjs';
@@ -59,6 +60,7 @@ function wardrobeControls(){
  return `<div role="group" aria-label="Choose an outfit">${buttons}</div><p id="wardrobe-status" role="status">Current outfit: ${wardrobe[selected]}.</p>`;
 }
 function show(id) {
+  if(id==='builder' && byId('builder').disabled)return;
   const [title, description, options = ''] = cards[id];
   const builder=id==='builder'?openHomeBuilderEditor({profileId:'home',storage:homeStorage(),claims:progress.claims}):null;
   const courseAccess=id==='course'?homeWorkshopAccess():null;
@@ -114,6 +116,7 @@ function show(id) {
         if(!problem){
           copy.disabled=true;
           byId('details').append(preview());
+          selectLayout('personal');
         }
       };
       byId('details').append(copy);
@@ -228,7 +231,21 @@ function refreshHomeLayout(piece){
  hayReward=makeHomeReward('hay',hayTrace.visibleBales,placement.hay.anchor);
  melonReward=makeHomeReward('melon',progress.creekMelons,placement.melon.anchor);
 }
-refreshHomeLayout(savedLayout.reload()?null:savedLayout.layout.coop);
+let layoutView='personal';
+function selectLayout(requested){
+ const view=readRanchLayoutView(savedLayout,requested);
+ layoutView=view.mode;
+ byId('layout-switch').hidden=!view.hasPersonalCopy;
+ byId('layout-default').setAttribute('aria-pressed',String(layoutView==='default'));
+ byId('layout-personal').setAttribute('aria-pressed',String(layoutView==='personal'));
+ byId('layout-status').textContent=layoutView==='default'?'Showing the original layout. Your personal ranch is saved.':'Showing your personal ranch.';
+ byId('builder').disabled=view.hasPersonalCopy&&layoutView==='default';
+ refreshHomeLayout(view.layout.coop);
+}
+for(const mode of ['default','personal'])byId('layout-'+mode).onclick=()=>{
+ selectLayout(mode);showProgress();draw();
+};
+selectLayout('personal');
 const claimSides=['west','east'];
 let claimChoices=[],hoveredClaim=null,focusedClaim=null,plotPreview=null;
 function updatePlotPreview(){
