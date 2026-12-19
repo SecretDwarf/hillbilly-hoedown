@@ -118,3 +118,28 @@ test('E08.01: moving a custom gate cannot change official geometry or another dr
   assert.deepEqual(sample, official);
   assert.deepEqual(gates, engine);
 });
+
+test('E08.03: saved course accepts plain geometry and rejects unexpected executable fields', () => {
+  const {open, data} = fixture();
+  const editor = open();
+  const draft = editor.move(2, 350, 390);
+  const saved = editor.save('Data only');
+  const [key] = data.keys();
+  assert.deepEqual(open().load(), saved);
+  const insert = [
+    course => { course.onStart = 'placeholder'; },
+    course => { course.start.handler = 'placeholder'; },
+    course => { course.gates[0].onPass = 'placeholder'; },
+    course => { course.finish.onFinish = 'placeholder'; },
+  ];
+  for (const add of insert) {
+    const invalid = structuredClone(saved);
+    add(invalid);
+    const raw = JSON.stringify(invalid);
+    data.set(key, raw);
+    assert.throws(() => editor.load(), /only|original/);
+    assert.deepEqual(editor.read(), saved);
+    assert.equal(data.get(key), raw);
+  }
+  assert.notDeepEqual(draft, sample);
+});
