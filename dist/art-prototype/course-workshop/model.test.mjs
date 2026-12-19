@@ -99,3 +99,22 @@ test('blocked writes and corrupt local data leave draft intact', () => {
   }
   assert.deepEqual(editor.read(), sample);
 });
+
+test('E08.01: moving a custom gate cannot change official geometry or another draft', () => {
+  const {open} = fixture();
+  const editor = open(), untouched = open();
+  const official = structuredClone(sample);
+  const engine = structuredClone(gates);
+  const initial = editor.read();
+  assert.notEqual(initial.gates, sample.gates);
+  for (const [i, gate] of initial.gates.entries()) assert.notEqual(gate, sample.gates[i]);
+  editor.move(2, 350, 390);
+  const moved = editor.read();
+  assert.deepEqual(moved.gates[1], {...official.gates[1], x: 350, y: 390});
+  assert.deepEqual(moved.gates.filter((_, i) => i !== 1), official.gates.filter((_, i) => i !== 1));
+  moved.gates[1].x = 300;
+  assert.equal(editor.read().gates[1].x, 350);
+  assert.deepEqual(untouched.read(), official);
+  assert.deepEqual(sample, official);
+  assert.deepEqual(gates, engine);
+});
