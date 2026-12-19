@@ -536,3 +536,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R08.01 | accepted | Harvey | af13e3550f685aa7e973233b8120be7d206ffe0d | All 315 Windows Node tests passed. Reloaded mastery evidence suggested only the first missing proof, either proof could be completed first, and neither was suggested once both were saved. Windows Chrome completed official Hen Roundup, returned to My Ranch, verified only Hay was suggested and opened the official Hay trip. Editor access was unchanged. |
 
 78 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R08.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R08.02 | accepted | Harvey | 926d387326452151b98c1d742051f07988352a31 | All 316 Windows Node tests passed. Locked and single-proof profiles cannot open the Builder panel. Windows Chrome started official Hen Roundup and caught a hen while Builder was locked. With both validated test proofs the read-only Builder panel opened, with no layout write and no change to Course Workshop. Editing controls are separate. |
+
+79 accepted, three staged. Scheduled work remains off.
