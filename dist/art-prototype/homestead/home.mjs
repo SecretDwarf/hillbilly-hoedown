@@ -10,6 +10,7 @@ import {crateMesh} from '../crate/crate.js';
 import {simplifiedFarmer} from '../farmer.js';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
+import {recordHomeDeparture} from '../travel/home-departure.mjs';
 import {armCreekTrip,claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
@@ -131,6 +132,22 @@ const returnAnchor = new URLSearchParams(location.search).get('arrival');
 const homeArrival = resolveHomeReturn({scene:'home',anchor:returnAnchor});
 if (homeArrival) canvas.dataset.arrival = returnAnchor;
 let [x,y] = homeArrival ?? [4,.55], angle = 0;
+let departing=false;
+window.addEventListener('pageshow',()=>{departing=false;});
+for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard']]){
+ const link=byId(linkId);
+ if(!link.hasAttribute('href'))continue;
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  event.preventDefault();
+  if(departing)return;
+  departing=true;
+  const id=globalThis.crypto?.randomUUID?.()??('home-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  const url=new URL(link.href);
+  if(recordHomeDeparture(id,venue,{x,y,angle}))url.searchParams.set('departure',id);
+  location.assign(url.href);
+ });
+}
 const use = byId('use'), barnTargets = byId('barn-targets');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
