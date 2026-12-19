@@ -19,6 +19,8 @@ section button{position:absolute;transform:translate(-50%,-50%);white-space:nowr
 #stick{position:absolute;bottom:6px;left:8px;width:68px;height:68px;border:3px solid #fff4d2;background:#39291980;border-radius:50%;touch-action:none;display:grid;place-items:center}
 #stick span{background:#fff4d2;width:30px;height:30px;border-radius:50%}
 #use{bottom:8px;right:8px;transform:none}
+#materials{bottom:8px;left:84px;transform:none}
+#materials[hidden]{display:none}
 nav button{background:#604529;flex:auto}
 dialog{background:#fff4da;color:inherit;width:min(94%,450px);border:3px solid #765335;border-radius:15px}
 dialog::backdrop{background:#20190988}
@@ -34,6 +36,7 @@ p{line-height:1.45;margin:8px 0}
 <canvas aria-label="Granny’s porch on the left, barn on the right, connected by a dirt path"></canvas>
 <button id="granny">Granny</button>
 <button id="barn">Barn chests</button>
+<button id="materials" type="button" aria-haspopup="dialog" hidden>Materials chest</button>
 <div id="stick" aria-label="Drag to walk"><span></span></div>
 <button id="use">Talk · E</button>
 </section>

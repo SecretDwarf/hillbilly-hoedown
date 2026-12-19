@@ -20,7 +20,7 @@ const cards = {
     ['blueprints','materials','decorations','wardrobe','settings'].map(id =>
       `<button data-card="${id}">${id[0].toUpperCase()+id.slice(1)}</button>`).join(' ')],
   blueprints: ['Blueprints', 'Empty. Building plans will go here.'],
-  materials: ['Materials', 'Empty. This chest holds supplies for construction.'],
+  materials: ['Materials chest', 'Empty. This chest holds supplies for construction.'],
   decorations: ['Decorations', 'Empty. This chest is for ornaments to place around the yard.'],
   wardrobe: ['Wardrobe', 'Browse farmer looks in the existing outfit demo.',
     '<a href="../player-look/wardrobe.html" target="_blank" rel="noopener">Try on outfits</a>'],
@@ -100,7 +100,7 @@ for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
 };
 showProgress();
 let x = 4, y = .55, angle = 0;
-const use = byId('use');
+const use = byId('use'), materialsChest = byId('materials');
 function draw() {
   const aspect = canvas.clientWidth / canvas.clientHeight;
   // Fit both roofs and the front walking strip. Project labels with the same camera.
@@ -124,6 +124,7 @@ function draw() {
     label.style.top = (50+50*14*5.6/distance*zoom/depth)+'%';
   }
   use.hidden = y > 1.55 || Math.abs(Math.abs(x)-4)>1.8;
+  materialsChest.hidden = use.hidden || x >= 0;
   use.textContent = x>0 ? 'Talk · E' : 'Barn · E';
 }
 use.onclick = () => show(x>0 ? 'granny' : 'barn');
