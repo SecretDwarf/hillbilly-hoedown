@@ -840,3 +840,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T11.03 | accepted | Harvey | 95b2acec233d0c094d5edd41506860778c260d0a | 372 Windows tests passed. Muted 667x320 Chrome showed Now catching only after the Buck the Hay handoff, without overlapping the action control. The player caught and stacked bale seven. Unit tests verify one optional sound per swap and no repeat on pause. |
 
 116 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T11.04
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T11.04 | accepted | Harvey | f3ecf84fd99f3400d2666ecdea64b6875047bd6d | 373 Windows tests passed. Phone-landscape and desktop Chrome showed the supper bell as not rung before the actual chore and rung after it. The toggle suppressed audio; when enabled one audio source started. The caption survived reload without replaying the sound. |
+
+117 accepted, two staged. Scheduled work remains off.
