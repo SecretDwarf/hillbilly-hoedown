@@ -160,3 +160,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H03.01 | accepted | Harvey | 3394641 | Separate Materials Chest appears near the barn. Browser focus did not open any dialog; Enter (desktop Chrome) and emulated tap (landscape Chrome) opened Materials only. Three focused tests passed. |
 
 31 accepted, three staged. Scheduled work remains off.
+
+### Manual pass — H03.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H03.02 | accepted | Harvey | a3c76b9 | Windows Chrome keyboard and emulated touch: separate barn Wardrobe opens without saving, explicit Pond choice is read back in Showcase, and Materials leaves it alone. Eight focused tests passed. Home actor rendering and Settings remain separate. |
+
+32 accepted, three staged. Scheduled work remains off.
