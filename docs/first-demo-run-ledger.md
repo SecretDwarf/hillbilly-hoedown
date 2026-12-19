@@ -1111,3 +1111,10 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F04.01 | accepted | Harvey | 867d7a2f964dd08f01cbc6c3be576870c3c8b81d | 440 automated tests passed on the exact integration. Candidate Chromium at 1080×800 and 740×360 verified that Granny, the starter path, barn, and chests fit a single existing layout. Storyboard only: four seconds, identical still-cut and Skip handoff, existing Hen Roundup entry. No runtime cutscene changes. |
 
 152 accepted. Local receipt for F04.01 pending readback.
+
+### 12:30 Mountain sprint handoff and claim
+
+| Ticket | Status | Owner / expiry UTC | Coding base | Scope |
+| --- | --- | --- | --- | --- |
+| F01.01 | blocked | no active owner | 6e58837d34eded4be2f9a52998fcdcbae894e954 | Hen Roundup and Buck the Hay candidate only. Missing rendered venue kickoffs prevent full acceptance. |
+| F04.02 | claimed | Starter Homestead chat / 2026-12-19 20:15 | f5b105e8c2f2276c13604e6c624c8da00f1320f5 | `docs/first-demo-venue-transition-storyboard.md` only |
