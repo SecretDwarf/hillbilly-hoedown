@@ -26,3 +26,15 @@ export function tryDrop(held,actorId,objectId,position,isLegal){
  const ground=Object.freeze({objectId,position:Object.freeze([...position])});
  return {status:'dropped',held:Object.freeze(held.filter(entry=>entry.objectId!==objectId)),ground};
 }
+
+// The host must confirm acceptance (for example, a catch in the valid
+// window). A rejection returns the original snapshot without freeing cargo.
+export function tryTransfer(held,sourceId,acceptorId,objectId,accepted){
+ if(!id(sourceId)||!id(acceptorId)||!id(objectId)||sourceId===acceptorId)return {status:'invalid',held};
+ if(ownerOf(held,objectId)!==sourceId)return {status:'not-owner',held};
+ if(accepted!==true)return {status:'not-accepted',held};
+ if(itemHeldBy(held,acceptorId)!==null)return {status:'hands-full',held};
+ return {status:'transferred',held:Object.freeze(held.map(entry=>
+  entry.objectId===objectId?Object.freeze({actorId:acceptorId,objectId}):entry
+ ))};
+}

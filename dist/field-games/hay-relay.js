@@ -1,4 +1,4 @@
-import {ownerOf,tryCarry} from './carry.js';
+import {ownerOf,tryCarry,tryTransfer} from './carry.js';
 import {actionPrompt,hayActionId} from '../action-labels.js';
 
 export const BALES_PER_WAGON=6;
@@ -19,19 +19,27 @@ export function hayRelayTick(s,dt){
  if(s.phase!=='flight')return;
  const open=s.flight>=CATCH_OPEN;
  s.flight+=dt;
- if(s.flight>CATCH_CLOSE){s.phase='dropped';s.drops++;s.note='Bale dropped. Recover it and try the toss again.';}
+ if(s.flight>CATCH_CLOSE){
+  const bale=currentBale(s);
+  s.held=Object.freeze(s.held.filter(entry=>entry.objectId!==bale));
+  s.phase='dropped';s.drops++;s.note='Bale dropped. Recover it and try the toss again.';
+ }
  else if(!open&&s.flight>=CATCH_OPEN)s.note='CATCH NOW! Player '+s.catcher+', press Catch.';
 }
 export function hayRelayAction(s){
  if(s.done)return;
  switch(s.phase){
-  case 'ready':
-   s.flight=0;s.phase='flight';s.note='Bale incoming. Wait for CATCH NOW.';break;
-  case 'flight': {
-   if(!relayView(s).canCatch){s.note='Not yet. Watch the catch marker.';break;}
-   const pickup=tryCarry(s.held,s.catcher,currentBale(s));
+  case 'ready': {
+   const pickup=tryCarry(s.held,s.thrower,currentBale(s));
    if(pickup.status!=='picked-up')break;
    s.held=pickup.held;
+   s.flight=0;s.phase='flight';s.note='Bale incoming. Wait for CATCH NOW.';break;
+  }
+  case 'flight': {
+   const transfer=tryTransfer(s.held,s.thrower,s.catcher,currentBale(s),relayView(s).canCatch);
+   if(transfer.status==='not-accepted'){s.note='Not yet. Watch the catch marker.';break;}
+   if(transfer.status!=='transferred')break;
+   s.held=transfer.held;
    s.phase='carrying';s.note='Caught! Stack in the highlighted '+(relayView(s).side<0?'left':'right')+' slot.';break;
   }
   case 'carrying':

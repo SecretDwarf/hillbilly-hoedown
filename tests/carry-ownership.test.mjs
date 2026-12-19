@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tryCarry,tryDrop,ownerOf,itemHeldBy} from '../dist/field-games/carry.js';
+import {tryCarry,tryDrop,tryTransfer,ownerOf,itemHeldBy} from '../dist/field-games/carry.js';
 import {feedStart,hayStart,deliveryAction,dropFeed,feedPosition,feedOrder,loads,swath,bays} from '../dist/field-games/delivery.js';
-import {hayRelayAction,hayRelayStart,CATCH_OPEN} from '../dist/field-games/hay-relay.js';
+import {hayRelayAction,hayRelayStart,hayRelayTick,CATCH_OPEN,CATCH_CLOSE} from '../dist/field-games/hay-relay.js';
 
 test('T03.01: a second player cannot carry an object already held by the first',()=>{
  const empty=Object.freeze([]);
@@ -92,4 +92,41 @@ test('T03.02: a dropped Feed Store sack stays at the legal spot until picked up 
  [s.x,s.y]=bays[s.dest[id]];deliveryAction(s);
  assert.deepEqual(s.delivered,[id]);
  assert.equal(s.carrying,null);
+});
+
+test('T03.03: transfer replaces one owner only when there is acceptance and room',()=>{
+ const first=tryCarry([],1,'bale').held;
+ const full=tryCarry(first,2,'toolbox').held;
+ assert.deepEqual(tryTransfer(first,1,2,'bale',false),{status:'not-accepted',held:first});
+ assert.deepEqual(tryTransfer(first,3,2,'bale',true),{status:'not-owner',held:first});
+ assert.deepEqual(tryTransfer(full,1,2,'bale',true),{status:'hands-full',held:full});
+ const result=tryTransfer(first,1,2,'bale',true);
+ assert.equal(result.status,'transferred');
+ assert.deepEqual(result.held,[{actorId:2,objectId:'bale'}]);
+ assert.equal(itemHeldBy(result.held,1),null);
+ assert.equal(ownerOf(result.held,'bale'),2);
+ assert.deepEqual(tryTransfer(result.held,1,2,'bale',true),{status:'not-owner',held:result.held});
+ assert.equal(ownerOf(first,'bale'),1,'old snapshot is not mutated');
+});
+
+test('T03.03: the live relay moves the same bale from thrower to catcher without duplication',()=>{
+ const s=hayRelayStart(),bale='hay:1:0';
+ hayRelayAction(s);
+ assert.equal(ownerOf(s.held,bale),s.thrower);
+ hayRelayAction(s);
+ assert.equal(ownerOf(s.held,bale),s.thrower,'early catch cannot release the source');
+ hayRelayTick(s,CATCH_CLOSE+.01);
+ assert.equal(s.phase,'dropped');
+ assert.equal(ownerOf(s.held,bale),null,'dropped bale has no owner');
+ assert.deepEqual(s.loaded,[]);
+ hayRelayAction(s);
+ hayRelayAction(s);
+ hayRelayTick(s,CATCH_OPEN+.01);
+ hayRelayAction(s);
+ assert.equal(s.phase,'carrying');
+ assert.deepEqual(s.held,[{actorId:s.catcher,objectId:bale}]);
+ assert.equal(itemHeldBy(s.held,s.thrower),null);
+ hayRelayAction(s);
+ assert.deepEqual(s.loaded,[0]);
+ assert.equal(ownerOf(s.held,bale),null);
 });
