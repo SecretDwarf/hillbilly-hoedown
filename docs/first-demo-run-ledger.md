@@ -864,3 +864,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T12.02 | accepted | Harvey | 46b428bf1a95672569e88332ad39e11ac794c34c | 391 Windows tests passed, including eight ranch-linked recovery cases. The same seat, board, bale, tractor pull, sack, dropped ingredient, ferry trip, or cart run resumed without restarting, and earlier progress was retained where applicable. No gameplay changes. |
 
 119 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - E01.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| E01.01 | accepted | Harvey | 8a6a66501c92cd6acdf0c15f9424b3ec7aa44945 | 393 Windows tests passed. Phone-landscape Chrome direct Builder link with an unlock URL flag stayed locked for fresh and flag-only profiles; fixtures with both valid mastery proofs opened the read-only panel. No layout writes occurred. Unit checks also cover partial/invalid/foreign mastery and rechecking mastery before writes. |
+
+120 accepted, two staged. Scheduled work remains off.
