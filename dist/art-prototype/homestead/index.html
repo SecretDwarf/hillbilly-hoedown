@@ -19,9 +19,9 @@ section button{position:absolute;transform:translate(-50%,-50%);white-space:nowr
 #stick{position:absolute;bottom:6px;left:8px;width:68px;height:68px;border:3px solid #fff4d2;background:#39291980;border-radius:50%;touch-action:none;display:grid;place-items:center}
 #stick span{background:#fff4d2;width:30px;height:30px;border-radius:50%}
 #use{bottom:8px;right:8px;transform:none}
-#barn-targets{position:absolute;bottom:8px;left:84px;display:flex;gap:4px}
+#barn-targets{position:absolute;bottom:8px;left:84px;right:110px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
 #barn-targets[hidden]{display:none}
-#barn-targets button{position:static;transform:none}
+#barn-targets button{position:static;transform:none;pointer-events:auto}
 nav button{background:#604529;flex:auto}
 dialog{background:#fff4da;color:inherit;width:min(94%,450px);border:3px solid #765335;border-radius:15px}
 dialog::backdrop{background:#20190988}
@@ -37,7 +37,7 @@ p{line-height:1.45;margin:8px 0}
 <canvas aria-label="Granny’s porch on the left, barn on the right, connected by a dirt path"></canvas>
 <button id="granny">Granny</button>
 <button id="barn">Barn chests</button>
-<div id="barn-targets" role="group" aria-label="Barn interactions" hidden><button id="materials" type="button" aria-haspopup="dialog">Materials chest</button><button id="wardrobe" type="button" aria-haspopup="dialog">Wardrobe</button></div>
+<div id="barn-targets" role="group" aria-label="Barn interactions" hidden><button id="materials" type="button" aria-haspopup="dialog">Materials chest</button><button id="wardrobe" type="button" aria-haspopup="dialog">Wardrobe</button><button id="barn-settings" type="button" aria-haspopup="dialog">Settings</button></div>
 <div id="stick" aria-label="Drag to walk"><span></span></div>
 <button id="use">Talk · E</button>
 </section>

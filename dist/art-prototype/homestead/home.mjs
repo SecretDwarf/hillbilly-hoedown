@@ -47,6 +47,8 @@ function show(id) {
 for (const id of Object.keys(cards)) {
   if (byId(id)) byId(id).onclick = () => show(id);
 }
+byId('barn-settings').onclick = () => show('settings');
+
 dialog.onclick = event => {
   const choice=event.target.dataset.look;
   if(choice && Object.hasOwn(wardrobe,choice)){
