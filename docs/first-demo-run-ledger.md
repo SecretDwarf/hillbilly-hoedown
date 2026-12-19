@@ -720,3 +720,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T05.02 | accepted | Harvey | 5ef8375b155641caf5c8a8064aae8f7f0b07ad26 | 345 Windows tests passed. Showcase direction tests covered missing capture and late release from another button. Phone-landscape Chrome verified My Ranch stops dragging on actual touch capture loss, does not resume from stale contact, preserves held keyboard input, and accepts a fresh touch. |
 
 101 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T05.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T05.03 | accepted | Harvey | 857abb81b31414c95e58c3b6b54a5933a60ad49e | 348 Windows tests passed. Showcase regressions verified neutral movement and no buffered action at the next engine step after either orientation transition or gesture cancellation. Isolated Chrome verified My Ranch movement stops after portrait/landscape rotation and native touch cancellation, while fresh input still works. |
+
+102 accepted, two staged. Scheduled work remains off.
