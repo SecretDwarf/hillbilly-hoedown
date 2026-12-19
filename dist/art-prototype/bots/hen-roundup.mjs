@@ -41,7 +41,7 @@ export function createHenRound({
   const actorContext = Object.freeze({activity:HEN_ACTIVITY,humanSeat});
   const spawn = () => ({position:[...ROUNDUP_SPAWN], angle:0});
   let round = beginRoundup(createRoundup(...teams)), actor = spawn();
-  let early = recovery, terminal = null, attempt = null, actionOwner = null;
+  let early = recovery, terminal = null, attempt = null, actionOwner = null, confirmedAction = null;
   const human = () => round.turn === humanSeat;
 
   function view() {
@@ -63,6 +63,7 @@ export function createHenRound({
 
   function tick(input = {}) {
     actionOwner = null;
+    confirmedAction = null;
     if (terminal) return view();
     if (round.phase === 'handoff') {
       round = beginRoundup(round);
@@ -77,6 +78,7 @@ export function createHenRound({
       if (bot) early = false;
       const next = catchHen(round, actor.position);
       attempt = next === round ? 'miss' : 'catch';
+      if(next!==round)confirmedAction='hen-catch';
       round = next;
     }
     round = stepRoundup(round, HEN_TICK_SECONDS, actor.position);
@@ -84,5 +86,5 @@ export function createHenRound({
     return round.phase === 'finished' ? stop() : view();
   }
 
-  return {view, tick, cancel:stop, lastActionOwner:() => actionOwner};
+  return {view, tick, cancel:stop, lastActionOwner:() => actionOwner, lastConfirmedAction:() => confirmedAction};
 }

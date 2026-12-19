@@ -18,7 +18,8 @@ const defaultMakeRound=(activity,options)=>(activity==='hay'?createHayRound:crea
 
 export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSoloComplete=()=>{},makeRound=defaultMakeRound}={}){
  const partyId=id();
- let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,humanCatches=0,humanHay={tossed:false,stacked:false};
+ const emptyCounts=()=>({henCaught:0,hayTossed:0,hayStacked:0});
+ let phase='menu',mode=null,activity='coop',active=null,terminal=null,driver=null,paused=false,lag=0,press=false,confirmedCounts=emptyCounts();
  const records=new Map();
  const issuedRoundIds=new Set();
  let nextRoundNumber=0;
@@ -59,7 +60,7 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
    terminal=event;paused=false;
    phase=status!=='cancelled'?'result':mode==='watch'?'flyover':'ranch';
   }});
-  phase='playing';terminal=null;paused=false;lag=0;press=false;humanCatches=0;humanHay={tossed:false,stacked:false};return true;
+  phase='playing';terminal=null;paused=false;lag=0;press=false;confirmedCounts=emptyCounts();return true;
  };
  const tick=(dt,move=[0,0])=>{
   if(phase!=='playing'||paused||!Number.isFinite(dt)||dt<=0)return;
@@ -67,16 +68,18 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   while(phase==='playing'&&lag+1e-9>=HEN_TICK_SECONDS){
    lag-=HEN_TICK_SECONDS;
    const action=press;press=false;
-   const before=action?driver.view():null;
-   const after=driver.tick({move,action});
-   // The simulator attributes the action when it consumes input, including on role changes.
-   const humanAction=action&&driver.lastActionOwner?.()==='human';
-   if(humanAction&&activity==='coop'&&after.attempt==='catch')humanCatches++;
-   if(humanAction&&activity==='hay'){
-    if(before.wagon===1&&before.phase==='ready'&&after.phase==='flight')humanHay.tossed=true;
-    if(before.wagon===2&&before.phase==='carrying'&&after.stacked>before.stacked)humanHay.stacked=true;
+   driver.tick({move,action});
+   // Count simulator outcomes, not the presentation's attempt/phase indicators.
+   const confirmed=action&&driver.lastActionOwner?.()==='human'?driver.lastConfirmedAction?.():null;
+   if(activity==='coop'&&confirmed==='hen-catch')confirmedCounts.henCaught++;
+   if(activity==='hay'&&confirmed==='hay-toss-first')confirmedCounts.hayTossed++;
+   if(activity==='hay'&&confirmed==='hay-stack-second')confirmedCounts.hayStacked++;
+   if(phase==='result'&&mode==='solo'){
+    const {henCaught,hayTossed,hayStacked}=confirmedCounts;
+    onSoloComplete({mode,activity,source:roundSource,event:terminal,
+     confirmedCounts:Object.freeze({...confirmedCounts}),humanCatches:henCaught,
+     humanHay:{tossed:hayTossed>0,stacked:hayStacked>0}});
    }
-   if(phase==='result'&&mode==='solo')onSoloComplete({mode,activity,source:roundSource,event:terminal,humanCatches,humanHay:{...humanHay}});
   }
  };
  const action=()=>{if(phase==='playing'&&!paused&&driver.view().owner==='human')press=true;};
