@@ -12,7 +12,7 @@ import {simplifiedFarmer} from '../farmer.js';
 import {rewardProps} from '../homestead-effects/reward-props.mjs';
 import {planVenueTrip} from '../travel/home-venue-routes.mjs';
 import {recordHomeDeparture,takeHomeReturnDeparture} from '../travel/home-departure.mjs';
-import {armCreekTrip,claimHomeSquare,homeProgress,pendingHomeSquares} from './progress.mjs';
+import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeProgress,pendingHomeSquares} from './progress.mjs';
 
 const byId = id => document.getElementById(id);
 const dialog = document.querySelector('dialog');
@@ -113,6 +113,7 @@ const westCount=()=>progress.claims.filter(side=>side==='west').length;
 const eastCount=()=>progress.claims.length-westCount();
 const hayReward=rewardProps('hay',progress.hayBales).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[-5.25,1.45,.02][i])]);
 const melonReward=rewardProps('melon',Number(progress.creekMelons>0)).map(part=>[scene.mesh(part.mesh.data.map((v,i)=>i%6<3?v*part.scale:v)),part.position.map((p,i)=>p+[2.6,-1.35,.02][i])]);
+const claimSides=['west','east'];
 function showProgress(){
  byId('granny-first-job').hidden=Boolean(progress.henRound);
  const tiles=1+progress.claims.length, pending=pendingHomeSquares(progress);
@@ -122,10 +123,19 @@ function showProgress(){
  if(progress.creekMelons)terms.push(progress.creekMelons+' '+(progress.creekMelons===1?'melon':'melons')+' delivered at Creek Dock');
  if(pending)terms.push(pending+' unclaimed '+(pending===1?'square':'squares')+' · Choose the next boundary.');
  byId('home-progress').textContent=saveIssue||terms.join(' · ');
- byId('land-claims').hidden=pending<1;
+ const choices=homeClaimChoices(progress);
+ byId('land-claims').hidden=choices.length===0;
+ for(const side of claimSides){
+  const button=byId('claim-'+side),choice=choices.find(plot=>plot.side===side);
+  button.hidden=!choice;
+  if(choice){button.dataset.column=String(choice.column);button.dataset.row=String(choice.row);}
+  else{delete button.dataset.column;delete button.dataset.row;}
+ }
 }
-for(const side of ['west','east'])byId('claim-'+side).onclick=()=>{
- const result=claimHomeSquare(side);saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
+for(const side of claimSides)byId('claim-'+side).onclick=event=>{
+ const {column,row}=event.currentTarget.dataset;
+ if(column===undefined||row===undefined)return;
+ const result=claimHomeSquare({column:Number(column),row:Number(row)});saveIssue=result==='unavailable'?'This browser could not save the land claim.':'';
  progress=homeProgress();showProgress();draw();
 };
 showProgress();

@@ -1,4 +1,4 @@
-import {appendOwnedTileClaim,isClaimSide,normalizeOwnedTileClaims,resolveHomePlotSide} from './owned-tiles.mjs';
+import {adjacentHomePlots,appendOwnedTileClaim,isClaimSide,normalizeOwnedTileClaims,resolveHomePlotSide} from './owned-tiles.mjs';
 
 // Only accepted official Solo results can enter this offline prototype.
 // The URL chooses a venue; it cannot create a score, trace, or land credit.
@@ -32,6 +32,9 @@ function save(storage,state){
  catch{return false;}
 }
 export const pendingHomeSquares=state=>Number(!!state.henRound)+Number(!!state.hayRound)-state.claims.length;
+export function homeClaimChoices(state){
+ return pendingHomeSquares(state)>0?adjacentHomePlots(state.claims):[];
+}
 export function acceptHomeTrip(proof,storage=localStorageSafe()){
  const e=proof?.event;
  if(proof?.mode!=='solo'||proof.source!=='official'||e?.status==='cancelled'||!id(e?.roundId))return 'ineligible';
