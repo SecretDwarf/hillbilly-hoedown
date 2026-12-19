@@ -1158,3 +1158,11 @@ Ranch and cart work progressed through E10.01; two independent checks proceed in
 | F04.03 | accepted | Harvey | bf02316769f918536558b4d84fc33da2b5fce8bb | 446 automated tests passed, including 17 focused checks for claims, reward anchors, partial hay, verified far-bank melons, and no Watch writes. The storyboard specifies an independent omit rule for every reward stop, a porch-to-table route for fresh saves, and unchanged Skip/return pose. No runtime cutscene added. |
 
 157 accepted. Local receipt for F04.03 pending readback.
+
+### F05.01 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| F05.01 | accepted | Harvey | 3682179ecf6837319b0e8a9f4fcb17e1998e55e3 | 448 automated tests passed. The still My Ranch land review uses only normalized owned tiles and suppresses pending preview geometry. Chromium at 1080×800 and 740×360 verified starter-only and claimed-west cases with a focused unclaimed east plot, safe Escape, and unchanged save bytes. This is the land shot, not the full supper cinematic. |
+
+158 accepted. Local receipt for F05.01 pending readback.
