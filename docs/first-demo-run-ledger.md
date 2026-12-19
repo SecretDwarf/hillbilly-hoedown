@@ -440,3 +440,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | H10.03 | accepted | Harvey | b28a2bc80017fc9f71a9caa1657537854bbee307 | 295 Windows Node tests passed. A successful confirmation writes one ownership record and updates boundary and pending count together; a denied save changes neither. Landscape Chrome pointer confirmation dropped pending from two to one, moved the next east option to the new edge, and allowed walking onto the newly owned square. Existing gameplay needed no change. |
 
 66 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - H12.01
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| H12.01 | accepted | Harvey | ca3b0b22fb64fe8c4e455634b380327257c532d4 | 296 Windows Node tests passed. A real official Hay result delivered twice produced one recorded result, one reward write, and one return-pose restoration. After claiming the square against reopened storage, a late copy of the receipt made no additional write and left zero pending claims. No gameplay changes. |
+
+67 accepted, three staged. Scheduled work remains off.
