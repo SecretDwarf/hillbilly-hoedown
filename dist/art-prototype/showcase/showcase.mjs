@@ -1,6 +1,7 @@
 import {bindInputInterruptions} from '../travel/input-interruptions.mjs';
 import {createGameAudio} from '../audio/audio.js';
 import {createCatchCue} from './catch-cue.mjs';
+import {createHayRoleCue} from './hay-role-cue.mjs';
 import {createScene} from '../../movement/scene.js';
 import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
@@ -91,6 +92,7 @@ for(const {id,title,badge} of previewCatalog()){
 }
 const roundAudio=createGameAudio({volume:.38,maxVoices:2});
 const showCatchCue=createCatchCue(()=>roundAudio.play('select').catch(()=>{}));
+const showRoleCue=createHayRoleCue(()=>roundAudio.play('relay').catch(()=>{}));
 const clear=()=>{held.clear();arrows.clear();approachHen=false;session.clearInput();};
 try{
  gl=canvas.getContext('webgl',{alpha:false});if(!gl)throw Error('WebGL unavailable');
@@ -234,7 +236,11 @@ function update(s){
  }
  label('guide',guide.length?'Stop walking':'Walk to '+stop(selected).label);
  label('flyover','Watch '+stop(watchTarget).label);
- const readyToCatch=showCatchCue(s,{sound:$('catch-sound').checked&&!document.hidden});
+ const cueOptions={sound:$('catch-sound').checked&&!document.hidden};
+ const roleCue=showRoleCue(s,cueOptions);
+ label('hay-role-cue',roleCue);
+ show('hay-role-cue',!!roleCue);
+ const readyToCatch=showCatchCue(s,cueOptions);
  show('catch-window',readyToCatch);
  const actionId=canAct?(hay?hayActionId(round.phase,readyToCatch):readyToCatch?'catchNow':'catch'):'enter';
  const prompt=actionPrompt(actionId)??actionPrompt('enter');
