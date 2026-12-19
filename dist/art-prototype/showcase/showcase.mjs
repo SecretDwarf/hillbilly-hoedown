@@ -3,7 +3,7 @@ import {createLobbyScene} from '../lobby/layout.js';
 import {createLobby,stepLobby} from '../lobby/lobby.js';
 import {RANCH_STATION_ROUTE,resolveShowcaseArrival,resolveShowcaseReturn} from '../lobby/ranch-station-route.mjs';
 import {homeReturnHref,planVenueTrip} from '../travel/home-venue-routes.mjs';
-import {completedHomeReturnHref} from '../travel/home-departure.mjs';
+import {cancelledHomeReturnHref,completedHomeReturnHref} from '../travel/home-departure.mjs';
 import {ranchDirectory,ranchGuide} from '../lobby/ranch-directory.mjs';
 import {createGoosePresence} from '../goose/presence.mjs';
 import {gooseMesh} from '../goose/goose.js';
@@ -32,7 +32,7 @@ const tripActivity=tripArrival?venueTrip.activity:null;
 const tripHomeHref=tripActivity?homeReturnHref(venueTrip.returnTarget):null;
 const stationReturn=tripActivity?resolveShowcaseReturn(tripActivity,{scene:tripVenue,anchor:'return'}):null;
 if(tripHomeHref)$('trip-return').href=tripHomeHref;
-let tripResult=null,approachHen=false;
+let tripResult=null,approachHen=false,homeLeaving=false;
 const session=createShowcaseSession({onSoloComplete:proof=>{
  if(tripActivity&&proof.activity===tripActivity){
   tripResult=acceptHomeTrip(proof);
@@ -134,6 +134,26 @@ function enter(mode,target='coop'){
 $('watch').onclick=()=>enter('watch');
 $('solo').onclick=()=>enter('solo');
 $('main-menu').onclick=()=>{session.menu();clear();guide=[];};
+function leaveForHome(){
+ if(!tripHomeHref)return false;
+ if(homeLeaving)return true;
+ homeLeaving=true;
+ const {mode,phase,activity}=session.view();
+ let href;
+ if(mode==='solo'&&phase==='result'&&activity===tripActivity){
+  href=$('trip-return').href;
+ }else{
+  session.menu();clear();guide=[];
+  href=cancelledHomeReturnHref(venueTrip.returnTarget,departureId,tripVenue)??tripHomeHref;
+ }
+ location.assign(href);
+ return true;
+}
+$('my-ranch').addEventListener('click',event=>{
+ if(!tripHomeHref||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ event.preventDefault();leaveForHome();
+});
+window.addEventListener('pageshow',()=>{homeLeaving=false;});
 $('action').onclick=activate;
 $('approach-hen').onclick=()=>{approachHen=!approachHen;};
 $('guide').onclick=()=>{
@@ -143,7 +163,8 @@ $('guide').onclick=()=>{
 $('flyover').onclick=()=>{flyTime=0;};
 $('next-watch').onclick=()=>{watchTarget=session.view().activity==='hay'?'coop':'hay';session.back();flyTime=0;};
 for(const id of ['start','replay'])$(id).onclick=()=>{tripResult=null;clear();session.start();};
-for(const id of ['ready-back','result-back','leave'])$(id).onclick=back;
+for(const id of ['ready-back','result-back'])$(id).onclick=back;
+$('leave').onclick=()=>{if(!leaveForHome())back();};
 for(const id of ['pause','resume'])$(id).onclick=()=>{clear();session.pause();};
 const calm=$('calm');
 const restoreStillCamera=()=>{calm.checked=readStillCamera(media.matches);};

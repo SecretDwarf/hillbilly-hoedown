@@ -13,7 +13,7 @@ export function readHomeDeparture(id, venue, storage) {
  try {
   const marker=JSON.parse((storage??browserStorage()).getItem(key));
   if(marker?.id!==id||marker.venue!==venue||!validPose(marker.pose))return null;
-  return Object.freeze({id,venue,completed:marker.completed===true,pose:Object.freeze({x:marker.pose.x,y:marker.pose.y,angle:marker.pose.angle})});
+  return Object.freeze({id,venue,completed:marker.completed===true,cancelled:marker.cancelled===true,pose:Object.freeze({x:marker.pose.x,y:marker.pose.y,angle:marker.pose.angle})});
  } catch {return null;}
 }
 
@@ -31,26 +31,41 @@ export function recordHomeDeparture(id, venue, pose, storage) {
 }
 
 
-// Called by the matching terminal round. A normal home link remains the fallback.
-export function completedHomeReturnHref(target,id,venue,storage) {
+// Position restoration is independent from any scoring or reward state.
+function prepareHomeReturnHref(target,id,venue,status,storage) {
  const href=homeReturnHref(target);
  if(!href)return null;
  try {
   const tab=storage??browserStorage();
   const marker=readHomeDeparture(id,venue,tab);
   if(!marker)return href;
-  if(!marker.completed)tab.setItem(key,JSON.stringify({...marker,completed:true}));
-  if(!readHomeDeparture(id,venue,tab)?.completed)return href;
+  if(!marker.completed&&!marker.cancelled)tab.setItem(key,JSON.stringify({...marker,[status]:true}));
+  const ready=readHomeDeparture(id,venue,tab);
+  if(!ready?.completed&&!ready?.cancelled)return href;
   return href+'&returnTrip='+encodeURIComponent(id)+'&venue='+encodeURIComponent(venue);
  } catch {return href;}
 }
 
-export function takeCompletedHomeDeparture(id,venue,storage) {
+export function completedHomeReturnHref(target,id,venue,storage) {
+ return prepareHomeReturnHref(target,id,venue,'completed',storage);
+}
+export function cancelledHomeReturnHref(target,id,venue,storage) {
+ return prepareHomeReturnHref(target,id,venue,'cancelled',storage);
+}
+
+function takeReturnDeparture(id,venue,includeCancelled,storage) {
  try {
   const tab=storage??browserStorage();
   const marker=readHomeDeparture(id,venue,tab);
-  if(!marker?.completed)return null;
+  if(!marker?.completed&&!(includeCancelled&&marker?.cancelled))return null;
   tab.removeItem(key);
   return tab.getItem(key)===null ? marker.pose : null;
  } catch {return null;}
+}
+
+export function takeCompletedHomeDeparture(id,venue,storage) {
+ return takeReturnDeparture(id,venue,false,storage);
+}
+export function takeHomeReturnDeparture(id,venue,storage) {
+ return takeReturnDeparture(id,venue,true,storage);
 }
