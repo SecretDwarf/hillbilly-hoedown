@@ -696,3 +696,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | T04.01 | accepted | Harvey | a760628f5febce5ec503a059a50b86bd5a0143a7 | All 341 Windows tests passed. In isolated Chrome, Hen and Hay HUD clocks held at 0:25 and 0:45 without engine steps, then moved to 0:23 and 0:43 only after engine steps. Missing time stays unknown; exact zero stays 0:00. |
 
 98 accepted, two staged. Scheduled work remains off.
+
+### Manual pass - T04.02
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| T04.02 | accepted | Harvey | 21c38112b34ef35e83ece6b8f1998cea4587676b | 342 Windows tests passed. Hen and Hay engine snapshots and clocks stayed unchanged during pause, retained fractional ticks across resume, and matched uninterrupted engine state. Isolated Chrome verified matching pause-panel and resumed HUD times after a simulated 45-second frame gap in both games. |
+
+99 accepted, two staged. Scheduled work remains off.
