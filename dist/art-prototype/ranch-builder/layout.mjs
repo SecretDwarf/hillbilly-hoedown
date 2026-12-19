@@ -1,3 +1,13 @@
+import {homeCrossingZones,homeTileEdges} from '../homestead/walkway.mjs';
+import {STARTER_PROTECTED_ZONES} from '../homestead/starter-anchors.mjs';
+
+// My Ranch overlays share the authored walking strip and protect every owned join.
+export function createHomeBuilder({claims=[],zones=[],...options}) {
+  const {left,right}=homeTileEdges(claims);
+  return createBuilder({...options,bounds:{x:(left+right)/2,y:-.5,w:right-left,h:13},
+    zones:[...STARTER_PROTECTED_ZONES,...homeCrossingZones(claims),...zones]});
+}
+
 // The authored homestead is supplied as geometry. Only its editable overlay is saved.
 export const DEFAULT_LAYOUT = Object.freeze({version: 1, coop: null});
 

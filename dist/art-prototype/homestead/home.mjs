@@ -2,6 +2,7 @@ import {createScene} from '../../movement/scene.js';
 import {readLook,saveLook,wardrobe} from '../player-look/wardrobe.mjs';
 import {readStillCamera,saveStillCamera} from '../showcase/access-preferences.mjs';
 import {STARTER_HOME,resolveHomeReturn} from './starter-anchors.mjs';
+import {HOME_TILE_SIZE,homeTileEdges,homeWalkBounds} from './walkway.mjs';
 import {stepLobby} from '../lobby/lobby.js';
 import {farmhouseMesh} from '../farmhouse/farmhouse.js';
 import {barnMesh} from '../barn/barn.js';
@@ -132,7 +133,8 @@ const homeParams = new URLSearchParams(location.search);
 const returnAnchor = homeParams.get('arrival');
 const homeArrival = resolveHomeReturn({scene:'home',anchor:returnAnchor});
 const returned = homeArrival ? takeHomeReturnDeparture(homeParams.get('returnTrip'),homeParams.get('venue')) : null;
-const captured = returned && returned.x >= -6-13*westCount() && returned.x <= 6+13*eastCount() && returned.y >= .05 && returned.y <= 3 ? returned : null;
+const arrivalBounds=homeWalkBounds(progress.claims);
+const captured = returned && returned.x >= arrivalBounds.minX && returned.x <= arrivalBounds.maxX && returned.y >= arrivalBounds.minY && returned.y <= arrivalBounds.maxY ? returned : null;
 if (homeArrival) canvas.dataset.arrival = captured ? 'captured' : returnAnchor;
 let [x,y] = captured ? [captured.x,captured.y] : homeArrival ?? [4,.55], angle = captured?.angle ?? 0;
 let departing=false;
@@ -158,9 +160,9 @@ function draw() {
   const zoom = Math.min(2.58/(1+progress.claims.length*.5), 2.38*aspect/(1+progress.claims.length*.5));
   const center=(eastCount()-westCount())*6.5;
   scene.begin([center,16,14],[center,-1,0],zoom/Math.min(1,aspect));
-  const left=-6.5-13*westCount(),right=6.5+13*eastCount();
-  for(let x0=left;x0<right;x0+=13)if(x0!==-6.5)scene.paint(tileMesh,[x0,-7,.005]);
-  for(let x0=left;x0<right;x0+=13){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
+  const {left,right}=homeTileEdges(progress.claims);
+  for(let x0=left;x0<right;x0+=HOME_TILE_SIZE)if(x0!==-HOME_TILE_SIZE/2)scene.paint(tileMesh,[x0,-7,.005]);
+  for(let x0=left;x0<right;x0+=HOME_TILE_SIZE){scene.paint(borderMesh,[x0,6,.017]);scene.paint(borderMesh,[x0,-7,.017]);}
   scene.paint(borderMesh,[left,-7,.017],Math.PI/2);scene.paint(borderMesh,[right,-7,.017],Math.PI/2);
   for (const prop of props) scene.paint(...prop);
   for(const part of porchRewards[progress.henRound?1:0])scene.paint(...part);
@@ -219,8 +221,9 @@ function frame(now) {
   if (!dialog.open && Math.hypot(...move)>.03) {
     // Take one displacement from the clear lobby origin, then apply local yard limits.
     const step = stepLobby({position:[0,0],angle},{move,dt});
-    x = Math.max(-6-13*westCount(),Math.min(6+13*eastCount(),x+step.position[0]));
-    y = Math.max(.05,Math.min(3.0,y+step.position[1]));
+    const {minX,maxX,minY,maxY}=homeWalkBounds(progress.claims);
+    x = Math.max(minX,Math.min(maxX,x+step.position[0]));
+    y = Math.max(minY,Math.min(maxY,y+step.position[1]));
     angle = step.angle;
     draw();
   }
