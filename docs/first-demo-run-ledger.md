@@ -368,3 +368,11 @@ The local two-physical-device Verify item remains open by Jacob’s instruction.
 | R04.02 | accepted | Harvey | 101e863d7737bd84b9e5688160aa4489a1c3dc91 | 279 Windows Node tests passed. The harness supplied farmhand control to a reserved Solo seat with real Hen and Hay drivers. Full results had zero human counts, were ineligible for rewards, and made no save writes. No live auto-takeover feature was added. |
 
 57 accepted, three staged. Scheduled work remains off.
+
+### Manual pass - R04.03
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| R04.03 | accepted | Harvey | 19316b8753d77ace8f69d864e37683517bf88bf7 | 281 Windows Node tests passed. Cancelling after a real human hen catch or a human second-wagon stack emitted no reward callback. Forwarding either cancellation to the save boundary did not even read or migrate the prior save. H09.01 prerequisites are now complete. |
+
+58 accepted, three staged. Scheduled work remains off.
