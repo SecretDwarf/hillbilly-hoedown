@@ -32,3 +32,19 @@ test('the idle scene announces Preview and does not offer a round or fake score'
   assert.match(html,/Scenery preview only\. No round or scoring yet\./);
   assert.doesNotMatch(html,/<button\b|id="score"|[?&]mode=/);
 });
+
+test('grip examples render distinct words, symbols, and poses without fabricating a catch result',async()=>{
+  const {greasedPigGripFixture,greasedPigGripCue}=await import('../dist/art-prototype/greased-pig/grip-preview.mjs');
+  const {beginGrip,grabReach}=await import('../dist/pig-rules.js');
+  const ready=greasedPigGripFixture('ready'),busy=greasedPigGripFixture('busy');
+  assert.equal(greasedPigGripFixture('idle'),null);
+  assert.deepEqual([ready.state,ready.label,ready.symbol,ready.pigPose],['ready','Ready · In reach','✓','idle']);
+  assert.deepEqual([busy.state,busy.label,busy.symbol,busy.pigPose],['busy','Busy · Hold the grip','Ⅱ','caught']);
+  assert.equal(busy.instruction,'Shift left ←');
+  assert.equal(greasedPigGripCue({now:0,distance:grabReach+.01}).state,'blocked');
+  const grip=beginGrip(0,()=>.75);
+  assert.equal(greasedPigGripCue({now:0,distance:0,grip}).instruction,'Hold steady');
+  assert.equal(greasedPigGripCue({now:grip.showAt,distance:0,grip}).instruction,'Shift right →');
+  assert.equal(greasedPigGripCue({now:grip.slipAt,distance:0,grip}).state,'ready');
+  assert.equal(Object.hasOwn(busy,'score')||Object.hasOwn(busy,'result'),false);
+});

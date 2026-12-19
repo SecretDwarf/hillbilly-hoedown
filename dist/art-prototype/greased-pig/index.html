@@ -8,8 +8,15 @@
  <header><div><p class="kicker">BARNYARD &amp; PASTURE</p><h1>Greased Pig <span>Preview</span></h1></div><a href="../showcase/">Back to ranch</a></header>
  <figure id="scene" aria-describedby="scene-caption">
   <canvas id="yard" aria-label="3D Greased Pig mud pen: an open gate, four shallow puddles, and a pig in the center"></canvas>
+  <div id="cue" class="grip-cue" role="status" hidden><span id="cue-icon" aria-hidden="true"></span><div><strong id="cue-label"></strong><span id="cue-instruction"></span></div></div>
   <figcaption id="scene-caption"><strong>Mud Pen Gate</strong><span>Scenery preview only. No round or scoring yet.</span></figcaption>
  </figure>
+ <fieldset id="examples" hidden>
+  <legend>Grip display examples</legend>
+  <label><input type="radio" name="example" value="idle" checked> Idle</label>
+  <label><input type="radio" name="example" value="ready"> Ready</label>
+  <label><input type="radio" name="example" value="busy"> Busy</label>
+ </fieldset>
  <p id="status" role="status" hidden></p>
 </main>
 <script type="module" src="preview.mjs"></script>
