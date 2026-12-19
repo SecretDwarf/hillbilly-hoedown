@@ -109,5 +109,6 @@ export function createShowcaseSession({id=()=>crypto.randomUUID(),seed=17,onSolo
   }:null;
   return {phase,mode,activity,paused,round,terminal,recorded:records.size,henOutcome:henFeedback,actionFeedback};
  };
- return {enter,ready,start,tick,action,pause,back,menu,view};
+ const clearInput=()=>{press=false;};
+ return {enter,ready,start,tick,action,pause,back,menu,view,clearInput};
 }

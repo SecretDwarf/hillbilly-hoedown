@@ -327,14 +327,17 @@ function tryNearbyInteraction(){
 use.onclick=tryNearbyInteraction;
 const keys = new Set();
 const stick = byId('stick');
-let joy = [0,0];
+let joy = [0,0], stickPointer = null;
 function reset() {
   keys.clear();
   joy = [0,0];
+  stickPointer = null;
   stick.firstElementChild.style.transform = '';
 }
 window.onblur = reset;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){reset();last=null;}});
 window.onkeydown = e => {
+  if(document.hidden||e.repeat)return;
   const key=e.key.toLowerCase();
   if(key===ACTION_KEY.toLowerCase()){
     if(!e.repeat)tryNearbyInteraction();
@@ -346,11 +349,13 @@ window.onkeydown = e => {
 };
 window.onkeyup = e => keys.delete(e.key.toLowerCase());
 stick.onpointerdown = e => {
+  if(document.hidden||dialog.open)return;
   stick.setPointerCapture(e.pointerId);
+  stickPointer=e.pointerId;
   stick.onpointermove(e);
 };
 stick.onpointermove = e => {
-  if (!stick.hasPointerCapture(e.pointerId) || dialog.open) return;
+  if (document.hidden || stickPointer!==e.pointerId || !stick.hasPointerCapture(e.pointerId) || dialog.open) return;
   const r = stick.getBoundingClientRect();
   joy = [(e.clientX-r.left-r.width/2)/22,(e.clientY-r.top-r.height/2)/22];
   const n = Math.max(1, Math.hypot(...joy));
@@ -361,11 +366,11 @@ stick.onlostpointercapture = reset;
 const held = (a,b) => Number(keys.has(a)||keys.has(b));
 let last = performance.now();
 function frame(now) {
-  const dt = (now-last)/1000;
+  const dt = last===null ? 0 : (now-last)/1000;
   last = now;
   const move = [held('a','arrowleft')-held('d','arrowright')-joy[0],
     held('s','arrowdown')-held('w','arrowup')+joy[1]];
-  if (!dialog.open && Math.hypot(...move)>.03) {
+  if (!document.hidden && !dialog.open && Math.hypot(...move)>.03) {
     // Take one displacement from the clear lobby origin, then apply local yard limits.
     const step = stepLobby({position:[0,0],angle},{move,dt});
     const {minX,maxX,minY,maxY}=homeWalkBounds(progress.claims);

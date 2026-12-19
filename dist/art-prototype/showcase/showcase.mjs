@@ -84,7 +84,7 @@ for(const {id,title,badge} of previewCatalog()){
  const tag=document.createElement('small');tag.textContent=badge;row.append(tag);
  $('catalog-rows').append(row);
 }
-const clear=()=>{held.clear();arrows.clear();approachHen=false;};
+const clear=()=>{held.clear();arrows.clear();approachHen=false;session.clearInput();};
 try{
  gl=canvas.getContext('webgl',{alpha:false});if(!gl)throw Error('WebGL unavailable');
  scene=createScene(canvas);
@@ -119,6 +119,7 @@ function readySolo(id){
  guide=[];selected=id;routeError='';clear();return true;
 }
 function activate(){
+ if(document.hidden)return;
  const {phase,mode}=session.view();
  const at=nearby();
  if(phase==='ranch'&&at)readySolo(at.id);
@@ -184,15 +185,16 @@ for(const option of $('outfit').options)option.textContent=wardrobe[option.value
 $('outfit').onchange=()=>saveLook($('outfit').value);
 window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase(),p=session.view().phase;
- if(e.target?.matches('input,select,summary'))return;
- if(['ranch','playing'].includes(p)&&motionKeys.has(k)){e.preventDefault();held.add(k);}
+ if(document.hidden||e.target?.matches('input,select,summary'))return;
+ if(['ranch','playing'].includes(p)&&motionKeys.has(k)){e.preventDefault();if(!e.repeat)held.add(k);}
  if(k===ACTION_KEY.toLowerCase()&&!e.repeat){e.preventDefault();activate();}
  if(k==='escape'&&!e.repeat&&p==='playing')togglePause();
 });
 window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
-window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+window.addEventListener('blur',clear);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();guide=[];last=null;}});
 for(const b of document.querySelectorAll('[data-key]')){
- b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);arrows.set(e.pointerId,b.dataset.key);};
+ b.onpointerdown=e=>{if(document.hidden||e.button!==0)return;b.setPointerCapture(e.pointerId);arrows.set(e.pointerId,b.dataset.key);};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>arrows.delete(e.pointerId));
 }
 function show(id,visible){if($(id).hidden===visible)$(id).hidden=!visible;}

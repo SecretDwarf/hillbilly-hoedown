@@ -128,7 +128,7 @@ export function connectSharedHen({api,mode,token,enabled}){
  by('shared-reset').onclick=()=>host('reset');
  addEventListener('keydown',e=>{
   if(!hasControls()||e.target?.matches?.('input,select,textarea,a'))return;
-  if(state.activity!=='hay'&&controls[e.code]){e.preventDefault();keys.add(e.code);}
+  if(state.activity!=='hay'&&controls[e.code]){e.preventDefault();if(!e.repeat)keys.add(e.code);}
   if(e.code==='Space'&&canAction()&&!e.repeat&&!e.target?.matches?.('button')){e.preventDefault();queuedCatch=true;}
  });
  addEventListener('keyup',e=>keys.delete(e.code));

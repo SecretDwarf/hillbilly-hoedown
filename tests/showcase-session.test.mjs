@@ -71,3 +71,16 @@ test('Hen and Hay pause freezes the engine and preserves partial steps across re
   assert.deepEqual(interrupted.view().round,uninterrupted.view().round,activity+' diverged after resuming');
  }
 });
+
+test('clearing hidden-tab input drops queued Hay action but accepts a fresh action',()=>{
+ const s=createShowcaseSession();
+ s.enter('solo');s.ready('hay');s.start();
+ const phase=s.view().round.phase;
+ s.action();
+ s.clearInput();
+ s.tick(HEN_TICK_SECONDS);
+ assert.equal(s.view().round.phase,phase);
+ assert.equal(s.view().actionFeedback,null);
+ s.action();s.tick(HEN_TICK_SECONDS);
+ assert.equal(s.view().round.phase,'flight');
+});
