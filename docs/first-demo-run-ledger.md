@@ -1296,3 +1296,11 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 | G01-WATCH.02 | accepted | Harvey | 2d6baeb320e26f49fb959d3fcfd35a2b773613bd | 478 default tests passed; one existing opt-in browser test skipped. Two deterministic Watch rehearsals moved both farmhands from authored seats along collision-checked steps and used only normal inputs in createFoxRound, the common engine used for direct role inputs. Confirmed terminal scores were two saved/one stolen and one saved/two stolen. Exact replay and an unscored short timeout passed. Solo seat setup and the browser kickoff are not wired. |
 
 172 accepted. Local receipt for G01-WATCH.02 pending readback.
+
+### G01-INPUT.05 — verified playtest integration
+
+| Ticket | Status | Owner | Integrated SHA | Evidence |
+| --- | --- | --- | --- | --- |
+| G01-INPUT.05 | accepted | Harvey | 57dc15f716c007d4466c84275089913fdf40208b | 480 default tests passed; one existing opt-in browser test skipped. W/A and arrow input walked the human Fox from the authored spawn through the tagged gap; E opened the gap, picked up a hen and banked it in the den. It scored zero while carried and one once deposited. Both seeded Watch runs still used the same bounded movement and ordinary submit adapter. No touch or browser entry changes. |
+
+173 accepted. Local receipt for G01-INPUT.05 pending readback.
