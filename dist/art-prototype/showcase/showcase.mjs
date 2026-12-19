@@ -23,7 +23,7 @@ import {chickenMesh} from '../chicken/chicken.js';
 import {henCue} from '../ambient/hen-cues.mjs';
 import {roundLighting,shadeLightingMesh,prepareLightingMesh} from '../lighting/lighting.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
-import {readStillCamera,saveStillCamera} from './access-preferences.mjs';
+import {bindStillCamera} from './access-preferences.mjs';
 import {previewCatalog} from './catalog-preview.mjs';
 import {createShowcaseSession} from './session.mjs';
 import {ACTION_KEY,actionPrompt,hayActionId} from '../../action-labels.js';
@@ -185,11 +185,8 @@ $('leave').onclick=()=>{if(!leaveForHome())back();};
 // The first frame after either toggle must not charge a wall-clock gap to the round.
 function togglePause(){clear();last=null;session.pause();}
 for(const id of ['pause','resume'])$(id).onclick=togglePause;
-const calm=$('calm');
-const restoreStillCamera=()=>{calm.checked=readStillCamera(media.matches);};
-restoreStillCamera();
-window.addEventListener('pageshow',event=>{if(event.persisted)restoreStillCamera();});
-calm.addEventListener('change',()=>saveStillCamera(calm.checked));
+const stillCamera=bindStillCamera({control:$('calm'),media,notice:$('motion-note')});
+window.addEventListener('pageshow',event=>{if(event.persisted)stillCamera.restore();});
 const restoreOutfit=()=>{$('outfit').value=readLook();};
 restoreOutfit();
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreOutfit();});
@@ -316,7 +313,7 @@ function paintHay(r,look,humanSeat){
 function frame(t){
  const dt=last===null?0:Math.min(.08,(t-last)/1000);last=t;
  let s=session.view();
- const reduced=media.matches||$('calm').checked;
+ const reduced=stillCamera.active();
  if(s.phase==='flyover'&&flyTime>=0&&!document.hidden){
   flyTime+=dt;
   if(flyTime>=WATCH_LEAD_IN_SECONDS){session.ready(watchTarget);session.start();s=session.view();}
