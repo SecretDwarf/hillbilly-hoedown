@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyRabbitHuntInput,createRabbitHuntRound,RABBIT_HUNT_TAKE_RANGE} from '../dist/art-prototype/rabbit-hunt/round.mjs';
+import {applyRabbitHuntInput,createRabbitHuntRound,rabbitHuntCarriedPose,RABBIT_HUNT_TAKE_RANGE} from '../dist/art-prototype/rabbit-hunt/round.mjs';
 import {venue,canWalkRabbitHunt} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
 
 const action={type:'take',carrotId:'row-carrot'};
-// Movement belongs to the next ticket. Author only the seat position for
-// this action's reach fixtures, not ownership or the take outcome.
+// Position-only fixtures isolate the reach checks from the movement tests.
 const rabbitAt=(state,position)=>({...state,actors:{...state.actors,
   rabbit:{...state.actors.rabbit,position}}});
 
@@ -40,4 +39,50 @@ test('a take cannot claim another role, an unknown carrot, a long reach or a rea
   assert.equal(canWalkRabbitHunt(from,target),false);
   const blocked={...rabbitAt(base,from),row:[{id:'row-carrot',position:target}]};
   assert.equal(applyRabbitHuntInput(blocked,'rabbit',action),blocked);
+});
+
+const move=(state,dx,dy)=>applyRabbitHuntInput(state,'rabbit',{type:'move',dx,dy});
+function carryFromSpawn(){
+  let state=createRabbitHuntRound();
+  assert.equal(rabbitHuntCarriedPose(state),null);
+  for(let i=0;i<3;i++)state=move(state,1,0);
+  for(let i=0;i<7;i++)state=move(state,0,-1);
+  const taken=applyRabbitHuntInput(state,'rabbit',action);
+  assert.notEqual(taken,state);
+  return taken;
+}
+
+test('the same carrot tracks position and facing through row movement from the authored spawn',()=>{
+  const taken=carryFromSpawn();
+  const initial=rabbitHuntCarriedPose(taken);
+  let state=taken;
+  for(const [dx,dy] of [[0,1],[0,1],[1,1],[1,0],[-1,0]]){
+    const next=move(state,dx,dy);
+    assert.notEqual(next,state);
+    const pose=rabbitHuntCarriedPose(next);
+    const [x,y]=next.actors.rabbit.position;
+    assert.equal(pose.objectId,'row-carrot');
+    assert.equal(next.held,taken.held,'movement preserves ownership without copying it');
+    assert.equal(next.actors.farmer,taken.actors.farmer);
+    assert.deepEqual(next.row,[]);
+    assert.ok(Math.abs(pose.position[0]-x-.16*dx/Math.hypot(dx,dy))<1e-9);
+    assert.ok(Math.abs(pose.position[1]-y-.16*dy/Math.hypot(dx,dy))<1e-9);
+    assert.ok(Math.hypot(x-state.actors.rabbit.position[0],y-state.actors.rabbit.position[1])<=.24+1e-9);
+    state=next;
+  }
+  assert.deepEqual(rabbitHuntCarriedPose(taken),initial,'old pose stays unchanged');
+});
+
+test('blocked and invalid moves keep the same carrot attached without moving or turning',()=>{
+  let state=carryFromSpawn();
+  for(let i=0;i<4;i++){
+    const next=move(state,-1,0);
+    assert.notEqual(next,state);
+    state=next;
+  }
+  assert.equal(move(state,-1,0),state,'cannot walk into the bed clearance');
+  for(const [dx,dy] of [[NaN,0],[0,Infinity],[4,0],[0,0],['1',0]])
+    assert.equal(move(state,dx,dy),state);
+  assert.equal(applyRabbitHuntInput(state,'spectator',{type:'move',dx:1,dy:0}),state);
+  assert.equal(rabbitHuntCarriedPose(state).objectId,'row-carrot');
 });

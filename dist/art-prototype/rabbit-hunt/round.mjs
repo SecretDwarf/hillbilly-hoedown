@@ -2,6 +2,8 @@ import {tryCarry} from '../../field-games/carry.js';
 import {venue,freshRabbitHuntSeat,canWalkRabbitHunt} from './venue.mjs';
 
 export const RABBIT_HUNT_TAKE_RANGE=.55;
+const MOVE_STEP=.24;
+const CARRY_OFFSET=.16;
 const actors=()=>Object.freeze(Object.fromEntries(Object.keys(venue.seats).map(role=>{
   const {position,angle}=freshRabbitHuntSeat(role);
   return [role,Object.freeze({position:Object.freeze(position),angle})];
@@ -15,10 +17,35 @@ export function createRabbitHuntRound(){
   });
 }
 
+// Render the carried object from its owner's current pose. The held record
+// remains the only authoritative location for a carrot that is not in the row.
+export function rabbitHuntCarriedPose(state){
+  const item=state.held.find(({actorId})=>actorId==='rabbit');
+  if(!item)return null;
+  const {position:[x,y],angle}=state.actors.rabbit;
+  return Object.freeze({
+    objectId:item.objectId,
+    position:Object.freeze([x-Math.sin(angle)*CARRY_OFFSET,y+Math.cos(angle)*CARRY_OFFSET]),
+    angle
+  });
+}
+
+function moveRabbit(state,{dx,dy}){
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>1||Math.abs(dy)>1||(!dx&&!dy))return state;
+  const scale=MOVE_STEP/Math.max(1,Math.hypot(dx,dy));
+  const [x,y]=state.actors.rabbit.position;
+  const position=[x+dx*scale,y+dy*scale];
+  if(!canWalkRabbitHunt(state.actors.rabbit.position,position))return state;
+  const rabbit=Object.freeze({position:Object.freeze(position),angle:Math.atan2(-dx,dy)});
+  return Object.freeze({...state,actors:Object.freeze({...state.actors,rabbit})});
+}
+
 // This is the common action seam for human and bot controllers. Controllers
 // supply intent only; reach is measured from the current simulator seat.
 export function applyRabbitHuntInput(state,role,input){
-  if(role!=='rabbit'||input?.type!=='take')return state;
+  if(role!=='rabbit')return state;
+  if(input?.type==='move')return moveRabbit(state,input);
+  if(input?.type!=='take')return state;
   const from=state.actors.rabbit.position;
   const target=state.row.find(carrot=>carrot.id===input.carrotId);
   if(!target||!canWalkRabbitHunt(from,target.position)||
