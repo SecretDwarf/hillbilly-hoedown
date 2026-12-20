@@ -1728,3 +1728,5 @@ Windows readback confirmed G02-LINK.04 in the project tracker.
 | G02-QA.05 | accepted | Harvey | c4dce1aa53383c444a3c23c84c62d5603c352bbe | Evidence in `docs/greased-pig-release-evidence.md` records exact tested build `cfb41c359c7f50c0908c363f2a934f0fa6ffb0f1`, commands, desktop Chromium keyboard, and emulated 570×320 landscape touch. Nine real Chromium cases and nine supporting checks passed with no skips; 542 default tests passed with seventeen opt-in skips. Documentation only: the canonical roster remains Preview until G02-LINK.05; no physical-phone or LAN verification. |
 
 218 accepted. Windows laptop offline: G02-QA.04 and G02-QA.05 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
+
+| G02-LINK.05 | claimed | Harvey / scheduled 2026-12-20 04:00 UTC (expires 04:30 UTC) | ef1a92e71a09649919b65a7a0911c5d70541130c | `dist/art-prototype/lobby/ranch-directory.mjs`, `dist/art-prototype/greased-pig/playtest.mjs`, and `tests/ranch-directory.test.mjs` only. Expose verified local Watch and Solo while retaining scenery Preview. |
