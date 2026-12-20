@@ -1720,3 +1720,5 @@ Windows readback confirmed G02-LINK.04 in the project tracker.
 | G02-QA.04 | accepted | Harvey | caa6e27ad4fef9fe125b689593edb1f57e480360 | Desktop Chromium verified a real bot Watch finish without saving, then a genuine eligible Solo catch and return to the captured My Ranch station. Two refreshes showed exactly one Greased Pig entry and retained the same save bytes. The departure was consumed once and neither refresh wrote to the ranch save. Two targeted Chromium cases and 542 default checks passed (seventeen opt-in skips). |
 
 217 accepted. Windows laptop offline: TASKS.md checkbox and handoff receipt pending reconciliation.
+
+| G02-QA.05 | claimed | Harvey / scheduled 2026-12-20 03:30 UTC (expires 04:00 UTC) | a4d63780f69d34a411d64a5ba18069a2c0713d1c | `docs/greased-pig-release-evidence.md` only; run exact-build desktop and landscape browser checks. |
