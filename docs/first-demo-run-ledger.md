@@ -1486,3 +1486,9 @@ Local readback confirmed G02-RULE.02 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-RULE.03 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-WATCH.01 | claimed | Harvey / 2026-12-20 01:15 UTC | 4356b5dd22fa4173ebb23b5cb49f1406743c50ae | `dist/art-prototype/greased-pig/{bot-intent,round-input}.mjs` and `tests/greased-pig-bot-intent.test.mjs` only. |
+
+### G02-WATCH.01 verified playtest integration
+
+| G02-WATCH.01 | accepted | Harvey | dcfcf3407cfb41effb5977fea5de30799ae6784e | Each bot seat's first decision used ordinary bounded movement and got closer to the moving pig. Continued pursuit reached a legal Grab, waited for a visible cue, and sent a normal Shift without claiming a premature catch. Sixteen focused checks and 517 default tests passed; five opt-in browser checks skipped. No Watch entry or complete bot round claimed. |
+
+195 accepted. Local receipt for G02-WATCH.01 pending readback.
