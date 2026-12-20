@@ -1516,3 +1516,9 @@ Local readback confirmed G02-WATCH.02 in Windows TASKS.md; local source checkout
 Local readback confirmed G02-WATCH.03 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-SOLO.01 | claimed | Harvey / 2026-12-20 01:30 UTC | cdb33d0d2c6d161a9ea2d9d0e033549f83fbb6bd | `dist/art-prototype/greased-pig/solo-round.mjs` and `tests/greased-pig-solo.test.mjs` only. |
+
+### G02-SOLO.01 verified playtest integration
+
+| G02-SOLO.01 | accepted | Harvey | dbad0806b25306761fa22ed90ef1c3df42315738 | Solo assigns exactly one human-controlled seat and one farmhand in the same simulator used by Watch. Attempts to submit the farmhand's movement or Grab through the human adapter could not take its seat. Ordinary human inputs won one genuine catch; an idle human earned zero when the farmhand won. Nine focused and 523 default tests passed; five opt-in browser cases skipped. Ready lifecycle and roster launch not yet wired. |
+
+198 accepted. Local receipt for G02-SOLO.01 pending readback.
