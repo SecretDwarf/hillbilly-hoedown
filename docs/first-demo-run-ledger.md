@@ -1732,3 +1732,9 @@ Windows readback confirmed G02-LINK.04 in the project tracker.
 | G02-LINK.05 | claimed | Harvey / scheduled 2026-12-20 04:00 UTC (expires 04:30 UTC) | ef1a92e71a09649919b65a7a0911c5d70541130c | `dist/art-prototype/lobby/ranch-directory.mjs`, `dist/art-prototype/greased-pig/playtest.mjs`, and `tests/ranch-directory.test.mjs` only. Expose verified local Watch and Solo while retaining scenery Preview. |
 
 G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to update its pre-promotion assertion without weakening the no-evidence fallback check.
+
+### G02-LINK.05 verified playtest integration
+
+| G02-LINK.05 | accepted | Harvey | f1ac7192318670b54bcbbc4afa95453d8ffed2aa | The canonical Greased Pig Showcase card now offers local Watch and Play solo on the strength of G02-QA.05's exact-build receipt, and retains View venue. Missing or mismatched evidence leaves the card Preview-only. Desktop and emulated landscape Chromium followed the real card links to bot-only Watch and one-player practice; the standalone chooser and recorded My Ranch return also passed. No official mode, land reward, physical device or LAN claim. Focused: 12 passed (3 Chromium, 4 other opt-ins not run); default: 543 passed, 17 opt-in skips. |
+
+219 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, and G02-LINK.05 TASKS.md checkboxes and handoff receipts pending, in that order.
