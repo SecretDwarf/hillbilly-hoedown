@@ -1700,3 +1700,7 @@ Windows readback confirmed G02-LINK.03 with matching SHA and handoff receipt.
 | G03-MAP.01 | accepted | Harvey | 70032fad78528b6eb342a1cb7353e525c9a1968d | The canonical G03 venue has a bounded garden, trailhead, narrow gate approach, four raised beds, and a Carrot Patch Gate mesh. A 111-step collision walkthrough reached the authored entry. Tests rejected the yard boundary, a gate post, a diagonal shoulder shortcut and a sweep across a bed while accepting the open row lane. Two focused checks and 542 default checks passed with sixteen opt-in skips. Map collision only: no browser scene or playable kickoff claimed. |
 
 215 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G03-MAP.01 with its matching feature and handoff.
+
+| G02-LINK.04 | claimed | Harvey / 2026-12-20 02:54 UTC | b54a911dd6f6f420435ffc5c028ba8a2a669d2fc | `tests/greased-pig-desktop-recovery.test.mjs` only; verify no ranch writes from Watch, cancellation, duplicated terminal renders or a complete replay. |
