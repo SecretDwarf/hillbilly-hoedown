@@ -1,0 +1,108 @@
+import {createScene} from '../../movement/scene.js';
+import {farmerLook} from '../player-look/farmer-look.mjs';
+import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
+import {rabbitHuntIdleSet} from './idle-set.mjs';
+import {rabbitHuntCarriedPose} from './round.mjs';
+
+const controls=[
+  ['up','Move up','↑'],['left','Move left','←'],['down','Move down','↓'],
+  ['right','Move right','→'],['interact','Interact','Interact']
+];
+
+export function rabbitHuntActionFrame(state,width,height){
+  if(!state||state.result||![width,height].every(v=>Number.isFinite(v)&&v>0))return null;
+  const carried=rabbitHuntCarriedPose(state);
+  const active=carried??state.loose[0]??state.row[0];
+  if(!active)return null;
+  const stateName=carried?'carried':state.loose.length?'loose':'row';
+  const carrot=[...active.position,carried ? .35 : .04];
+  const anchor=[carrot[0],carrot[1],carrot[2]+.62];
+  const subjects=[...Object.values(state.actors).map(actor=>[...actor.position,0]),anchor];
+  const [x,y]=[0,1].map(axis=>{
+    const values=subjects.map(p=>p[axis]);
+    return (Math.min(...values)+Math.max(...values))/2;
+  });
+  const target=[x,y,.4],eye=[x+3,y+5,7.4];
+  const base={eye,target,width,height,zoom:1};
+  let zoom=4;
+  for(const point of [...subjects,...subjects.slice(0,2).map(([X,Y])=>[X,Y,1.2])]){
+    const p=projectInteractionAnchor(point,base);
+    if(!p)return null;
+    zoom=Math.min(zoom,.37*width/Math.abs(p.x-width/2),.33*height/Math.abs(p.y-height/2));
+  }
+  const camera={...base,zoom};
+  return {...camera,stateName,carrot,angle:active.angle??.3,marker:projectInteractionAnchor(anchor,camera)};
+}
+
+// The host owns time, inputs and scores. This component only draws the
+// current live frame and exposes real buttons for the existing input adapter.
+export function mountRabbitHuntAction(host,{spectator=false}={}){
+  const doc=host.ownerDocument;
+  function el(parent,tag,name){
+    const element=doc.createElement(tag);
+    element.className=name;
+    parent.append(element);
+    return element;
+  }
+  const panel=el(host,'section','rabbit-action');
+  const viewport=el(panel,'div','rabbit-action-viewport');
+  const canvas=el(viewport,'canvas','rabbit-action-canvas');
+  canvas.setAttribute('aria-label','Live Carrot Patch chase');
+  const marker=el(viewport,'span','rabbit-action-marker');
+  marker.setAttribute('aria-hidden','true');
+  marker.hidden=true;
+  const rail=el(panel,'div','rabbit-action-rail');
+  const cue=el(rail,'p','rabbit-action-cue');
+  cue.setAttribute('role','status');
+  const buttonsPanel=el(rail,'div','rabbit-action-controls');
+  buttonsPanel.setAttribute('aria-label','Rabbit Hunt controls');
+  buttonsPanel.hidden=spectator;
+  const buttons=Object.fromEntries(controls.map(([id,label,text])=>{
+    const button=el(buttonsPanel,'button','rabbit-action-'+id);
+    button.type='button';
+    button.textContent=text;
+    button.setAttribute('aria-label',label);
+    return [id,button];
+  }));
+  const scene=createScene(canvas);
+  const set=rabbitHuntIdleSet().map(({data,...node})=>({...node,mesh:scene.mesh(data)}));
+  const farmer=scene.mesh(farmerLook('blue').data);
+  let state=null;
+  function paint(){
+    const frame=rabbitHuntActionFrame(state,canvas.clientWidth,canvas.clientHeight);
+    marker.hidden=!frame?.marker;
+    if(!frame)return;
+    scene.begin(frame.eye,frame.target,frame.zoom,0);
+    for(const {kind,mesh,position,angle} of set){
+      if(kind==='carrot')scene.paint(mesh,frame.carrot,frame.angle);
+      else if(kind==='rabbit')scene.paint(mesh,[...state.actors.rabbit.position,0],state.actors.rabbit.angle);
+      else scene.paint(mesh,position,angle);
+    }
+    scene.paint(farmer,[...state.actors.farmer.position,0],state.actors.farmer.angle);
+    if(frame.marker){
+      marker.style.left=frame.marker.x+'px';
+      marker.style.top=frame.marker.y+'px';
+    }
+  }
+  const labels={row:['↓ Carrot','Take a carrot'],carried:['→ Carrot','Carrying to cover'],loose:['! Carrot','Carrot loose. Recover it.']};
+  const observer=new doc.defaultView.ResizeObserver(paint);
+  observer.observe(canvas);
+  return Object.freeze({buttons:Object.freeze(buttons),render(snapshot){
+    state=snapshot;
+    const kind=snapshot?.result?'ended':!snapshot?'waiting':rabbitHuntCarriedPose(snapshot)?'carried':snapshot.loose.length?'loose':'row';
+    if(panel.dataset.target!==kind){
+      panel.dataset.target=kind;
+      const [badge,prompt]=labels[kind]??['',kind==='ended'?'Round over':'Waiting for round'];
+      marker.textContent=badge;
+      cue.textContent=prompt;
+    }
+    for(const button of Object.values(buttons))button.disabled=!snapshot||!!snapshot.result;
+    if(kind==='ended'||kind==='waiting'){
+      canvas.hidden=true;
+      marker.hidden=true;
+    }else{
+      canvas.hidden=false;
+      paint();
+    }
+  },detach(){observer.disconnect();panel.remove();}});
+}
