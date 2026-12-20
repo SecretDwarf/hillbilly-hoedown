@@ -60,7 +60,7 @@ test('canonical Fox metadata resolves its own venue, not a walkable ranch statio
   });
   assert.equal(ranchVenuePreview('coop'),null);
   assert.equal(ranchVenuePreview('hen-roundup'),null);
-  assert.equal(ranchVenuePreview('G02'),null);
+
   assert.equal(ranchGuide([0,0],fox.stationId),null);
   assert.equal(ranchGuide([0,0],fox.id),null);
   const ready=ranchDirectory({G01:{play:true,watch:true}});
@@ -78,4 +78,47 @@ test('only the canonical Fox card has local Watch and Solo routes to the same ve
   assert.equal(solo.searchParams.get('mode'),'solo');
   for(const id of ['coop','G02','G22','G24'])assert.equal(ranchVenueLaunch(id,'solo'),null);
   assert.equal(ranchVenueLaunch('G01','official'),null);
+});
+
+test('Greased Pig has one canonical scenery route without a Watch or Solo launch',()=>{
+  const pig=ranchVenuePreview('G02');
+  assert.deepEqual(pig,{
+    id:'G02',stationId:'greased-pig',landmark:'Mud Pen Gate',
+    badge:'Preview',play:false,watch:false,note:'Mud Pen Gate · Scenery only',
+    previewHref:'../greased-pig/'
+  });
+  const preview=new URL(pig.previewHref,'http://localhost/art-prototype/showcase/');
+  assert.equal(preview.pathname,'/art-prototype/greased-pig/');
+  assert.equal(preview.search,'');
+  for(const mode of ['solo','watch','official'])assert.equal(ranchVenueLaunch(pig.id,mode),null);
+  assert.equal(ranchVenuePreview(pig.stationId),null);
+  assert.equal(ranchGuide([0,0],pig.stationId),null);
+  assert.ok(!ranchDirectory().some(row=>row.id===pig.stationId));
+});
+
+const previewOrigin=process.env.RANCH_DIRECTORY_BROWSER_ORIGIN;
+test('the Showcase card opens the real Greased Pig scenery with no gameplay entry',{
+  skip:previewOrigin?false:'Set RANCH_DIRECTORY_BROWSER_ORIGIN for Chromium',timeout:60_000
+},async t=>{
+  const {createRequire}=await import('node:module');
+  const puppeteer=createRequire(import.meta.url)('puppeteer-core');
+  const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--no-sandbox','--enable-unsafe-swiftshader']});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  await page.setViewport({width:570,height:320,isLandscape:true,isMobile:true,hasTouch:true});
+  await page.goto(new URL('/art-prototype/showcase/',previewOrigin).href);
+  const row='#catalog-rows li[data-game="G02"][data-venue="greased-pig"]';
+  await page.waitForSelector(row);
+  assert.equal(await page.$eval(row+' small',node=>node.textContent),'Preview');
+  assert.equal(await page.$$eval(row+' a',links=>links.length),1);
+  assert.equal(await page.$(row+' [data-mode]'),null);
+  await page.click('#solo');
+  await page.waitForSelector('#directory:not([hidden])');
+  await page.click('#catalog-preview summary');
+  await Promise.all([page.waitForNavigation(),page.click(row+' a')]);
+  assert.equal(new URL(page.url()).pathname,'/art-prototype/greased-pig/');
+  assert.equal(new URL(page.url()).search,'');
+  await page.waitForSelector('#scene[data-state="preview"] canvas[data-camera="opening"]');
+  assert.match(await page.$eval('#scene-caption',node=>node.textContent),/No round or scoring yet/);
 });

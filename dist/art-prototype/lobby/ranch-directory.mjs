@@ -3,6 +3,7 @@ import {SUPPER_LOOKOUT, SUPPER_BELL} from '../stations/stations.js';
 import {lobbyBlocked} from './lobby.js';
 import {CROSSROADS_ARROWS} from './wayfinding.mjs';
 import {venue as foxVenue} from '../fox-hen-house/venue.mjs';
+import {venue as pigVenue} from '../greased-pig/venue.mjs';
 
 const supper = {
   id:'supper', landmark:SUPPER_BELL, arrival:Object.freeze([...SUPPER_LOOKOUT,0])
@@ -33,11 +34,19 @@ export function ranchDirectory(readiness = {coop:{play:true, watch:true}}) {
 
 // Canonical off-ranch venues are indexed separately from walkable ranch
 // stops: G01 coordinates belong to its own venue, not to the Hen Roundup pilot.
-const venuePreviews=new Map([[foxVenue.id,Object.freeze({
-  id:foxVenue.id,stationId:foxVenue.station.id,landmark:foxVenue.landmark.name,
-  badge:'Practice',play:true,watch:true,
-  note:'Separate Coop venue · Local practice'
-})]]);
+const venuePreviews=new Map([
+  [foxVenue.id,Object.freeze({
+    id:foxVenue.id,stationId:foxVenue.station.id,landmark:foxVenue.landmark.name,
+    badge:'Practice',play:true,watch:true,
+    note:'Separate Coop venue · Local practice'
+  })],
+  [pigVenue.id,Object.freeze({
+    id:pigVenue.id,stationId:pigVenue.station.id,landmark:pigVenue.landmark.name,
+    badge:'Preview',play:false,watch:false,
+    note:pigVenue.landmark.name+' · Scenery only',
+    previewHref:'../greased-pig/'
+  })]
+]);
 export const ranchVenuePreview=id=>venuePreviews.get(id)??null;
 
 export function ranchVenueLaunch(id, mode) {

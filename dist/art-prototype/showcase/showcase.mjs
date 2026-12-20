@@ -97,6 +97,11 @@ for(const {id,title,badge} of previewCatalog()){
   note.textContent=venue.note;
   name.append(note);
   const modes=document.createElement('span');modes.className='catalog-mode-links';
+  if(venue.previewHref){
+   const a=document.createElement('a');a.href=venue.previewHref;a.textContent='View venue';
+   a.setAttribute('aria-label','View '+title+' preview');
+   modes.append(a);
+  }
   for(const [mode,label] of [['watch','Watch'],['solo','Play solo']]){
    const href=ranchVenueLaunch(id,mode);
    if(!href)continue;
