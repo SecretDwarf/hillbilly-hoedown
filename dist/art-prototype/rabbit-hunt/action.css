@@ -11,3 +11,6 @@
 .rabbit-action-left{grid-column:1}
 .rabbit-action-interact{grid-column:1/-1}
 @media(max-height:360px){.rabbit-action{grid-template-columns:minmax(0,1fr) 9.5rem;gap:.35rem}}
+
+.rabbit-action-skip{position:absolute;z-index:1;right:.4rem;bottom:.4rem;min-height:44px;min-width:60px;background:#382519;color:#fff5d8;border:1px solid currentColor;border-radius:.35rem;font:700 .9rem system-ui}
+.rabbit-action-skip:focus-visible,.rabbit-action-cue:focus-visible{outline:2px solid #ffe198;outline-offset:2px}

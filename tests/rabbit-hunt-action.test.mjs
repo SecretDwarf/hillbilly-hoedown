@@ -104,7 +104,7 @@ test('Chromium landscape keeps live carrot and touch rail visible through pickup
       const panel=document.querySelector('.rabbit-action');
       const marker=panel.querySelector('.rabbit-action-marker'),canvas=panel.querySelector('canvas');
       const within=(r,b)=>r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom;
-      const buttons=[...panel.querySelectorAll('button')];
+      const buttons=[...panel.querySelectorAll('.rabbit-action-controls button')];
       return {state:panel.dataset.target,marker:!marker.hidden&&within(marker.getBoundingClientRect(),canvas.getBoundingClientRect()),
         controls:buttons.length===5&&buttons.every(b=>{
           const r=b.getBoundingClientRect();
@@ -158,7 +158,7 @@ test('Chromium shows the real bank and the dropped carrot in the result shot on 
         return {status:state.result.status,shot:canvas.dataset.camera,kind:panel.dataset.target,label:cue.textContent,
           score:state.result.scores.rabbit,carrot:frame.carrot.slice(0,2),expected:(state.banked[0]??state.loose[0]).position,
           inside:!marker.hidden&&r.top>=b.top&&r.bottom<=b.bottom&&r.left>=b.left&&r.right<=b.right&&b.bottom<=innerHeight,
-          disabled:[...panel.querySelectorAll('button')].every(button=>button.disabled),
+          disabled:[...panel.querySelectorAll('.rabbit-action-controls button')].every(button=>button.disabled),
           error:canvas.getContext('webgl').getError()};
       });
     });
@@ -172,5 +172,72 @@ test('Chromium shows the real bank and the dropped carrot in the result shot on 
       assert.ok(r.inside&&r.disabled);
       assert.equal(r.error,0);
     }
+  }
+});
+
+
+test('Chromium Skip and still-camera paths retain the same result and replay spawn',{
+  skip:!origin,timeout:60_000
+},async t=>{
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  await page.setViewport({width:570,height:320,isMobile:true,hasTouch:true,isLandscape:true});
+  await page.goto(new URL('/art-prototype/rabbit-hunt/',origin).href);
+  await page.evaluate(async()=>{
+    const path='/art-prototype/rabbit-hunt/';
+    const host=document.createElement('main');
+    host.style.cssText='position:fixed;inset:6px;display:block;max-width:none;margin:0;padding:0';
+    document.body.replaceChildren(host);
+    const link=document.createElement('link');
+    link.rel='stylesheet';link.href=path+'action.css';document.head.append(link);
+    await new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
+    const {mountRabbitHuntAction}=await import(path+'action-view.mjs');
+    const {createRabbitHuntWatch}=await import(path+'watch-round.mjs');
+    const {saveStillCamera}=await import('/art-prototype/showcase/access-preferences.mjs');
+    const view=mountRabbitHuntAction(host);
+    let round;
+    window.motionProbe={
+      play(saved){
+        saveStillCamera(saved);
+        round=createRabbitHuntWatch({scenario:'recovery'});
+        view.render(round.snapshot());
+        let frame;
+        do{frame=round.step();}while(!frame.result);
+        view.render(frame);
+        for(const animation of host.querySelector('canvas').getAnimations())animation.pause();
+      },
+      state(){
+        const panel=host.firstElementChild,canvas=panel.querySelector('canvas'),cue=panel.querySelector('[role=status]');
+        return {data:round.snapshot(),label:cue.textContent,shot:canvas.dataset.camera,target:panel.dataset.target};
+      },
+      replay(){
+        round=createRabbitHuntWatch({scenario:'recovery'});
+        view.render(round.snapshot());
+        return this.state();
+      }
+    };
+  });
+  await page.evaluate(()=>motionProbe.play(false));
+  const rendered=await page.evaluate(()=>motionProbe.state());
+  await page.waitForSelector('.rabbit-action-skip',{visible:true});
+  assert.equal(await page.$eval('canvas',el=>el.getAnimations().length),1);
+  // Check the keyboard-operable Skip button, not equivalent programmatic cancellation.
+  await page.focus('.rabbit-action-skip');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.$eval('.rabbit-action-skip',el=>el.hidden),true);
+  assert.equal(await page.$eval('[role=status]',el=>document.activeElement===el),true);
+  assert.equal(await page.$eval('canvas',el=>el.getAnimations().length),0);
+  assert.deepEqual(await page.evaluate(()=>motionProbe.state()),rendered);
+  const spawn=await page.evaluate(()=>motionProbe.replay());
+  for(const [saved,media] of [[true,'no-preference'],[false,'reduce']]){
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:media}]);
+    await page.evaluate(value=>motionProbe.play(value),saved);
+    assert.equal(await page.$eval('.rabbit-action-skip',el=>el.hidden),true);
+    assert.equal(await page.$eval('canvas',el=>el.getAnimations().length),0);
+    assert.deepEqual(await page.evaluate(()=>motionProbe.state()),rendered);
+    assert.deepEqual(await page.evaluate(()=>motionProbe.replay()),spawn);
   }
 });
