@@ -1654,3 +1654,9 @@ Windows readback confirmed G02-LINK.02 and its handoff receipt.
 210 accepted; unchanged. F01.01 stays open.
 
 | G02-QA.01 | claimed | Harvey / 2026-12-20 02:20 UTC | 360a00d1a9cbd32b01e431f78f574729663e846b | `tests/greased-pig-desktop-recovery.test.mjs` only. G02-LINK.03 needs an actual official-mode ranch departure; current playtest route is practice-only. |
+
+### G02-QA.01 verified playtest integration
+
+| G02-QA.01 | accepted | Harvey | 3a3209a550ef1ccf46d5f9b1e9156b148d1332f9 | Desktop Chromium 1080×760 opened the real G02 Solo local playtest and used native keyboard input. The early grip slipped with no result or catch; the player chased again, grabbed, followed both grip prompts, and saw the confirmed 1–0 finish. The test steps the page clock and fixes randomness only; it never injects scores or inputs into the game model. Browser check and 538 default checks passed with thirteen opt-in skips. Desktop emulation was not a physical phone or a Windows-browser test. |
+
+211 accepted. Windows TASKS.md receipt pending readback.
