@@ -1576,3 +1576,9 @@ Local readback confirmed G02-SOLO.05 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-SOLO.06 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-SHOT.01 | claimed | Harvey / 2026-12-20 01:55 UTC | 8c367f83c8d41cdc25c04618137c9f7177011fe7 | `dist/art-prototype/greased-pig/{opening-camera,preview}.mjs`, `dist/art-prototype/greased-pig/{index.html,preview.css}`, and `tests/greased-pig-opening.test.mjs` only. |
+
+### G02-SHOT.01 verified playtest integration
+
+| G02-SHOT.01 | accepted | Harvey | 508c7f733cd054cd0d7df7926cb3ed9bb64a4efe | The opening camera fits every real Mud Pen Gate mesh vertex, the entry and the pig. Chromium screenshots of the actual WebGL Preview at 1080 by 760 and 570 by 320 showed the gate opening and a readable entry marker without covering the gate. 534 default tests passed; seven opt-in browser cases skipped by default, and the opening visual check passed explicitly. Preview only; not F01.01 playable-kickoff acceptance. |
+
+204 accepted. Local receipt for G02-SHOT.01 pending readback.
