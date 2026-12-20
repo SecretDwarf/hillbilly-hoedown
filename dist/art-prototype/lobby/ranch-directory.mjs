@@ -34,6 +34,10 @@ export function ranchDirectory(readiness = {coop:{play:true, watch:true}}) {
 
 // Canonical off-ranch venues are indexed separately from walkable ranch
 // stops: G01 coordinates belong to its own venue, not to the Hen Roundup pilot.
+// Only add an entry after the corresponding verification ticket is accepted.
+export const CANONICAL_VENUE_ACCEPTANCE=Object.freeze({
+  G02:'cfb41c359c7f50c0908c363f2a934f0fa6ffb0f1' // G02-QA.05, docs/greased-pig-release-evidence.md
+});
 const venuePreviews=new Map([
   [foxVenue.id,Object.freeze({
     id:foxVenue.id,stationId:foxVenue.station.id,landmark:foxVenue.landmark.name,
@@ -47,12 +51,19 @@ const venuePreviews=new Map([
     previewHref:'../greased-pig/'
   })]
 ]);
-export const ranchVenuePreview=id=>venuePreviews.get(id)??null;
+export function ranchVenuePreview(id, acceptance=CANONICAL_VENUE_ACCEPTANCE) {
+  const venue=venuePreviews.get(id)??null;
+  if(id!==pigVenue.id||!acceptance?.[id]||acceptance[id]!==CANONICAL_VENUE_ACCEPTANCE[id])return venue;
+  return {...venue,badge:'Practice',play:true,watch:true,
+    note:venue.landmark+' · Local practice'};
+}
 
-export function ranchVenueLaunch(id, mode) {
-  const venue=ranchVenuePreview(id);
+export function ranchVenueLaunch(id, mode, acceptance=CANONICAL_VENUE_ACCEPTANCE) {
+  const venue=ranchVenuePreview(id,acceptance);
   if(!(mode==='watch'?venue?.watch:mode==='solo'&&venue?.play))return null;
-  return '../fox-hen-house/?mode='+mode;
+  if(id===foxVenue.id)return '../fox-hen-house/?mode='+mode;
+  if(id===pigVenue.id)return '../greased-pig/playtest.html?mode='+mode;
+  return null;
 }
 
 

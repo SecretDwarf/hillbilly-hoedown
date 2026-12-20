@@ -131,3 +131,8 @@ $('replay').onclick=()=>{if(!portrait.matches&&solo?.replay()){
 }};
 document.addEventListener('visibilitychange',()=>{clearInputs();lastFrame=undefined;});
 portrait.addEventListener('change',()=>{clearInputs();lastFrame=undefined;});
+
+// The Showcase can choose a local seat directly. Plain playtest and ranch
+// departures still use the existing chooser.
+const entry=new URLSearchParams(location.search).get('mode');
+if(!departureId&&(entry==='watch'||entry==='solo'))begin(entry);

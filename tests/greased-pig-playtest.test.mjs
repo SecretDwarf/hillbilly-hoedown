@@ -13,8 +13,8 @@ test('Watch results label both bots without changing the Solo scoring labels',()
   assert.match(watch.title,/^(Green|Blue) farmhand caught the pig!/);
   assert.match(watch.score,/^Green farmhand: [01] · Blue farmhand: [01]$/);
   assert.match(greasedPigResultText(frame.result).score,/^Player: [01] · Farmhand: [01]$/);
-  assert.equal(ranchVenuePreview('G02').badge,'Preview');
-  for(const mode of ['watch','solo'])assert.equal(ranchVenueLaunch('G02',mode),null);
+  assert.equal(ranchVenuePreview('G02',{}).badge,'Preview');
+  for(const mode of ['watch','solo'])assert.equal(ranchVenueLaunch('G02',mode,{}),null);
 });
 
 const origin=process.env.GREASED_PIG_PLAYTEST_ORIGIN;
