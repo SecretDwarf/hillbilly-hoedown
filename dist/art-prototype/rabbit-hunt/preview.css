@@ -1,0 +1,5 @@
+@import url("../greased-pig/preview.css");
+#markers{position:absolute;inset:0;pointer-events:none}
+#markers span{position:absolute;display:grid;place-items:center;width:1.25rem;height:1.25rem;transform:translate(-50%,-50%);border:1px solid #fff4cf;border-radius:50%;background:#29321e;color:#fff4cf;font-size:.75rem;font-weight:750}
+#landmarks{display:flex;flex-wrap:wrap;gap:.2rem 2rem;margin:.45rem 0 0;padding-left:1.45rem;font-size:.9rem;color:#fff0d6}
+@media(max-height:480px) and (orientation:landscape){#garden{height:clamp(165px,58vh,245px);min-height:0}#landmarks{font-size:.82rem}}
