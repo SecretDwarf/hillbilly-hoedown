@@ -1562,3 +1562,7 @@ Local readback confirmed G02-SOLO.04 in Windows TASKS.md; local source checkout 
 | G02-SOLO.05 | accepted | Harvey | e0028ffcdb2491900ee373b9aec81f5e774eaab5 | After a genuine catch, Replay opened a fresh simulator with full clock, original seat poses, loose pig and empty catch ledger. It kept the party, minted a new round ID, and cleared controls. A prior round-bound tick or shift could not change the new round; duplicate Replay and reused IDs left the current round intact. Fourteen focused and 531 default tests passed; five opt-in browser checks skipped. Session only; no roster launch. |
 
 202 accepted. Local receipt for G02-SOLO.05 pending readback.
+
+Local readback confirmed G02-SOLO.05 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-SOLO.06 | claimed | Harvey / 2026-12-20 01:50 UTC | 3d64e335f6ef8ed2ebf76378e04f2489215c4283 | `dist/art-prototype/greased-pig/return-view.mjs`, `dist/art-prototype/travel/home-departure.mjs`, and `tests/greased-pig-home-return.test.mjs` only. |
