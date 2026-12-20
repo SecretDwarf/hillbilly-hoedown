@@ -1836,3 +1836,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 231 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, and G03-RULE.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-RULE.02 | claimed | Harvey / scheduled 2026-12-20 10:30 UTC (expires 11:00 UTC) | 023f86167e1bb821d6a658c81e7454da662c4a51 | `dist/art-prototype/rabbit-hunt/round-model.mjs` and `tests/rabbit-hunt-round-model.test.mjs` only; official completion and timeout snapshot. |
+
+### G03-RULE.02 verified playtest integration
+
+| G03-RULE.02 | accepted | Harvey | 4cc82843ecf27ff907074fdfa73f175a782a64b6 | Added `dist/art-prototype/rabbit-hunt/round-model.mjs` and `tests/rabbit-hunt-round-model.test.mjs`. One confirmed burrow stash completes the standard simulator round; the host clock's deadline instead produces timeout and excludes any carried carrot. Both results and totals are frozen; later action and clock events leave the first result unchanged. Tests compared a legal bank one millisecond before deadline with a rejected drop at the deadline. Twelve focused and 567 default tests passed; nineteen opt-in skips. No result UI, host integration, or deployment. |
+
+232 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, and G03-RULE.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
