@@ -1748,3 +1748,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 220 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, and G03-MAP.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-MAP.03 | claimed | Harvey / scheduled 2026-12-20 05:00 UTC (expires 05:30 UTC) | de7d9004025ca9abf340940c6d94f2f12caaa209 | `dist/art-prototype/rabbit-hunt/venue.mjs` and `tests/rabbit-hunt-venue.test.mjs` only; safe return route and station validation. |
+
+### G03-MAP.03 verified playtest integration
+
+| G03-MAP.03 | accepted | Harvey | 8dbcf1b4045549c15880381cb4f86384a6917507 | Both authored roles can traverse the safe exit via the open Carrot Patch Gate and return to the original trailhead facing the path in. Swept and stepped probes covered every segment. Wrong-station, distant, and obstructed activation cannot return a pose; successful returns yield a fresh pose copy. Six focused Node checks and 547 default checks passed; seventeen opt-ins skipped. Map model only, not a browser or completed game round. |
+
+221 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, and G03-MAP.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
