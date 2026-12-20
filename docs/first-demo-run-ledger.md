@@ -1860,3 +1860,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 234 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, and G03-WATCH.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-WATCH.02 | claimed | Harvey / scheduled 2026-12-20 12:00 UTC (expires 12:30 UTC) | a67e5863d83b80694a01e2bb2295595162937ef9 | `dist/art-prototype/rabbit-hunt/watch-round.mjs` and `tests/rabbit-hunt-watch-round.test.mjs` only; deterministic two-bot driver of the standard simulator. |
+
+### G03-WATCH.02 verified playtest integration
+
+| G03-WATCH.02 | accepted | Harvey | 2cb463758b3837f216bce5739405b4c7540abeac | Added `dist/art-prototype/rabbit-hunt/watch-round.mjs` and `tests/rabbit-hunt-watch-round.test.mjs`. Two bots use the standard simulator clock and ordinary legal actions; the seed varies only farmer reaction cadence. Three seeds banked one genuine carrot and matched independent replay of all accepted actions and results; a short deadline finalized zero before input. Seven focused and 572 default tests passed; twenty opt-in skips. No recovery scenario, browser entry, or deployment. |
+
+235 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, and G03-WATCH.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
