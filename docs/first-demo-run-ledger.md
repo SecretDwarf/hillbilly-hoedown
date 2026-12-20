@@ -1506,3 +1506,9 @@ Local readback confirmed G02-WATCH.01 in Windows TASKS.md; local source checkout
 Local readback confirmed G02-WATCH.02 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-WATCH.03 | claimed | Harvey / 2026-12-20 01:20 UTC | 97bc4c5b81c443ed85ebbd22293a4a6ee2bdee39 | `dist/art-prototype/greased-pig/watch-round.mjs` and `tests/greased-pig-watch.test.mjs` only. |
+
+### G02-WATCH.03 verified playtest integration
+
+| G02-WATCH.03 | accepted | Harvey | b14d031a57ab8ffbd349b51d11ee885eb884b9c8 | The seeded exhibition left the first hold one cue short. The simulator released the pig at its real deadline without credit. The same bot chased, re-grabbed and completed a fresh grip through ordinary controls; the engine issued exactly one catch without resetting the clock or injecting a score. Nine focused and 520 default tests passed; five opt-in browser checks skipped. No Watch launch yet. |
+
+197 accepted. Local receipt for G02-WATCH.03 pending readback.
