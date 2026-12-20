@@ -1652,3 +1652,5 @@ Windows readback confirmed G02-LINK.02 and its handoff receipt.
 | F01.01 / G02 | partial | Harvey | 0931e03b58eb4f4a8fa71f6a7fa180e7e2ac79b4 | Greased Pig’s local Watch and Solo launch both frame the actual Mud Pen Gate at kickoff, with its label projected into the canvas. Tested the real WebGL launch at 1080×760 and 570×320, and inspected both narrow screenshots. After two seconds of simulator time the label hides. Three focused checks and 538 default checks passed (12 opt-in skips). The bottom Solo control clips at 570×320 and is a separate G02-QA.02 layout issue. F01.01 remains open for other canonical games; do not count this partial as a completed ticket. |
 
 210 accepted; unchanged. F01.01 stays open.
+
+| G02-QA.01 | claimed | Harvey / 2026-12-20 02:20 UTC | 360a00d1a9cbd32b01e431f78f574729663e846b | `tests/greased-pig-desktop-recovery.test.mjs` only. G02-LINK.03 needs an actual official-mode ranch departure; current playtest route is practice-only. |
