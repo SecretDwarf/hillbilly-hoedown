@@ -1642,3 +1642,7 @@ Windows readback confirmed G02-LINK.01 and its handoff receipt.
 | G02-LINK.02 | accepted | Harvey | ef97ba2319a8a678806dc68ea9c4dfcdb2c231ef | The separate /art-prototype/greased-pig/playtest.html entry uses G02 in both modes. Desktop Chromium clicked Watch, found no human seat or active control rail, and saw the seeded farmhand catch and real one-point result. Phone-landscape Chromium tapped Solo, completed Ready and Start, confirmed one human seat and the round clock, verified pause/resume, then left without a score. Two focused checks including the browser check passed; 538 default checks passed with eleven opt-in skips. The shared directory remains Preview; official readiness and ranch rewards are separate. |
 
 210 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-LINK.02 and its handoff receipt.
+
+| F01.01 (G02 only) | claimed | Harvey / 2026-12-20 02:17 UTC | c9f587508801dd87c0d3552c9be0f31d03267365 | `dist/art-prototype/greased-pig/{action-view.mjs,playtest.mjs,preview.css}` and `tests/greased-pig-opening.test.mjs` only; no umbrella acceptance. |
