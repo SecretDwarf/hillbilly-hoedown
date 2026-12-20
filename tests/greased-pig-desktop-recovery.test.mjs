@@ -5,7 +5,7 @@ import {createGreasedPigSolo} from '../dist/art-prototype/greased-pig/solo-round
 import {greasedPigBotIntent} from '../dist/art-prototype/greased-pig/bot-intent.mjs';
 import {GREASED_PIG_STEP_MS} from '../dist/art-prototype/greased-pig/movement.mjs';
 
-async function recovery(t,origin,touch,{lifecycle=false}={}){
+async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
   const puppeteer=createRequire(import.meta.url)('puppeteer-core');
   const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   t.after(()=>browser.close());
@@ -32,7 +32,13 @@ async function recovery(t,origin,touch,{lifecycle=false}={}){
   const save=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('hillbilly:home'))));
   let departure,beforeSave;
   await page.goto(route);
-  if(lifecycle){
+  if(recorded){
+    await page.goto(new URL('/art-prototype/homestead/?ranch-qa=greased-pig',origin).href);
+    beforeSave=await save();
+    await Promise.all([page.waitForNavigation(),page.click('#travel-pig-practice')]);
+    departure=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('hillbilly:home:departure:v1')));
+    assert.equal(departure.venue,'greased-pig');
+  }else if(lifecycle){
     await Promise.all([page.waitForNavigation(),page.click('#practice-from-home')]);
     beforeSave=await save();
     await Promise.all([page.waitForNavigation(),page.click('#travel-pig-practice')]);
@@ -121,6 +127,20 @@ async function recovery(t,origin,touch,{lifecycle=false}={}){
   assert.equal(await page.$eval('main',n=>n.dataset.phase),'result');
   assert.equal(await page.$eval('[data-field="title"]',n=>n.textContent),'Player caught the pig!');
   assert.equal(await page.$eval('[data-field="score"]',n=>n.textContent),'Player: 1 · Farmhand: 0');
+  if(recorded){
+    assert.equal(await page.$eval('#trial-status',n=>n.textContent),'Catch recorded in the ranch ledger.');
+    const saved=await save();
+    const key='hillbilly:home-greased-pig-result:v1';
+    assert.deepEqual(JSON.parse(saved[key]),{version:1,activity:'G02',roundId,catches:1});
+    const {[key]:receipt,...others}=saved;
+    assert.deepEqual(others,beforeSave);
+    await advance(10);
+    assert.deepEqual(await save(),saved);
+    await Promise.all([page.waitForNavigation(),page.click('#return a')]);
+    await page.waitForSelector('canvas[data-arrival="captured"]');
+    assert.equal(new URL(page.url()).searchParams.get('returnTrip'),departure.id);
+    assert.equal(await page.$eval('#plain-results',n=>n.textContent),'Greased Pig: 1 confirmed catch.');
+  }
   if(lifecycle){
     await page.click('#replay');
     assert.equal(await page.$eval('main',node=>node.dataset.phase),'playing');
@@ -163,3 +183,8 @@ const lifecycleOrigin=process.env.GREASED_PIG_LIFECYCLE_ORIGIN;
 test('the real practice trip returns to the captured ranch station after replay and active cancellation',{
   skip:lifecycleOrigin?false:'Set GREASED_PIG_LIFECYCLE_ORIGIN for Chromium',timeout:90_000
 },t=>recovery(t,lifecycleOrigin,false,{lifecycle:true}));
+
+const recordedOrigin=process.env.GREASED_PIG_RECORDED_ORIGIN;
+test('a Home-armed G02 Solo trial records its real result once and shows it on the ranch',{
+  skip:recordedOrigin?false:'Set GREASED_PIG_RECORDED_ORIGIN for Chromium',timeout:90_000
+},t=>recovery(t,recordedOrigin,false,{recorded:true}));

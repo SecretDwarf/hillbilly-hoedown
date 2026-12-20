@@ -1,3 +1,4 @@
+import {readGreasedPigRanchResult} from '../greased-pig/home-result.mjs';
 import {recordSlalomSample} from '../course-workshop/access.mjs';
 import {gates,isWorkshopRace} from '../../slalom.js';
 
@@ -45,8 +46,11 @@ function readEntry(storage){
 }
 
 export function plainRanchResults(storage=browserStore('localStorage')){
+ const entries=[];
  try{
   const row=readEntry(storage);
-  return row?['Shopping Cart Slalom: '+row.count+' of '+gates.length+' gates cleared.']:[];
- }catch{return [];}
+  if(row)entries.push('Shopping Cart Slalom: '+row.count+' of '+gates.length+' gates cleared.');
+ }catch{/* A corrupt Slalom record must not hide other valid records. */}
+ if(readGreasedPigRanchResult(storage))entries.push('Greased Pig: 1 confirmed catch.');
+ return entries;
 }

@@ -5,7 +5,7 @@
 <title>Greased Pig Local Playtest · Hillbilly Hoedown</title>
 <link rel="stylesheet" href="preview.css">
 <main id="playtest">
-  <header><div><p class="kicker">LOCAL PLAYTEST · NO RANCH REWARDS</p><h1>Greased Pig</h1></div><a href="./">Back to preview</a></header>
+  <header><div><p class="kicker" id="playtest-kind">LOCAL PLAYTEST · NO RANCH REWARDS</p><h1>Greased Pig</h1></div><a href="./">Back to preview</a></header>
   <section id="seats" aria-label="Choose a mode">
     <button id="watch" type="button">Watch bots</button>
     <button id="solo" type="button">Play solo</button>
@@ -26,6 +26,7 @@
     <p id="instructions" hidden>Arrows or WASD to move. Space to grab. Press 1 or 3 to shift when prompted.</p>
     <div id="stage" tabindex="-1"></div>
     <div id="result-card"></div>
+    <p id="trial-status" role="status"></p>
     <div id="return"></div>
   </section>
 </main>
