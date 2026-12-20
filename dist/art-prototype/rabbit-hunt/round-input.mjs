@@ -10,7 +10,8 @@ export function createRabbitHuntInput(){
       if(state.held.some(item=>item.actorId===role)){
         next=applyRabbitHuntInput(state,role,{type:'drop'});
       }else{
-        for(const carrot of state.row){
+        // Recover a reachable loose carrot before trying unused row produce.
+        for(const carrot of [...state.loose,...state.row]){
           next=applyRabbitHuntInput(state,role,{type:'take',carrotId:carrot.id});
           if(next!==state)break;
         }

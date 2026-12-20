@@ -62,3 +62,54 @@ test('release, blur, modifiers and disposal do not leave keyboard input running'
   assert.equal(keys.send('keydown','Space'),false);
   assert.equal(keys.tick(),false);
 });
+
+test('normal keys recover the original loose carrot after a real tag and bank it once',()=>{
+  const sim=createRabbitHuntInput(),keys=controls(sim);
+  const walk=(code,count)=>{
+    keys.send('keydown',code);
+    for(let i=0;i<count;i++)assert.equal(keys.tick(),true);
+    keys.send('keyup',code);
+  };
+  function interact(){
+    keys.send('keydown','KeyE');
+    keys.send('keyup','KeyE');
+  }
+  walk('ArrowRight',3);
+  walk('KeyW',7);
+  interact();
+  assert.deepEqual(sim.snapshot().held,[{actorId:'rabbit',objectId:'row-carrot'}]);
+  for(const [dx,dy,count] of [[-1,0,2],[0,-1,6]]){
+    for(let i=0;i<count;i++)assert.equal(sim.input('farmer',{type:'move',dx,dy}),true);
+  }
+  assert.equal(sim.input('farmer',{type:'tag'}),true);
+  const afterTag=sim.snapshot();
+  assert.deepEqual(afterTag.loose,[{id:'row-carrot',position:afterTag.actors.rabbit.position}]);
+  assert.deepEqual(afterTag.held,[]);
+  assert.deepEqual(afterTag.banked,[]);
+
+  walk('ArrowDown',3);
+  const tooFar=sim.snapshot();
+  interact();
+  assert.equal(sim.snapshot(),tooFar,'interact does not reach a distant loose carrot');
+  walk('KeyW',3);
+  interact();
+  const recovered=sim.snapshot();
+  assert.equal(recovered.actors.farmer,afterTag.actors.farmer,'farmer keeps the post-tag pose; no reset');
+  assert.deepEqual(recovered.held,[{actorId:'rabbit',objectId:'row-carrot'}]);
+  assert.deepEqual(recovered.loose,[]);
+  assert.deepEqual(recovered.row,[]);
+  assert.equal(recovered.banked,afterTag.banked,'recovering does not award credit');
+  interact();
+  assert.equal(sim.snapshot(),recovered,'a second interact away from the burrow cannot duplicate or bank');
+
+  walk('ArrowUp',18);
+  walk('KeyA',26);
+  interact();
+  assert.deepEqual(sim.snapshot().banked,[{objectId:'row-carrot',position:venue.burrow}]);
+  assert.deepEqual(sim.snapshot().held,[]);
+  assert.deepEqual(sim.snapshot().loose,[]);
+  const banked=sim.snapshot();
+  interact();
+  assert.equal(sim.snapshot(),banked);
+  keys.dispose();
+});
