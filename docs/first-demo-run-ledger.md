@@ -1852,3 +1852,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 233 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, and G03-RULE.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-WATCH.01 | claimed | Harvey / scheduled 2026-12-20 11:30 UTC (expires 12:00 UTC) | 7b124e3fb94adc70da7d1d9bca47f076ec6cf717 | `dist/art-prototype/rabbit-hunt/{bot-intent,round}.mjs` and `tests/rabbit-hunt-bot-intent.test.mjs` only; pure decisions through shared collision, input and tag range. |
+
+### G03-WATCH.01 verified playtest integration
+
+| G03-WATCH.01 | accepted | Harvey | 0f130fde9f0bc6529b39a31b767d82b9e2732cf2 | Changed `dist/art-prototype/rabbit-hunt/{bot-intent,round}.mjs` and `tests/rabbit-hunt-bot-intent.test.mjs`. The rabbit bot's first ordinary move advances toward the authored carrot; after pickup it routes around a blocking bed. A farmer using ordinary pursuit and tag actions can drop the same carrot without scoring, and the rabbit proposes the correct loose take. Eleven focused and 570 default tests passed; twenty opt-in skips. No seeded round scheduler, Watch entry, or deployment. |
+
+234 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, and G03-WATCH.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
