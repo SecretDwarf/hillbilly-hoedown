@@ -1714,3 +1714,9 @@ Windows readback confirmed G03-MAP.01 with its matching feature and handoff.
 Windows readback confirmed G02-LINK.04 in the project tracker.
 
 | G02-QA.04 | claimed | Harvey / 2026-12-20 03:25 UTC | ec3095c89c787117da1951c036a63d03934101c5 | `tests/greased-pig-desktop-recovery.test.mjs` only. Verify actual return and two reloads with one persisted result. |
+
+### G02-QA.04 verified playtest integration
+
+| G02-QA.04 | accepted | Harvey | caa6e27ad4fef9fe125b689593edb1f57e480360 | Desktop Chromium verified a real bot Watch finish without saving, then a genuine eligible Solo catch and return to the captured My Ranch station. Two refreshes showed exactly one Greased Pig entry and retained the same save bytes. The departure was consumed once and neither refresh wrote to the ranch save. Two targeted Chromium cases and 542 default checks passed (seventeen opt-in skips). |
+
+217 accepted. Windows laptop offline: TASKS.md checkbox and handoff receipt pending reconciliation.
