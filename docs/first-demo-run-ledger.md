@@ -1828,3 +1828,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 230 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, and G03-FAIL.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-RULE.01 | claimed | Harvey / scheduled 2026-12-20 10:00 UTC (expires 10:30 UTC) | 823cea578fd4719dbabba84a4d347adb2b9f23af | `dist/art-prototype/rabbit-hunt/score.mjs` and `tests/rabbit-hunt-score.test.mjs` only; confirmed banking count and opposite-seat rule. |
+
+### G03-RULE.01 verified playtest integration
+
+| G03-RULE.01 | accepted | Harvey | 11e0f7cbe9a9ca0a77c5c38ce007fd0842ea176b | Added `dist/art-prototype/rabbit-hunt/score.mjs` and `tests/rabbit-hunt-score.test.mjs`. The pure score reads unique confirmed carrot IDs stashed at the burrow. A real pickup, farmer tag, recovery and drop just outside reach earn zero, and the accepted drop earns one. Duplicate and off-target receipts do not add credit. The bot-role helper selects the opposite seat; actual bot scheduling and terminal results remain separate. Twelve focused and 564 default tests passed; nineteen opt-in skips. |
+
+231 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, and G03-RULE.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
