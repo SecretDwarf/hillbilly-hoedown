@@ -1884,3 +1884,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 237 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, and G03-ART.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-SOLO.01 | claimed | Harvey / scheduled 2026-12-20 13:30 UTC (expires 14:00 UTC) | f607bbb5785964e7d05d53a46a169a5a9eec2c42 | `dist/art-prototype/rabbit-hunt/solo-round.mjs` and `tests/rabbit-hunt-solo-round.test.mjs` only; reserve one human-controlled seat. |
+
+### G03-SOLO.01 verified playtest integration
+
+| G03-SOLO.01 | accepted | Harvey | 107d4b217b5aecf70137ca14c1d57487ac54516e | Added `dist/art-prototype/rabbit-hunt/solo-round.mjs` and `tests/rabbit-hunt-solo-round.test.mjs`. The normal keyboard adapter controls the assigned rabbit seat and cannot submit for the farmer; the farmhand acts on its own authored seat via the same standard simulator. A keyboard run banked one carrot, and a rabbit farmhand banked independently with the idle human farmer still at zero. Nine focused and 576 default tests passed; 20 opt-in skips in the default run. Ready and round clock remain G03-SOLO.02; no browser launch or deployment. |
+
+238 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, and G03-SOLO.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
