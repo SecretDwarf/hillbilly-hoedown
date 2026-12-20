@@ -1462,3 +1462,7 @@ Local readback confirmed G02-FAIL.02 in Windows TASKS.md; local source checkout 
 | G02-RULE.01 | accepted | Harvey | 97d51d3b80bac6315ae1cc2b0bca37b81e9aa023 | The shared simulator now calls a pure catch predicate. A live completed cue returns one new catch; a premature, partial, wrong, expired, or already-counted cue returns none. A loose pig chooses a clear route around blocking seats, respects the fence, and waits if all routes are blocked. Thirteen focused checks and 509 default checks passed; four opt-in browser checks skipped. Simulator evidence only; terminal score and playable kickoff are separate. |
 
 192 accepted. Local receipt for G02-RULE.01 pending readback.
+
+Local readback confirmed G02-RULE.01 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-RULE.02 | claimed | Harvey / 2026-12-20 01:15 UTC | 28fde4e8cfb65b86b246c117fa0851e389ba4610 | `dist/art-prototype/greased-pig/round-model.mjs` and `tests/greased-pig-round.test.mjs` only. |
