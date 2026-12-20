@@ -1592,3 +1592,7 @@ Local readback confirmed G02-SHOT.01 in Windows TASKS.md; local source checkout 
 | G02-SHOT.02 | accepted | Harvey | b2f2eec7c812f095ac70838446748a0b685897b3 | The WebGL action component renders the live pen, pig and seats, with a separate visible control rail. At 570 × 320 in Chromium, a genuine chase, touch Grab, partial grip, slip, and successful retry kept the pig label and all controls inside the viewport. The round scored one only after the successful hold. The new browser run passed; 534 default tests passed with eight opt-in skips. Component harness only, not a roster launch. |
 
 205 accepted. Local receipt for G02-SHOT.02 pending readback.
+
+Local readback confirmed G02-SHOT.02 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-ART.03 | claimed | Harvey / 2026-12-20 01:55 UTC | 7e4e49644394aa5124af02bb3556220518342462 | `dist/art-prototype/greased-pig/{action-view,outcome-art}.mjs`, `dist/art-prototype/greased-pig/preview.css`, and `tests/greased-pig-outcome-art.test.mjs` only. |
