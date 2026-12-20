@@ -1788,3 +1788,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 225 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, and G03-INPUT.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-INPUT.03 | claimed | Harvey / scheduled 2026-12-20 07:30 UTC (expires 08:00 UTC) | 83165c1521417e56631f8eb3053d0de802793a1c | `dist/art-prototype/rabbit-hunt/{venue,round,idle-set}.mjs` and `tests/rabbit-hunt-round.test.mjs` only; bank the held carrot at the same burrow shown in the preview. |
+
+### G03-INPUT.03 verified playtest integration
+
+| G03-INPUT.03 | accepted | Harvey | f14ec6d7f3831be4d06adb0c1681ab12ce0cb488 | Changed `dist/art-prototype/rabbit-hunt/{venue,round,idle-set}.mjs` and `tests/rabbit-hunt-round.test.mjs`. An ordinary drop within reach of the authored burrow releases the same carrot into the round's bank once; distant, wrong-role, wrong-carrot and repeated drops change nothing. From-spawn take, route, near-miss and recovery proved by simulator tests. Fifteen focused and 556 default tests passed; eighteen default opt-ins skipped. No score/result, browser controls, or physical-device claim. |
+
+226 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, and G03-INPUT.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
