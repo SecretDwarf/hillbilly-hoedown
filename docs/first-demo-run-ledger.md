@@ -1606,3 +1606,9 @@ Local readback confirmed G02-SHOT.02 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-SHOT.01, G02-SHOT.02 and G02-ART.03 in Windows TASKS.md.
 
 | G02-SHOT.03 | claimed | Harvey / 2026-12-20 02:00 UTC | 430851cc708cf8ef8fe2d370b3b43f3167493411 | `dist/art-prototype/greased-pig/{action-view,result-camera}.mjs` and `tests/greased-pig-outcome-art.test.mjs` only. |
+
+### G02-SHOT.03 verified playtest integration
+
+| G02-SHOT.03 | accepted | Harvey | 66140f038958f739f5047ada0ef70b045011e93d | Chromium at 1080×760 and 570×320 showed the actual held pig and winning farmer after a catch, and the loose pig after timeout. Both screenshots were inspected at phone-landscape size. Rendering twice did not change the round or score. Three focused checks and 536 default checks passed (nine browser checks opt-in). Component only, not a roster launch. |
+
+207 accepted. Windows TASKS.md receipt pending readback.
