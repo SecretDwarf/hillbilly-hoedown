@@ -1770,3 +1770,5 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 | G03-ART.02 | accepted | Harvey | e89e832802a1c8d935d4567ca1870fb8b56d87ee | The controlled Preview toggles Ready (plus symbol, carrot in the row) and Busy (arrow symbol, same carrot at the rabbit, explicitly not banked). Its 3D marker follows the carrot and returns to its start. No score, result, or storage write. Five focused checks passed, including real Chromium toggles at desktop and 570×320 emulated landscape; the cue fits without scrolling. All 551 default tests passed with eighteen opt-in skips. No playable controls or F01.01 kickoff claim. |
 
 223 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, and G03-ART.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
+
+| G03-INPUT.01 | claimed | Harvey / scheduled 2026-12-20 06:30 UTC (expires 07:00 UTC) | ef8ff26ab998ccdc598d632da2dcd57df9942c1d | `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs` only; ordinary take action through shared ownership. |
