@@ -1916,3 +1916,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 241 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, G03-SOLO.01, G03-SOLO.02, G03-SOLO.03, and G03-SOLO.04 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-SOLO.05 | claimed | Harvey / scheduled 2026-12-20 15:30 UTC (expires 16:00 UTC) | 7bd875dbf5b54c19c4ca30c4e455aa698203f439 | `dist/art-prototype/rabbit-hunt/solo-session.mjs` and `tests/rabbit-hunt-solo-session.test.mjs` only; replay from confirmed result. |
+
+### G03-SOLO.05 verified playtest integration
+
+| G03-SOLO.05 | accepted | Harvey | 44053b7dce9c6d8dc5c4e3ed6c4d7c178c8c9502 | Changed `dist/art-prototype/rabbit-hunt/solo-session.mjs` and `tests/rabbit-hunt-solo-session.test.mjs`. Replay after a real carrot deposit or timeout opens fresh authored objects and an exact fresh clock; it rejects any previously issued round ID, delayed input and ticks from the old round, and attempts to replay a paused or cancelled round. The previous result remains unchanged. Sixteen focused and 586 default tests passed; 20 opt-in skips in the default run. No browser launch or deployment. |
+
+242 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, G03-SOLO.01, G03-SOLO.02, G03-SOLO.03, G03-SOLO.04, and G03-SOLO.05 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
