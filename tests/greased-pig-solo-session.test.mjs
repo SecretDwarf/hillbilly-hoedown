@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGreasedPigSoloSession} from '../dist/art-prototype/greased-pig/solo-session.mjs';
 
+import {bindGreasedPigKeyboard} from '../dist/art-prototype/greased-pig/keyboard.mjs';
+import {bindGreasedPigTouch} from '../dist/art-prototype/greased-pig/touch-controls.mjs';
+
 test('Ready never runs the round, and one explicit Start mints one ID with the same seats',()=>{
   let minted=0;
   const session=createGreasedPigSoloSession({partyId:'party-1',mintRoundId:()=>`round-${++minted}`,readyMs:250});
@@ -55,4 +58,56 @@ test('invalid round identity does not open a simulator',()=>{
   session.ready();
   assert.equal(session.start(),false);
   assert.equal(session.view().live,null);
+});
+
+test('private pause clears both held adapters and freezes one round until a fresh press',()=>{
+  const view=new EventTarget(),doc=new EventTarget(),portrait=new EventTarget();
+  view.matchMedia=()=>portrait;
+  const buttons=Object.fromEntries(['left','right','up','down','grab','shiftLeft','shiftRight'].map(k=>{
+    const target=new EventTarget();
+    target.setPointerCapture=id=>{target.captured=id;};
+    target.hasPointerCapture=id=>target.captured===id;
+    return [k,target];
+  }));
+  let minted=0,clears=0;
+  const session=createGreasedPigSoloSession({partyId:'private',readyMs:0,
+    mintRoundId:()=>`local-${++minted}`,
+    releaseControls:()=>{clears++;keyboard.clear();touch.clear();}
+  });
+  const keyboard=bindGreasedPigKeyboard(view,session);
+  const touch=bindGreasedPigTouch({view,doc,buttons,sim:session});
+  const key=(type,repeat=false)=>view.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code:'ArrowLeft',repeat}));
+  const press=(id)=>buttons.right.dispatchEvent(Object.assign(new Event('pointerdown'),{pointerId:id,button:0}));
+  assert.equal(session.pause(),false);
+  assert.equal(session.resume(),false);
+  session.ready();session.start();
+  key('keydown');press(1);
+  assert.deepEqual(keyboard.direction(),[-1,0]);
+  assert.deepEqual(touch.direction(),[1,0]);
+  session.tick(80,{direction:keyboard.direction()});
+  const before=session.view();
+  assert.ok(session.pause());
+  assert.deepEqual(keyboard.direction(),[0,0]);
+  assert.deepEqual(touch.direction(),[0,0]);
+  assert.equal(session.pause(),false);
+  assert.equal(session.start(),false);
+  assert.equal(session.input('human',{kind:'grab'}),false);
+  assert.deepEqual(session.tick(60000,{direction:[1,0]}),{...before,phase:'paused'});
+
+  // Even inputs pressed with the pause screen open cannot leak into play.
+  key('keydown');press(2);
+  assert.ok(session.resume());
+  key('keydown',true); // Old physical key still held.
+  assert.deepEqual(keyboard.direction(),[0,0]);
+  assert.deepEqual(touch.direction(),[0,0]);
+  const neutral=session.tick(80,{direction:touch.direction()});
+  assert.strictEqual(neutral.identity,before.identity);
+  assert.deepEqual(neutral.live.positions.human,before.live.positions.human);
+  assert.equal(neutral.remainingMs,before.remainingMs-80);
+  assert.equal(minted,1);
+  assert.equal(clears,2);
+  key('keyup');key('keydown');
+  const moved=session.tick(80,{direction:keyboard.direction()});
+  assert.notDeepEqual(moved.live.positions.human,neutral.live.positions.human);
+  keyboard.dispose();touch.detach();
 });

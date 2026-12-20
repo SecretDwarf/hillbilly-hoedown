@@ -27,15 +27,17 @@ export function bindGreasedPigKeyboard(target,sim){
   const clear=()=>held.clear();
   const listeners=[['keydown',keydown],['keyup',keyup],['blur',clear]];
   for(const [name,fn] of listeners)target.addEventListener(name,fn);
+  function direction(){
+    const vector=[0,0];
+    for(const key of held){
+      const [x,y]=directions.get(key);
+      vector[0]+=x; vector[1]+=y;
+    }
+    return vector.map(Math.sign);
+  }
   return Object.freeze({
-    tick(farmhand){
-      const vector=[0,0];
-      for(const key of held){
-        const [x,y]=directions.get(key);
-        vector[0]+=x; vector[1]+=y;
-      }
-      return sim.move({human:vector.map(Math.sign),farmhand});
-    },
+    direction,clear,
+    tick(farmhand){return sim.move({human:direction(),farmhand});},
     dispose(){
       clear();
       for(const [name,fn] of listeners)target.removeEventListener(name,fn);

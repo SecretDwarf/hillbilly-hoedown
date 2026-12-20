@@ -4,7 +4,7 @@ import {GREASED_PIG_STEP_MS} from './movement.mjs';
 import {createGreasedPigSolo} from './solo-round.mjs';
 
 export function createGreasedPigSoloSession({
-  partyId,mintRoundId=()=>crypto.randomUUID(),readyMs=3000,durationMs=roundLength,random=Math.random
+  partyId,mintRoundId=()=>crypto.randomUUID(),readyMs=3000,durationMs=roundLength,random=Math.random,releaseControls=()=>{}
 }={}){
   if(typeof partyId!=='string'||!partyId.trim())throw new TypeError('Greased Pig Solo needs a party ID');
   if(!Number.isSafeInteger(durationMs)||durationMs<=0)throw new RangeError('Invalid Greased Pig duration');
@@ -25,6 +25,21 @@ export function createGreasedPigSoloSession({
     if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId)return false;
     round=createGreasedPigSolo({durationMs,random});
     identity=Object.freeze({partyId,roundId,activity:'G02',humanRole:'human'});
+    phase='playing';
+    return true;
+  }
+
+  function pause(){
+    if(phase!=='playing'||round.snapshot().result)return false;
+    phase='paused';
+    releaseControls();
+    return true;
+  }
+
+  function resume(){
+    if(phase!=='paused')return false;
+    // Discard controls pressed while the pause screen was open too.
+    releaseControls();
     phase='playing';
     return true;
   }
@@ -58,5 +73,5 @@ export function createGreasedPigSoloSession({
   }
 
   function input(role,action){return phase==='playing'&&round.input(role,action);}
-  return Object.freeze({ready,start,view,tick,input});
+  return Object.freeze({ready,start,pause,resume,view,tick,input});
 }

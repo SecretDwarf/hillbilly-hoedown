@@ -25,16 +25,15 @@ export function bindGreasedPigTouch({view,doc,buttons,sim}){
   on(view,'pointercancel',clear,true);
   on(doc,'visibilitychange',clear);
   on(portrait,'change',clear);
+  function direction(){
+    if(!active())clear();
+    const held=new Set(captures.values());
+    return [Number(held.has('right'))-Number(held.has('left')),
+      Number(held.has('down'))-Number(held.has('up'))];
+  }
   return Object.freeze({
-    tick(farmhand){
-      if(!active())clear();
-      const held=new Set(captures.values());
-      return sim.move({
-        human:[Number(held.has('right'))-Number(held.has('left')),
-          Number(held.has('down'))-Number(held.has('up'))],
-        farmhand
-      });
-    },
+    direction,clear,
+    tick(farmhand){return sim.move({human:direction(),farmhand});},
     detach(){clear();listeners.abort();}
   });
 }
