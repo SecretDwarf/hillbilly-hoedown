@@ -186,7 +186,19 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false,isolation
     await Promise.all([page.waitForNavigation(),page.click('#return a')]);
     await page.waitForSelector('canvas[data-arrival="captured"]');
     assert.equal(new URL(page.url()).searchParams.get('returnTrip'),departure.id);
-    assert.equal(await page.$eval('#plain-results',n=>n.textContent),'Greased Pig: 1 confirmed catch.');
+    async function checkRecordedHome(){
+      const entries=await page.$$eval('#plain-results li',rows=>rows.map(row=>row.textContent));
+      assert.deepEqual(entries.filter(row=>row.startsWith('Greased Pig:')),['Greased Pig: 1 confirmed catch.']);
+      assert.deepEqual(await save(),saved);
+      assert.deepEqual(await page.evaluate(()=>ranchWrites),[]);
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('hillbilly:home:departure:v1')),null);
+    }
+    await checkRecordedHome();
+    for(let refresh=0;refresh<2;refresh++){
+      await page.reload();
+      await page.waitForSelector('canvas[data-arrival="noticeboard"]');
+      await checkRecordedHome();
+    }
   }
   if(lifecycle){
     await page.click('#replay');
@@ -232,7 +244,7 @@ test('the real practice trip returns to the captured ranch station after replay 
 },t=>recovery(t,lifecycleOrigin,false,{lifecycle:true}));
 
 const recordedOrigin=process.env.GREASED_PIG_RECORDED_ORIGIN;
-test('a Home-armed G02 Solo trial records its real result once and shows it on the ranch',{
+test('a Home-armed G02 result returns to the ranch and survives refresh exactly once',{
   skip:recordedOrigin?false:'Set GREASED_PIG_RECORDED_ORIGIN for Chromium',timeout:90_000
 },t=>recovery(t,recordedOrigin,false,{recorded:true}));
 
