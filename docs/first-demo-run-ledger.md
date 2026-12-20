@@ -1532,3 +1532,7 @@ Local readback confirmed G02-SOLO.01 in Windows TASKS.md; local source checkout 
 | G02-SOLO.02 | accepted | Harvey | bd8dc8e6982f87e06cd6c94c318adcd28c516d71 | Ready runs only preparation, and one explicit Start mints one round with a single human and one farmhand. The session reads the simulator's clock; hidden ticks and duplicate Start do not spend time or create another round. Verified the exact partial-tick timeout and rejected invalid round identity. Nine focused and 526 default tests passed; five opt-in browser checks skipped. Lifecycle model only; no roster launch. |
 
 199 accepted. Local receipt for G02-SOLO.02 pending readback.
+
+Local readback confirmed G02-SOLO.02 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-SOLO.03 | claimed | Harvey / 2026-12-20 01:35 UTC | aed490836ed93bbb38f37d2c1f54451ad2cb8dc0 | `dist/art-prototype/greased-pig/{solo-session,keyboard,touch-controls}.mjs` and `tests/greased-pig-solo-session.test.mjs` only. |
