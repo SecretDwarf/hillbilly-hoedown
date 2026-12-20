@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#222e1b;color:#fff5d8;font:16px system-ui}
+a{color:#ffe599}
+button{color:inherit;background:#684725;border:1px solid #dbb887;border-radius:.35rem;min-height:44px;padding:0 .6rem;font:inherit}
+#playtest{height:100dvh;max-width:75rem;margin:auto;padding:max(.4rem,env(safe-area-inset-top)) max(.4rem,env(safe-area-inset-right)) max(.4rem,env(safe-area-inset-bottom)) max(.4rem,env(safe-area-inset-left));display:grid;gap:.35rem;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+h1{font-size:clamp(1.15rem,4vh,2rem);margin:0}
+header p{font-size:.8rem;margin:0;color:#efddb4}
+#seats{align-self:start;display:flex;gap:1rem;padding:.65rem 0}
+#round{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:.28rem}
+#round-bar{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap;font-size:.85rem}
+#stage{min-height:0}
+#result-card :is(h2,p){display:inline;margin:0 .38rem 0 0;font-size:.86rem}
+#result-card :is(h2,p):not(:last-child)::after{content:" ·"}
+#return a{display:inline-block;padding:.2rem 0}
+@media(max-height:360px){#round-bar button{font-size:.78rem;padding:0 .38rem}}
