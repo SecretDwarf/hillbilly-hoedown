@@ -50,3 +50,35 @@ test('a short authoritative deadline produces a clean zero-score Watch timeout',
   assert.deepEqual(expired.catchLedger,[]);
   assert.strictEqual(watch.step().result,expired.result);
 });
+
+test('the seeded recovery trace includes a genuine slip, corrective chase, and a scored regrab',()=>{
+  function traceRecovery(){
+    const watch=createGreasedPigWatch({seed:19,scenario:'recovery'}), frames=[watch.snapshot()];
+    while(!frames.at(-1).result&&frames.length<400)frames.push(watch.step());
+    return frames;
+  }
+  const frames=traceRecovery();
+  assert.deepEqual(traceRecovery(),frames);
+  const slipped=frames.findIndex(frame=>frame.lastSlip?.kind==='slipped');
+  assert.ok(slipped>0);
+  const after=frames[slipped],before=frames[slipped-1],role=after.lastSlip.role;
+  assert.equal(before.carrier,role);
+  assert.equal(before.grip.index,1);
+  assert.ok(after.now>=before.grip.slipAt);
+  assert.equal(after.carrier,null);
+  assert.equal(after.grip,null);
+  const regrab=frames.findIndex((frame,i)=>i>slipped&&frame.carrier!==null);
+  assert.ok(regrab>slipped+1);
+  for(const frame of frames.slice(0,regrab+1))assert.equal(frame.catchLedger.length,0);
+  const recovered=frames[regrab];
+  assert.ok(recovered.grip.showAt>after.now);
+  assert.equal(recovered.carrier,role);
+  assert.notDeepEqual(recovered.positions[role],after.positions[role]);
+  for(let i=slipped+1;i<=regrab;i++)
+    assert.ok(canMoveInMudPen(frames[i-1].positions[role],frames[i].positions[role]));
+  const terminal=frames.at(-1);
+  assert.equal(terminal.result?.status,'completed');
+  assert.equal(terminal.result.winner,role);
+  assert.equal(terminal.result.scores[role],1);
+  assert.deepEqual(terminal.catchLedger,[{kind:'catch',role,at:terminal.now}]);
+});
