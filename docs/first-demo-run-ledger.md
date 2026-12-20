@@ -1552,3 +1552,7 @@ Local readback confirmed G02-SOLO.03 in Windows TASKS.md; local source checkout 
 | G02-SOLO.04 | accepted | Harvey | 78b4b584a6b533f2bf736c82a4c79d3b391cff22 | Canceled an actual in-progress grip after the first correct shift. The simulator was retired before notification; the single cancellation receipt held only party ID, round ID and cancelled status, with no score or progression fields. Reentrant and delayed shifts/ticks could not turn it into a finish; cancel could not overwrite a settled score. Twelve focused and 529 default checks passed; five opt-in browser checks skipped. No roster launch or ranch-write integration claimed. |
 
 201 accepted. Local receipt for G02-SOLO.04 pending readback.
+
+Local readback confirmed G02-SOLO.04 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-SOLO.05 | claimed | Harvey / 2026-12-20 01:45 UTC | 5052badac919148edb3e37fbc02691454ac19ea1 | `dist/art-prototype/greased-pig/solo-session.mjs` and `tests/greased-pig-solo-session.test.mjs` only. |
