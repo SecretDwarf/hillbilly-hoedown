@@ -168,3 +168,88 @@ test('Watch with a real Home trip and cancelling the armed Solo leave the browse
   assert.equal(await page.$('#return a:not([hidden])')!==null,true);
   assert.deepEqual(await readSave(),before);
 });
+
+test('a real recorded Solo deposit returns to Home and persists as one result after two reloads',{
+  skip:!origin,timeout:150_000
+},async t=>{
+  const {createRequire}=await import('node:module');
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewport({width:1080,height:760});
+  // The game still accepts real keyboard input and runs its own farmhand,
+  // timer, result, and save. Only the test clock is advanced deterministically.
+  await page.evaluateOnNewDocument(()=>{
+    if(!location.pathname.endsWith('/rabbit-hunt/playtest.html'))return;
+    const nativeFrame=requestAnimationFrame.bind(window);
+    let frames=[],now=0;
+    window.requestAnimationFrame=cb=>cb.name==='frame'?frames.push(cb):nativeFrame(cb);
+    window.stepRabbitFrames=count=>{
+      for(let i=0;i<count;i++){
+        const ready=frames;
+        frames=[];
+        now+=100;
+        for(const cb of ready)cb(now);
+      }
+    };
+  });
+  const step=count=>page.evaluate(n=>window.stepRabbitFrames(n),count);
+  const move=async(key,count)=>{
+    await page.keyboard.down(key);
+    try{await step(count);}finally{await page.keyboard.up(key);}
+  };
+  const key='hillbilly:home-rabbit-hunt-result:v1';
+  const save=()=>page.evaluate(()=>Object.entries(localStorage).sort());
+  const lines=()=>page.$$eval('#plain-results li',els=>els.map(el=>el.textContent));
+  await page.goto(new URL('/art-prototype/homestead/?ranch-qa=rabbit-hunt',origin).href);
+  await page.waitForSelector('#travel-rabbit-trial');
+  await page.evaluate(()=>localStorage.setItem('rabbit-refresh-check','keep existing ranch data'));
+  const before=Object.fromEntries(await save());
+  assert.equal(before[key],undefined);
+  assert.deepEqual(await lines(),[]);
+  await Promise.all([page.waitForNavigation(),page.$eval('#travel-rabbit-trial',el=>el.click())]);
+  const departureId=new URL(page.url()).searchParams.get('departure');
+  assert.ok(departureId);
+  await page.waitForSelector('#playtest[data-mode=solo][data-phase=ready]');
+  await step(31);
+  await page.click('#start');
+  const active='#playtest[data-phase=playing][data-round-id]';
+  await page.waitForSelector(active);
+  const roundId=await page.$eval(active,el=>el.dataset.roundId);
+  assert.match(await page.$eval('#playtest-kind',el=>el.textContent),/Recorded ranch trial/);
+  await step(1);
+  await move('ArrowRight',3);
+  await move('ArrowUp',7);
+  await page.keyboard.press('e');
+  assert.equal(await page.$eval('.rabbit-action',el=>el.dataset.target),'carried');
+  assert.deepEqual(Object.fromEntries(await save()),before,'carrying does not write an outcome');
+  await move('ArrowUp',18);
+  await move('ArrowLeft',26);
+  await page.keyboard.press('e');
+  await page.waitForSelector('#playtest[data-phase=result]');
+  assert.equal(await page.$eval('[data-field=score]',el=>el.textContent),'1 carrot stashed');
+  assert.equal(await page.$eval('#trial-note',el=>el.textContent),'Recorded in My Ranch.');
+  const recorded=Object.fromEntries(await save()),{[key]:receipt,...other}=recorded;
+  assert.deepEqual(other,before);
+  assert.deepEqual(JSON.parse(receipt),{version:1,activity:'G03',roundId,departureId,stashed:1});
+  await Promise.all([page.waitForNavigation(),page.click('#return a:not([hidden])')]);
+  const arrival=new URL(page.url());
+  assert.equal(arrival.pathname,'/art-prototype/homestead/');
+  assert.equal(arrival.searchParams.get('arrival'),'noticeboard');
+  assert.equal(arrival.searchParams.get('returnTrip'),departureId);
+  await page.waitForSelector('canvas[data-arrival="captured"]');
+
+  for(let i=0;i<3;i++){
+    assert.deepEqual(await lines(),['Rabbit Hunt: 1 carrot stashed.']);
+    assert.deepEqual(Object.fromEntries(await save()),recorded);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('hillbilly:home:departure:v1')),null);
+    if(i<2){
+      await page.reload();
+      await page.waitForSelector('canvas[data-arrival="noticeboard"]');
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
