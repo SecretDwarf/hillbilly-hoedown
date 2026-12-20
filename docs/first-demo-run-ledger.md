@@ -1778,3 +1778,5 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 | G03-INPUT.01 | accepted | Harvey | cc86a791f5c88532cb87376d4440f68c1f5a906d | The standard G03 input reducer moves exactly one eligible carrot ID from the row into the rabbit's hand using the shared ownership rule. Repeated take, full hands, wrong role, missing item, long reach, and reach through a bed leave the state unchanged. Fourteen focused map/input/ownership tests and 553 default checks passed; eighteen browser opt-ins skipped. This is a simulator action with fixture positions; no movement adapter, browser play mode, or score added. |
 
 224 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, and G03-INPUT.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
+
+| G03-INPUT.02 | claimed | Harvey / scheduled 2026-12-20 07:00 UTC (expires 07:30 UTC) | 383e920bba5b218392aa4ffef749d30e385a1ce8 | `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs` only; simulator movement and derived attachment. |
