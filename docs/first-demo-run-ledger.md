@@ -1844,3 +1844,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 232 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, and G03-RULE.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-RULE.03 | claimed | Harvey / scheduled 2026-12-20 11:00 UTC (expires 11:30 UTC) | 961974e0f9fcdf2b6872e60783deca98171917be | `dist/art-prototype/rabbit-hunt/result-view.mjs` and `tests/rabbit-hunt-result-view.test.mjs` only; terminal-result rendering and browser receipt. |
+
+### G03-RULE.03 verified playtest integration
+
+| G03-RULE.03 | accepted | Harvey | 4d4c0c35c4787a25777ad6a160dc2088b16ec66c | Added `dist/art-prototype/rabbit-hunt/result-view.mjs` and `tests/rabbit-hunt-result-view.test.mjs`. Accessible result component consumes only the terminal status, reason and tally. Real simulator fixtures in Chromium show one stashed carrot on completion and zero on timeout while holding one; during play or restart the card is hidden. Both focused view tests passed at desktop and emulated 570×320 landscape, along with three model checks and 568 default tests (twenty opt-in skips). Renderer verified in a harness; Preview and public routes remain unchanged. |
+
+233 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, and G03-RULE.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
