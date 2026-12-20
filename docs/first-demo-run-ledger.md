@@ -1738,3 +1738,5 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 | G02-LINK.05 | accepted | Harvey | f1ac7192318670b54bcbbc4afa95453d8ffed2aa | The canonical Greased Pig Showcase card now offers local Watch and Play solo on the strength of G02-QA.05's exact-build receipt, and retains View venue. Missing or mismatched evidence leaves the card Preview-only. Desktop and emulated landscape Chromium followed the real card links to bot-only Watch and one-player practice; the standalone chooser and recorded My Ranch return also passed. No official mode, land reward, physical device or LAN claim. Focused: 12 passed (3 Chromium, 4 other opt-ins not run); default: 543 passed, 17 opt-in skips. |
 
 219 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, and G02-LINK.05 TASKS.md checkboxes and handoff receipts pending, in that order.
+
+| G03-MAP.02 | claimed | Harvey / scheduled 2026-12-20 04:30 UTC (expires 05:00 UTC) | e37fd4e5ea598a4fd431a76c4b78217ed92f523e | `dist/art-prototype/rabbit-hunt/venue.mjs` and `tests/rabbit-hunt-venue.test.mjs` only; authored roles and safe restart poses. |
