@@ -13,6 +13,13 @@ function grabAllowed(role,distance,now,safeUntil,botsAfter){
     hasOwner:false,sameOwner:false,now,safeUntil,botsAfter});
 }
 
+// Intent can ask about geometric reach; only input can open the grip
+// after checking the current possession and release cooldowns.
+export function greasedPigInGrabReach(role,from,pig){
+  return roles.includes(role)&&canMoveInMudPen(from,pig)&&
+    grabAllowed(role,Math.hypot(...from.map((axis,i)=>axis-pig[i])),0,0,0);
+}
+
 // One catch is confirmed per uninterrupted possession. The legacy rule
 // continues to issue escape cues; clearing them does not add more catches.
 export function createGreasedPigInput({random=Math.random}={}){
@@ -54,8 +61,7 @@ export function createGreasedPigInput({random=Math.random}={}){
     if(action?.kind!=='grab'||carrier!==null)return false;
     const {positions,pig}=movement.snapshot();
     const from=positions[role];
-    if(!canMoveInMudPen(from,pig)||
-       !grabAllowed(role,Math.hypot(...from.map((axis,i)=>axis-pig[i])),now,safeUntil,botsAfter))return false;
+    if(now<safeUntil||(role==='farmhand'&&now<botsAfter)||!greasedPigInGrabReach(role,from,pig))return false;
     carrier=role;
     confirmed=false;
     lastSlip=null;
