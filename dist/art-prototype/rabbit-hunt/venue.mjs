@@ -27,11 +27,20 @@ const pose=(x,y)=>Object.freeze({
 });
 const seats=Object.freeze({rabbit:pose(1.72,2.65),farmer:pose(3.06,2.9)});
 
+const entry=point(gateX,3.25);
+const trailBend=point(gateX,5.15);
+const trailhead=point(2.95,7);
+const exit=point(gateX,3.6);
+const station=Object.freeze({
+  id:'rabbit-hunt',position:trailhead,
+  angle:Math.atan2(trailhead[0]-trailBend[0],trailBend[1]-trailhead[1])
+});
+const walkOut=Object.freeze([exit,trailBend,station.position]);
+
 export const venue=Object.freeze({
   id:'G03',garden,approach,radius,beds,objective,seats,
-  trailhead:point(2.95,7),
-  entry:point(gateX,3.25),
-  walkIn:Object.freeze([point(2.95,7),point(gateX,5.15),point(gateX,3.25)]),
+  trailhead,entry,exit,station,walkOut,
+  walkIn:Object.freeze([trailhead,trailBend,entry]),
   landmark:Object.freeze({
     name:'Carrot Patch Gate',
     position:Object.freeze([gateX,gateY,0]),
@@ -73,4 +82,13 @@ export function freshRabbitHuntSeat(role){
   if(!Object.hasOwn(seats,role))return null;
   const {position,angle}=seats[role];
   return {position:[...position],angle};
+}
+
+// The exit is reached in the yard; the return traverses the open gate
+// and ends at the same trailhead used to enter this venue.
+export function resolveRabbitHuntReturn(stationId,from){
+  if(stationId!==station.id||!canWalkRabbitHunt(from,exit)||
+     Math.hypot(from[0]-exit[0],from[1]-exit[1])>.32||
+     !walkOut.slice(1).every((p,i)=>canWalkRabbitHunt(walkOut[i],p)))return null;
+  return {id:station.id,position:[...station.position],angle:station.angle};
 }

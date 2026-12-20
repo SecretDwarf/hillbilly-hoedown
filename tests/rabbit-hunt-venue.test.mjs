@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {venue,canWalkRabbitHunt as canWalk,freshRabbitHuntSeat} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
+import {venue,canWalkRabbitHunt as canWalk,freshRabbitHuntSeat,resolveRabbitHuntReturn} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
 
 test('G03 collision walkthrough reaches the Carrot Patch Gate from the trailhead',()=>{
   assert.equal(venue.id,'G03');
@@ -64,4 +64,41 @@ test('each restart restores its own pose without reusing mutable actor state',()
     assert.ok(canWalk(restart.position,venue.objective));
   }
   for(const id of ['spectator','toString',undefined])assert.equal(freshRabbitHuntSeat(id),null);
+});
+
+test('both Rabbit Hunt seats can cross the exit and return through the gate to the entry station',()=>{
+  const {exit,entry,station,trailhead,walkIn,walkOut,seats}=venue;
+  assert.equal(station.id,'rabbit-hunt');
+  assert.deepEqual(station.position,trailhead);
+  assert.deepEqual(walkOut,[exit,walkIn[1],walkIn[0]]);
+  assert.ok(exit[1]<venue.landmark.position[1]);
+  for(const seat of Object.values(seats)){
+    const route=[seat.position,entry,...walkOut];
+    for(let i=1;i<route.length;i++){
+      const start=route[i-1],end=route[i];
+      assert.ok(canWalk(start,end));
+      const steps=Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/.035);
+      let previous=start;
+      for(let step=1;step<=steps;step++){
+        const next=start.map((p,axis)=>p+(end[axis]-p)*step/steps);
+        assert.ok(canWalk(previous,next),'blocked return at '+next);
+        previous=next;
+      }
+    }
+    assert.deepEqual(resolveRabbitHuntReturn(station.id,exit),station);
+  }
+  const [x,y]=station.position;
+  assert.ok(canWalk(station.position,[x-.2*Math.sin(station.angle),y+.2*Math.cos(station.angle)]));
+});
+
+test('return refuses a different station, remote or obstructed activation and returns a mutable position copy',()=>{
+  const {exit,entry,station}=venue;
+  assert.equal(resolveRabbitHuntReturn('greased-pig',exit),null);
+  for(const from of [entry,station.position,[3.35,4],[5,0],null])
+    assert.equal(resolveRabbitHuntReturn(station.id,from),null);
+  const nearby=[exit[0]+.2,exit[1]];
+  const result=resolveRabbitHuntReturn(station.id,nearby);
+  assert.deepEqual(result,station);
+  result.position[0]=99;
+  assert.deepEqual(resolveRabbitHuntReturn(station.id,nearby),station);
 });
