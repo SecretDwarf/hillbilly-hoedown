@@ -26,6 +26,34 @@ function stepRole(from,direction){
   return from;
 }
 
+const pigStep=.13, bodyClearance=.27;
+
+function clearsSeat(from,to,seat){
+  const [dx,dy]=to.map((axis,i)=>axis-from[i]);
+  const [sx,sy]=seat.map((axis,i)=>axis-from[i]);
+  const square=dx*dx+dy*dy;
+  const u=Math.max(0,Math.min(1,square?(sx*dx+sy*dy)/square:0));
+  const nearest=Math.hypot(sx-u*dx,sy-u*dy);
+  // On release the two bodies may share a position; allow steps that move
+  // away from an existing overlap but never let a step enter a new one.
+  return nearest>=bodyClearance ||
+    (Math.hypot(sx,sy)<bodyClearance && sx*dx+sy*dy<=0 && square>0);
+}
+
+export function chooseGreasedPigFleeStep(from,goal,seats){
+  const [dx,dy]=goal.map((axis,i)=>axis-from[i]);
+  const distance=Math.hypot(dx,dy), angle=Math.atan2(dy,dx);
+  if(distance===0)return {position:[...from],arrived:true};
+  for(const offset of [0,Math.PI/3,-Math.PI/3,2*Math.PI/3,-2*Math.PI/3,Math.PI]){
+    const direct=offset===0,d=direct?Math.min(pigStep,distance):pigStep;
+    const to=direct&&distance<=pigStep?[...goal]:
+      [from[0]+d*Math.cos(angle+offset),from[1]+d*Math.sin(angle+offset)];
+    if(canMoveInMudPen(from,to)&&seats.every(seat=>clearsSeat(from,to,seat)))
+      return {position:to,arrived:direct&&distance<=pigStep};
+  }
+  return {position:[...from],arrived:false};
+}
+
 // A fixed movement-only rehearsal. The host calls one step per simulation
 // tick. The pig follows the dry approach to each mud-lane waypoint; this
 // module has no concepts of grabbing, grip, escape credit or score.
@@ -41,12 +69,9 @@ export function createGreasedPigMovement(){
       pig=[...positions[carrier]];
       return snapshot();
     }
-    const goal=lane[target],delta=goal.map((axis,i)=>axis-pig[i]),distance=Math.hypot(...delta);
-    const next=distance<=.13?[...goal]:pig.map((axis,i)=>axis+.13*delta[i]/distance);
-    if(canMoveInMudPen(pig,next)){
-      pig=next;
-      if(distance<=.13)target=(target+1)%lane.length;
-    }
+    const next=chooseGreasedPigFleeStep(pig,lane[target],Object.values(positions));
+    pig=next.position;
+    if(next.arrived)target=(target+1)%lane.length;
     return snapshot();
   }
   return Object.freeze({step,snapshot});

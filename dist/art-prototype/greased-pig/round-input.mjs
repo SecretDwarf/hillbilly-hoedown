@@ -1,6 +1,8 @@
 import {beginGrip,canGrab,grabReach,shiftGrip} from '../../pig-rules.js';
 import {canMoveInMudPen,createGreasedPigMovement,GREASED_PIG_STEP_MS} from './movement.mjs';
 
+import {confirmsGreasedPigCatch} from './score.mjs';
+
 export const PIG_GRAB_RADIUS=.75;
 const roles=['human','farmhand'];
 
@@ -43,7 +45,7 @@ export function createGreasedPigInput({random=Math.random}={}){
       const next=shiftGrip(grip,action.side,now,random);
       if(next.result!=='step'&&next.result!=='saved')return false;
       grip=next.grip;
-      if(next.result==='saved'&&!confirmed){
+      if(confirmsGreasedPigCatch({gripResult:next.result,alreadyConfirmed:confirmed})){
         confirmed=true;
         ledger=Object.freeze([...ledger,Object.freeze({kind:'catch',role,at:now})]);
       }
