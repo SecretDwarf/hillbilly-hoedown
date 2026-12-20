@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {rabbitHuntActionFrame} from '../dist/art-prototype/rabbit-hunt/action-view.mjs';
+import {rabbitHuntActionFrame,rabbitHuntResultFrame} from '../dist/art-prototype/rabbit-hunt/action-view.mjs';
 import {createRabbitHuntWatch} from '../dist/art-prototype/rabbit-hunt/watch-round.mjs';
 import {projectInteractionAnchor} from '../dist/art-prototype/interface/interaction-indicators.mjs';
 
@@ -28,6 +28,26 @@ test('live camera follows the same carrot into cover and through a legal tag',()
   assert.deepEqual([...states],['row','carried','loose']);
   assert.ok(locations.size>=3,'rabbit moves through the beds carrying before farmer intercepts');
   assert.equal(bank.scores.rabbit,1);
+});
+
+test('result camera shows the actual deposit or timeout carrot, without touching the round',()=>{
+  for(const [options,expected] of [[{},'completed'],[{scenario:'recovery',durationMs:2000},'timeout'],[{durationMs:100},'timeout']]){
+    const watch=createRabbitHuntWatch(options);
+    assert.equal(rabbitHuntResultFrame(watch.snapshot(),400,300),null);
+    let state;
+    do{state=watch.step();}while(!state.result);
+    assert.equal(state.result.status,expected);
+    const before=structuredClone(state);
+    const recorded=state.banked[0]??state.loose[0]??state.row[0];
+    assert.ok(recorded);
+    for(const [width,height] of [[1050,740],[405,300]]){
+      const frame=rabbitHuntResultFrame(state,width,height);
+      assert.deepEqual(frame.carrot.slice(0,2),recorded.position);
+      assert.deepEqual(frame.target.slice(0,2),recorded.position);
+      assert.ok(frame.marker.x>width*.3&&frame.marker.x<width*.7&&frame.marker.y>height*.22);
+    }
+    assert.deepEqual(watch.snapshot(),before);
+  }
 });
 
 const origin=process.env.RABBIT_HUNT_ACTION_ORIGIN;
@@ -101,4 +121,56 @@ test('Chromium landscape keeps live carrot and touch rail visible through pickup
   }
   assert.deepEqual([...stages],['row','carried','loose']);
   assert.deepEqual(errors,[]);
+});
+
+
+test('Chromium shows the real bank and the dropped carrot in the result shot on both layouts',{
+  skip:!origin,timeout:60_000
+},async t=>{
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  for(const viewport of [{width:1080,height:760},{width:570,height:320,isMobile:true,hasTouch:true,isLandscape:true}]){
+    await page.setViewport(viewport);
+    await page.goto(new URL('/art-prototype/rabbit-hunt/',origin).href);
+    const results=await page.evaluate(async()=>{
+      const path='/art-prototype/rabbit-hunt/';
+      const link=document.createElement('link');
+      link.rel='stylesheet';link.href=path+'action.css';document.head.append(link);
+      await new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
+      const host=document.createElement('main');
+      host.style.cssText='position:fixed;inset:6px;display:block;max-width:none;margin:0;padding:0';
+      document.body.replaceChildren(host);
+      const {mountRabbitHuntAction,rabbitHuntResultFrame}=await import(path+'action-view.mjs');
+      const {createRabbitHuntWatch}=await import(path+'watch-round.mjs');
+      const view=mountRabbitHuntAction(host);
+      return [{},{scenario:'recovery',durationMs:2000}].map(options=>{
+        const watch=createRabbitHuntWatch(options);
+        let state;
+        do{state=watch.step();}while(!state.result);
+        view.render(state);
+        const panel=host.firstElementChild,canvas=panel.querySelector('canvas');
+        const marker=panel.querySelector('.rabbit-action-marker'),cue=panel.querySelector('[role="status"]');
+        const r=marker.getBoundingClientRect(),b=canvas.getBoundingClientRect();
+        const frame=rabbitHuntResultFrame(state,canvas.clientWidth,canvas.clientHeight);
+        return {status:state.result.status,shot:canvas.dataset.camera,kind:panel.dataset.target,label:cue.textContent,
+          score:state.result.scores.rabbit,carrot:frame.carrot.slice(0,2),expected:(state.banked[0]??state.loose[0]).position,
+          inside:!marker.hidden&&r.top>=b.top&&r.bottom<=b.bottom&&r.left>=b.left&&r.right<=b.right&&b.bottom<=innerHeight,
+          disabled:[...panel.querySelectorAll('button')].every(button=>button.disabled),
+          error:canvas.getContext('webgl').getError()};
+      });
+    });
+    assert.deepEqual(results.map(r=>[r.status,r.kind,r.score]),[['completed','banked',1],['timeout','missed',0]]);
+    assert.match(results[0].label,/stashed at burrow/);
+    assert.match(results[1].label,/carrot dropped/);
+    assert.notDeepEqual(results[0].carrot,results[1].carrot);
+    for(const r of results){
+      assert.deepEqual(r.carrot,r.expected);
+      assert.equal(r.shot,'result');
+      assert.ok(r.inside&&r.disabled);
+      assert.equal(r.error,0);
+    }
+  }
 });

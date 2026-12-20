@@ -2,6 +2,7 @@ import {createScene} from '../../movement/scene.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
 import {rabbitHuntIdleSet} from './idle-set.mjs';
+import {rabbitHuntResolvedProps} from './prop-preview.mjs';
 import {rabbitHuntCarriedPose} from './round.mjs';
 
 const controls=[
@@ -32,6 +33,19 @@ export function rabbitHuntActionFrame(state,width,height){
   }
   const camera={...base,zoom};
   return {...camera,stateName,carrot,angle:active.angle??.3,marker:projectInteractionAnchor(anchor,camera)};
+}
+
+// Frame the resolved carrot where the round actually left it. A bank uses
+// the real burrow deposit; a timeout does not stage or move the carrot.
+export function rabbitHuntResultFrame(state,width,height){
+  const outcome=rabbitHuntResolvedProps(state);
+  if(!outcome?.carrot||![width,height].every(v=>Number.isFinite(v)&&v>0))return null;
+  const [x,y,z]=outcome.carrot;
+  const target=[x,y,z+.12],eye=[x+1.8,y+2.6,z+3.7];
+  const zoom=3.25;
+  const camera={eye,target,width,height,zoom};
+  return {...camera,carrot:outcome.carrot,angle:outcome.state==='banked' ? .3 : state.actors.rabbit.angle,
+    marker:projectInteractionAnchor([x,y,z+.58],camera)};
 }
 
 // The host owns time, inputs and scores. This component only draws the
@@ -69,9 +83,11 @@ export function mountRabbitHuntAction(host,{spectator=false}={}){
   const farmer=scene.mesh(farmerLook('blue').data);
   let state=null;
   function paint(){
-    const frame=rabbitHuntActionFrame(state,canvas.clientWidth,canvas.clientHeight);
+    const cameraFor=state?.result?rabbitHuntResultFrame:rabbitHuntActionFrame;
+    const frame=cameraFor(state,canvas.clientWidth,canvas.clientHeight);
     marker.hidden=!frame?.marker;
     if(!frame)return;
+    canvas.dataset.camera=state.result?'result':'play';
     scene.begin(frame.eye,frame.target,frame.zoom,0);
     for(const {kind,mesh,position,angle} of set){
       if(kind==='carrot')scene.paint(mesh,frame.carrot,frame.angle);
@@ -89,15 +105,17 @@ export function mountRabbitHuntAction(host,{spectator=false}={}){
   observer.observe(canvas);
   return Object.freeze({buttons:Object.freeze(buttons),render(snapshot){
     state=snapshot;
-    const kind=snapshot?.result?'ended':!snapshot?'waiting':rabbitHuntCarriedPose(snapshot)?'carried':snapshot.loose.length?'loose':'row';
+    const outcome=rabbitHuntResolvedProps(snapshot);
+    const kind=snapshot?.result?outcome?.state??'ended':!snapshot?'waiting':rabbitHuntCarriedPose(snapshot)?'carried':snapshot.loose.length?'loose':'row';
     if(panel.dataset.target!==kind){
       panel.dataset.target=kind;
-      const [badge,prompt]=labels[kind]??['',kind==='ended'?'Round over':'Waiting for round'];
+      const [badge,prompt]=outcome?[outcome.symbol+' Carrot',outcome.label]:
+        labels[kind]??['',kind==='ended'?'Round over':'Waiting for round'];
       marker.textContent=badge;
       cue.textContent=prompt;
     }
     for(const button of Object.values(buttons))button.disabled=!snapshot||!!snapshot.result;
-    if(kind==='ended'||kind==='waiting'){
+    if(kind==='ended'||kind==='waiting'||(outcome&&!outcome.carrot)){
       canvas.hidden=true;
       marker.hidden=true;
     }else{
