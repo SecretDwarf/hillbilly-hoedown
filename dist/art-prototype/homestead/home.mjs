@@ -344,7 +344,16 @@ if (homeArrival) canvas.dataset.arrival = captured ? 'captured' : returnAnchor;
 let [x,y] = captured ? [captured.x,captured.y] : homeArrival ?? [4,.55], angle = captured?.angle ?? 0;
 let departing=false;
 window.addEventListener('pageshow',()=>{departing=false;showMasteryGoal();if(homeFarmer.refresh())draw();});
-for(const [linkId,venue] of [['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard'],['granny-hay-job','hay-yard']]){
+const departures=[['travel-hen','hen-house'],['granny-job','hen-house'],['travel-hay','hay-yard'],['granny-hay-job','hay-yard']];
+if(homeParams.get('playtest')==='greased-pig'){
+ const practice=document.createElement('a');
+ practice.id='travel-pig-practice';
+ practice.textContent='Greased Pig local practice';
+ practice.href='../greased-pig/playtest.html';
+ byId('travel-hay').after(' ',practice);
+ departures.push([practice.id,'greased-pig']);
+}
+for(const [linkId,venue] of departures){
  const link=byId(linkId);
  if(!link.hasAttribute('href'))continue;
  link.addEventListener('click',event=>{

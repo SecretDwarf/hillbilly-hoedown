@@ -5,7 +5,7 @@ import {createGreasedPigSolo} from '../dist/art-prototype/greased-pig/solo-round
 import {greasedPigBotIntent} from '../dist/art-prototype/greased-pig/bot-intent.mjs';
 import {GREASED_PIG_STEP_MS} from '../dist/art-prototype/greased-pig/movement.mjs';
 
-async function recovery(t,origin,touch){
+async function recovery(t,origin,touch,{lifecycle=false}={}){
   const puppeteer=createRequire(import.meta.url)('puppeteer-core');
   const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   t.after(()=>browser.close());
@@ -28,7 +28,19 @@ async function recovery(t,origin,touch){
       }
     };
   });
-  await page.goto(new URL('/art-prototype/greased-pig/playtest.html',origin).href);
+  const route=new URL('/art-prototype/greased-pig/playtest.html',origin).href;
+  const save=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('hillbilly:home'))));
+  let departure,beforeSave;
+  await page.goto(route);
+  if(lifecycle){
+    await Promise.all([page.waitForNavigation(),page.click('#practice-from-home')]);
+    beforeSave=await save();
+    await Promise.all([page.waitForNavigation(),page.click('#travel-pig-practice')]);
+    departure=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('hillbilly:home:departure:v1')));
+    assert.equal(departure.venue,'greased-pig');
+    assert.equal(new URL(page.url()).searchParams.get('departure'),departure.id);
+    assert.ok([departure.pose.x,departure.pose.y,departure.pose.angle].every(Number.isFinite));
+  }
   const advance=(count=1)=>page.evaluate((n,ms)=>stepPresentation(n,ms),count,GREASED_PIG_STEP_MS);
   const cue=()=>page.$eval('.pig-action-cue',n=>n.textContent);
   const resultHidden=()=>page.$eval('.pig-round-result',n=>n.hidden);
@@ -37,6 +49,7 @@ async function recovery(t,origin,touch){
   await tap('#start');
   assert.equal(await page.$eval('main',n=>n.dataset.humanSeat),'human');
   await advance();
+  const roundId=await page.$eval('main',node=>node.dataset.roundId);
   const reference=createGreasedPigSolo({random:()=>.25});
   let grabs=0,shifted=false,missAt=-1, chaseAfterMiss=0;
   async function controlsFit(){
@@ -108,6 +121,32 @@ async function recovery(t,origin,touch){
   assert.equal(await page.$eval('main',n=>n.dataset.phase),'result');
   assert.equal(await page.$eval('[data-field="title"]',n=>n.textContent),'Player caught the pig!');
   assert.equal(await page.$eval('[data-field="score"]',n=>n.textContent),'Player: 1 · Farmhand: 0');
+  if(lifecycle){
+    await page.click('#replay');
+    assert.equal(await page.$eval('main',node=>node.dataset.phase),'playing');
+    assert.notEqual(await page.$eval('main',node=>node.dataset.roundId),roundId);
+    assert.equal(await page.$eval('#round-clock',node=>node.textContent),'30 s');
+    assert.ok(await resultHidden());
+    assert.equal(await page.$eval('[data-field="score"]',node=>node.textContent),'');
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('hillbilly:home:departure:v1'))),departure);
+    // Move during the replay before cancelling; no result is submitted.
+    await page.keyboard.down('ArrowLeft');
+    await advance(4);
+    await page.keyboard.up('ArrowLeft');
+    await page.click('#leave');
+    assert.equal(await page.$eval('main',node=>node.dataset.phase),'cancelled');
+    assert.ok(await resultHidden());
+    const link='#return a';
+    assert.equal(await page.$eval(link,node=>node.textContent),'Return to ranch');
+    await Promise.all([page.waitForNavigation(),page.click(link)]);
+    await page.waitForSelector('canvas[data-arrival="captured"]');
+    assert.equal(new URL(page.url()).searchParams.get('returnTrip'),departure.id);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('hillbilly:home:departure:v1')),null);
+    assert.deepEqual(await save(),beforeSave);
+    await page.reload();
+    await page.waitForSelector('canvas[data-arrival="noticeboard"]');
+    assert.deepEqual(await save(),beforeSave);
+  }
   assert.deepEqual(errors,[]);
 }
 
@@ -119,3 +158,8 @@ for(const [device,touch,origin] of [
     skip:origin?false:'Set the Greased Pig recovery origin for Chromium',timeout:90_000
   },t=>recovery(t,origin,touch));
 }
+
+const lifecycleOrigin=process.env.GREASED_PIG_LIFECYCLE_ORIGIN;
+test('the real practice trip returns to the captured ranch station after replay and active cancellation',{
+  skip:lifecycleOrigin?false:'Set GREASED_PIG_LIFECYCLE_ORIGIN for Chromium',timeout:90_000
+},t=>recovery(t,lifecycleOrigin,false,{lifecycle:true}));

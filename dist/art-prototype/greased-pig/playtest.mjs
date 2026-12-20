@@ -6,10 +6,14 @@ import {createGreasedPigWatch} from './watch-round.mjs';
 import {bindGreasedPigKeyboard} from './keyboard.mjs';
 import {bindGreasedPigTouch} from './touch-controls.mjs';
 import {GREASED_PIG_STEP_MS} from './movement.mjs';
+import {readHomeDeparture} from '../travel/home-departure.mjs';
 import {venue} from './venue.mjs';
 
 const $=id=>document.getElementById(id);
 const root=$('playtest'),stage=$('stage');
+const departureId=new URLSearchParams(location.search).get('departure');
+const hasDeparture=!!readHomeDeparture(departureId,venue.station.id);
+$('practice-from-home').hidden=hasDeparture;
 const portrait=matchMedia('(pointer: coarse) and (orientation: portrait)');
 let mode,solo,watch,action,keyboard,touch,renderResult,renderReturn,lastFrame,watchPending=0;
 root.dataset.activity=venue.id;
@@ -33,7 +37,9 @@ function begin(selected){
   $('seats').hidden=true;
   $('round').hidden=false;
   renderResult=mountGreasedPigResult($('result-card'),{spectator:mode==='watch'});
-  renderReturn=mountGreasedPigReturn($('return'));
+  renderReturn=mountGreasedPigReturn($('return'),mode==='solo'&&hasDeparture?{
+    departureId,returnTarget:{scene:'home',anchor:'noticeboard'}
+  }:{});
   if(mode==='solo'){
     solo=createGreasedPigSoloSession({partyId:localId('party'),mintRoundId:()=>localId('round'),releaseControls:clearInputs});
     solo.ready();
@@ -70,6 +76,7 @@ function update(delta){
   if(view.identity){
     root.dataset.activity=view.identity.activity;
     root.dataset.humanSeat=view.identity.humanRole;
+    root.dataset.roundId=view.identity.roundId;
   }
   text('seat-label',soloMode?'1 player · 1 farmhand':'2 farmhands · Watch only');
   text('phase-label',ready?(readyMs>0?'Ready in '+Math.ceil(readyMs/1000):'Ready to start'):
