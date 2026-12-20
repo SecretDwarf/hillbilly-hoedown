@@ -1876,3 +1876,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 236 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, and G03-WATCH.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-ART.03 | claimed | Harvey / scheduled 2026-12-20 13:00 UTC (expires 13:30 UTC) | de483890c18f8db94d8e4d322a2d4f5ad89a6091 | `dist/art-prototype/rabbit-hunt/{prop-preview.mjs,preview.mjs,index.html}` and `tests/rabbit-hunt-idle-set.test.mjs` only; bind resolved props to simulator outcomes. |
+
+### G03-ART.03 verified playtest integration
+
+| G03-ART.03 | accepted | Harvey | 2213677a679761f4d2b5f8aa43b705675eeb2366 | Changed `dist/art-prototype/rabbit-hunt/{index.html,preview.mjs,prop-preview.mjs}` and `tests/rabbit-hunt-idle-set.test.mjs`. Read-only resolved scene draws a genuinely banked carrot at the burrow and a genuinely dropped carrot at its timeout position. Distinct symbols and labels verified at 1080×760 desktop and 570×320 emulated landscape in Chromium WebGL; no round mutation or writes. Six focused tests and 574 default tests passed; 20 opt-in skips in the default run. Venue still Preview; no deployment. |
+
+237 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, and G03-ART.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
