@@ -8,7 +8,7 @@ import {fencePanelMesh} from '../fence/fence.js';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
 
 const spot=(x,y,z=0)=>Object.freeze([x,y,z]);
-const burrow=spot(-4.14,-3.28),stash=spot(-.72,-3.29);
+const burrow=spot(...venue.burrow),stash=spot(-.72,-3.29);
 export const previewMarkers=Object.freeze([
   Object.freeze({name:'Take a carrot',anchor:spot(...venue.objective,.68)}),
   Object.freeze({name:'Rabbit burrow',anchor:spot(...burrow.slice(0,2),.17)}),

@@ -86,3 +86,29 @@ test('blocked and invalid moves keep the same carrot attached without moving or 
   assert.equal(applyRabbitHuntInput(state,'spectator',{type:'move',dx:1,dy:0}),state);
   assert.equal(rabbitHuntCarriedPose(state).objectId,'row-carrot');
 });
+
+test('the authored burrow banks exactly the carried carrot via ordinary moves and drop',()=>{
+  let state=carryFromSpawn();
+  const drop={type:'drop'};
+  assert.equal(applyRabbitHuntInput(state,'rabbit',{...drop,position:venue.burrow}),state,
+    'sending the burrow coordinates cannot bypass physical reach');
+  for(let i=0;i<18;i++)state=move(state,0,-1);
+  for(let i=0;i<25;i++)state=move(state,-1,0);
+  assert.equal(applyRabbitHuntInput(state,'rabbit',drop),state,'just beyond the burrow radius');
+  assert.deepEqual(state.banked,[]);
+  assert.equal(rabbitHuntCarriedPose(state).objectId,'row-carrot','a missed drop does not destroy cargo');
+
+  state=move(state,-1,0);
+  assert.equal(applyRabbitHuntInput(state,'farmer',drop),state);
+  assert.equal(applyRabbitHuntInput(state,'rabbit',{...drop,carrotId:'wrong'}),state);
+  const delivered=applyRabbitHuntInput(state,'rabbit',drop);
+  assert.notEqual(delivered,state);
+  assert.deepEqual(delivered.banked,[{objectId:'row-carrot',position:venue.burrow}]);
+  assert.deepEqual(delivered.held,[]);
+  assert.deepEqual(delivered.row,[]);
+  assert.equal(rabbitHuntCarriedPose(delivered),null);
+  assert.deepEqual(state.banked,[],'a successful drop does not mutate the prior state');
+  assert.equal(applyRabbitHuntInput(delivered,'rabbit',drop),delivered,'repeating the action cannot bank again');
+  assert.equal(applyRabbitHuntInput(delivered,'rabbit',action),delivered,'banked carrots cannot be taken as row carrots');
+  assert.deepEqual(createRabbitHuntRound().banked,[],'the next round starts clean');
+});

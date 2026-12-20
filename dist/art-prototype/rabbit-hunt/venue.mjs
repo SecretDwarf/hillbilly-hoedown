@@ -20,6 +20,7 @@ const solids=Object.freeze([
 // Both roles face the take-carrot point in the open center row. The
 // Solo human takes the rabbit role; the same map poses serve bot controllers.
 const objective=point(2.4,.65);
+const burrow=point(-4.14,-3.28);
 const pose=(x,y)=>Object.freeze({
   position:point(x,y),
   // Scene convention: angle zero faces +Y, positive angles turn toward -X.
@@ -38,7 +39,7 @@ const station=Object.freeze({
 const walkOut=Object.freeze([exit,trailBend,station.position]);
 
 export const venue=Object.freeze({
-  id:'G03',garden,approach,radius,beds,objective,seats,
+  id:'G03',garden,approach,radius,beds,objective,burrow,seats,
   trailhead,entry,exit,station,walkOut,
   walkIn:Object.freeze([trailhead,trailBend,entry]),
   landmark:Object.freeze({
