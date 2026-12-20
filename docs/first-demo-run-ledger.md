@@ -1664,3 +1664,9 @@ Windows readback confirmed G02-LINK.02 and its handoff receipt.
 Windows readback confirmed G02-QA.01 and the separate F01.01 partial note.
 
 | G02-QA.02 | claimed | Harvey / 2026-12-20 02:23 UTC | 606f8c5e1b39c2290dec579fa4318fca63ea11cd | `dist/art-prototype/greased-pig/preview.css` and `tests/greased-pig-desktop-recovery.test.mjs` only. |
+
+### G02-QA.02 verified playtest integration
+
+| G02-QA.02 | accepted | Harvey | 4a3df25a5f7aa035cbe5291aed85a414e8f8a58d | At 570×320 in Chromium phone emulation, native touch started the real Solo round, held directional pads, tapped Grab and Shift, and read Pig slipped free with no result. The same round recovered to a confirmed one-point catch. The compact pad kept every control visible and hit-testable at kickoff and at the miss. Desktop keyboard recovery also passed. 538 default checks passed (fourteen opt-in skips); no physical-phone claim. |
+
+212 accepted. Windows TASKS.md receipt pending readback.
