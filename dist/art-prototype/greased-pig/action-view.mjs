@@ -4,6 +4,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
 import {greasedPigIdleSet} from './idle-set.mjs';
 import {greasedPigOpeningCamera} from './opening-camera.mjs';
+import {greasedPigResultCamera} from './result-camera.mjs';
 import {greasedPigOutcomeArt} from './outcome-art.mjs';
 import {greasedPigInGrabReach} from './round-input.mjs';
 
@@ -49,7 +50,8 @@ export function mountGreasedPigAction(host){
   let latest=null;
   function paint(){
     if(!latest)return;
-    const frame=greasedPigOpeningCamera(canvas.clientWidth,canvas.clientHeight);
+    const resultFrame=greasedPigResultCamera(latest,canvas.clientWidth,canvas.clientHeight);
+    const frame=resultFrame??greasedPigOpeningCamera(canvas.clientWidth,canvas.clientHeight);
     if(!frame)return;
     const {eye,target:look,zoom}=frame;
     scene.begin(eye,look,zoom,0);
@@ -59,6 +61,7 @@ export function mountGreasedPigAction(host){
     const pose=outcome?.pose??(latest.carrier?'held':'loose');
     scene.paint(pigs[pose],[...latest.pig,.035]);
     canvas.dataset.pigPose=pose;
+    canvas.dataset.camera=resultFrame?'result':'play';
     const at=projectInteractionAnchor([...latest.pig,1.15],frame);
     target.hidden=!at;
     if(at){target.style.left=at.x+'px';target.style.top=at.y+'px';}
