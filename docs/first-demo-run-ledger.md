@@ -1436,3 +1436,9 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 189 accepted. Local receipt for G02-INPUT.05 pending readback; laptop was offline.
 
 | G02-FAIL.01 | claimed | Harvey / 2026-12-20 00:30 UTC | 9c71d24e9dfaca5ba392aed5cd3f126ab7f039c0 | `dist/art-prototype/greased-pig/round-input.mjs` and `tests/greased-pig-grab.test.mjs` only. |
+
+### G02-FAIL.01 verified playtest integration
+
+| G02-FAIL.01 | accepted | Harvey | 8bdac26494922c3ab518d32bed6e3dcb88b18125 | Pressing from out of range cannot open possession. A real early hold left incomplete through the shared grip deadline now releases the pig once, resumes bounded mud-pen movement, and preserves zero catch credit. Stale shifts and an immediate repeat grab cannot recover it during release grace. Eight focused checks and 506 default tests passed; four opt-in browser checks skipped. Simulator failure path only; full successful retry is G02-FAIL.02. |
+
+190 accepted. Local receipt for G02-FAIL.01 pending readback; laptop was offline.
