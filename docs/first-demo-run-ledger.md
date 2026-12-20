@@ -1566,3 +1566,9 @@ Local readback confirmed G02-SOLO.04 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-SOLO.05 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-SOLO.06 | claimed | Harvey / 2026-12-20 01:50 UTC | 3d64e335f6ef8ed2ebf76378e04f2489215c4283 | `dist/art-prototype/greased-pig/return-view.mjs`, `dist/art-prototype/travel/home-departure.mjs`, and `tests/greased-pig-home-return.test.mjs` only. |
+
+### G02-SOLO.06 verified playtest integration
+
+| G02-SOLO.06 | accepted | Harvey | 95f440e91ee99cd0dd19026e9896c80cffb4782f | A genuinely completed grip and a cancelled Solo round each exposed Return to ranch only after terminal state. Clicking from the component harness navigated to the real Homestead with captured arrival in Chromium, consuming the saved pose once. Exact x, y and heading, and no official reward eligibility, were checked separately. 533 default tests passed; six opt-in browser checks skipped by default, and the new navigation check passed explicitly. Roster launch is separate. |
+
+203 accepted. Local receipt for G02-SOLO.06 pending readback.
