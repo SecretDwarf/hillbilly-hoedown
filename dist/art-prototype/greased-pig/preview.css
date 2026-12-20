@@ -58,3 +58,15 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 #playtest #round-bar button,#playtest #seats button{min-height:40px;padding:.3rem .55rem;border:1px solid #ad9765;border-radius:.35rem;background:#373123;color:#fff0d6;font:inherit;font-size:.87rem}
 #playtest #instructions,#playtest #rotation{font-size:.86rem;margin:.35rem 0}
 @media(max-height:480px){#playtest .pig-action-canvas{height:clamp(164px,55vh,280px)}}
+/* Keep the whole grip pad above the fold on short touch displays. */
+@media(max-height:380px) and (orientation:landscape) and (pointer:coarse){
+  #playtest #instructions{display:none}
+  #playtest .pig-action-cue{min-height:1.3em;padding:.12rem}
+  #playtest .pig-action-controls{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #playtest .pig-action-controls button{min-height:38px;font-size:.72rem}
+  #playtest .pig-control-up,#playtest .pig-control-down{grid-column:3/5}
+  #playtest .pig-control-left{grid-column:1/3}
+  #playtest .pig-control-right{grid-column:5/7}
+  #playtest .pig-control-shiftLeft{grid-column:1/4;grid-row:4}
+  #playtest .pig-control-shiftRight{grid-column:4/7;grid-row:4}
+}

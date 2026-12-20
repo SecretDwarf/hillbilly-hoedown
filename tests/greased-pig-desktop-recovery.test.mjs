@@ -5,18 +5,16 @@ import {createGreasedPigSolo} from '../dist/art-prototype/greased-pig/solo-round
 import {greasedPigBotIntent} from '../dist/art-prototype/greased-pig/bot-intent.mjs';
 import {GREASED_PIG_STEP_MS} from '../dist/art-prototype/greased-pig/movement.mjs';
 
-const origin=process.env.GREASED_PIG_DESKTOP_ORIGIN;
-test('desktop playtest chases, slips on an early hold, and retries to earn a real catch',{
-  skip:origin?false:'Set GREASED_PIG_DESKTOP_ORIGIN for Chromium',timeout:90_000
-},async t=>{
+async function recovery(t,origin,touch){
   const puppeteer=createRequire(import.meta.url)('puppeteer-core');
   const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   t.after(()=>browser.close());
   const page=await browser.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.setViewport({width:1080,height:760});
+  await page.setViewport(touch?{width:570,height:320,isLandscape:true,hasTouch:true,isMobile:true}:{width:1080,height:760});
+  const tap=selector=>touch?page.tap(selector):page.click(selector);
   // This only makes elapsed time and the grip pattern reproducible. All
-  // actual player actions go through Chromium's keyboard and the real page.
+  // actual player actions go through Chromium's native inputs and the real page.
   await page.evaluateOnNewDocument(()=>{
     const queued=[];
     let now=0;
@@ -34,18 +32,41 @@ test('desktop playtest chases, slips on an early hold, and retries to earn a rea
   const advance=(count=1)=>page.evaluate((n,ms)=>stepPresentation(n,ms),count,GREASED_PIG_STEP_MS);
   const cue=()=>page.$eval('.pig-action-cue',n=>n.textContent);
   const resultHidden=()=>page.$eval('.pig-round-result',n=>n.hidden);
-  await page.click('#solo');
+  await tap('#solo');
   await advance(40);
-  await page.click('#start');
+  await tap('#start');
   assert.equal(await page.$eval('main',n=>n.dataset.humanSeat),'human');
   await advance();
   const reference=createGreasedPigSolo({random:()=>.25});
   let grabs=0,shifted=false,missAt=-1, chaseAfterMiss=0;
+  async function controlsFit(){
+    assert.ok(await page.$$eval('.pig-action-controls button',buttons=>buttons.every(button=>{
+      const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+        document.elementFromPoint(x,y)===button;
+    })));
+  }
+  if(touch)await controlsFit();
+  const cdp=touch?await page.createCDPSession():null;
   const keyNames=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
   let held=new Set();
   async function move(direction){
     const [x,y]=direction;
     const wanted=new Set([x<0?'ArrowLeft':x>0?'ArrowRight':null,y<0?'ArrowUp':y>0?'ArrowDown':null].filter(Boolean));
+    if(touch){
+      if(wanted.size===held.size&&[...wanted].every(key=>held.has(key)))return;
+      if(held.size)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      if(wanted.size){
+        const touchPoints=await page.evaluate(keys=>keys.map((key,i)=>{
+          const button=document.querySelector('.pig-control-'+key.slice(5).toLowerCase());
+          const r=button.getBoundingClientRect();
+          return {id:i+1,x:r.left+r.width/2,y:r.top+r.height/2};
+        }),[...wanted]);
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints});
+      }
+      held=wanted;
+      return;
+    }
     for(const key of keyNames){
       if(held.has(key)&&!wanted.has(key))await page.keyboard.up(key);
       if(!held.has(key)&&wanted.has(key))await page.keyboard.down(key);
@@ -58,17 +79,20 @@ test('desktop playtest chases, slips on an early hold, and retries to earn a rea
     if(missAt<0&&live.lastSlip?.role==='human'){
       assert.match(await cue(),/slipped free/);
       assert.ok(await resultHidden());
+      if(touch)await controlsFit();
       assert.deepEqual(live.catchLedger,[]);
       missAt=i;
     }
     const letPigRun=missAt>=0&&i<missAt+8;
     if(!letPigRun&&intent?.kind==='grab'&&reference.input('human',intent)){
-      await page.keyboard.press('Space');
+      if(touch){await move([0,0]);await tap('.pig-control-grab');}
+      else await page.keyboard.press('Space');
       grabs++;
     }
     if(intent?.kind==='shift'&&!(grabs===1&&shifted)&&reference.input('human',intent)){
       assert.equal(await cue(),'Shift '+intent.side);
-      await page.keyboard.press(intent.side==='left'?'Digit1':'Digit3');
+      if(touch){await move([0,0]);await tap(intent.side==='left'?'.pig-control-shiftLeft':'.pig-control-shiftRight');}
+      else await page.keyboard.press(intent.side==='left'?'Digit1':'Digit3');
       shifted=true;
     }
     const direction=!letPigRun&&intent?.kind==='move'?intent.direction.map(Math.sign):[0,0];
@@ -85,4 +109,13 @@ test('desktop playtest chases, slips on an early hold, and retries to earn a rea
   assert.equal(await page.$eval('[data-field="title"]',n=>n.textContent),'Player caught the pig!');
   assert.equal(await page.$eval('[data-field="score"]',n=>n.textContent),'Player: 1 · Farmhand: 0');
   assert.deepEqual(errors,[]);
-});
+}
+
+for(const [device,touch,origin] of [
+  ['Desktop',false,process.env.GREASED_PIG_DESKTOP_ORIGIN],
+  ['Narrow-landscape touch',true,process.env.GREASED_PIG_NARROW_RECOVERY_ORIGIN]
+]){
+  test(device+' playtest chases, slips on an early hold, and retries to earn a real catch',{
+    skip:origin?false:'Set the Greased Pig recovery origin for Chromium',timeout:90_000
+  },t=>recovery(t,origin,touch));
+}
