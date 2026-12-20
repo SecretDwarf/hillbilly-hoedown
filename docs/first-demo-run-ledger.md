@@ -1812,3 +1812,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 228 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, and G03-INPUT.05 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-FAIL.01 | claimed | Harvey / scheduled 2026-12-20 09:00 UTC (expires 09:30 UTC) | 866a450fd276ee5a76181ff32916d58f9f76646d | `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs` only; standard tag and recoverable loose carrot in simulator. |
+
+### G03-FAIL.01 verified playtest integration
+
+| G03-FAIL.01 | accepted | Harvey | f9ad4a82de54c489aa38b6f9082ff7058b207bc7 | Changed `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs`. A farmer who approaches through ordinary movement can tag only within clear reach. Tag releases exactly the held carrot at the rabbit's last valid foot position without banking; repeated, distant, obstructed, or wrong-role tags do nothing. The same ID is recoverable by explicit take with no duplicate or credit. Nine focused checks and 561 default tests passed; nineteen opt-in skips. Normal interact-to-recover is still G03-FAIL.02. |
+
+229 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, and G03-FAIL.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
