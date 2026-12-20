@@ -4,7 +4,7 @@ import {GREASED_PIG_STEP_MS} from './movement.mjs';
 import {createGreasedPigSolo} from './solo-round.mjs';
 
 export function createGreasedPigSoloSession({
-  partyId,mintRoundId=()=>crypto.randomUUID(),readyMs=3000,durationMs=roundLength,random=Math.random,releaseControls=()=>{}
+  partyId,mintRoundId=()=>crypto.randomUUID(),readyMs=3000,durationMs=roundLength,random=Math.random,releaseControls=()=>{},onCancel=()=>{}
 }={}){
   if(typeof partyId!=='string'||!partyId.trim())throw new TypeError('Greased Pig Solo needs a party ID');
   if(!Number.isSafeInteger(durationMs)||durationMs<=0)throw new RangeError('Invalid Greased Pig duration');
@@ -44,6 +44,18 @@ export function createGreasedPigSoloSession({
     return true;
   }
 
+  function cancel(){
+    if(!['playing','paused'].includes(phase)||round.snapshot().result)return false;
+    // Retire the simulator before notifying a caller. A queued timer or
+    // input (including reentrant calls from this callback) cannot finish it.
+    phase='cancelled';
+    round=null;
+    pendingMs=0;
+    releaseControls();
+    onCancel(Object.freeze({partyId:identity.partyId,roundId:identity.roundId,status:'cancelled'}));
+    return true;
+  }
+
   function view(){
     const live=round?.snapshot()??null;
     return {phase:live?.result?'result':phase,readyMs:phase==='ready'?prep:null,
@@ -73,5 +85,5 @@ export function createGreasedPigSoloSession({
   }
 
   function input(role,action){return phase==='playing'&&round.input(role,action);}
-  return Object.freeze({ready,start,pause,resume,view,tick,input});
+  return Object.freeze({ready,start,pause,resume,cancel,view,tick,input});
 }

@@ -111,3 +111,59 @@ test('private pause clears both held adapters and freezes one round until a fres
   assert.notDeepEqual(moved.live.positions.human,neutral.live.positions.human);
   keyboard.dispose();touch.detach();
 });
+
+test('Cancel during a real hold retires the round and emits only one scoreless receipt',()=>{
+  const receipts=[];
+  let released=0, staleTick, staleShift;
+  const session=createGreasedPigSoloSession({partyId:'private',mintRoundId:()=> 'cancel-1',
+    random:()=>.25,readyMs:0,releaseControls:()=>{released++;},
+    onCancel:receipt=>{
+      receipts.push(receipt);
+      assert.equal(staleShift(),false);
+      assert.equal(staleTick().phase,'cancelled');
+      assert.equal(session.cancel(),false);
+    }
+  });
+  assert.equal(session.cancel(),false);
+  session.ready();session.start();
+  for(let i=0;i<240;i++){
+    const {positions:{human},pig}=session.view().live;
+    const delta=pig.map((p,j)=>p-human[j]),distance=Math.hypot(...delta);
+    if(distance<=.75)break;
+    session.tick(80,{direction:delta.map(n=>n/distance)});
+  }
+  assert.equal(session.input('human',{kind:'grab'}),true);
+  const cue=session.view().live.grip.showAt;
+  while(session.view().live.now<cue)session.tick(80);
+  assert.equal(session.input('human',{kind:'shift',side:'left'}),true);
+  const active=session.view();
+  assert.equal(active.live.carrier,'human');
+  assert.equal(active.live.grip.index,1);
+  assert.deepEqual(active.live.catchLedger,[]);
+  staleShift=()=>session.input('human',{kind:'shift',side:'left'});
+  staleTick=()=>session.tick(60000,{direction:[1,0]});
+  assert.equal(session.cancel(),true);
+  const cancelled=session.view();
+  assert.deepEqual(cancelled,{phase:'cancelled',readyMs:null,identity:active.identity,remainingMs:null,live:null});
+  assert.deepEqual(receipts,[{partyId:'private',roundId:'cancel-1',status:'cancelled'}]);
+  assert.ok(Object.isFrozen(receipts[0]));
+  assert.equal(released,1);
+  assert.equal(staleShift(),false);
+  assert.deepEqual(staleTick(),cancelled);
+  assert.equal(session.resume(),false);
+  assert.equal(session.start(),false);
+  assert.equal(session.cancel(),false);
+  assert.equal(receipts.length,1);
+});
+
+test('Cancel after a completed timeout cannot replace that score with a cancellation',()=>{
+  const receipts=[];
+  const session=createGreasedPigSoloSession({partyId:'private',mintRoundId:()=> 'finished',
+    readyMs:0,durationMs:80,onCancel:receipt=>receipts.push(receipt)});
+  session.ready();session.start();
+  const done=session.tick(80);
+  assert.equal(done.live.result.status,'timeout');
+  assert.equal(session.cancel(),false);
+  assert.strictEqual(session.view().live.result,done.live.result);
+  assert.deepEqual(receipts,[]);
+});
