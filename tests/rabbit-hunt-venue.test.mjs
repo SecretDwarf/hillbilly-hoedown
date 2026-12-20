@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {venue,canWalkRabbitHunt as canWalk} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
+import {venue,canWalkRabbitHunt as canWalk,freshRabbitHuntSeat} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
 
 test('G03 collision walkthrough reaches the Carrot Patch Gate from the trailhead',()=>{
   assert.equal(venue.id,'G03');
@@ -35,4 +35,33 @@ test('fences, posts, garden beds and shortcut sweeps leave only legal approach a
   assert.equal(canWalk([2.4,5],[-.25,3.25]),false,'diagonal clips shoulder');
   assert.ok(canWalk([-.45,1.8])&&canWalk([1.65,1.8]));
   assert.equal(canWalk([-.45,1.8],[1.65,1.8]),false,'straight segment crosses a raised bed');
+});
+
+test('the rabbit and farmer starts are distinct, collision-free and face the take-carrot point',()=>{
+  assert.deepEqual(Object.keys(venue.seats),['rabbit','farmer']);
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  assert.ok(distance(venue.seats.rabbit.position,venue.seats.farmer.position)>2*venue.radius);
+  assert.ok(canWalk(venue.objective));
+  for(const [role,{position,angle}] of Object.entries(venue.seats)){
+    assert.ok(canWalk(position),role+' stands in open ground');
+    assert.ok(canWalk(position,venue.objective),role+' has a clear lane to the carrot');
+    assert.ok(distance(position,venue.objective)>2*venue.radius);
+    const d=distance(position,venue.objective);
+    const ray=[position[0]-Math.sin(angle)*d,position[1]+Math.cos(angle)*d];
+    assert.ok(distance(ray,venue.objective)<1e-10,role+' looks at the carrot');
+  }
+});
+
+test('each restart restores its own pose without reusing mutable actor state',()=>{
+  for(const role of ['rabbit','farmer']){
+    const authored=venue.seats[role], actor=freshRabbitHuntSeat(role);
+    assert.deepEqual(actor,authored);
+    assert.notEqual(actor.position,authored.position);
+    actor.position[0]=99;
+    actor.angle=0;
+    const restart=freshRabbitHuntSeat(role);
+    assert.deepEqual(restart,authored);
+    assert.ok(canWalk(restart.position,venue.objective));
+  }
+  for(const id of ['spectator','toString',undefined])assert.equal(freshRabbitHuntSeat(id),null);
 });

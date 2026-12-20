@@ -17,8 +17,18 @@ const solids=Object.freeze([
   box(approach.maxX,approach.minY,garden.maxX,approach.maxY),
   ...posts,...beds
 ]);
+// Both roles face the take-carrot point in the open center row. The
+// Solo human takes the rabbit role; the same map poses serve bot controllers.
+const objective=point(2.4,.65);
+const pose=(x,y)=>Object.freeze({
+  position:point(x,y),
+  // Scene convention: angle zero faces +Y, positive angles turn toward -X.
+  angle:Math.atan2(x-objective[0],objective[1]-y)
+});
+const seats=Object.freeze({rabbit:pose(1.72,2.65),farmer:pose(3.06,2.9)});
+
 export const venue=Object.freeze({
-  id:'G03',garden,approach,radius,beds,
+  id:'G03',garden,approach,radius,beds,objective,seats,
   trailhead:point(2.95,7),
   entry:point(gateX,3.25),
   walkIn:Object.freeze([point(2.95,7),point(gateX,5.15),point(gateX,3.25)]),
@@ -55,4 +65,12 @@ function hits(from,to,solid){
 
 export function canWalkRabbitHunt(from,to=from){
   return isInside(from)&&isInside(to)&&!solids.some(solid=>hits(from,to,solid));
+}
+
+// Starting and restarting use the exact same authored pose, copied away
+// from the map so player movement cannot change the next round's spawn.
+export function freshRabbitHuntSeat(role){
+  if(!Object.hasOwn(seats,role))return null;
+  const {position,angle}=seats[role];
+  return {position:[...position],angle};
 }
