@@ -1780,3 +1780,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 224 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, and G03-INPUT.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-INPUT.02 | claimed | Harvey / scheduled 2026-12-20 07:00 UTC (expires 07:30 UTC) | 383e920bba5b218392aa4ffef749d30e385a1ce8 | `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs` only; simulator movement and derived attachment. |
+
+### G03-INPUT.02 verified playtest integration
+
+| G03-INPUT.02 | accepted | Harvey | e25591b97653f058a7824fb59a6f90e378bb7dcd | Changed `dist/art-prototype/rabbit-hunt/round.mjs` and `tests/rabbit-hunt-round.test.mjs`. From the authored spawn, bounded simulator moves reach the carrot; the same held ID follows position and facing through the rows without another ownership record. Bed collision and invalid input preserve the snapshot. Ten focused tests and 555 default checks passed; eighteen opt-in skips, clean staged diff. No drop, score, browser controls, or physical-device test. |
+
+225 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, and G03-INPUT.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
