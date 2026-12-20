@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {armRabbitHuntRanchTrial,openRabbitHuntRanchTrial,readRabbitHuntRanchResult} from '../dist/art-prototype/rabbit-hunt/home-result.mjs';
 import {createRabbitHuntSoloSession} from '../dist/art-prototype/rabbit-hunt/solo-session.mjs';
+import {createRabbitHuntWatch} from '../dist/art-prototype/rabbit-hunt/watch-round.mjs';
 import {recordHomeDeparture} from '../dist/art-prototype/travel/home-departure.mjs';
 import {plainRanchResults} from '../dist/art-prototype/homestead/plain-results.mjs';
 
@@ -12,10 +13,14 @@ function memory(){
   return {map,writes,getItem:k=>map.get(k)??null,setItem(k,v){writes.push(k);map.set(k,v);},removeItem:k=>map.delete(k)};
 }
 function play(){
-  const game=createRabbitHuntSoloSession({partyId,mintRoundId:()=>roundId,readyMs:0});
+  let starts=0;
+  const game=createRabbitHuntSoloSession({partyId,mintRoundId:()=>++starts===1?roundId:'carrot-replay-'+starts,readyMs:0});
   assert.ok(game.ready()&&game.start());
   function move(dx,dy,n){
-    for(let i=0;i<n;i++)assert.ok(game.input('rabbit',{type:'move',dx,dy}),`blocked at ${i} of ${n}`);
+    for(let i=0;i<n;i++){
+      game.tick(100);
+      assert.ok(game.input('rabbit',{type:'move',dx,dy}),`blocked at ${i} of ${n}`);
+    }
   }
   function carry(){
     move(1,0,3);move(0,-1,7);
@@ -28,7 +33,7 @@ function play(){
     assert.equal(game.view().live.result.reason,'carrot-stashed');
     return game.view();
   }
-  return {view:game.view,carry,bank};
+  return {view:game.view,carry,bank,replay:game.replay,cancel:game.cancel};
 }
 function prepare(session){
   assert.ok(recordHomeDeparture(departureId,'rabbit-hunt',pose,session));
@@ -74,9 +79,57 @@ test('a replaced departure or unsubstantiated deposit cannot record a trial resu
   }
 });
 
+test('Watch, a cancelled carry, a duplicate terminal receipt, and a complete replay leave save bytes alone',()=>{
+  const session=memory(),storage=memory();
+  storage.map.set('existing-land-save','{"plots":["starter"]}');
+  storage.map.set('existing-story-save','{"chapter":2}');
+  const snapshot=()=>JSON.stringify([...storage.map]);
+  const before=snapshot();
+
+  prepare(session);
+  const watch=createRabbitHuntWatch();
+  let watched;
+  do{watched=watch.step();}while(!watched.result);
+  assert.equal(watched.result.scores.rabbit,1);
+  assert.equal(openRabbitHuntRanchTrial(departureId,undefined,session,storage),null);
+  assert.equal(snapshot(),before);
+
+  const cancelled=play();
+  const abandon=openRabbitHuntRanchTrial(departureId,cancelled.view().identity,session,storage);
+  assert.equal(typeof abandon,'function');
+  cancelled.carry();
+  assert.ok(cancelled.cancel());
+  assert.equal(abandon(cancelled.view()),'ineligible');
+  assert.equal(snapshot(),before);
+
+  const newTrip='carrot-trip-eligible';
+  assert.ok(recordHomeDeparture(newTrip,'rabbit-hunt',pose,session));
+  assert.ok(armRabbitHuntRanchTrial(newTrip,session));
+  const solo=play();
+  const accept=openRabbitHuntRanchTrial(newTrip,solo.view().identity,session,storage);
+  solo.carry();
+  const terminal=solo.bank();
+  assert.equal(accept(terminal),'recorded');
+  const saved=snapshot();
+  assert.notEqual(saved,before);
+  assert.deepEqual([...storage.map].slice(0,2),JSON.parse(before));
+  assert.equal(storage.writes.length,1);
+  assert.equal(accept(terminal),'ineligible');
+
+  assert.ok(solo.replay());
+  assert.notEqual(solo.view().identity.roundId,terminal.identity.roundId);
+  assert.equal(solo.view().live.result,null);
+  assert.equal(openRabbitHuntRanchTrial(newTrip,solo.view().identity,session,storage),null);
+  assert.equal(snapshot(),saved);
+  solo.carry();
+  assert.equal(accept(solo.bank()),'ineligible');
+  assert.equal(snapshot(),saved);
+  assert.equal(storage.writes.length,1);
+});
+
 const origin=process.env.RABBIT_HUNT_HOME_TRIAL_ORIGIN;
-test('the opt-in My Ranch link arms the real local Solo host, not standalone play',{
-  skip:!origin,timeout:90_000
+test('Watch with a real Home trip and cancelling the armed Solo leave the browser save unchanged',{
+  skip:!origin,timeout:120_000
 },async t=>{
   const {createRequire}=await import('node:module');
   const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
@@ -87,6 +140,9 @@ test('the opt-in My Ranch link arms the real local Solo host, not standalone pla
   await page.setViewport({width:1080,height:760});
   await page.goto(new URL('/art-prototype/homestead/?ranch-qa=rabbit-hunt',origin).href);
   await page.waitForSelector('#travel-rabbit-trial');
+  const readSave=()=>page.evaluate(()=>Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]));
+  await page.evaluate(()=>localStorage.setItem('rabbit-no-write-check','existing ranch data'));
+  const before=await readSave();
   await Promise.all([
     page.waitForNavigation(),
     page.$eval('#travel-rabbit-trial',el=>el.click())
@@ -95,10 +151,20 @@ test('the opt-in My Ranch link arms the real local Solo host, not standalone pla
   assert.equal(url.pathname,'/art-prototype/rabbit-hunt/playtest.html');
   assert.equal(url.searchParams.get('mode'),'solo');
   assert.ok(url.searchParams.get('departure'));
+  const soloUrl=url.href;
+  url.searchParams.set('mode','watch');
+  await page.goto(url.href);
+  await page.waitForSelector('#playtest[data-mode=watch][data-phase=result]');
+  assert.match(await page.$eval('[data-field=score]',el=>el.textContent),/^1 carrot stashed$/);
+  assert.deepEqual(await readSave(),before);
+  await page.goto(soloUrl);
   await page.waitForSelector('#playtest[data-mode=solo][data-phase=ready]');
   await page.waitForSelector('#start:not(:disabled)');
   await page.click('#start');
   await page.waitForSelector('#playtest[data-phase=playing][data-round-id]');
   assert.match(await page.$eval('#playtest-kind',el=>el.textContent),/Recorded ranch trial/);
-  assert.equal(await page.evaluate(()=>localStorage.getItem('hillbilly:home-rabbit-hunt-result:v1')),null);
+  await page.click('#leave');
+  await page.waitForSelector('#playtest[data-phase=cancelled]');
+  assert.equal(await page.$('#return a:not([hidden])')!==null,true);
+  assert.deepEqual(await readSave(),before);
 });
