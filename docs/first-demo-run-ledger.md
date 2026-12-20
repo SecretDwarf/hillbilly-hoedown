@@ -1466,3 +1466,9 @@ Local readback confirmed G02-FAIL.02 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-RULE.01 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-RULE.02 | claimed | Harvey / 2026-12-20 01:15 UTC | 28fde4e8cfb65b86b246c117fa0851e389ba4610 | `dist/art-prototype/greased-pig/round-model.mjs` and `tests/greased-pig-round.test.mjs` only. |
+
+### G02-RULE.02 verified playtest integration
+
+| G02-RULE.02 | accepted | Harvey | 40d3487d9f6db14b6b642de8fb9a04aaa8a372dc | A real confirmed hold ended the standard demo round at one catch for the winning human or farmhand. The official 30-second timeout and a last-input boundary produced zero for an unfinished hold. The result and totals stayed unchanged after repeated inputs and ticks. Three focused checks and 512 default tests passed; four opt-in browser checks skipped. Simulator result only; display and launch are separate. |
+
+193 accepted. Local receipt for G02-RULE.02 pending readback.
