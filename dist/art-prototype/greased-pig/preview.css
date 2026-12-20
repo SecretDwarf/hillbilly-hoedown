@@ -28,3 +28,8 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 .pig-round-result{margin:.55rem 0;padding:.65rem .85rem;border:1px solid #bea270;border-radius:.6rem;background:#27261d;color:#fff0d6}
 .pig-round-result h2{margin:0 0 .2rem;font-size:clamp(1.05rem,3.5vw,1.45rem)}
 .pig-round-result p{margin:.18rem 0;overflow-wrap:anywhere}
+
+#entry-marker{position:absolute;transform:translate(-50%,1.35rem);background:#1b2017f5;color:#fff0d6;border:1px solid #e0c08a;border-radius:.35rem;padding:.18rem .4rem;font-size:clamp(.68rem,2.2vw,.85rem);font-weight:650;white-space:nowrap;pointer-events:none}
+#entry-marker[hidden]{display:none}
+
+#entry-marker::before{content:'';position:absolute;left:50%;top:-.36rem;width:.55rem;height:.55rem;transform:translateX(-50%) rotate(45deg);background:#1b2017;border-top:1px solid #e0c08a;border-left:1px solid #e0c08a}

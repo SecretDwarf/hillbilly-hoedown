@@ -1,6 +1,7 @@
 import {createScene} from '../../movement/scene.js';
 import {greasedPigIdleSet} from './idle-set.mjs';
 import {greasedPigGripFixture} from './grip-preview.mjs';
+import {greasedPigOpeningCamera} from './opening-camera.mjs';
 import {pigMesh} from '../pig/pig.js';
 
 const $=id=>document.getElementById(id);
@@ -12,8 +13,17 @@ try{
   const holding=scene.mesh(pigMesh('pink','caught').data);
   let cue=null;
   function paint(){
-    const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
-    scene.begin([8.5,13.8,12.2],[0,1.1,0],aspect>2.2?3.55:3.1,0);
+    const frame=greasedPigOpeningCamera(canvas.clientWidth,canvas.clientHeight);
+    if(!frame)return;
+    const {eye,target,zoom,entryMarker}=frame;
+    scene.begin(eye,target,zoom,0);
+    const marker=$('entry-marker');
+    marker.hidden=!entryMarker;
+    if(entryMarker){
+      marker.style.left=entryMarker.x+'px';
+      marker.style.top=entryMarker.y+'px';
+    }
+    canvas.dataset.camera='opening';
     for(const {kind,mesh,position,angle} of objects)
       scene.paint(kind==='pig'&&cue?.pigPose==='caught'?holding:mesh,position,angle);
   }
