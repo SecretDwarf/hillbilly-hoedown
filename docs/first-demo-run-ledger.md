@@ -1446,3 +1446,9 @@ The 13:30 Mountain child turn ended at its reported usage limit and supplied no 
 Local readback (Dec 19, 5:31 p.m. Mountain): G02-INPUT.02–.05, G02-FAIL.01, F06.02, and F06.03 checked with handoff receipts in Windows TASKS.md. F01.01 remains unchecked; local source checkout unchanged.
 
 | G02-FAIL.02 | claimed | Harvey / 2026-12-20 01:00 UTC | a96d02a9abb28ce8321ba0498ef2f17227b9e12b | `tests/greased-pig-keyboard.test.mjs` only. |
+
+### G02-FAIL.02 verified playtest integration
+
+| G02-FAIL.02 | accepted | Harvey | e709ff2fc4aebb9a9124f3b3319c6cdb6fd8a0db | One continuous keyboard scenario let an actual first grip slip, proved premature and out-of-range retries award nothing, then chased and re-grabbed the same moving pig without restarting. Only the completed live cue awarded one catch, and repeat input did not duplicate it. Nine focused checks and 507 default tests passed; four opt-in browser checks skipped. Regression test only; no new game rules or browser kickoff. |
+
+191 accepted. Local receipt for G02-FAIL.02 pending readback.
