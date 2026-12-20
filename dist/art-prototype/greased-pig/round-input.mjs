@@ -6,9 +6,9 @@ const roles=['human','farmhand'];
 
 // Use the established Pig rule to resolve reach. Convert world units to
 // the legacy rule's distance scale; never accept a distance from input.
-function grabAllowed(role,distance,now){
+function grabAllowed(role,distance,now,safeUntil,botsAfter){
   return canGrab({human:role==='human',distance:distance*(grabReach/PIG_GRAB_RADIUS),
-    hasOwner:false,sameOwner:false,now,safeUntil:0,botsAfter:0});
+    hasOwner:false,sameOwner:false,now,safeUntil,botsAfter});
 }
 
 // One catch is confirmed per uninterrupted possession. The legacy rule
@@ -17,12 +17,22 @@ export function createGreasedPigInput({random=Math.random}={}){
   const movement=createGreasedPigMovement();
   let now=0, grip=null, carrier=null;
   let ledger=Object.freeze([]), confirmed=false;
+  let lastSlip=null, safeUntil=0, botsAfter=0;
   function snapshot(){
-    return {...movement.snapshot(),now,carrier,catchLedger:ledger,
+    return {...movement.snapshot(),now,carrier,catchLedger:ledger,lastSlip,
       grip:grip?Object.freeze({...grip,pattern:Object.freeze([...grip.pattern])}):null};
   }
   function move(directions){
     now+=GREASED_PIG_STEP_MS;
+    if(grip&&now>=grip.slipAt){
+      lastSlip=Object.freeze({kind:'slipped',role:carrier,at:now});
+      carrier=null;
+      grip=null;
+      // Same release grace as the original Pig game. Physical escape uses
+      // the bounded mud-pen movement instead of jumping across the fence.
+      safeUntil=now+300;
+      botsAfter=now+1050;
+    }
     movement.step(directions,{carrier});
     return snapshot();
   }
@@ -43,9 +53,10 @@ export function createGreasedPigInput({random=Math.random}={}){
     const {positions,pig}=movement.snapshot();
     const from=positions[role];
     if(!canMoveInMudPen(from,pig)||
-       !grabAllowed(role,Math.hypot(...from.map((axis,i)=>axis-pig[i])),now))return false;
+       !grabAllowed(role,Math.hypot(...from.map((axis,i)=>axis-pig[i])),now,safeUntil,botsAfter))return false;
     carrier=role;
     confirmed=false;
+    lastSlip=null;
     grip=beginGrip(now,random);
     return true;
   }
