@@ -4,6 +4,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
 import {greasedPigIdleSet} from './idle-set.mjs';
 import {greasedPigOpeningCamera} from './opening-camera.mjs';
+import {greasedPigOutcomeArt} from './outcome-art.mjs';
 import {greasedPigInGrabReach} from './round-input.mjs';
 
 const controls=[
@@ -54,7 +55,10 @@ export function mountGreasedPigAction(host){
     scene.begin(eye,look,zoom,0);
     for(const part of ground)scene.paint(...part);
     for(const role of ['human','farmhand'])scene.paint(players[role],[...latest.positions[role],0]);
-    scene.paint(latest.carrier?pigs.held:pigs.loose,[...latest.pig,.035]);
+    const outcome=greasedPigOutcomeArt(latest.result);
+    const pose=outcome?.pose??(latest.carrier?'held':'loose');
+    scene.paint(pigs[pose],[...latest.pig,.035]);
+    canvas.dataset.pigPose=pose;
     const at=projectInteractionAnchor([...latest.pig,1.15],frame);
     target.hidden=!at;
     if(at){target.style.left=at.x+'px';target.style.top=at.y+'px';}
@@ -66,10 +70,14 @@ export function mountGreasedPigAction(host){
     if(!state)return;
     latest=state;
     const {carrier,grip,lastSlip,now,result}=state;
+    const outcome=greasedPigOutcomeArt(result);
+    target.dataset.outcome=outcome?.state??'live';
+    const label=outcome?.label??'Pig';
+    if(target.textContent!==label)target.textContent=label;
     const shift=carrier==='human'&&grip&&now>=grip.showAt&&now<grip.slipAt?grip.pattern[grip.index]:null;
     const near=carrier===null&&greasedPigInGrabReach('human',state.positions.human,state.pig);
-    const text=result?'Round over':shift?'Shift '+shift:carrier==='human'?'Hold steady':
-      carrier==='farmhand'?'Farmhand has the pig':lastSlip?'Pig slipped free. Chase again.':near?'In reach. Grab the pig.':'Chase the pig';
+    const text=outcome?.label??(result?'Round over':shift?'Shift '+shift:carrier==='human'?'Hold steady':
+      carrier==='farmhand'?'Farmhand has the pig':lastSlip?'Pig slipped free. Chase again.':near?'In reach. Grab the pig.':'Chase the pig');
     if(cue.textContent!==text)cue.textContent=text;
     buttons.grab.disabled=!!result||!near;
     buttons.shiftLeft.disabled=!!result||shift!=='left';

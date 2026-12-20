@@ -46,3 +46,6 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 .pig-control-up{grid-column:2;grid-row:1}.pig-control-left{grid-column:1;grid-row:2}.pig-control-down{grid-column:2;grid-row:2}.pig-control-right{grid-column:3;grid-row:2}
 .pig-control-grab,.pig-control-shiftLeft,.pig-control-shiftRight{grid-column:1/-1}
 @media(max-width:620px){.pig-action-frame{grid-template-columns:minmax(0,1fr) 8rem}.pig-action-controls button{min-height:32px}}
+
+.pig-action-target[data-outcome="caught"]{background:#233b24;border:2px solid #b9df8e}
+.pig-action-target[data-outcome="missed"]{background:#312a21;border:2px dashed #ead4a3}
