@@ -1674,3 +1674,9 @@ Windows readback confirmed G02-QA.01 and the separate F01.01 partial note.
 Windows readback confirmed G02-QA.02 and its handoff receipt.
 
 | G02-QA.03 | claimed | Harvey / 2026-12-20 02:30 UTC | 5fa40661166140010681b10c41feddee8db7d376 | `dist/art-prototype/{homestead/home.mjs,greased-pig/playtest.html,greased-pig/playtest.mjs}` and `tests/greased-pig-desktop-recovery.test.mjs` only. Add a practice-only departure, no official reward grant. |
+
+### G02-QA.03 verified playtest integration
+
+| G02-QA.03 | accepted | Harvey | 5bc721908edfb7ca5f3199ec343877fae9314172 | Desktop Chromium launched local practice from the actual My Ranch page, captured its departure, completed a real 1–0 Solo result, then used Replay to mint a new round with the full 30-second clock and no result. After movement in the fresh round, Leave and Return to ranch restored the captured station, consumed the departure once, and preserved ranch saves across reload. Three explicit Chromium checks and 538 default checks passed (fifteen opt-in skips). The normal roster and official rewards are unchanged. |
+
+213 accepted. Windows TASKS.md receipt pending readback.
