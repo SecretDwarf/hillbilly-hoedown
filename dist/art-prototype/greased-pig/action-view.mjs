@@ -2,6 +2,7 @@ import {createScene} from '../../movement/scene.js';
 import {pigMesh} from '../pig/pig.js';
 import {farmerLook} from '../player-look/farmer-look.mjs';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
+import {readStillCamera} from '../showcase/access-preferences.mjs';
 import {greasedPigIdleSet} from './idle-set.mjs';
 import {greasedPigOpeningCamera} from './opening-camera.mjs';
 import {greasedPigResultCamera} from './result-camera.mjs';
@@ -33,6 +34,41 @@ export function mountGreasedPigAction(host){
   const sidebar=create(panel,'div','pig-action-sidebar');
   const cue=create(sidebar,'p','pig-action-cue');
   cue.setAttribute('role','status');
+  cue.tabIndex=-1;
+  const skip=create(viewport,'button','pig-action-skip');
+  skip.type='button';
+  skip.textContent='Skip';
+  skip.setAttribute('aria-label','Skip result transition');
+  skip.hidden=true;
+  const motion=doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
+  let reveal=null;
+  function stopReveal(){
+    reveal?.cancel();
+    reveal=null;
+    skip.hidden=true;
+  }
+  function onMotion(){
+    if(motion.matches)stopReveal();
+  }
+  motion.addEventListener('change',onMotion);
+  skip.addEventListener('click',()=>{
+    stopReveal();
+    cue.focus({preventScroll:true});
+  });
+  function revealResult(){
+    if(motion.matches||readStillCamera()||!canvas.animate)return;
+    // Only the rendered canvas dissolves. Score text and controls settle
+    // immediately and Skip never calls the adapter or the simulator.
+    const animation=canvas.animate([{opacity:.45},{opacity:1}],{duration:600,easing:'ease-out'});
+    reveal=animation;
+    skip.hidden=false;
+    animation.onfinish=()=>{
+      if(reveal!==animation)return;
+      reveal=null;
+      if(doc.activeElement===skip)cue.focus({preventScroll:true});
+      skip.hidden=true;
+    };
+  }
   const rail=create(sidebar,'div','pig-action-controls');
   rail.setAttribute('aria-label','Greased Pig controls');
   const buttons=Object.fromEntries(controls.map(([id,label,text])=>{
@@ -71,6 +107,8 @@ export function mountGreasedPigAction(host){
 
   function render(state){
     if(!state)return;
+    const enteringResult=latest&&!latest.result&&greasedPigOutcomeArt(state.result);
+    if(!state.result)stopReveal();
     latest=state;
     const {carrier,grip,lastSlip,now,result}=state;
     const outcome=greasedPigOutcomeArt(result);
@@ -87,7 +125,13 @@ export function mountGreasedPigAction(host){
     buttons.shiftRight.disabled=!!result||shift!=='right';
     for(const id of ['up','left','down','right'])buttons[id].disabled=!!result;
     paint();
+    if(enteringResult)revealResult();
   }
 
-  return Object.freeze({buttons:Object.freeze(buttons),render,detach(){resize.disconnect();panel.remove();}});
+  return Object.freeze({buttons:Object.freeze(buttons),render,detach(){
+    stopReveal();
+    motion.removeEventListener('change',onMotion);
+    resize.disconnect();
+    panel.remove();
+  }});
 }

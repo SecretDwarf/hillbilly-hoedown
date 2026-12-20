@@ -53,7 +53,7 @@ test('result camera frames the pig and the recorded winner without changing the 
 });
 
 const origin=process.env.GREASED_PIG_ART_ORIGIN;
-test('WebGL action art visibly distinguishes the actual catch and timeout',{
+test('WebGL catch and timeout agree across normal, Skip and both still-camera preferences',{
   skip:origin?false:'Set GREASED_PIG_ART_ORIGIN for Chromium',timeout:60_000
 },async t=>{
   const puppeteer=createRequire(import.meta.url)('puppeteer-core');
@@ -71,6 +71,23 @@ test('WebGL action art visibly distinguishes the actual catch and timeout',{
       import {createGreasedPigRound} from './round-model.mjs';
       ${resolve.toString()}
       const stage=mountGreasedPigAction(document.querySelector('main'));
+      window.transition=({mode,still})=>{
+        localStorage.setItem('hillbilly:showcase:still-camera',still?'1':'0');
+        const spawn=JSON.stringify(createGreasedPigRound({random:()=>.25}).snapshot());
+        const {live,done,round}=resolve(mode), before=JSON.stringify(round.snapshot());
+        const canvas=document.querySelector('canvas'), skip=document.querySelector('.pig-action-skip');
+        const marker=document.querySelector('.pig-action-target'), cue=document.querySelector('.pig-action-cue');
+        stage.render(live);
+        stage.render(done);
+        const skipped=!skip.hidden;
+        const animation=canvas.getAnimations().length;
+        if(skipped){skip.focus();skip.click();}
+        const sameState=JSON.stringify(round.snapshot())===before;
+        const sameSpawn=JSON.stringify(createGreasedPigRound({random:()=>.25}).snapshot())===spawn;
+        return {skipped,animation,sameState,sameSpawn,hidden:skip.hidden,
+          remainingAnimations:canvas.getAnimations().length,
+          result:[canvas.dataset.pigPose,canvas.dataset.camera,marker.textContent,marker.style.left,marker.style.top,cue.textContent]};
+      };
       window.show=mode=>{
         const {done,round}=resolve(mode),before=JSON.stringify(done);
         stage.render(done);stage.render(done);
@@ -95,6 +112,24 @@ test('WebGL action art visibly distinguishes the actual catch and timeout',{
       if(process.env.GREASED_PIG_SHOT_DIR)
         await page.screenshot({path:process.env.GREASED_PIG_SHOT_DIR+'/g02-result-'+viewport.width+'-'+mode+'.png'});
       assert.equal(await page.$eval('.pig-action-target',node=>getComputedStyle(node).borderTopStyle),border);
+    }
+    for(const mode of ['catch','miss']){
+      await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
+      const normal=await page.evaluate(mode=>transition({mode,still:false}),mode);
+      const saved=await page.evaluate(mode=>transition({mode,still:true}),mode);
+      await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+      const system=await page.evaluate(mode=>transition({mode,still:false}),mode);
+      assert.equal(normal.skipped,true);
+      assert.equal(normal.animation,1);
+      for(const still of [saved,system]){
+        assert.equal(still.skipped,false);
+        assert.equal(still.animation,0);
+        assert.deepEqual(still.result,normal.result);
+      }
+      for(const path of [normal,saved,system]){
+        assert.ok(path.hidden&&path.sameState&&path.sameSpawn);
+        assert.equal(path.remainingAnimations,0);
+      }
     }
   }
 });
