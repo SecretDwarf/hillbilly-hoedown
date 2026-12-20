@@ -1482,3 +1482,7 @@ Local readback confirmed G02-RULE.02 in Windows TASKS.md; local source checkout 
 | G02-RULE.03 | accepted | Harvey | 8290ff582a83df1762b73a5b1652301a733a3140 | Reusable result UI takes only the simulator's terminal object and displays confirmed totals and the finish or timeout reason. Verified a real catch and the official timeout in Chromium at desktop and emulated phone-landscape sizes; the live pre-result state stays hidden. 514 default tests passed; five opt-in browser tests skipped by default, and the new results browser check passed explicitly. Component harness only; Preview and official roster launch are unchanged. |
 
 194 accepted. Local receipt for G02-RULE.03 pending readback.
+
+Local readback confirmed G02-RULE.03 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-WATCH.01 | claimed | Harvey / 2026-12-20 01:15 UTC | 4356b5dd22fa4173ebb23b5cb49f1406743c50ae | `dist/art-prototype/greased-pig/{bot-intent,round-input}.mjs` and `tests/greased-pig-bot-intent.test.mjs` only. |
