@@ -1710,3 +1710,7 @@ Windows readback confirmed G03-MAP.01 with its matching feature and handoff.
 | G02-LINK.04 | accepted | Harvey | 807bea503a150057be5e5c9721db5e5ce68dd717 | Desktop Chromium took separate real departures from the opt-in recorded ranch trial. A bot-only Watch finish and a cancelled Solo round each left ranch save bytes unchanged and recorded zero ranch writes. An eligible human catch wrote one ledger entry; extra terminal ticks and a fully completed replay with a new round ID did not write again. Five explicit Chromium checks and 542 default checks passed (seventeen opt-in skips). Test-only commit; no release or roster change. |
 
 216 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-LINK.04 in the project tracker.
+
+| G02-QA.04 | claimed | Harvey / 2026-12-20 03:25 UTC | ec3095c89c787117da1951c036a63d03934101c5 | `tests/greased-pig-desktop-recovery.test.mjs` only. Verify actual return and two reloads with one persisted result. |
