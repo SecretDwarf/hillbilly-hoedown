@@ -1868,3 +1868,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 235 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, and G03-WATCH.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-WATCH.03 | claimed | Harvey / scheduled 2026-12-20 12:30 UTC (expires 13:00 UTC) | e41f171ff8031b2c30e89ce19072437f525e2f0d | `dist/art-prototype/rabbit-hunt/watch-round.mjs` and `tests/rabbit-hunt-watch-round.test.mjs` only; seeded Watch miss and recovery. |
+
+### G03-WATCH.03 verified playtest integration
+
+| G03-WATCH.03 | accepted | Harvey | 97e9f598607fe6f3d6665b5fdae4e5ffdb08b3ca | Changed `dist/art-prototype/rabbit-hunt/watch-round.mjs` and `tests/rabbit-hunt-watch-round.test.mjs`. The optional seeded recovery scenario uses normal bot inputs: the farmer legally tags the hesitant rabbit, the same dropped carrot is recovered, and only a real burrow deposit scores. Three seeds replayed exactly through a second standard simulator. 573 default tests passed; 20 opt-in skips. Not wired into browser Watch; no deployment. |
+
+236 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, and G03-WATCH.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
