@@ -10,3 +10,4 @@
 #prop-cue span{display:inline-block;min-width:1.1rem;text-align:center;font-weight:bold}
 @media(max-width:680px){#landmarks{gap:.15rem 1.35rem}#prop-cue,#prop-controls{font-size:.79rem}}
 @media(max-width:390px){header{flex-wrap:wrap}}
+#start-marker{position:absolute;pointer-events:none;transform:translate(-50%,-50%);padding:.12rem .32rem;border:1px solid #fff4cf;border-radius:.2rem;background:#29321e;color:#fff4cf;font-size:.73rem;font-weight:750}

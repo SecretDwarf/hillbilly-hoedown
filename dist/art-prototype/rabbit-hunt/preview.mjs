@@ -15,6 +15,7 @@ try{
     document.getElementById('markers').append(node);
     return node;
   });
+  const startMarker=document.getElementById('start-marker');
   const example=document.getElementById('prop-example'),cue=document.getElementById('prop-cue');
   const resolvedExamples=new Map();
   function exampleFrame(value){
@@ -44,6 +45,11 @@ try{
     frame.markers.forEach(({x,y},i)=>{
       marks[i].style.left=x+'px';marks[i].style.top=y+'px';
     });
+    if(frame.entryMarker){
+      startMarker.style.left=frame.entryMarker.x+'px';
+      startMarker.style.top=frame.entryMarker.y+'px';
+      startMarker.hidden=false;
+    }
     if(cue.dataset.prop!==fixture.state){
       cue.querySelector('span').textContent=fixture.symbol;
       cue.querySelector('strong').textContent=fixture.label;

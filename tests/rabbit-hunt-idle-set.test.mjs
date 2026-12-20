@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import {rabbitHuntIdleSet,rabbitHuntIdleCamera,previewMarkers} from '../dist/art-prototype/rabbit-hunt/idle-set.mjs';
+import {rabbitHuntIdleSet,rabbitHuntIdleCamera,previewMarkers,rabbitHuntEntryAnchor} from '../dist/art-prototype/rabbit-hunt/idle-set.mjs';
+import {projectInteractionAnchor} from '../dist/art-prototype/interface/interaction-indicators.mjs';
 import {venue,canWalkRabbitHunt} from '../dist/art-prototype/rabbit-hunt/venue.mjs';
 
 test('Rabbit Hunt preview uses real 3D assets and keeps every raised bed within authored collision',()=>{
@@ -31,6 +32,24 @@ test('the objective markers fit and remain distinct at desktop and short landsca
       assert.ok(p.x>12&&p.y>12&&p.x<w-12&&p.y<h-12);
       for(const other of markers.slice(i+1))assert.ok(Math.hypot(other.x-p.x,other.y-p.y)>20);
     }
+  }
+});
+
+test('the establishing shot fits the real gate mesh, both opening seats and entry badge at narrow and desktop sizes',()=>{
+  const {position,mesh}=venue.landmark,vertices=mesh().data;
+  for(const [width,height] of [[1060,525],[547,208],[455,165]]){
+    const frame=rabbitHuntIdleCamera(width,height);
+    const safe=point=>{
+      const p=projectInteractionAnchor(point,frame);
+      assert.ok(p&&p.x>12&&p.x<width-12&&p.y>12&&p.y<height-12);
+      return p;
+    };
+    for(let i=0;i<vertices.length;i+=6)safe(position.map((axis,k)=>axis+vertices[i+k]));
+    for(const seat of Object.values(venue.seats))safe([...seat.position,.55]);
+    assert.deepEqual(rabbitHuntEntryAnchor.slice(0,2),venue.landmark.position.slice(0,2));
+    assert.deepEqual(frame.entryMarker,safe(rabbitHuntEntryAnchor));
+    for(const p of frame.markers)
+      assert.ok(Math.hypot(p.x-frame.entryMarker.x,p.y-frame.entryMarker.y)>24);
   }
 });
 
@@ -97,6 +116,12 @@ test('real Chromium renders the garden, carrot, burrow and stash in desktop and 
     assert.equal(await page.$$eval('#markers span',m=>m.filter(e=>e.style.top&&e.style.left).length),3);
     assert.equal(await page.$eval('canvas',el=>el.getContext('webgl').getError()),0);
     if(viewport.isMobile)assert.ok(await page.$eval('#landmarks',el=>el.getBoundingClientRect().bottom<=innerHeight));
+    assert.match(await page.$eval('#scene-caption strong',el=>el.textContent),/Carrot Patch Gate/);
+    assert.equal(await page.$eval('#start-marker',el=>el.textContent),'Start');
+    assert.ok(await page.$eval('#start-marker',el=>{
+      const start=el.getBoundingClientRect(),canvas=document.querySelector('canvas').getBoundingClientRect();
+      return !el.hidden&&start.left>=canvas.left&&start.right<=canvas.right&&start.top>=canvas.top&&start.bottom<=canvas.bottom;
+    }));
     const loc=()=>page.$eval('#markers span',el=>[el.style.left,el.style.top]);
     const ready=await loc();
     await page.select('#prop-example','carried');

@@ -9,6 +9,11 @@ import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs'
 
 const spot=(x,y,z=0)=>Object.freeze([x,y,z]);
 const burrow=spot(...venue.burrow),stash=spot(-.72,-3.29);
+export const rabbitHuntEntryAnchor=spot(...venue.landmark.position.slice(0,2),1.35);
+const gate=venue.landmark,gateData=gate.mesh().data;
+const gatePoints=[];
+for(let i=0;i<gateData.length;i+=6)
+  gatePoints.push(gate.position.map((axis,k)=>axis+gateData[i+k]));
 export const previewMarkers=Object.freeze([
   Object.freeze({name:'Take a carrot',anchor:spot(...venue.objective,.68)}),
   Object.freeze({name:'Rabbit burrow',anchor:spot(...burrow.slice(0,2),.17)}),
@@ -47,7 +52,7 @@ export function rabbitHuntIdleSet(){
     at('garden',spot(0,0),ground(g.minX,g.minY,g.maxX,g.maxY,-.026,[.63,.50,.29])),
     at('trail',spot(0,0),ground(a.minX,a.minY,a.maxX,a.maxY,-.02,[.73,.60,.36])),
     ...sides,
-    at('gate',venue.landmark.position,venue.landmark.mesh().data),
+    at('gate',gate.position,gateData),
     ...venue.beds.map(fitBed),
     at('carrot',spot(...venue.objective,.04),produceMesh({type:'carrot',state:'whole'}).data,.3),
     at('burrow',burrow,burrowMesh().data.map((n,i)=>i%6<2?n*1.9:n)),
@@ -61,11 +66,13 @@ export function rabbitHuntIdleCamera(width,height){
   const base={eye:[6,13,15],target:[0,.85,0],zoom:1,width,height};
   let zoom=4;
   for(const p of [[-5,-4,.9],[5,-4,.9],[-5,4,1.2],[5,4,1.2],
-    [-5,-4,0],[5,-4,0],[-5,4,0],[5,4,0],[...venue.trailhead,0],...previewMarkers.map(m=>m.anchor)]){
+    [-5,-4,0],[5,-4,0],[-5,4,0],[5,4,0],[...venue.trailhead,0],
+    ...gatePoints,rabbitHuntEntryAnchor,...Object.values(venue.seats).map(seat=>spot(...seat.position,.55)),
+    ...previewMarkers.map(m=>m.anchor)]){
     const q=projectInteractionAnchor(p,base);
     if(!q)return null;
     zoom=Math.min(zoom,.43*width/Math.abs(q.x-width/2),.42*height/Math.abs(q.y-height/2));
   }
   const camera={...base,zoom};
-  return {...camera,markers:previewMarkers.map(m=>projectInteractionAnchor(m.anchor,camera))};
+  return {...camera,entryMarker:projectInteractionAnchor(rabbitHuntEntryAnchor,camera),markers:previewMarkers.map(m=>projectInteractionAnchor(m.anchor,camera))};
 }
