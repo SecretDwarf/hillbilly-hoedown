@@ -1496,3 +1496,9 @@ Local readback confirmed G02-RULE.03 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-WATCH.01 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-WATCH.02 | claimed | Harvey / 2026-12-20 01:15 UTC | ad1048bd0748b2b1a89e17504e616f4a43ae4c25 | `dist/art-prototype/greased-pig/watch-round.mjs` and `tests/greased-pig-watch.test.mjs` only. |
+
+### G02-WATCH.02 verified playtest integration
+
+| G02-WATCH.02 | accepted | Harvey | f8d20d24314fbb7bb028f9f0dc95685b92c04731 | Two bots chased, grabbed and finished a live grip through the standard round simulator. Two seed fixtures recorded genuine one-catch terminal scores; the same seed reproduced the trace. A short timer gave zero and a settled round stopped changing. Eight focused and 519 default tests passed; five opt-in browser checks skipped. No browser launch claimed. |
+
+196 accepted. Local receipt for G02-WATCH.02 pending readback.
