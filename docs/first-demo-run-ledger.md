@@ -1740,3 +1740,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 219 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, and G02-LINK.05 TASKS.md checkboxes and handoff receipts pending, in that order.
 
 | G03-MAP.02 | claimed | Harvey / scheduled 2026-12-20 04:30 UTC (expires 05:00 UTC) | e37fd4e5ea598a4fd431a76c4b78217ed92f523e | `dist/art-prototype/rabbit-hunt/venue.mjs` and `tests/rabbit-hunt-venue.test.mjs` only; authored roles and safe restart poses. |
+
+### G03-MAP.02 verified playtest integration
+
+| G03-MAP.02 | accepted | Harvey | 2432084091bf11be9765a8c0328b40da47076b68 | The rabbit and farmer each have a separate collision-free start facing the authored take-carrot point, with a clear lane toward it. Restart returns each role to a fresh copy of its original pose even after the prior actor moves. Four focused venue checks and 545 default Node tests passed; seventeen opt-in checks were skipped. Map anchors only: no browser scene, gameplay, or F01.01 kickoff claim. |
+
+220 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, and G03-MAP.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
