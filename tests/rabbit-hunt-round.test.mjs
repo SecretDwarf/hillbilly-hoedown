@@ -112,3 +112,39 @@ test('the authored burrow banks exactly the carried carrot via ordinary moves an
   assert.equal(applyRabbitHuntInput(delivered,'rabbit',action),delivered,'banked carrots cannot be taken as row carrots');
   assert.deepEqual(createRabbitHuntRound().banked,[],'the next round starts clean');
 });
+
+test('a real farmer tag drops rather than banks, and the original loose carrot is retrievable',()=>{
+  const tag={type:'tag'};
+  let state=carryFromSpawn();
+  assert.equal(applyRabbitHuntInput(state,'farmer',tag),state,'farmer is still at spawn');
+  for(const [dx,dy,count] of [[-1,0,2],[0,-1,6]]){
+    for(let i=0;i<count;i++){
+      const next=applyRabbitHuntInput(state,'farmer',{type:'move',dx,dy});
+      assert.notEqual(next,state);
+      state=next;
+    }
+  }
+  assert.equal(applyRabbitHuntInput(state,'rabbit',tag),state);
+  const dropped=applyRabbitHuntInput(state,'farmer',tag);
+  assert.notEqual(dropped,state);
+  assert.deepEqual(dropped.loose,[{id:'row-carrot',position:state.actors.rabbit.position}]);
+  assert.deepEqual(dropped.row,[]);
+  assert.deepEqual(dropped.held,[]);
+  assert.equal(dropped.banked,state.banked);
+  assert.equal(rabbitHuntCarriedPose(dropped),null);
+  assert.equal(applyRabbitHuntInput(dropped,'farmer',tag),dropped,'no second drop when empty');
+  assert.equal(applyRabbitHuntInput(dropped,'farmer',action),dropped);
+  const recovered=applyRabbitHuntInput(dropped,'rabbit',action);
+  assert.deepEqual(recovered.loose,[]);
+  assert.equal(rabbitHuntCarriedPose(recovered).objectId,'row-carrot');
+  assert.equal(recovered.banked,state.banked);
+  assert.equal(applyRabbitHuntInput(recovered,'rabbit',action),recovered);
+});
+
+test('tag cannot reach through the garden bed even when the seats are close',()=>{
+  const state=carryFromSpawn();
+  const rabbit=rabbitAt(state,[1.42,2.26]);
+  const blocked={...rabbit,actors:{...rabbit.actors,farmer:{position:[1,2.50]}}};
+  assert.equal(canWalkRabbitHunt(blocked.actors.farmer.position,blocked.actors.rabbit.position),false);
+  assert.equal(applyRabbitHuntInput(blocked,'farmer',{type:'tag'}),blocked);
+});
