@@ -1804,3 +1804,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 227 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, and G03-INPUT.04 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-INPUT.05 | claimed | Harvey / scheduled 2026-12-20 08:30 UTC (expires 09:00 UTC) | 8de2c7a4e8eae663f2fea9f47d39616b51ba3277 | `dist/art-prototype/rabbit-hunt/touch-controls.mjs` and `tests/rabbit-hunt-touch.test.mjs` only; shared input with landscape interruption checks. |
+
+### G03-INPUT.05 verified playtest integration
+
+| G03-INPUT.05 | accepted | Harvey | 28a10284170cfff58574fd757b9ba841412f91b7 | Added `dist/art-prototype/rabbit-hunt/touch-controls.mjs` and `tests/rabbit-hunt-touch.test.mjs`. Chromium at 740×360 used touch direction holds and taps to take and bank the same carrot via the keyboard adapter's shared actions. Blur and rotation to portrait and back neutralized a held direction; a fresh press resumed. Focused event tests also cover visibility, cancellation, capture loss, and portrait taps. Both focused tests passed; 559 default tests passed with nineteen opt-in skips. Test harness only, not public Solo or a physical-device test. |
+
+228 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, and G03-INPUT.05 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
