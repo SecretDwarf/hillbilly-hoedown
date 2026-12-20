@@ -7,7 +7,7 @@ const FARMHAND_STEP_MS=100;
 
 export function createRabbitHuntSoloSession({
   partyId,humanRole='rabbit',mintRoundId=()=>crypto.randomUUID(),
-  readyMs=3000,durationMs=RABBIT_HUNT_STANDARD_DURATION_MS
+  readyMs=3000,durationMs=RABBIT_HUNT_STANDARD_DURATION_MS,releaseControls=()=>{}
 }={}){
   if(typeof partyId!=='string'||!partyId.trim())throw new TypeError('Rabbit Hunt Solo needs a party ID');
   if(!rabbitHuntOppositeRole(humanRole))throw new TypeError('Rabbit Hunt Solo needs an authored human seat');
@@ -28,6 +28,21 @@ export function createRabbitHuntSoloSession({
     if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId)return false;
     round=createRabbitHuntSolo({humanRole,durationMs});
     identity=Object.freeze({partyId,roundId,activity:'G03',humanRole});
+    phase='playing';
+    return true;
+  }
+
+  function pause(){
+    if(phase!=='playing'||round.snapshot().result)return false;
+    phase='paused';
+    releaseControls();
+    return true;
+  }
+
+  function resume(){
+    if(phase!=='paused')return false;
+    // Discard directions pressed under the pause overlay as well.
+    releaseControls();
     phase='playing';
     return true;
   }
@@ -67,5 +82,5 @@ export function createRabbitHuntSoloSession({
     return phase==='playing'&&roundId===identity?.roundId&&round.input(role,action);
   }
 
-  return Object.freeze({ready,start,view,tick,input});
+  return Object.freeze({ready,start,pause,resume,view,tick,input});
 }

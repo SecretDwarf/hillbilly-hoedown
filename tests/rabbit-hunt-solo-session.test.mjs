@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {bindRabbitHuntKeyboard} from '../dist/art-prototype/rabbit-hunt/keyboard.mjs';
+import {bindRabbitHuntTouch} from '../dist/art-prototype/rabbit-hunt/touch-controls.mjs';
 import {createRabbitHuntSoloSession} from '../dist/art-prototype/rabbit-hunt/solo-session.mjs';
 
 test('Ready is preparation only; explicit Start mints exactly one round and binds the authored human seat',()=>{
@@ -81,4 +83,65 @@ test('a blank or party-equal round ID leaves Ready open instead of starting the 
     assert.equal(solo.view().identity,null);
     assert.equal(solo.tick(500).remainingMs,null);
   }
+});
+
+test('Pause and Resume release held keyboard and touch, freeze both seats, and preserve the same round and fractional clock',t=>{
+  let releases=0,mints=0;
+  const solo=createRabbitHuntSoloSession({partyId:'party',readyMs:0,durationMs:250,
+    mintRoundId:()=>{mints++;return 'round';},
+    releaseControls:()=>{releases++;keys.clear();touch.clear();}
+  });
+  const target=new EventTarget(),doc=new EventTarget(),view=new EventTarget(),portrait=new EventTarget();
+  view.matchMedia=()=>portrait;
+  const buttons=Object.fromEntries(['left','right','up','down','interact'].map(name=>{
+    const el=new EventTarget(),holds=new Set();
+    el.setPointerCapture=id=>holds.add(id);
+    el.hasPointerCapture=id=>holds.has(id);
+    return [name,el];
+  }));
+  const keys=bindRabbitHuntKeyboard(target,solo);
+  const touch=bindRabbitHuntTouch({view,doc,buttons,sim:solo});
+  t.after(()=>{keys.dispose();touch.detach();});
+  const key=()=>target.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code:'KeyD'}));
+  const finger=id=>buttons.up.dispatchEvent(Object.assign(new Event('pointerdown'),{button:0,pointerId:id}));
+
+  assert.equal(solo.pause(),false,'no pause before the round');
+  assert.equal(solo.resume(),false);
+  solo.ready();solo.start();
+  key();finger(17);
+  assert.equal(keys.tick(),true);
+  assert.deepEqual(touch.direction(),[0,-1]);
+  const moving=solo.tick(99.5);
+
+  assert.equal(solo.pause(),true);
+  assert.equal(releases,1);
+  assert.deepEqual(touch.direction(),[0,0]);
+  assert.equal(solo.pause(),false);
+  const paused=solo.view();
+  assert.equal(paused.phase,'paused');
+  assert.deepEqual(paused.live,moving.live);
+  assert.strictEqual(paused.identity,moving.identity);
+  key();finger(18);
+  assert.equal(keys.tick(),false,'key input is rejected under pause');
+  assert.equal(touch.tick(),false,'touch input is rejected under pause');
+  assert.deepEqual(solo.tick(45000),paused);
+  assert.equal(solo.start(),false);
+
+  assert.equal(solo.resume(),true);
+  assert.equal(solo.resume(),false);
+  assert.equal(releases,2);
+  assert.equal(mints,1);
+  assert.deepEqual(touch.direction(),[0,0]);
+  assert.equal(keys.tick(),false,'new keypress required after resume');
+  assert.equal(touch.tick(),false,'new touch press required after resume');
+  const resumed=solo.view();
+  assert.deepEqual(resumed,moving);
+  assert.strictEqual(resumed.identity,moving.identity);
+  assert.equal(solo.tick(.5).remainingMs,150,'pre-pause fractional time is retained');
+  key();
+  assert.equal(keys.tick(),true);
+  const finished=solo.tick(500);
+  assert.equal(finished.live.result.elapsedMs,250);
+  assert.equal(solo.pause(),false,'a terminal result cannot be paused');
+  assert.equal(releases,2);
 });
