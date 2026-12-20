@@ -7,7 +7,7 @@ const FARMHAND_STEP_MS=100;
 
 export function createRabbitHuntSoloSession({
   partyId,humanRole='rabbit',mintRoundId=()=>crypto.randomUUID(),
-  readyMs=3000,durationMs=RABBIT_HUNT_STANDARD_DURATION_MS,releaseControls=()=>{}
+  readyMs=3000,durationMs=RABBIT_HUNT_STANDARD_DURATION_MS,releaseControls=()=>{},onCancel=()=>{}
 }={}){
   if(typeof partyId!=='string'||!partyId.trim())throw new TypeError('Rabbit Hunt Solo needs a party ID');
   if(!rabbitHuntOppositeRole(humanRole))throw new TypeError('Rabbit Hunt Solo needs an authored human seat');
@@ -43,7 +43,20 @@ export function createRabbitHuntSoloSession({
     if(phase!=='paused')return false;
     // Discard directions pressed under the pause overlay as well.
     releaseControls();
+    if(phase!=='paused')return false;
     phase='playing';
+    return true;
+  }
+
+  function cancel(){
+    if(!['playing','paused'].includes(phase)||round.snapshot().result)return false;
+    // Retire the round before notifying anyone; even a reentrant control
+    // or clock callback must not turn this cancellation into a result.
+    phase='cancelled';
+    round=null;
+    fractionMs=0;
+    releaseControls();
+    onCancel(Object.freeze({partyId:identity.partyId,roundId:identity.roundId,status:'cancelled'}));
     return true;
   }
 
@@ -82,5 +95,5 @@ export function createRabbitHuntSoloSession({
     return phase==='playing'&&roundId===identity?.roundId&&round.input(role,action);
   }
 
-  return Object.freeze({ready,start,pause,resume,view,tick,input});
+  return Object.freeze({ready,start,pause,resume,cancel,view,tick,input});
 }

@@ -145,3 +145,64 @@ test('Pause and Resume release held keyboard and touch, freeze both seats, and p
   assert.equal(solo.pause(),false,'a terminal result cannot be paused');
   assert.equal(releases,2);
 });
+
+function carryToBurrow(solo){
+  const move=(dx,dy,count)=>{
+    for(let i=0;i<count;i++)assert.equal(solo.input('rabbit',{type:'move',dx,dy}),true);
+  };
+  move(1,0,3);move(0,-1,7);
+  assert.equal(solo.input('rabbit',{type:'interact'}),true);
+  move(0,-1,18);move(-1,0,26);
+  assert.deepEqual(solo.view().live.held,[{actorId:'rabbit',objectId:'row-carrot'}]);
+  assert.deepEqual(solo.view().live.banked,[]);
+}
+
+for(const paused of [false,true]){
+  test(`Cancel retires the ${paused?'paused':'active'} round before a score or another callback can occur`,()=>{
+    const receipts=[];
+    let releases=0;
+    const drop={type:'interact'};
+    const solo=createRabbitHuntSoloSession({partyId:'party',mintRoundId:()=> 'round',readyMs:0,
+      releaseControls:()=>{releases++;},
+      onCancel:receipt=>{
+        receipts.push(receipt);
+        assert.equal(solo.view().phase,'cancelled');
+        assert.equal(solo.input('rabbit',drop,receipt.roundId),false);
+        assert.equal(solo.tick(60000,{roundId:receipt.roundId}).live,null);
+        assert.equal(solo.cancel(),false);
+      }
+    });
+    assert.equal(solo.cancel(),false);
+    solo.ready();
+    assert.equal(solo.cancel(),false,'Ready has no live round to cancel');
+    solo.start();
+    carryToBurrow(solo);
+    if(paused)assert.equal(solo.pause(),true);
+    assert.equal(solo.cancel(),true);
+    assert.equal(solo.input('rabbit',drop),false);
+    assert.equal(solo.input('rabbit',drop,'round'),false);
+    assert.equal(solo.tick(60000,{roundId:'round'}).remainingMs,null);
+    assert.equal(solo.view().live,null);
+    assert.equal(solo.resume(),false);
+    assert.equal(solo.start(),false);
+    assert.equal(solo.cancel(),false);
+    assert.equal(releases,paused?2:1);
+    assert.deepEqual(receipts,[{partyId:'party',roundId:'round',status:'cancelled'}]);
+    assert.ok(Object.isFrozen(receipts[0]));
+  });
+}
+
+test('a completed deposit cannot be replaced by a cancellation receipt',()=>{
+  const receipts=[];
+  const solo=createRabbitHuntSoloSession({partyId:'party',mintRoundId:()=> 'round',readyMs:0,
+    onCancel:receipt=>receipts.push(receipt)});
+  solo.ready();solo.start();
+  carryToBurrow(solo);
+  assert.equal(solo.input('rabbit',{type:'interact'}),true);
+  const completed=solo.view().live.result;
+  assert.equal(completed.status,'completed');
+  assert.equal(completed.scores.rabbit,1);
+  assert.equal(solo.cancel(),false);
+  assert.strictEqual(solo.view().live.result,completed);
+  assert.deepEqual(receipts,[]);
+});
