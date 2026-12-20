@@ -1820,3 +1820,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 229 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, and G03-FAIL.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-FAIL.02 | claimed | Harvey / scheduled 2026-12-20 09:30 UTC (expires 10:00 UTC) | 7e26abe7e46aede4b345dd858e5171dc52d99b38 | `dist/art-prototype/rabbit-hunt/round-input.mjs` and `tests/rabbit-hunt-keyboard.test.mjs` only; normal interact picks up a reachable loose carrot. |
+
+### G03-FAIL.02 verified playtest integration
+
+| G03-FAIL.02 | accepted | Harvey | 8b3cff5da43cc951b410bd4fa1f80f99b07c60ab | Changed `dist/art-prototype/rabbit-hunt/round-input.mjs` and `tests/rabbit-hunt-keyboard.test.mjs`. After an ordinary farmer tag, E fails from out of reach, retrieves the same loose ID on approach without a restart or credit, then banks it exactly once at the burrow. The same interact adapter serves touch; the new recovery fixture was exercised with keyboard events, not on a physical phone. Eleven focused checks and 562 default tests passed; nineteen opt-in skips. |
+
+230 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, and G03-FAIL.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
