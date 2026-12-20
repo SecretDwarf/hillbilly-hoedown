@@ -1690,3 +1690,7 @@ Windows readback confirmed G02-QA.03 and its handoff receipt.
 | G02-LINK.03 | accepted | Harvey | 67d74dce82d0e1b3b31585efd78c286323ab63a1 | Desktop Chromium launched the opt-in recorded G02 trial from My Ranch, completed a real human catch after recovery, wrote one ledger record for the matching round, and showed it on return to the captured ranch position. Extra render ticks did not write again. Focused checks reject a missing departure, wrong activity, party or round, and terminal score without confirmed catch evidence. The practice return check also passed; 540 default checks passed with sixteen opt-in skips. The normal roster remains Preview and no land is awarded. |
 
 214 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-LINK.03 with matching SHA and handoff receipt.
+
+| G03-MAP.01 | claimed | Harvey / 2026-12-20 02:49 UTC | 2f1082f0e707e9e29d0cb9f0fab2ef77a7d1dda6 | `dist/art-prototype/rabbit-hunt/venue.mjs` and `tests/rabbit-hunt-venue.test.mjs` only; collision walkthrough toward F01.01. |
