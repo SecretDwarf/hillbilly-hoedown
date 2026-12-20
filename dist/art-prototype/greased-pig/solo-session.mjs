@@ -12,6 +12,7 @@ export function createGreasedPigSoloSession({
   if(prep===null)throw new RangeError('Invalid Greased Pig Ready duration');
 
   let phase='idle',round=null,identity=null,pendingMs=0;
+  const usedRoundIds=new Set();
 
   function ready(){
     if(phase!=='idle')return false;
@@ -19,13 +20,22 @@ export function createGreasedPigSoloSession({
     return true;
   }
 
-  function start(){
-    if(phase!=='ready'||prep!==0)return false;
+  function openRound(){
     const roundId=mintRoundId();
-    if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId)return false;
+    if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId||usedRoundIds.has(roundId))return false;
     round=createGreasedPigSolo({durationMs,random});
+    usedRoundIds.add(roundId);
+    pendingMs=0;
     identity=Object.freeze({partyId,roundId,activity:'G02',humanRole:'human'});
     phase='playing';
+    return true;
+  }
+
+  function start(){return phase==='ready'&&prep===0&&openRound();}
+
+  function replay(){
+    if(phase!=='playing'||!round?.snapshot().result||!openRound())return false;
+    releaseControls();
     return true;
   }
 
@@ -62,8 +72,8 @@ export function createGreasedPigSoloSession({
       identity,remainingMs:live?.remainingMs??null,live};
   }
 
-  function tick(deltaMs,{hidden=false,direction}={}){
-    if(hidden||!Number.isFinite(deltaMs)||deltaMs<=0)return view();
+  function tick(deltaMs,{hidden=false,direction,roundId=identity?.roundId}={}){
+    if(roundId!==identity?.roundId||hidden||!Number.isFinite(deltaMs)||deltaMs<=0)return view();
     if(phase==='ready'){
       prep=stepReady(prep,deltaMs,{running:true,hidden:false});
     }else if(phase==='playing'){
@@ -84,6 +94,9 @@ export function createGreasedPigSoloSession({
     return view();
   }
 
-  function input(role,action){return phase==='playing'&&round.input(role,action);}
-  return Object.freeze({ready,start,pause,resume,cancel,view,tick,input});
+  // Queue owners can retain the ID to prevent stale work from crossing Replay.
+  function input(role,action,roundId=identity?.roundId){
+    return phase==='playing'&&roundId===identity?.roundId&&round.input(role,action);
+  }
+  return Object.freeze({ready,start,pause,resume,cancel,replay,view,tick,input});
 }

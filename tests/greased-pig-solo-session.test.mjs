@@ -167,3 +167,50 @@ test('Cancel after a completed timeout cannot replace that score with a cancella
   assert.strictEqual(session.view().live.result,done.live.result);
   assert.deepEqual(receipts,[]);
 });
+
+test('Replay after a confirmed catch is fresh and rejects old round-bound actions',()=>{
+  let minted=0,clears=0;
+  const game=createGreasedPigSoloSession({partyId:'private',readyMs:0,
+    mintRoundId:()=>`run-${++minted}`,random:()=>.25,releaseControls:()=>{clears++;}
+  });
+  assert.equal(game.replay(),false);
+  game.ready();game.start();
+  const opening=game.view();
+  assert.equal(game.replay(),false);
+  for(let i=0;i<240;i++){
+    const {positions:{human},pig}=game.view().live;
+    const delta=pig.map((p,j)=>p-human[j]),distance=Math.hypot(...delta);
+    if(distance<=.75)break;
+    game.tick(80,{direction:delta.map(n=>n/distance)});
+  }
+  assert.ok(game.input('human',{kind:'grab'}));
+  while(game.view().live.now<game.view().live.grip.showAt)game.tick(80);
+  assert.ok(game.input('human',{kind:'shift',side:'left'}));
+  assert.ok(game.input('human',{kind:'shift',side:'left'}));
+  const done=game.view(),old=done.identity;
+  assert.deepEqual(done.live.result.scores,{human:1,farmhand:0});
+  assert.ok(game.replay());
+  const replay=game.view();
+  assert.equal(replay.identity.roundId,'run-2');
+  assert.equal(replay.identity.partyId,opening.identity.partyId);
+  assert.deepEqual(replay.live,opening.live);
+  assert.equal(game.replay(),false);
+  assert.equal(game.input('human',{kind:'shift',side:'left'},old.roundId),false);
+  assert.deepEqual(game.tick(60000,{roundId:old.roundId,direction:[1,0]}),replay);
+  assert.equal(done.live.result.scores.human,1);
+  assert.equal(minted,2);
+  assert.equal(clears,1);
+});
+
+test('Replay rejects any previously used round ID and preserves the result',()=>{
+  const ids=['a','b','a'],game=createGreasedPigSoloSession({partyId:'private',readyMs:0,
+    durationMs:80,mintRoundId:()=>ids.shift()});
+  game.ready();game.start();
+  game.tick(80);
+  assert.ok(game.replay());
+  const second=game.tick(80);
+  assert.equal(second.identity.roundId,'b');
+  assert.equal(game.replay(),false);
+  assert.strictEqual(game.view().live.result,second.live.result);
+  assert.strictEqual(game.view().identity,second.identity);
+});
