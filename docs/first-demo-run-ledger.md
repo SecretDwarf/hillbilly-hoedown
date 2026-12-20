@@ -1762,3 +1762,5 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 | G03-ART.01 | accepted | Harvey | 9c169a96430cbea514fb289d617823804d4cbda8 | The standalone G03 Preview renders the authored gate, four collision-aligned garden rows, whole carrot, rabbit, burrow, and stash crate with existing meshes. Three numbered landmarks and their legend fit without scrolling at 570×320; screenshots inspected at that landscape size and 1080×760. Actual WebGL and Preview-only labels verified. Four focused checks passed including real Chromium; 550 default Node checks passed with eighteen opt-in skips. No input, scoring, playable kickoff, or directory link added. |
 
 222 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, and G03-ART.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
+
+| G03-ART.02 | claimed | Harvey / scheduled 2026-12-20 06:00 UTC (expires 06:30 UTC) | 55f98d1f312f6943928fd594a7212fe39b3f7196 | `dist/art-prototype/rabbit-hunt/{prop-preview.mjs,index.html,preview.mjs,preview.css}` and `tests/rabbit-hunt-idle-set.test.mjs` only; visual fixture, no result or score. |
