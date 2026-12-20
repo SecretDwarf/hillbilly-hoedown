@@ -26,6 +26,7 @@ import {armCreekTrip,claimHomeSquare,homeClaimChoices,homeEggCount,homeProgress,
 import {loadMastery,nextMasteryGoal,canOpenRanchBuilder} from '../ranch-mastery/mastery.mjs';
 
 import {armGreasedPigRanchTrial} from '../greased-pig/home-result.mjs';
+import {armRabbitHuntRanchTrial} from '../rabbit-hunt/home-result.mjs';
 import {armRanchSlalom,plainRanchResults} from './plain-results.mjs';
 import {createHomeBuilder,openHomeBuilderEditor} from '../ranch-builder/layout.mjs';
 import {readRanchLayoutView} from '../ranch-builder/layout-view.mjs';
@@ -355,6 +356,15 @@ if(recordedPigTest||homeParams.get('playtest')==='greased-pig'){
  byId('travel-hay').after(' ',practice);
  departures.push([practice.id,'greased-pig']);
 }
+const recordedRabbitTest=homeParams.get('ranch-qa')==='rabbit-hunt';
+if(recordedRabbitTest){
+ const trial=document.createElement('a');
+ trial.id='travel-rabbit-trial';
+ trial.textContent='Start recorded Rabbit Hunt trial';
+ trial.href='../rabbit-hunt/playtest.html?mode=solo';
+ byId('travel-hay').after(' ',trial);
+ departures.push([trial.id,'rabbit-hunt']);
+}
 for(const [linkId,venue] of departures){
  const link=byId(linkId);
  if(!link.hasAttribute('href'))continue;
@@ -365,16 +375,19 @@ for(const [linkId,venue] of departures){
   departing=true;
   const id=globalThis.crypto?.randomUUID?.()??('home-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   const url=new URL(link.href);
+  const trial=venue==='greased-pig'&&recordedPigTest?
+    {arm:armGreasedPigRanchTrial,name:'Greased Pig'}:
+    venue==='rabbit-hunt'&&recordedRabbitTest?{arm:armRabbitHuntRanchTrial,name:'Rabbit Hunt'}:null;
   if(recordHomeDeparture(id,venue,{x,y,angle})){
    url.searchParams.set('departure',id);
-   if(venue==='greased-pig'&&recordedPigTest&&!armGreasedPigRanchTrial(id)){
-    saveIssue='This browser could not arm a recorded Greased Pig trial. The round will be practice only.';
+   if(trial&&!trial.arm(id)){
+    saveIssue='This browser could not arm a recorded '+trial.name+' trial.';
     showProgress();
     departing=false;
     return;
    }
-  }else if(venue==='greased-pig'&&recordedPigTest){
-   saveIssue='This browser could not save the departure for a recorded Greased Pig trial.';
+  }else if(trial){
+   saveIssue='This browser could not save the departure for a recorded '+trial.name+' trial.';
    showProgress();
    departing=false;
    return;

@@ -6,6 +6,7 @@ import {mountRabbitHuntResult} from './result-view.mjs';
 import {mountRabbitHuntReturn} from './return-view.mjs';
 import {bindRabbitHuntKeyboard} from './keyboard.mjs';
 import {bindRabbitHuntTouch} from './touch-controls.mjs';
+import {openRabbitHuntRanchTrial} from './home-result.mjs';
 import {readHomeDeparture} from '../travel/home-departure.mjs';
 
 const $=id=>document.getElementById(id);
@@ -27,6 +28,7 @@ function mount(){
   const showReturn=mountRabbitHuntReturn($('return'),trustedDeparture?{
     departureId:departure,returnTarget:{scene:'home',anchor:'noticeboard'}
   }:{});
+  let acceptTrial=null;
   let keyboard,touch,watch,observed,watchBudget=0,inputBudget=0,lastFrame=null,painted;
   const clear=()=>{keyboard?.clear();touch?.clear();inputBudget=0;};
   const solo=isSolo?createRabbitHuntSoloSession({
@@ -54,6 +56,14 @@ function mount(){
       painted=live;
     }
     showResult(live?.result);
+    if(phase==='result'&&acceptTrial){
+      const receipt=acceptTrial(view);
+      acceptTrial=null;
+      const note=receipt==='recorded'?'Recorded in My Ranch.':receipt==='unavailable'?
+        'This browser could not save the trial result.':'No new ranch result.';
+      put('trial-note',note);
+      $('trial-note').hidden=false;
+    }
     showReturn(view);
     stage.hidden=!live;
     stage.inert=phase==='paused';
@@ -86,12 +96,23 @@ function mount(){
     keyboard=bindRabbitHuntKeyboard(window,adapter);
     touch=bindRabbitHuntTouch({view:window,doc:document,buttons:action.buttons,sim:adapter});
     solo.ready();
-    actionButton('start',solo.start,stage);
+    actionButton('start',()=>{
+      if(!solo.start())return false;
+      if(trustedDeparture)acceptTrial=openRabbitHuntRanchTrial(departure,read().identity);
+      if(acceptTrial)put('playtest-kind','Recorded ranch trial · No land reward');
+      return true;
+    },stage);
     actionButton('pause',solo.pause,$('resume'));
     actionButton('resume',solo.resume,stage);
-    actionButton('leave',solo.cancel);
+    actionButton('leave',()=>{if(!solo.cancel())return false;acceptTrial=null;return true;});
   }else newWatch();
-  actionButton('replay',solo?solo.replay:()=>{newWatch();return true;},stage);
+  actionButton('replay',()=>{
+    if(solo&&!solo.replay())return false;
+    if(!solo)newWatch();
+    $('trial-note').hidden=true;
+    put('playtest-kind','Local playtest · No ranch rewards');
+    return true;
+  },stage);
   root.dataset.mode=mode;
   root.dataset.humanSeats=isSolo?'1':'0';
   root.dataset.botSeats=isSolo?'1':'2';

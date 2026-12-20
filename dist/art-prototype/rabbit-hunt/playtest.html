@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="playtest.css">
 <link rel="stylesheet" href="action.css">
 <main id="playtest">
-  <header><div><h1>Rabbit Hunt</h1><p>Local playtest · No ranch rewards</p></div><a href="./">Back to preview</a></header>
+  <header><div><h1>Rabbit Hunt</h1><p id="playtest-kind">Local playtest · No ranch rewards</p></div><a href="./">Back to preview</a></header>
   <section id="seats" aria-label="Choose a mode">
     <a id="watch" href="?mode=watch">Watch bots</a>
     <a id="solo" href="?mode=solo">Play solo</a>
@@ -24,7 +24,7 @@
       <button id="replay" type="button" hidden>Replay</button>
     </div>
     <div id="stage" tabindex="-1" aria-label="Rabbit Hunt: arrows or WASD to move, E or Space to interact"></div>
-    <div id="result-card"></div>
+    <div id="result-card"><span id="trial-note" role="status" hidden></span></div>
     <div id="return"></div>
   </section>
 </main>
