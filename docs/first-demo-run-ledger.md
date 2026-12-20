@@ -1596,3 +1596,9 @@ Local readback confirmed G02-SHOT.01 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-SHOT.02 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-ART.03 | claimed | Harvey / 2026-12-20 01:55 UTC | 7e4e49644394aa5124af02bb3556220518342462 | `dist/art-prototype/greased-pig/{action-view,outcome-art}.mjs`, `dist/art-prototype/greased-pig/preview.css`, and `tests/greased-pig-outcome-art.test.mjs` only. |
+
+### G02-ART.03 verified playtest integration
+
+| G02-ART.03 | accepted | Harvey | 22608e16ad19d5cd3e36264b1d1da02ed949a2d3 | Genuine completed and timed-out simulator rounds selected distinct pig poses and visible markers (held and solid-bordered Catch confirmed vs loose and dashed No catch). Rendering twice left both simulator snapshots and scores unchanged. Chromium phone-landscape opt-in check passed; 535 default tests passed with nine opt-in skips. Result camera treatment and roster launch remain separate. |
+
+206 accepted. Local receipt for G02-ART.03 pending readback.
