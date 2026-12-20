@@ -64,3 +64,56 @@ test('the same simulator accepts direct farmhand input; keyboard release and blu
   keys.dispose();
   assert.equal(keys.send('keydown','Space'),false);
 });
+
+test('after a real slip, the same player can chase, regrab and catch through ordinary keys',()=>{
+  const sim=createGreasedPigInput({random:()=>.25}),keys=keyboard(sim);
+  const distance=()=>{const {positions:{human},pig}=sim.snapshot();return Math.hypot(...pig.map((n,i)=>n-human[i]));};
+  function chase(){
+    for(let i=0;i<240;i++){
+      if(distance()<=PIG_GRAB_RADIUS)return;
+      const {positions:{human},pig}=sim.snapshot(), [x,y]=pig.map((p,j)=>p-human[j]);
+      const codes=[Math.abs(x)>.14&&(x<0?'KeyA':'KeyD'),Math.abs(y)>.14&&(y<0?'KeyW':'KeyS')].filter(Boolean);
+      for(const code of codes)keys.send('keydown',code);
+      keys.tick();
+      for(const code of codes)keys.send('keyup',code);
+    }
+    assert.fail('The moving pig remained out of reach');
+  }
+  chase();
+  keys.send('keydown','Space');
+  const first=sim.snapshot();
+  assert.equal(first.carrier,'human');
+  for(let i=0;i<100 && !sim.snapshot().lastSlip;i++)keys.tick();
+  const escaped=sim.snapshot();
+  assert.ok(escaped.lastSlip);
+  assert.equal(escaped.carrier,null);
+  assert.equal(escaped.grip,null);
+  assert.deepEqual(escaped.catchLedger,[]);
+  keys.send('keydown','Space');
+  assert.strictEqual(sim.snapshot().lastSlip,escaped.lastSlip);
+  // Allow the released pig to clear the initial grab radius. No reset,
+  // reposition, time injection or direct simulator action is used.
+  for(let i=0;i<32&&distance()<=PIG_GRAB_RADIUS;i++)keys.tick();
+  assert.ok(distance()>PIG_GRAB_RADIUS);
+  keys.send('keydown','Space');
+  assert.equal(sim.snapshot().carrier,null);
+  chase();
+  keys.send('keydown','Space');
+  const regained=sim.snapshot();
+  assert.equal(regained.carrier,'human');
+  assert.equal(regained.lastSlip,null);
+  assert.ok(regained.now>escaped.now);
+  assert.ok(regained.grip.showAt>first.grip.slipAt);
+  assert.deepEqual(regained.catchLedger,[]);
+  while(sim.snapshot().now<regained.grip.showAt)keys.tick();
+  keys.send('keydown','Digit1');
+  assert.deepEqual(sim.snapshot().catchLedger,[]);
+  keys.send('keydown','Digit1');
+  const {now,pig,positions,catchLedger}=sim.snapshot();
+  assert.deepEqual(catchLedger,[{kind:'catch',role:'human',at:now}]);
+  assert.deepEqual(pig,positions.human);
+  keys.send('keydown','Digit1');
+  keys.send('keydown','Space');
+  assert.strictEqual(sim.snapshot().catchLedger,catchLedger);
+  keys.dispose();
+});
