@@ -1684,3 +1684,9 @@ Windows readback confirmed G02-QA.02 and its handoff receipt.
 Windows readback confirmed G02-QA.03 and its handoff receipt.
 
 | G02-LINK.03 | claimed | Harvey / 2026-12-20 02:40 UTC | 533ea3294f112517e916a0a064256122a300df8a | `dist/art-prototype/{greased-pig/{home-result.mjs,playtest.mjs,playtest.html},homestead/{home.mjs,plain-results.mjs}}` and `tests/{greased-pig-home-result.test.mjs,greased-pig-desktop-recovery.test.mjs}` only. Keep the normal roster Preview; opt-in verified ranch trial only. |
+
+### G02-LINK.03 verified playtest integration
+
+| G02-LINK.03 | accepted | Harvey | 67d74dce82d0e1b3b31585efd78c286323ab63a1 | Desktop Chromium launched the opt-in recorded G02 trial from My Ranch, completed a real human catch after recovery, wrote one ledger record for the matching round, and showed it on return to the captured ranch position. Extra render ticks did not write again. Focused checks reject a missing departure, wrong activity, party or round, and terminal score without confirmed catch evidence. The practice return check also passed; 540 default checks passed with sixteen opt-in skips. The normal roster remains Preview and no land is awarded. |
+
+214 accepted. Windows TASKS.md receipt pending readback.
