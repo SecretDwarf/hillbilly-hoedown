@@ -24,3 +24,7 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 #cue-icon::before{content:"";display:block;box-sizing:border-box}
 .grip-cue[data-state="ready"] #cue-icon::before{width:.62em;height:.33em;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin-bottom:.16em}
 .grip-cue[data-state="busy"] #cue-icon::before{width:.46em;height:.55em;border:solid currentColor;border-width:0 2px}
+
+.pig-round-result{margin:.55rem 0;padding:.65rem .85rem;border:1px solid #bea270;border-radius:.6rem;background:#27261d;color:#fff0d6}
+.pig-round-result h2{margin:0 0 .2rem;font-size:clamp(1.05rem,3.5vw,1.45rem)}
+.pig-round-result p{margin:.18rem 0;overflow-wrap:anywhere}
