@@ -16,7 +16,7 @@ const controls=[
 
 // A view only: the host supplies simulator frames and binds the returned
 // buttons to the established input adapter. Rendering never advances time.
-export function mountGreasedPigAction(host){
+export function mountGreasedPigAction(host,{spectator=false}={}){
   const doc=host.ownerDocument;
   const create=(parent,tag,className)=>{
     const element=doc.createElement(tag);
@@ -71,6 +71,7 @@ export function mountGreasedPigAction(host){
   }
   const rail=create(sidebar,'div','pig-action-controls');
   rail.setAttribute('aria-label','Greased Pig controls');
+  rail.hidden=spectator;
   const buttons=Object.fromEntries(controls.map(([id,label,text])=>{
     const button=create(rail,'button','pig-control-'+id);
     button.type='button';button.textContent=text;button.setAttribute('aria-label',label);
@@ -117,7 +118,7 @@ export function mountGreasedPigAction(host){
     if(target.textContent!==label)target.textContent=label;
     const shift=carrier==='human'&&grip&&now>=grip.showAt&&now<grip.slipAt?grip.pattern[grip.index]:null;
     const near=carrier===null&&greasedPigInGrabReach('human',state.positions.human,state.pig);
-    const text=outcome?.label??(result?'Round over':shift?'Shift '+shift:carrier==='human'?'Hold steady':
+    const text=outcome?.label??(result?'Round over':spectator?(carrier?'A farmhand has the pig':'Farmhands chase the pig'):shift?'Shift '+shift:carrier==='human'?'Hold steady':
       carrier==='farmhand'?'Farmhand has the pig':lastSlip?'Pig slipped free. Chase again.':near?'In reach. Grab the pig.':'Chase the pig');
     if(cue.textContent!==text)cue.textContent=text;
     buttons.grab.disabled=!!result||!near;

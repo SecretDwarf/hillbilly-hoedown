@@ -52,3 +52,9 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 
 .pig-action-skip{position:absolute;right:.45rem;bottom:.45rem;min-width:44px;min-height:44px;padding:.2rem .7rem;border:1px solid #e0c08a;border-radius:.35rem;background:#1b2017;color:#fff0d6;font:inherit;font-size:.8rem}
 .pig-action-skip:focus-visible{outline:2px solid #fff0d6;outline-offset:2px}
+.pig-action-controls[hidden]{display:none}
+#playtest #round-bar,#playtest #seats{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+#playtest #seats[hidden]{display:none}
+#playtest #round-bar button,#playtest #seats button{min-height:40px;padding:.3rem .55rem;border:1px solid #ad9765;border-radius:.35rem;background:#373123;color:#fff0d6;font:inherit;font-size:.87rem}
+#playtest #instructions,#playtest #rotation{font-size:.86rem;margin:.35rem 0}
+@media(max-height:480px){#playtest .pig-action-canvas{height:clamp(164px,55vh,280px)}}
