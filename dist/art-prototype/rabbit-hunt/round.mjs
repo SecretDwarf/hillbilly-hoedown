@@ -2,7 +2,7 @@ import {tryCarry,tryDrop} from '../../field-games/carry.js';
 import {venue,freshRabbitHuntSeat,canWalkRabbitHunt} from './venue.mjs';
 
 export const RABBIT_HUNT_TAKE_RANGE=.55;
-const MOVE_STEP=.24;
+export const RABBIT_HUNT_MOVE_STEP=.24;
 const CARRY_OFFSET=.16;
 const FARMER_TAG_RANGE=.60;
 export const RABBIT_HUNT_BANK_RANGE=.40;
@@ -36,7 +36,7 @@ export function rabbitHuntCarriedPose(state){
 
 function moveActor(state,role,{dx,dy}){
   if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>1||Math.abs(dy)>1||(!dx&&!dy))return state;
-  const scale=MOVE_STEP/Math.max(1,Math.hypot(dx,dy));
+  const scale=RABBIT_HUNT_MOVE_STEP/Math.max(1,Math.hypot(dx,dy));
   const from=state.actors[role].position;
   const [x,y]=from;
   const position=[x+dx*scale,y+dy*scale];
@@ -58,11 +58,14 @@ function bankCarrot(state,{carrotId}){
     banked:Object.freeze([...state.banked,release.ground])});
 }
 
+export function rabbitHuntCanTag(from,to){
+  return canWalkRabbitHunt(from,to)&&Math.hypot(from[0]-to[0],from[1]-to[1])<=FARMER_TAG_RANGE;
+}
+
 function farmerTag(state){
   const from=state.actors.farmer.position,to=state.actors.rabbit.position;
   const carried=state.held.find(({actorId})=>actorId==='rabbit');
-  if(!carried||Math.hypot(from[0]-to[0],from[1]-to[1])>FARMER_TAG_RANGE||
-      !canWalkRabbitHunt(from,to))return state;
+  if(!carried||!rabbitHuntCanTag(from,to))return state;
   // Land at the rabbit's last valid foot position, not at a client-supplied
   // point or the animated carry offset. This is a loose item, never credit.
   const released=tryDrop(state.held,'rabbit',carried.objectId,to,point=>canWalkRabbitHunt(point));
