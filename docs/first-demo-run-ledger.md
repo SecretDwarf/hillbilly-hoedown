@@ -1694,3 +1694,9 @@ Windows readback confirmed G02-QA.03 and its handoff receipt.
 Windows readback confirmed G02-LINK.03 with matching SHA and handoff receipt.
 
 | G03-MAP.01 | claimed | Harvey / 2026-12-20 02:49 UTC | 2f1082f0e707e9e29d0cb9f0fab2ef77a7d1dda6 | `dist/art-prototype/rabbit-hunt/venue.mjs` and `tests/rabbit-hunt-venue.test.mjs` only; collision walkthrough toward F01.01. |
+
+### G03-MAP.01 verified playtest integration
+
+| G03-MAP.01 | accepted | Harvey | 70032fad78528b6eb342a1cb7353e525c9a1968d | The canonical G03 venue has a bounded garden, trailhead, narrow gate approach, four raised beds, and a Carrot Patch Gate mesh. A 110-step collision walkthrough reached the authored entry. Tests rejected the yard boundary, a gate post, a diagonal shoulder shortcut and a sweep across a bed while accepting the open row lane. Two focused checks and 542 default checks passed with sixteen opt-in skips. Map collision only: no browser scene or playable kickoff claimed. |
+
+215 accepted. Windows TASKS.md receipt pending readback.
