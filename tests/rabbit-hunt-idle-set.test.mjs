@@ -41,6 +41,19 @@ test('the static venue labels the round as Preview and offers no scoring or game
   assert.doesNotMatch(html,/<button\b|id="score"|[?&]mode=/);
 });
 
+test('the controlled fixture carries the same carrot and never fabricates a bank or score',async()=>{
+  const {rabbitHuntPropPreview:fixture}=await import('../dist/art-prototype/rabbit-hunt/prop-preview.mjs');
+  const ready=fixture('ready'),carried=fixture('carried');
+  assert.equal(fixture('scored'),null);
+  assert.deepEqual(ready.carrot.slice(0,2),venue.objective);
+  assert.notDeepEqual(carried.carrot,ready.carrot);
+  assert.ok(Math.hypot(carried.carrot[0]-carried.rabbit.position[0],carried.carrot[1]-carried.rabbit.position[1])<.3);
+  assert.ok(canWalkRabbitHunt(ready.rabbit.position,carried.rabbit.position));
+  assert.match(ready.label,/Ready/);assert.match(carried.label,/Busy: carrying, not banked/);
+  assert.notEqual(ready.symbol,carried.symbol);
+  for(const frame of [ready,carried])assert.deepEqual(Object.keys(frame).sort(),['carrot','label','rabbit','state','symbol']);
+});
+
 const origin=process.env.RABBIT_HUNT_PREVIEW_ORIGIN;
 test('real Chromium renders the garden, carrot, burrow and stash in desktop and phone-landscape Preview',{
   skip:origin?false:'Set RABBIT_HUNT_PREVIEW_ORIGIN for Chromium',timeout:60_000
@@ -57,6 +70,17 @@ test('real Chromium renders the garden, carrot, burrow and stash in desktop and 
     assert.equal(await page.$$eval('#markers span',m=>m.filter(e=>e.style.top&&e.style.left).length),3);
     assert.equal(await page.$eval('canvas',el=>el.getContext('webgl').getError()),0);
     if(viewport.isMobile)assert.ok(await page.$eval('#landmarks',el=>el.getBoundingClientRect().bottom<=innerHeight));
+    const loc=()=>page.$eval('#markers span',el=>[el.style.left,el.style.top]);
+    const ready=await loc();
+    await page.select('#prop-example','carried');
+    await page.waitForSelector('#prop-cue[data-prop="carried"]:not([hidden])');
+    assert.match(await page.$eval('#prop-cue',el=>el.textContent),/→ Busy: carrying, not banked/);
+    assert.notDeepEqual(await loc(),ready);
+    if(viewport.isMobile)assert.ok(await page.$eval('#prop-cue',el=>el.getBoundingClientRect().bottom<=innerHeight));
+    await page.select('#prop-example','ready');
+    assert.deepEqual(await loc(),ready);
+    assert.equal(await page.$('#score'),null);
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
     const screenshot=process.env.RABBIT_HUNT_PREVIEW_SCREENSHOTS;
     if(screenshot)await page.screenshot({path:screenshot+'-'+viewport.width+'.png'});
   }
