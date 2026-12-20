@@ -1616,3 +1616,9 @@ Local readback confirmed G02-SHOT.01, G02-SHOT.02 and G02-ART.03 in Windows TASK
 Windows readback confirmed G02-SHOT.03 with matching SHA and receipt.
 
 | G02-SHOT.04 | claimed | Harvey / 2026-12-20 01:57 UTC | 6dde5aec012a4bd660d329d67f9e04535d58f5f6 | `dist/art-prototype/greased-pig/{action-view.mjs,preview.css}` and `tests/greased-pig-outcome-art.test.mjs` only. |
+
+### G02-SHOT.04 verified playtest integration
+
+| G02-SHOT.04 | accepted | Harvey | 36e31e293a8eaa219ba9f078c46bfaa87e711e19 | In Chromium at 1080×760 and 570×320, both the system reduced-motion setting and the saved still-camera preference showed the same held-pig catch or loose-pig timeout with no dissolve. Skip cancelled the normal dissolve and showed identical camera framing and result text. Full round snapshots and next-round spawn fixtures stayed unchanged. All three focused checks and 536 default checks passed (nine opt-in skips). Component verification; roster launch remains separate. |
+
+208 accepted. Windows TASKS.md receipt pending readback.
