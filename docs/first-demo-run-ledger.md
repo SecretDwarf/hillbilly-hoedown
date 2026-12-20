@@ -1452,3 +1452,7 @@ Local readback (Dec 19, 5:31 p.m. Mountain): G02-INPUT.02–.05, G02-FAIL.01, F0
 | G02-FAIL.02 | accepted | Harvey | e709ff2fc4aebb9a9124f3b3319c6cdb6fd8a0db | One continuous keyboard scenario let an actual first grip slip, proved premature and out-of-range retries award nothing, then chased and re-grabbed the same moving pig without restarting. Only the completed live cue awarded one catch, and repeat input did not duplicate it. Nine focused checks and 507 default tests passed; four opt-in browser checks skipped. Regression test only; no new game rules or browser kickoff. |
 
 191 accepted. Local receipt for G02-FAIL.02 pending readback.
+
+Local readback confirmed G02-FAIL.02 in Windows TASKS.md; local source checkout unchanged.
+
+| G02-RULE.01 | claimed | Harvey / 2026-12-20 01:15 UTC | a8dc8575c4a6aeb7973610433446630a6784b887 | `dist/art-prototype/greased-pig/{movement,round-input,score}.mjs` and `tests/greased-pig-rules.test.mjs` only. |
