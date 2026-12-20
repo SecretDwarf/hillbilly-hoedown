@@ -2,7 +2,10 @@ import {homeReturnHref,planVenueTrip} from './home-venue-routes.mjs';
 
 const key='hillbilly:home:departure:v1';
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]{8,80}$/i.test(id);
-const validVenue=venue=>Boolean(planVenueTrip(venue,'noticeboard',[venue]));
+const hasOfficialRoute=venue=>Boolean(planVenueTrip(venue,'noticeboard',[venue]));
+// Greased Pig can restore a saved ranch pose before it is an official
+// reward route. A return marker never unlocks official play by itself.
+const validVenue=venue=>venue==='greased-pig'||hasOfficialRoute(venue);
 const validPose=pose=>pose && [pose.x,pose.y,pose.angle].every(Number.isFinite);
 const browserStorage=()=>globalThis.sessionStorage;
 
@@ -20,7 +23,7 @@ export function readHomeDeparture(id, venue, storage) {
 // A URL or a completed/cancelled return marker alone does not authorize official play.
 export function homeTripRoundSource(id,venue,storage) {
  const marker=readHomeDeparture(id,venue,storage);
- return marker&&!marker.completed&&!marker.cancelled?'official':'practice';
+ return hasOfficialRoute(venue)&&marker&&!marker.completed&&!marker.cancelled?'official':'practice';
 }
 
 export function recordHomeDeparture(id, venue, pose, storage) {
