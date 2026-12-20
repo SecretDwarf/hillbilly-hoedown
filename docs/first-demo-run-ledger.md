@@ -1900,3 +1900,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 239 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, G03-SOLO.01, and G03-SOLO.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-SOLO.03 | claimed | Harvey / scheduled 2026-12-20 14:30 UTC (expires 15:00 UTC) | f33234a389390d7a0dfe467d97c4e5f1d940f16f | `dist/art-prototype/rabbit-hunt/solo-session.mjs` and `tests/rabbit-hunt-solo-session.test.mjs` only; Pause and Resume. |
+
+### G03-SOLO.03 verified playtest integration
+
+| G03-SOLO.03 | accepted | Harvey | 1ded4d4266d53a45eb0326dc9f80c8e156fdbdaf | Changed `dist/art-prototype/rabbit-hunt/solo-session.mjs` and `tests/rabbit-hunt-solo-session.test.mjs`. Tested the real keyboard and touch adapters against the session: Pause and Resume clear held directions, paused inputs are rejected, and a 45-second paused tick leaves the same round, seats and clock untouched. Fractional time resumes from where it stopped. Eleven focused and 581 default tests passed; 20 opt-in skips. Browser UI, Cancel and deployment not included. |
+
+240 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, G03-SOLO.01, G03-SOLO.02, and G03-SOLO.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
