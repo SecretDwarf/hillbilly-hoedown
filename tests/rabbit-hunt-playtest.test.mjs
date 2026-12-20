@@ -78,7 +78,7 @@ async function controlRabbitFrames(page){
   return count=>page.evaluate(n=>window.stepRabbitFrames(n),count);
 }
 
-test('desktop keyboard round allows a farmer interception and a real burrow finish',{
+test('desktop keyboard round allows interception, a real burrow finish and a fresh replay',{
   skip:!origin,timeout:90_000
 },async t=>{
   const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
@@ -138,6 +138,18 @@ test('desktop keyboard round allows a farmer interception and a real burrow fini
   await step(40);
   assert.equal(await page.$eval(terminal,el=>el.dataset.roundId),finished);
   assert.equal(await page.$eval('[data-field=score]',el=>el.textContent),'1 carrot stashed');
+  await page.click('#replay');
+  await page.waitForSelector(active);
+  const replay=await page.$eval(active,el=>el.dataset.roundId);
+  assert.notEqual(replay,finished);
+  assert.equal(await target(),'row');
+  assert.equal(await result(),null);
+  assert.equal(await page.$eval('[data-field=score]',el=>el.textContent),'');
+  assert.equal(await page.$eval('#round-clock',el=>el.textContent),'30s');
+  assert.equal(await page.$('#return a:not([hidden])'),null);
+  await page.keyboard.press('e');
+  assert.equal(await target(),'row','old movement and carry do not survive Replay');
+  assert.equal(await result(),null);
   assert.deepEqual(errors,[]);
 });
 
@@ -211,5 +223,56 @@ test('narrow landscape touch recovers a genuinely loose carrot and scores only a
   assert.equal(await page.$eval(terminal,el=>el.dataset.roundId),id);
   assert.equal(await target(),'banked');
   assert.equal(await page.$eval('[data-field=score]',el=>el.textContent),'1 carrot stashed');
+  assert.deepEqual(errors,[]);
+});
+
+test('cancelling a live Rabbit Hunt carry returns to the captured ranch station',{
+  skip:!origin,timeout:140_000
+},async t=>{
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewport({width:1080,height:760});
+  const step=await controlRabbitFrames(page);
+  await page.goto(new URL('/art-prototype/homestead/?ranch-qa=rabbit-hunt',origin).href);
+  await page.waitForSelector('#travel-rabbit-trial');
+  const slot='hillbilly:home:departure:v1';
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),slot),null);
+  // Use the real opt-in departure; it captures the player's current pose.
+  await Promise.all([page.waitForNavigation(),page.$eval('#travel-rabbit-trial',el=>el.click())]);
+  const trip=new URL(page.url()).searchParams.get('departure');
+  assert.ok(trip);
+  const marker=await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),slot);
+  assert.equal(marker.id,trip);
+  assert.equal(marker.venue,'rabbit-hunt');
+  assert.ok(['x','y','angle'].every(key=>Number.isFinite(marker.pose[key])));
+  const save=()=>page.evaluate(()=>Object.entries(localStorage).sort());
+  const before=await save();
+  await page.waitForSelector('#playtest[data-mode=solo][data-phase=ready]');
+  await step(31);
+  await page.click('#start');
+  await page.waitForSelector('#playtest[data-phase=playing][data-round-id]');
+  await step(1);
+  for(const [key,count] of [['ArrowRight',3],['ArrowUp',7]]){
+    await page.keyboard.down(key);
+    try{await step(count);}finally{await page.keyboard.up(key);}
+  }
+  await page.keyboard.press('e');
+  assert.equal(await page.$eval('.rabbit-action',el=>el.dataset.target),'carried');
+  await page.click('#leave');
+  await page.waitForSelector('#playtest[data-phase=cancelled]');
+  assert.equal(await page.$('.rabbit-round-result:not([hidden])'),null);
+  assert.deepEqual(await save(),before);
+  await Promise.all([page.waitForNavigation(),page.click('#return a:not([hidden])')]);
+  const returnUrl=new URL(page.url());
+  assert.equal(returnUrl.pathname,'/art-prototype/homestead/');
+  assert.equal(returnUrl.searchParams.get('arrival'),'noticeboard');
+  assert.equal(returnUrl.searchParams.get('returnTrip'),trip);
+  await page.waitForSelector('canvas[data-arrival="captured"]');
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),slot),null);
+  assert.deepEqual(await save(),before);
   assert.deepEqual(errors,[]);
 });
