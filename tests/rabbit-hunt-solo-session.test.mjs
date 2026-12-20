@@ -206,3 +206,59 @@ test('a completed deposit cannot be replaced by a cancellation receipt',()=>{
   assert.strictEqual(solo.view().live.result,completed);
   assert.deepEqual(receipts,[]);
 });
+
+test('Replay after a real deposit creates clean objects and a new clock, without reusing any prior round ID',()=>{
+  const ids=['first','first','second','first','third'];
+  let mints=0,releases=0;
+  const solo=createRabbitHuntSoloSession({partyId:'party',readyMs:0,durationMs:253,
+    mintRoundId:()=>ids[mints++],releaseControls:()=>{releases++;}});
+  assert.equal(solo.replay(),false);
+  solo.ready();solo.start();
+  const spawn=solo.view().live;
+  assert.equal(solo.replay(),false);
+  assert.equal(mints,1);
+
+  // Leave a fractional tick in the first round, then bank with real input.
+  solo.tick(.75);
+  carryToBurrow(solo);
+  assert.equal(solo.input('rabbit',{type:'interact'}),true);
+  const completed=solo.view(),firstResult=completed.live.result;
+  assert.equal(firstResult.status,'completed');
+  assert.equal(firstResult.scores.rabbit,1);
+  assert.equal(completed.live.banked.length,1);
+  assert.equal(solo.replay(),false,'a duplicate ID must leave the confirmed result untouched');
+  assert.strictEqual(solo.view().live.result,firstResult);
+  assert.equal(releases,0);
+  assert.equal(solo.replay(),true);
+  const second=solo.view();
+  assert.equal(second.identity.partyId,completed.identity.partyId);
+  assert.equal(second.identity.roundId,'second');
+  assert.deepEqual(second.live,spawn);
+  assert.notStrictEqual(second.live.actors,spawn.actors);
+  assert.equal(second.live.result,null);
+  assert.equal(releases,1);
+  assert.equal(solo.input('rabbit',{type:'interact'},'first'),false);
+  assert.deepEqual(solo.tick(60000,{roundId:'first'}),second);
+  assert.equal(solo.tick(.25).remainingMs,253,'the replay does not inherit the fractional clock');
+  const timeout=solo.tick(253).live.result;
+  assert.equal(timeout.status,'timeout');
+  assert.deepEqual(timeout.scores,{rabbit:0,farmer:0});
+  assert.equal(solo.replay(),false,'an older round ID cannot be reused either');
+  assert.strictEqual(solo.view().live.result,timeout);
+  assert.equal(solo.replay(),true);
+  assert.equal(solo.view().identity.roundId,'third');
+  assert.deepEqual(solo.view().live,spawn);
+  assert.equal(firstResult.scores.rabbit,1);
+  assert.equal(releases,2);
+});
+
+test('Replay cannot reopen a cancelled or paused round',()=>{
+  const solo=begin(253);
+  solo.start();
+  solo.pause();
+  assert.equal(solo.replay(),false);
+  solo.cancel();
+  assert.equal(solo.replay(),false);
+  assert.equal(solo.view().phase,'cancelled');
+  assert.equal(solo.view().live,null);
+});

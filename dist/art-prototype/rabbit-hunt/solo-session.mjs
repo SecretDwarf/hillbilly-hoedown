@@ -15,6 +15,7 @@ export function createRabbitHuntSoloSession({
   let prep=stepReady(readyMs,0);
   if(prep===null)throw new RangeError('Invalid Rabbit Hunt Ready duration');
   let phase='idle',identity=null,round=null,fractionMs=0;
+  const usedRoundIds=new Set();
 
   function ready(){
     if(phase!=='idle')return false;
@@ -22,13 +23,22 @@ export function createRabbitHuntSoloSession({
     return true;
   }
 
-  function start(){
-    if(phase!=='ready'||prep!==0)return false;
+  function openRound(){
     const roundId=mintRoundId();
-    if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId)return false;
+    if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId||usedRoundIds.has(roundId))return false;
     round=createRabbitHuntSolo({humanRole,durationMs});
+    usedRoundIds.add(roundId);
+    fractionMs=0;
     identity=Object.freeze({partyId,roundId,activity:'G03',humanRole});
     phase='playing';
+    return true;
+  }
+
+  function start(){return phase==='ready'&&prep===0&&openRound();}
+
+  function replay(){
+    if(phase!=='playing'||!round.snapshot().result||!openRound())return false;
+    releaseControls();
     return true;
   }
 
@@ -95,5 +105,5 @@ export function createRabbitHuntSoloSession({
     return phase==='playing'&&roundId===identity?.roundId&&round.input(role,action);
   }
 
-  return Object.freeze({ready,start,pause,resume,cancel,view,tick,input});
+  return Object.freeze({ready,start,pause,resume,cancel,replay,view,tick,input});
 }
