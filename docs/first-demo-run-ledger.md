@@ -1796,3 +1796,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 226 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, and G03-INPUT.03 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-INPUT.04 | claimed | Harvey / scheduled 2026-12-20 08:00 UTC (expires 08:30 UTC) | a716aa94cce47678a8b06d17ab91d3c4b6e71634 | `dist/art-prototype/rabbit-hunt/{round-input,keyboard}.mjs` and `tests/rabbit-hunt-keyboard.test.mjs` only; keyboard to shared controller adapter. |
+
+### G03-INPUT.04 verified playtest integration
+
+| G03-INPUT.04 | accepted | Harvey | d620ef65a72daecff12d3dff3348338a6f4b948f | Added `dist/art-prototype/rabbit-hunt/{round-input,keyboard}.mjs` and `tests/rabbit-hunt-keyboard.test.mjs`. Arrows/WASD and E/Space reach the actual burrow and bank once via the same adapter callable by bots. EventTarget keyboard route matched direct intent state step-by-step; keyup, blur, auto-repeat and disposal checks passed. Thirteen focused and 558 default tests passed; eighteen default opt-ins skipped. No browser entry, touch or real bot scheduling yet. |
+
+227 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, and G03-INPUT.04 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
