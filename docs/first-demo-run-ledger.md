@@ -1892,3 +1892,9 @@ G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to u
 238 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, and G03-SOLO.01 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G03-SOLO.02 | claimed | Harvey / scheduled 2026-12-20 14:00 UTC (expires 14:30 UTC) | f1b157920b4e0c3cb1e28d932c12e28671792cb1 | `dist/art-prototype/rabbit-hunt/{solo-round,solo-session}.mjs` and `tests/rabbit-hunt-solo-session.test.mjs` only; Ready and authoritative clock. |
+
+### G03-SOLO.02 verified playtest integration
+
+| G03-SOLO.02 | accepted | Harvey | 5fbafbd64a63574ac378851d68f0a2a71cad8c60 | Changed `dist/art-prototype/rabbit-hunt/{solo-round,solo-session}.mjs` and `tests/rabbit-hunt-solo-session.test.mjs`. Ready is preparation only; explicit Start mints one identity with the correct human and farmhand seats. Fragmented ticks match whole ticks, hidden/stale work is ignored, and the simulator settles the exact deadline before a simultaneous farmhand decision. Twelve focused and 580 default tests passed; 20 opt-in skips. Pause/Resume, browser launch and deployment not included. |
+
+239 accepted. Windows laptop offline: G02-QA.04, G02-QA.05, G02-LINK.05, G03-MAP.02, G03-MAP.03, G03-ART.01, G03-ART.02, G03-INPUT.01, G03-INPUT.02, G03-INPUT.03, G03-INPUT.04, G03-INPUT.05, G03-FAIL.01, G03-FAIL.02, G03-RULE.01, G03-RULE.02, G03-RULE.03, G03-WATCH.01, G03-WATCH.02, G03-WATCH.03, G03-ART.03, G03-SOLO.01, and G03-SOLO.02 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
