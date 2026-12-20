@@ -1730,3 +1730,5 @@ Windows readback confirmed G02-LINK.04 in the project tracker.
 218 accepted. Windows laptop offline: G02-QA.04 and G02-QA.05 TASKS.md checkboxes and handoff receipts pending reconciliation, in that order.
 
 | G02-LINK.05 | claimed | Harvey / scheduled 2026-12-20 04:00 UTC (expires 04:30 UTC) | ef1a92e71a09649919b65a7a0911c5d70541130c | `dist/art-prototype/lobby/ranch-directory.mjs`, `dist/art-prototype/greased-pig/playtest.mjs`, and `tests/ranch-directory.test.mjs` only. Expose verified local Watch and Solo while retaining scenery Preview. |
+
+G02-LINK.05 claim scope also includes `tests/greased-pig-playtest.test.mjs` to update its pre-promotion assertion without weakening the no-evidence fallback check.
