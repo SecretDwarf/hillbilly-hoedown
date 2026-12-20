@@ -1632,3 +1632,7 @@ Windows readback confirmed G02-SHOT.04 and its handoff receipt.
 | G02-LINK.01 | accepted | Harvey | 567891e9905aae908010095f154f23a5b06f84ab | The Showcase roster resolves canonical G02 to the Mud Pen Gate, separately from walkable home stations. Narrow-landscape Chromium opened the roster via Play solo, confirmed the Preview badge and no Watch or Solo link on G02, and clicked View venue through to the actual WebGL scenery without a round or score. Fox practice links stayed unchanged. Eight focused checks including the browser check passed; 537 default checks passed with ten opt-in skips. |
 
 209 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-LINK.01 and its handoff receipt.
+
+| G02-LINK.02 | claimed | Harvey / 2026-12-20 02:15 UTC | 507032fa2f7fb12f9c563f12bd88354c7e58af1c | `dist/art-prototype/greased-pig/{playtest.html,playtest.mjs,action-view.mjs,result-view.mjs,preview.css}` and `tests/greased-pig-playtest.test.mjs` only. |
