@@ -1622,3 +1622,7 @@ Windows readback confirmed G02-SHOT.03 with matching SHA and receipt.
 | G02-SHOT.04 | accepted | Harvey | 36e31e293a8eaa219ba9f078c46bfaa87e711e19 | In Chromium at 1080×760 and 570×320, both the system reduced-motion setting and the saved still-camera preference showed the same held-pig catch or loose-pig timeout with no dissolve. Skip cancelled the normal dissolve and showed identical camera framing and result text. Full round snapshots and next-round spawn fixtures stayed unchanged. All three focused checks and 536 default checks passed (nine opt-in skips). Component verification; roster launch remains separate. |
 
 208 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-SHOT.04 and its handoff receipt.
+
+| G02-LINK.01 | claimed | Harvey / 2026-12-20 02:10 UTC | 641436d6db571899f7ecdb054e630e01bb294563 | `dist/art-prototype/{lobby/ranch-directory.mjs,showcase/showcase.mjs}` and `tests/ranch-directory.test.mjs` only. |
