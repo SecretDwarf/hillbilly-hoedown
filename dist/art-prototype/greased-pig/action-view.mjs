@@ -4,6 +4,7 @@ import {farmerLook} from '../player-look/farmer-look.mjs';
 import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
 import {readStillCamera} from '../showcase/access-preferences.mjs';
 import {greasedPigIdleSet} from './idle-set.mjs';
+import {venue} from './venue.mjs';
 import {greasedPigOpeningCamera} from './opening-camera.mjs';
 import {greasedPigResultCamera} from './result-camera.mjs';
 import {greasedPigOutcomeArt} from './outcome-art.mjs';
@@ -16,7 +17,7 @@ const controls=[
 
 // A view only: the host supplies simulator frames and binds the returned
 // buttons to the established input adapter. Rendering never advances time.
-export function mountGreasedPigAction(host,{spectator=false}={}){
+export function mountGreasedPigAction(host,{spectator=false,showEntry=false}={}){
   const doc=host.ownerDocument;
   const create=(parent,tag,className)=>{
     const element=doc.createElement(tag);
@@ -31,6 +32,8 @@ export function mountGreasedPigAction(host,{spectator=false}={}){
   const target=create(viewport,'span','pig-action-target');
   target.textContent='Pig';
   target.setAttribute('aria-hidden','true');
+  const entry=showEntry?create(viewport,'span','pig-action-entry'):null;
+  if(entry){entry.hidden=true;entry.textContent=venue.landmark.name;}
   const sidebar=create(panel,'div','pig-action-sidebar');
   const cue=create(sidebar,'p','pig-action-cue');
   cue.setAttribute('role','status');
@@ -102,6 +105,13 @@ export function mountGreasedPigAction(host,{spectator=false}={}){
     const at=projectInteractionAnchor([...latest.pig,1.15],frame);
     target.hidden=!at;
     if(at){target.style.left=at.x+'px';target.style.top=at.y+'px';}
+    if(entry){
+      // Use the same entry anchor as the scenery Preview; the simulator's
+      // clock retires the label without introducing a second timer.
+      const marker=latest.result||latest.now>=2000?null:frame.entryMarker;
+      entry.hidden=!marker;
+      if(marker){entry.style.left=marker.x+'px';entry.style.top=marker.y+'px';}
+    }
   }
   const resize=new ResizeObserver(paint);
   resize.observe(canvas);

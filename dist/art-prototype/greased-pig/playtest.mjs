@@ -21,7 +21,7 @@ function text(id,value){if($(id).textContent!==value)$(id).textContent=value;}
 function begin(selected){
   if(mode)return;
   try {
-    action=mountGreasedPigAction(stage,{spectator:selected==='watch'});
+    action=mountGreasedPigAction(stage,{spectator:selected==='watch',showEntry:true});
   } catch {
     $('round').hidden=false;
     stage.replaceChildren();

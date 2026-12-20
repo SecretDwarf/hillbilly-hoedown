@@ -29,10 +29,10 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 .pig-round-result h2{margin:0 0 .2rem;font-size:clamp(1.05rem,3.5vw,1.45rem)}
 .pig-round-result p{margin:.18rem 0;overflow-wrap:anywhere}
 
-#entry-marker{position:absolute;transform:translate(-50%,1.35rem);background:#1b2017f5;color:#fff0d6;border:1px solid #e0c08a;border-radius:.35rem;padding:.18rem .4rem;font-size:clamp(.68rem,2.2vw,.85rem);font-weight:650;white-space:nowrap;pointer-events:none}
-#entry-marker[hidden]{display:none}
+#entry-marker,.pig-action-entry{position:absolute;transform:translate(-50%,1.35rem);background:#1b2017f5;color:#fff0d6;border:1px solid #e0c08a;border-radius:.35rem;padding:.18rem .4rem;font-size:clamp(.68rem,2.2vw,.85rem);font-weight:650;white-space:nowrap;pointer-events:none}
+#entry-marker[hidden],.pig-action-entry[hidden]{display:none}
 
-#entry-marker::before{content:'';position:absolute;left:50%;top:-.36rem;width:.55rem;height:.55rem;transform:translateX(-50%) rotate(45deg);background:#1b2017;border-top:1px solid #e0c08a;border-left:1px solid #e0c08a}
+#entry-marker::before,.pig-action-entry::before{content:'';position:absolute;left:50%;top:-.36rem;width:.55rem;height:.55rem;transform:translateX(-50%) rotate(45deg);background:#1b2017;border-top:1px solid #e0c08a;border-left:1px solid #e0c08a}
 
 .pig-action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,12rem);gap:.45rem;margin:.4rem 0}
 .pig-action-viewport{position:relative;min-width:0;overflow:hidden;border:1px solid #75644a;border-radius:.55rem}

@@ -48,3 +48,36 @@ test('the actual WebGL Preview shows its entry marker and renders both layouts f
   }
   assert.deepEqual(errors,[]);
 });
+
+test('the playable Watch and Solo kickoffs frame the Mud Pen Gate in both layouts',{
+  skip:origin?false:'Set GREASED_PIG_OPENING_ORIGIN to a local dist server for Chromium',timeout:60_000
+},async t=>{
+  const puppeteer=createRequire(import.meta.url)('puppeteer-core');
+  const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader',...(process.env.CHROMIUM_PATH?.startsWith('/tmp/')?['--no-sandbox']:[])]});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(), errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const url=new URL('/art-prototype/greased-pig/playtest.html',origin).href;
+  for(const viewport of [{width:1080,height:760},{width:570,height:320,isMobile:true,hasTouch:true,isLandscape:true}]){
+    await page.setViewport(viewport);
+    for(const mode of ['watch','solo']){
+      await page.goto(url);
+      await page.click('#'+mode);
+      if(mode==='solo'){
+        await page.waitForSelector('#start:not(:disabled)');
+        await page.click('#start');
+      }
+      await page.waitForSelector('main[data-phase="playing"] .pig-action-entry:not([hidden])',{visible:true});
+      const shown=await page.$eval('.pig-action-entry',node=>{
+        const r=node.getBoundingClientRect(),c=node.parentElement.getBoundingClientRect();
+        return {text:node.textContent,inside:r.width>0&&r.left>=c.left&&r.right<=c.right&&r.top>=c.top&&r.bottom<=c.bottom};
+      });
+      assert.deepEqual(shown,{text:venue.landmark.name,inside:true});
+      if(process.env.GREASED_PIG_OPENING_OUTPUT)
+        await page.screenshot({path:process.env.GREASED_PIG_OPENING_OUTPUT+'-'+viewport.width+'-'+mode+'.png'});
+      await page.waitForSelector('.pig-action-entry[hidden]');
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
