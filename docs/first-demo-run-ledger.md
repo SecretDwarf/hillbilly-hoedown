@@ -1660,3 +1660,7 @@ Windows readback confirmed G02-LINK.02 and its handoff receipt.
 | G02-QA.01 | accepted | Harvey | 3a3209a550ef1ccf46d5f9b1e9156b148d1332f9 | Desktop Chromium 1080×760 opened the real G02 Solo local playtest and used native keyboard input. The early grip slipped with no result or catch; the player chased again, grabbed, followed both grip prompts, and saw the confirmed 1–0 finish. The test steps the page clock and fixes randomness only; it never injects scores or inputs into the game model. Browser check and 538 default checks passed with thirteen opt-in skips. Desktop emulation was not a physical phone or a Windows-browser test. |
 
 211 accepted. Windows TASKS.md receipt pending readback.
+
+Windows readback confirmed G02-QA.01 and the separate F01.01 partial note.
+
+| G02-QA.02 | claimed | Harvey / 2026-12-20 02:23 UTC | 606f8c5e1b39c2290dec579fa4318fca63ea11cd | `dist/art-prototype/greased-pig/preview.css` and `tests/greased-pig-desktop-recovery.test.mjs` only. |
