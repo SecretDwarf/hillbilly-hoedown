@@ -4,11 +4,11 @@ import {rabbitHuntOppositeRole} from './score.mjs';
 
 // The Solo host owns the farmhand tick. Keyboard and touch submit through
 // input(), which can address only the assigned human seat.
-export function createRabbitHuntSolo({humanRole='rabbit'}={}){
+export function createRabbitHuntSolo({humanRole='rabbit',durationMs}={}){
   const farmhand=rabbitHuntOppositeRole(humanRole);
   if(!farmhand)throw new TypeError('Rabbit Hunt Solo needs an authored human seat');
   const seats=Object.freeze({human:humanRole,farmhand});
-  const round=createRabbitHuntStandardRound();
+  const round=createRabbitHuntStandardRound({durationMs});
   const snapshot=()=>Object.freeze({...round.snapshot(),seats});
 
   function input(role,action){
@@ -20,5 +20,5 @@ export function createRabbitHuntSolo({humanRole='rabbit'}={}){
     return decision!==null&&round.input(seats.farmhand,decision);
   }
 
-  return Object.freeze({snapshot,input,stepFarmhand});
+  return Object.freeze({snapshot,input,stepFarmhand,advance:round.advance});
 }

@@ -1,0 +1,71 @@
+import {stepReady} from '../hud/round-timing.mjs';
+import {createRabbitHuntSolo} from './solo-round.mjs';
+import {RABBIT_HUNT_STANDARD_DURATION_MS} from './round-model.mjs';
+import {rabbitHuntOppositeRole} from './score.mjs';
+
+const FARMHAND_STEP_MS=100;
+
+export function createRabbitHuntSoloSession({
+  partyId,humanRole='rabbit',mintRoundId=()=>crypto.randomUUID(),
+  readyMs=3000,durationMs=RABBIT_HUNT_STANDARD_DURATION_MS
+}={}){
+  if(typeof partyId!=='string'||!partyId.trim())throw new TypeError('Rabbit Hunt Solo needs a party ID');
+  if(!rabbitHuntOppositeRole(humanRole))throw new TypeError('Rabbit Hunt Solo needs an authored human seat');
+  if(!Number.isSafeInteger(durationMs)||durationMs<=0)throw new RangeError('Invalid Rabbit Hunt duration');
+  let prep=stepReady(readyMs,0);
+  if(prep===null)throw new RangeError('Invalid Rabbit Hunt Ready duration');
+  let phase='idle',identity=null,round=null,fractionMs=0;
+
+  function ready(){
+    if(phase!=='idle')return false;
+    phase='ready';
+    return true;
+  }
+
+  function start(){
+    if(phase!=='ready'||prep!==0)return false;
+    const roundId=mintRoundId();
+    if(typeof roundId!=='string'||!roundId.trim()||roundId===partyId)return false;
+    round=createRabbitHuntSolo({humanRole,durationMs});
+    identity=Object.freeze({partyId,roundId,activity:'G03',humanRole});
+    phase='playing';
+    return true;
+  }
+
+  function view(){
+    const live=round?.snapshot()??null;
+    return Object.freeze({phase:live?.result?'result':phase,readyMs:phase==='ready'?prep:null,
+      identity,remainingMs:live?.remainingMs??null,live});
+  }
+
+  function tick(deltaMs,{hidden=false,roundId=identity?.roundId}={}){
+    if(roundId!==identity?.roundId||hidden||!Number.isFinite(deltaMs)||deltaMs<=0)return view();
+    if(phase==='ready'){
+      prep=stepReady(prep,deltaMs,{running:true,hidden:false});
+    }else if(phase==='playing'){
+      let live=round.snapshot();
+      if(live.result)return view();
+      const elapsed=Math.min(live.remainingMs,deltaMs+fractionMs);
+      let whole=Math.floor(elapsed);
+      fractionMs=elapsed-whole;
+      // Segment at bot decision boundaries measured on the simulator clock.
+      // A deadline at the same instant always settles before a bot acts.
+      while(whole>0&&!live.result){
+        const step=Math.min(whole,FARMHAND_STEP_MS-live.now%FARMHAND_STEP_MS);
+        live=round.advance(step);
+        whole-=step;
+        if(!live.result&&live.now%FARMHAND_STEP_MS===0){
+          round.stepFarmhand();
+          live=round.snapshot();
+        }
+      }
+    }
+    return view();
+  }
+
+  function input(role,action,roundId=identity?.roundId){
+    return phase==='playing'&&roundId===identity?.roundId&&round.input(role,action);
+  }
+
+  return Object.freeze({ready,start,view,tick,input});
+}

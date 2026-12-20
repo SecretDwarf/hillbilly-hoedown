@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRabbitHuntSoloSession} from '../dist/art-prototype/rabbit-hunt/solo-session.mjs';
+
+test('Ready is preparation only; explicit Start mints exactly one round and binds the authored human seat',()=>{
+  let mints=0;
+  const solo=createRabbitHuntSoloSession({partyId:'party',readyMs:250,humanRole:'farmer',
+    mintRoundId:()=>{mints++;return 'round';}});
+  const move={type:'move',dx:-1,dy:0};
+  assert.equal(solo.start(),false);
+  assert.equal(solo.input('farmer',move),false);
+  assert.equal(solo.ready(),true);
+  assert.equal(solo.ready(),false);
+  assert.equal(solo.tick(250,{hidden:true}).readyMs,250);
+  assert.equal(solo.tick(249).readyMs,1);
+  assert.equal(solo.start(),false);
+  assert.equal(solo.tick(10000).readyMs,0);
+  assert.equal(solo.view().live,null);
+  assert.equal(solo.view().remainingMs,null);
+  assert.equal(mints,0);
+  assert.equal(solo.start(),true);
+  const playing=solo.view();
+  assert.equal(playing.phase,'playing');
+  assert.deepEqual(playing.identity,{partyId:'party',roundId:'round',activity:'G03',humanRole:'farmer'});
+  assert.deepEqual(playing.live.seats,{human:'farmer',farmhand:'rabbit'});
+  assert.equal(playing.live.now,0);
+  assert.equal(playing.remainingMs,30000);
+  assert.equal(solo.start(),false);
+  assert.equal(mints,1);
+  assert.equal(solo.input('rabbit',move),false);
+  assert.equal(solo.input('farmer',move,'old'),false);
+  assert.deepEqual(solo.tick(99,{roundId:'old'}),playing);
+  assert.equal(solo.input('farmer',move),true);
+  assert.notDeepEqual(solo.view().live.actors.farmer,playing.live.actors.farmer);
+  assert.equal(solo.view().remainingMs,30000);
+});
+
+function begin(durationMs,mintRoundId=()=> 'round'){
+  const solo=createRabbitHuntSoloSession({partyId:'party',humanRole:'farmer',durationMs,readyMs:0,mintRoundId});
+  solo.ready();
+  return solo;
+}
+
+test('fragmented visible ticks follow the same simulator clock and bot cadence, right up to a non-aligned deadline',()=>{
+  const fragments=begin(253),continuous=begin(253);
+  fragments.start();continuous.start();
+  const spawn=fragments.view().live.actors.rabbit;
+  assert.equal(fragments.tick(99.25).remainingMs,154);
+  assert.deepEqual(fragments.view().live.actors.rabbit,spawn);
+  assert.equal(fragments.tick(5e5,{hidden:true}).remainingMs,154);
+  const first=fragments.tick(.75);
+  assert.equal(first.remainingMs,153);
+  assert.notDeepEqual(first.live.actors.rabbit,spawn);
+  assert.deepEqual(first,continuous.tick(100));
+  assert.deepEqual(fragments.tick(152.5),continuous.tick(152));
+  const done=fragments.tick(.5);
+  assert.deepEqual(done,continuous.tick(1));
+  assert.equal(done.phase,'result');
+  assert.equal(done.remainingMs,0);
+  assert.equal(done.live.result.elapsedMs,253);
+  assert.equal(done.live.result.status,'timeout');
+  assert.equal(fragments.tick(9000).live.result,done.live.result);
+});
+
+test('the deadline precedes an exactly simultaneous farmhand decision',()=>{
+  const solo=begin(100);
+  solo.start();
+  const spawn=solo.view().live.actors.rabbit;
+  const done=solo.tick(1000);
+  assert.equal(done.phase,'result');
+  assert.equal(done.live.result.elapsedMs,100);
+  assert.deepEqual(done.live.actors.rabbit,spawn);
+  assert.deepEqual(done.live.result.scores,{rabbit:0,farmer:0});
+});
+
+test('a blank or party-equal round ID leaves Ready open instead of starting the clock',()=>{
+  for(const id of [' ','party']){
+    const solo=begin(100,()=>id);
+    assert.equal(solo.start(),false);
+    assert.equal(solo.view().phase,'ready');
+    assert.equal(solo.view().identity,null);
+    assert.equal(solo.tick(500).remainingMs,null);
+  }
+});
