@@ -5,7 +5,7 @@ import {createGreasedPigSolo} from '../dist/art-prototype/greased-pig/solo-round
 import {greasedPigBotIntent} from '../dist/art-prototype/greased-pig/bot-intent.mjs';
 import {GREASED_PIG_STEP_MS} from '../dist/art-prototype/greased-pig/movement.mjs';
 
-async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
+async function recovery(t,origin,touch,{lifecycle=false,recorded=false,isolation=false}={}){
   const puppeteer=createRequire(import.meta.url)('puppeteer-core');
   const browser=await puppeteer.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   t.after(()=>browser.close());
@@ -20,6 +20,12 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
     let now=0;
     window.requestAnimationFrame=fn=>queued.push(fn);
     Math.random=()=>.25;
+    const set=Storage.prototype.setItem;
+    window.ranchWrites=[];
+    Storage.prototype.setItem=function(key,value){
+      if(this===localStorage&&key.startsWith('hillbilly:home'))ranchWrites.push(key);
+      return set.call(this,key,value);
+    };
     window.stepPresentation=(count,ms)=>{
       for(let i=0;i<count;i++){
         const active=queued.splice(0);
@@ -32,13 +38,16 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
   const save=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('hillbilly:home'))));
   let departure,beforeSave;
   await page.goto(route);
-  if(recorded){
+  const enterRecorded=async()=>{
     await page.goto(new URL('/art-prototype/homestead/?ranch-qa=greased-pig',origin).href);
-    beforeSave=await save();
+    const before=await save();
     await Promise.all([page.waitForNavigation(),page.click('#travel-pig-practice')]);
     departure=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('hillbilly:home:departure:v1')));
     assert.equal(departure.venue,'greased-pig');
-  }else if(lifecycle){
+    return before;
+  };
+  if(recorded)beforeSave=await enterRecorded();
+  else if(lifecycle){
     await Promise.all([page.waitForNavigation(),page.click('#practice-from-home')]);
     beforeSave=await save();
     await Promise.all([page.waitForNavigation(),page.click('#travel-pig-practice')]);
@@ -50,14 +59,37 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
   const advance=(count=1)=>page.evaluate((n,ms)=>stepPresentation(n,ms),count,GREASED_PIG_STEP_MS);
   const cue=()=>page.$eval('.pig-action-cue',n=>n.textContent);
   const resultHidden=()=>page.$eval('.pig-round-result',n=>n.hidden);
-  await tap('#solo');
-  await advance(40);
-  await tap('#start');
+  async function startSolo(){
+    await tap('#solo');
+    await advance(40);
+    await tap('#start');
+  }
+  if(isolation){
+    // Try Watch and Cancel from a properly armed Home departure, not just
+    // the standalone page with an empty session marker.
+    await page.click('#watch');
+    for(let n=0;n<20&&await page.$eval('main',el=>el.dataset.phase)!=='result';n++)
+      await advance(12);
+    assert.match(await page.$eval('[data-field="title"]',n=>n.textContent),/farmhand caught the pig!/);
+    assert.deepEqual(await save(),beforeSave);
+    assert.deepEqual(await page.evaluate(()=>ranchWrites),[]);
+    assert.deepEqual(await enterRecorded(),beforeSave);
+    await startSolo();
+    await advance(12);
+    await page.click('#leave');
+    assert.equal(await page.$eval('main',el=>el.dataset.phase),'cancelled');
+    assert.ok(await resultHidden());
+    assert.deepEqual(await save(),beforeSave);
+    assert.deepEqual(await page.evaluate(()=>ranchWrites),[]);
+    await Promise.all([page.waitForNavigation(),page.click('#return a')]);
+    await page.waitForSelector('canvas[data-arrival="captured"]');
+    assert.deepEqual(await save(),beforeSave);
+    assert.deepEqual(await enterRecorded(),beforeSave);
+  }
+  await startSolo();
   assert.equal(await page.$eval('main',n=>n.dataset.humanSeat),'human');
   await advance();
   const roundId=await page.$eval('main',node=>node.dataset.roundId);
-  const reference=createGreasedPigSolo({random:()=>.25});
-  let grabs=0,shifted=false,missAt=-1, chaseAfterMiss=0;
   async function controlsFit(){
     assert.ok(await page.$$eval('.pig-action-controls button',buttons=>buttons.every(button=>{
       const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
@@ -92,41 +124,46 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
     }
     held=wanted;
   }
-  for(let i=0;i<160&&!reference.snapshot().result;i++){
-    const live=reference.snapshot();
-    const intent=greasedPigBotIntent(live,'human');
-    if(missAt<0&&live.lastSlip?.role==='human'){
-      assert.match(await cue(),/slipped free/);
-      assert.ok(await resultHidden());
-      if(touch)await controlsFit();
-      assert.deepEqual(live.catchLedger,[]);
-      missAt=i;
+  async function playToCatch(){
+    const reference=createGreasedPigSolo({random:()=>.25});
+    let grabs=0,shifted=false,missAt=-1, chaseAfterMiss=0;
+    for(let i=0;i<160&&!reference.snapshot().result;i++){
+      const live=reference.snapshot();
+      const intent=greasedPigBotIntent(live,'human');
+      if(missAt<0&&live.lastSlip?.role==='human'){
+        assert.match(await cue(),/slipped free/);
+        assert.ok(await resultHidden());
+        if(touch)await controlsFit();
+        assert.deepEqual(live.catchLedger,[]);
+        missAt=i;
+      }
+      const letPigRun=missAt>=0&&i<missAt+8;
+      if(!letPigRun&&intent?.kind==='grab'&&reference.input('human',intent)){
+        if(touch){await move([0,0]);await tap('.pig-control-grab');}
+        else await page.keyboard.press('Space');
+        grabs++;
+      }
+      if(intent?.kind==='shift'&&!(grabs===1&&shifted)&&reference.input('human',intent)){
+        assert.equal(await cue(),'Shift '+intent.side);
+        if(touch){await move([0,0]);await tap(intent.side==='left'?'.pig-control-shiftLeft':'.pig-control-shiftRight');}
+        else await page.keyboard.press(intent.side==='left'?'Digit1':'Digit3');
+        shifted=true;
+      }
+      const direction=!letPigRun&&intent?.kind==='move'?intent.direction.map(Math.sign):[0,0];
+      if(missAt>=0&&grabs===1&&direction.some(Boolean))chaseAfterMiss++;
+      await move(direction);
+      reference.move({human:direction});
+      await advance();
     }
-    const letPigRun=missAt>=0&&i<missAt+8;
-    if(!letPigRun&&intent?.kind==='grab'&&reference.input('human',intent)){
-      if(touch){await move([0,0]);await tap('.pig-control-grab');}
-      else await page.keyboard.press('Space');
-      grabs++;
-    }
-    if(intent?.kind==='shift'&&!(grabs===1&&shifted)&&reference.input('human',intent)){
-      assert.equal(await cue(),'Shift '+intent.side);
-      if(touch){await move([0,0]);await tap(intent.side==='left'?'.pig-control-shiftLeft':'.pig-control-shiftRight');}
-      else await page.keyboard.press(intent.side==='left'?'Digit1':'Digit3');
-      shifted=true;
-    }
-    const direction=!letPigRun&&intent?.kind==='move'?intent.direction.map(Math.sign):[0,0];
-    if(missAt>=0&&grabs===1&&direction.some(Boolean))chaseAfterMiss++;
-    await move(direction);
-    reference.move({human:direction});
-    await advance();
+    await move([0,0]);
+    assert.ok(missAt>=0&&chaseAfterMiss>0);
+    assert.equal(grabs,2);
+    assert.deepEqual(reference.snapshot().result.scores,{human:1,farmhand:0});
+    assert.equal(await page.$eval('main',n=>n.dataset.phase),'result');
+    assert.equal(await page.$eval('[data-field="title"]',n=>n.textContent),'Player caught the pig!');
+    assert.equal(await page.$eval('[data-field="score"]',n=>n.textContent),'Player: 1 · Farmhand: 0');
   }
-  await move([0,0]);
-  assert.ok(missAt>=0&&chaseAfterMiss>0);
-  assert.equal(grabs,2);
-  assert.deepEqual(reference.snapshot().result.scores,{human:1,farmhand:0});
-  assert.equal(await page.$eval('main',n=>n.dataset.phase),'result');
-  assert.equal(await page.$eval('[data-field="title"]',n=>n.textContent),'Player caught the pig!');
-  assert.equal(await page.$eval('[data-field="score"]',n=>n.textContent),'Player: 1 · Farmhand: 0');
+  await playToCatch();
   if(recorded){
     assert.equal(await page.$eval('#trial-status',n=>n.textContent),'Catch recorded in the ranch ledger.');
     const saved=await save();
@@ -136,6 +173,16 @@ async function recovery(t,origin,touch,{lifecycle=false,recorded=false}={}){
     assert.deepEqual(others,beforeSave);
     await advance(10);
     assert.deepEqual(await save(),saved);
+    if(isolation){
+      assert.deepEqual(await page.evaluate(()=>ranchWrites),[key]);
+      await page.click('#replay');
+      assert.notEqual(await page.$eval('main',node=>node.dataset.roundId),roundId);
+      assert.ok(await resultHidden());
+      await advance();
+      await playToCatch();
+      assert.deepEqual(await page.evaluate(()=>ranchWrites),[key]);
+      assert.deepEqual(await save(),saved);
+    }
     await Promise.all([page.waitForNavigation(),page.click('#return a')]);
     await page.waitForSelector('canvas[data-arrival="captured"]');
     assert.equal(new URL(page.url()).searchParams.get('returnTrip'),departure.id);
@@ -188,3 +235,8 @@ const recordedOrigin=process.env.GREASED_PIG_RECORDED_ORIGIN;
 test('a Home-armed G02 Solo trial records its real result once and shows it on the ranch',{
   skip:recordedOrigin?false:'Set GREASED_PIG_RECORDED_ORIGIN for Chromium',timeout:90_000
 },t=>recovery(t,recordedOrigin,false,{recorded:true}));
+
+const isolationOrigin=process.env.GREASED_PIG_ISOLATION_ORIGIN;
+test('Watch, cancel, duplicate ticks and a complete replay leave the recorded ranch save unchanged',{
+  skip:isolationOrigin?false:'Set GREASED_PIG_ISOLATION_ORIGIN for Chromium',timeout:90_000
+},t=>recovery(t,isolationOrigin,false,{recorded:true,isolation:true}));
