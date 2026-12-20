@@ -4,6 +4,7 @@ import {lobbyBlocked} from './lobby.js';
 import {CROSSROADS_ARROWS} from './wayfinding.mjs';
 import {venue as foxVenue} from '../fox-hen-house/venue.mjs';
 import {venue as pigVenue} from '../greased-pig/venue.mjs';
+import {venue as rabbitVenue} from '../rabbit-hunt/venue.mjs';
 
 const supper = {
   id:'supper', landmark:SUPPER_BELL, arrival:Object.freeze([...SUPPER_LOOKOUT,0])
@@ -49,6 +50,12 @@ const venuePreviews=new Map([
     badge:'Preview',play:false,watch:false,
     note:pigVenue.landmark.name+' · Scenery only',
     previewHref:'../greased-pig/'
+  })],
+  [rabbitVenue.id,Object.freeze({
+    id:rabbitVenue.id,stationId:rabbitVenue.station.id,landmark:rabbitVenue.landmark.name,
+    badge:'Preview',play:false,watch:false,
+    note:rabbitVenue.landmark.name+' · Scenery only',
+    previewHref:'../rabbit-hunt/'
   })]
 ]);
 export function ranchVenuePreview(id, acceptance=CANONICAL_VENUE_ACCEPTANCE) {

@@ -110,6 +110,25 @@ test('Greased Pig local modes match the exact tested build recorded in the relea
   assert.equal(ranchVenueLaunch('G02','official'),null);
 });
 
+test('Rabbit Hunt resolves only its canonical ID and remains scenery-only',()=>{
+  const rabbit=ranchVenuePreview('G03');
+  assert.deepEqual(rabbit,{
+    id:'G03',stationId:'rabbit-hunt',landmark:'Carrot Patch Gate',
+    badge:'Preview',play:false,watch:false,note:'Carrot Patch Gate · Scenery only',
+    previewHref:'../rabbit-hunt/'
+  });
+  const preview=new URL(rabbit.previewHref,'http://localhost/art-prototype/showcase/');
+  assert.equal(preview.pathname,'/art-prototype/rabbit-hunt/');
+  assert.equal(preview.search,'');
+  assert.equal(ranchVenuePreview(rabbit.stationId),null);
+  for(const id of [rabbit.id,rabbit.stationId]){
+    assert.equal(ranchGuide([0,0],id),null);
+    assert.ok(!ranchDirectory().some(row=>row.id===id));
+    for(const mode of ['solo','watch','official'])
+      assert.equal(ranchVenueLaunch(id,mode,{G03:'fake-release'}),null);
+  }
+});
+
 const previewOrigin=process.env.RANCH_DIRECTORY_BROWSER_ORIGIN;
 test('the Showcase card opens real Greased Pig scenery, bot Watch and reward-free Solo',{
   skip:previewOrigin?false:'Set RANCH_DIRECTORY_BROWSER_ORIGIN for Chromium',timeout:60_000
@@ -148,5 +167,43 @@ test('the Showcase card opens real Greased Pig scenery, bot Watch and reward-fre
     await page.waitForSelector('#playtest[data-mode="'+mode+'"][data-phase="'+phase+'"]');
     assert.match(await page.$eval('#seat-label',node=>node.textContent),seat);
     assert.match(await page.$eval('#playtest-kind',node=>node.textContent),/NO RANCH REWARDS/);
+  }
+});
+
+
+test('Showcase opens Rabbit Hunt scenery without offering an unfinished round',{
+  skip:!previewOrigin,timeout:150_000
+},async t=>{
+  const {createRequire}=await import('node:module');
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(40_000);
+  // Keep software-rendered ranch frames from starving DOM interaction.
+  // The directory is built before the first frame; this test checks its links.
+  await page.evaluateOnNewDocument(()=>{
+    if(location.pathname!=='/art-prototype/showcase/')return;
+    window.requestAnimationFrame=()=>1;
+    window.cancelAnimationFrame=()=>{};
+  });
+  for(const viewport of [{width:1080,height:760},{width:570,height:320,isLandscape:true,isMobile:true,hasTouch:true}]){
+    await page.setViewport(viewport);
+    await page.goto(new URL('/art-prototype/showcase/',previewOrigin).href,{waitUntil:'domcontentloaded'});
+    const row='#catalog-rows li[data-game="G03"][data-venue="rabbit-hunt"]';
+    assert.equal(await page.$$eval(row,nodes=>nodes.length),1);
+    assert.equal(await page.$eval(row+' small',node=>node.textContent),'Preview');
+    assert.match(await page.$eval(row+' .catalog-venue-note',node=>node.textContent),/Carrot Patch Gate · Scenery only/);
+    assert.equal(await page.$$eval(row+' a',links=>links.length),1);
+    assert.equal(await page.$(row+' [data-mode], '+row+' button'),null);
+    const href=await page.$eval(row+' a',link=>link.href);
+    await page.goto(href,{waitUntil:'domcontentloaded'});
+    const url=new URL(page.url());
+    assert.equal(url.pathname,'/art-prototype/rabbit-hunt/');
+    assert.equal(url.search,'');
+    await page.waitForSelector('#scene[data-state="preview"]');
+    assert.match(await page.$eval('#scene-caption',node=>node.textContent),/Examples are not playable rounds/);
+    assert.equal(await page.$('button'),null);
   }
 });
