@@ -33,3 +33,16 @@ fieldset label{display:flex;align-items:center;gap:.2rem;min-height:36px}
 #entry-marker[hidden]{display:none}
 
 #entry-marker::before{content:'';position:absolute;left:50%;top:-.36rem;width:.55rem;height:.55rem;transform:translateX(-50%) rotate(45deg);background:#1b2017;border-top:1px solid #e0c08a;border-left:1px solid #e0c08a}
+
+.pig-action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,12rem);gap:.45rem;margin:.4rem 0}
+.pig-action-viewport{position:relative;min-width:0;overflow:hidden;border:1px solid #75644a;border-radius:.55rem}
+.pig-action-canvas{height:clamp(180px,76vh,580px);min-height:0}
+.pig-action-target{position:absolute;transform:translate(-50%,-100%);border:1px solid #ffe19a;border-radius:.32rem;background:#1b2017;color:#fff0d6;padding:.13rem .36rem;font-size:.74rem;white-space:nowrap;pointer-events:none}
+.pig-action-sidebar{display:flex;flex-direction:column;gap:.4rem;justify-content:center}
+.pig-action-cue{min-height:2.4em;line-height:1.2;font-weight:670;font-size:.86rem;padding:.2rem}
+.pig-action-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
+.pig-action-controls button{min-height:36px;touch-action:none;font:inherit;font-size:.77rem;padding:.18rem;border:1px solid #8c744a;border-radius:.3rem;background:#373123;color:#fff0d6}
+.pig-action-controls button:disabled{opacity:.54}
+.pig-control-up{grid-column:2;grid-row:1}.pig-control-left{grid-column:1;grid-row:2}.pig-control-down{grid-column:2;grid-row:2}.pig-control-right{grid-column:3;grid-row:2}
+.pig-control-grab,.pig-control-shiftLeft,.pig-control-shiftRight{grid-column:1/-1}
+@media(max-width:620px){.pig-action-frame{grid-template-columns:minmax(0,1fr) 8rem}.pig-action-controls button{min-height:32px}}

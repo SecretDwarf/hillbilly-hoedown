@@ -1,0 +1,82 @@
+import {createScene} from '../../movement/scene.js';
+import {pigMesh} from '../pig/pig.js';
+import {farmerLook} from '../player-look/farmer-look.mjs';
+import {projectInteractionAnchor} from '../interface/interaction-indicators.mjs';
+import {greasedPigIdleSet} from './idle-set.mjs';
+import {greasedPigOpeningCamera} from './opening-camera.mjs';
+import {greasedPigInGrabReach} from './round-input.mjs';
+
+const controls=[
+  ['up','Move up','↑'],['left','Move left','←'],['down','Move down','↓'],['right','Move right','→'],
+  ['grab','Grab','Grab'],['shiftLeft','Shift left','Shift left'],['shiftRight','Shift right','Shift right']
+];
+
+// A view only: the host supplies simulator frames and binds the returned
+// buttons to the established input adapter. Rendering never advances time.
+export function mountGreasedPigAction(host){
+  const doc=host.ownerDocument;
+  const create=(parent,tag,className)=>{
+    const element=doc.createElement(tag);
+    element.className=className;
+    parent.append(element);
+    return element;
+  };
+  const panel=create(host,'section','pig-action-frame');
+  const viewport=create(panel,'div','pig-action-viewport');
+  const canvas=create(viewport,'canvas','pig-action-canvas');
+  canvas.setAttribute('aria-label','Greased Pig chase at the Mud Pen');
+  const target=create(viewport,'span','pig-action-target');
+  target.textContent='Pig';
+  target.setAttribute('aria-hidden','true');
+  const sidebar=create(panel,'div','pig-action-sidebar');
+  const cue=create(sidebar,'p','pig-action-cue');
+  cue.setAttribute('role','status');
+  const rail=create(sidebar,'div','pig-action-controls');
+  rail.setAttribute('aria-label','Greased Pig controls');
+  const buttons=Object.fromEntries(controls.map(([id,label,text])=>{
+    const button=create(rail,'button','pig-control-'+id);
+    button.type='button';button.textContent=text;button.setAttribute('aria-label',label);
+    return [id,button];
+  }));
+
+  const scene=createScene(canvas);
+  const ground=greasedPigIdleSet().filter(o=>o.kind!=='pig')
+    .map(({data,position,angle})=>[scene.mesh(data),position,angle]);
+  const pigs={loose:scene.mesh(pigMesh('pink','idle').data),held:scene.mesh(pigMesh('pink','caught').data)};
+  const players=Object.fromEntries([['human','green'],['farmhand','blue']].map(([role,team])=>
+    [role,scene.mesh(farmerLook(team).data)]));
+  let latest=null;
+  function paint(){
+    if(!latest)return;
+    const frame=greasedPigOpeningCamera(canvas.clientWidth,canvas.clientHeight);
+    if(!frame)return;
+    const {eye,target:look,zoom}=frame;
+    scene.begin(eye,look,zoom,0);
+    for(const part of ground)scene.paint(...part);
+    for(const role of ['human','farmhand'])scene.paint(players[role],[...latest.positions[role],0]);
+    scene.paint(latest.carrier?pigs.held:pigs.loose,[...latest.pig,.035]);
+    const at=projectInteractionAnchor([...latest.pig,1.15],frame);
+    target.hidden=!at;
+    if(at){target.style.left=at.x+'px';target.style.top=at.y+'px';}
+  }
+  const resize=new ResizeObserver(paint);
+  resize.observe(canvas);
+
+  function render(state){
+    if(!state)return;
+    latest=state;
+    const {carrier,grip,lastSlip,now,result}=state;
+    const shift=carrier==='human'&&grip&&now>=grip.showAt&&now<grip.slipAt?grip.pattern[grip.index]:null;
+    const near=carrier===null&&greasedPigInGrabReach('human',state.positions.human,state.pig);
+    const text=result?'Round over':shift?'Shift '+shift:carrier==='human'?'Hold steady':
+      carrier==='farmhand'?'Farmhand has the pig':lastSlip?'Pig slipped free. Chase again.':near?'In reach. Grab the pig.':'Chase the pig';
+    if(cue.textContent!==text)cue.textContent=text;
+    buttons.grab.disabled=!!result||!near;
+    buttons.shiftLeft.disabled=!!result||shift!=='left';
+    buttons.shiftRight.disabled=!!result||shift!=='right';
+    for(const id of ['up','left','down','right'])buttons[id].disabled=!!result;
+    paint();
+  }
+
+  return Object.freeze({buttons:Object.freeze(buttons),render,detach(){resize.disconnect();panel.remove();}});
+}
