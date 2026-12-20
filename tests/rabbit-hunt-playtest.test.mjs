@@ -56,3 +56,83 @@ test('real Watch and Solo buttons start the same canonical venue with different 
   assert.equal(await page.$eval('#return a:not([hidden])',el=>el.textContent),'Return to ranch');
   assert.deepEqual(errors,[]);
 });
+
+test('desktop keyboard round allows a farmer interception and a real burrow finish',{
+  skip:!origin,timeout:90_000
+},async t=>{
+  const browser=await createRequire(import.meta.url)('puppeteer-core').launch({
+    executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']
+  });
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewport({width:1080,height:760});
+  // Advance frame time only. All moves, item interactions and result checks
+  // go through the served game; the simulator and farmer are not stubbed.
+  await page.evaluateOnNewDocument(()=>{
+    if(!location.pathname.endsWith('/rabbit-hunt/playtest.html'))return;
+    let frames=[],now=0;
+    const nativeFrame=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=callback=>callback.name==='frame'
+      ? frames.push(callback) : nativeFrame(callback);
+    window.stepRabbitFrames=count=>{
+      for(let i=0;i<count;i++){
+        now+=100;
+        const ready=frames;
+        frames=[];
+        for(const callback of ready)callback(now);
+      }
+    };
+  });
+  const entry=new URL('/art-prototype/rabbit-hunt/playtest.html',origin).href;
+  const step=count=>page.evaluate(n=>window.stepRabbitFrames(n),count);
+  const move=async(key,count)=>{
+    await page.keyboard.down(key);
+    try{await step(count);}finally{await page.keyboard.up(key);}
+  };
+  const target=()=>page.$eval('.rabbit-action',el=>el.dataset.target);
+  const result=()=>page.$('.rabbit-round-result:not([hidden])');
+  const active='#playtest[data-phase=playing][data-round-id]';
+  const ready='#playtest[data-activity=G03][data-mode=solo][data-phase=ready]';
+  const start=async()=>{
+    await page.goto(entry);
+    await Promise.all([page.waitForNavigation(),page.click('#solo')]);
+    await page.waitForSelector(ready);
+    await step(31);
+    await page.click('#start');
+    await page.waitForSelector(active);
+    await step(1);
+    await move('ArrowRight',3);
+    await move('ArrowUp',7);
+    await page.keyboard.press('e');
+    assert.equal(await target(),'carried');
+    assert.equal(await result(),null);
+    return page.$eval(active,el=>el.dataset.roundId);
+  };
+
+  const intercepted=await start();
+  await step(25);
+  assert.equal(await target(),'loose','the active farmer tags an exposed carrier');
+  assert.equal(await result(),null,'interception never scores');
+  assert.equal(await page.$eval(active,el=>el.dataset.roundId),intercepted);
+  await page.click('#leave');
+  await page.waitForSelector('#playtest[data-phase=cancelled]');
+
+  const finished=await start();
+  assert.notEqual(intercepted,finished);
+  await move('ArrowUp',18);
+  await move('ArrowLeft',26);
+  assert.equal(await target(),'carried','the route to cover keeps the carrot in hand');
+  assert.equal(await result(),null,'carrying alone never scores');
+  await page.keyboard.press('e');
+  const terminal='#playtest[data-phase=result][data-round-id]';
+  await page.waitForSelector(terminal);
+  assert.equal(await page.$eval(terminal,el=>el.dataset.roundId),finished);
+  assert.equal(await target(),'banked');
+  assert.deepEqual(await page.$$eval('.rabbit-round-result [data-field]',els=>els.map(el=>el.textContent)),
+    ['Carrot stashed!','The carrot reached the burrow.','1 carrot stashed']);
+  await step(40);
+  assert.equal(await page.$eval(terminal,el=>el.dataset.roundId),finished);
+  assert.equal(await page.$eval('[data-field=score]',el=>el.textContent),'1 carrot stashed');
+  assert.deepEqual(errors,[]);
+});
