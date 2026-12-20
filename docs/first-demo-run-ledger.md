@@ -1536,3 +1536,9 @@ Local readback confirmed G02-SOLO.01 in Windows TASKS.md; local source checkout 
 Local readback confirmed G02-SOLO.02 in Windows TASKS.md; local source checkout unchanged.
 
 | G02-SOLO.03 | claimed | Harvey / 2026-12-20 01:35 UTC | aed490836ed93bbb38f37d2c1f54451ad2cb8dc0 | `dist/art-prototype/greased-pig/{solo-session,keyboard,touch-controls}.mjs` and `tests/greased-pig-solo-session.test.mjs` only. |
+
+### G02-SOLO.03 verified playtest integration
+
+| G02-SOLO.03 | accepted | Harvey | ee6d6b1815f52335f6bc8b1a07a1f4946f89565b | Pause cleared held keyboard and touch directions and rejected round inputs while the authoritative clock and poses stayed unchanged. Resume flushed presses made during pause; a fresh press moved the same human seat and the round ID stayed the same. Eight focused and 527 default checks passed; five opt-in browser checks skipped. Session and adapter verification only; no roster launch. |
+
+200 accepted. Local receipt for G02-SOLO.03 pending readback.
